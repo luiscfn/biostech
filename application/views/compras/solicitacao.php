@@ -193,7 +193,7 @@ table.tabela.tabela-itens { font-size:12px; }
                             <input type="checkbox" id="pf_novo_repor" class="repor-cad" value="S" <?= $disabled_attr ?>>
                         </div>
                         <div class="campo sol-botao">
-                            <button type="button" class="botao pequeno" id="btn-adicionar-produto" <?= $disabled_attr ?>>+ Adicionar item</button>
+                            <button type="button" class="botao pequeno" id="btn-adicionar-produto" <?= $disabled_attr ?>>+ Adicionar Item</button>
                         </div>
                     </div>
                 </div>
@@ -221,22 +221,22 @@ table.tabela.tabela-itens { font-size:12px; }
                 </div>
 
                 <div class="form-acoes" style="margin-top:6px;padding-top:8px">
-                    <button type="submit" class="botao" <?= $disabled_attr ?>><?= $edicao ? 'Salvar alteracoes' : 'Criar solicitacao' ?></button>
+                    <button type="submit" class="botao" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Alterações' : 'Criar Solicitação' ?></button>
                     <a class="botao secundario" href="<?= site_url($edicao ? 'compras/solicitacao/' . $registro['numero'] : 'compras/solicitacoes') ?>"
                        <?= $editavel ? '' : 'aria-disabled="true" tabindex="-1" onclick="return false" style="opacity:.5;pointer-events:none"' ?>>Cancelar</a>
 
                     <?php if ($edicao && ! $tem_pedido && $pode_gerir): ?>
                         <button type="submit" class="botao pequeno" <?= $disabled_attr ?>
-                                formaction="<?= site_url('compras/solicitacao_gerar_pedido/' . $registro['numero']) ?>">Gerar pedido</button>
+                                Formaction="<?= site_url('compras/solicitacao_gerar_pedido/' . $registro['numero']) ?>">Gerar Pedido</button>
                     <?php endif; ?>
 
                     <?php if ($edicao && ! $tem_cotacao && $pode_gerir): ?>
                         <button type="submit" class="botao secundario pequeno" <?= $disabled_attr ?>
-                                formaction="<?= site_url('compras/importar_solicitacao/' . $registro['numero']) ?>">Importar p/ cotacao</button>
+                                Formaction="<?= site_url('compras/importar_solicitacao/' . $registro['numero']) ?>">Importar P/ Cotação</button>
                     <?php endif; ?>
 
                     <?php if ($tem_cotacao): ?>
-                        <a class="botao secundario pequeno" href="<?= site_url('compras/cotacao/' . $registro['cotacao_codigo']) ?>">Cotacao</a>
+                        <a class="botao secundario pequeno" href="<?= site_url('compras/cotacao/' . $registro['cotacao_codigo']) ?>">Cotação</a>
                     <?php endif; ?>
 
                     <?php if ($edicao): ?>
@@ -245,8 +245,8 @@ table.tabela.tabela-itens { font-size:12px; }
 
                     <?php if ($edicao && $aberta && $pode_gerir): ?>
                         <button type="submit" class="botao secundario pequeno" <?= $disabled_attr ?>
-                                title="Somente finaliza a solicitacao"
-                                formaction="<?= site_url('compras/solicitacao_fechar/' . $registro['numero']) ?>">Finalizar Solicitacao</button>
+                                Title="Somente Finaliza A Solicitação"
+                                Formaction="<?= site_url('compras/solicitacao_fechar/' . $registro['numero']) ?>">Finalizar Solicitação</button>
                     <?php endif; ?>
 
                     <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Voltar</a>
@@ -273,7 +273,7 @@ table.tabela.tabela-itens { font-size:12px; }
                 <input type="hidden" name="periodo[]">
             </td>
             <td class="centro"><input type="checkbox" name="repor_estoque[]" value="S"></td>
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">&times;</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
         </tr>
     </tbody></table>
 </template>

@@ -11,10 +11,20 @@ foreach ($itens as $i) {
 $bruto = round($bruto, 2);
 $modal = ! empty($modal);
 $pf    = $modal ? 'fechar-' : '';
+$somenteLeitura = ! empty($somente_leitura);
+$ro = $somenteLeitura ? ' disabled' : '';
+$titulo = ! empty($titulo) ? $titulo : 'Fechar pedido de compra ' . (int) $registro['numero'];
+$totalParcelas = 0.0;
+
+if ($somenteLeitura && ! empty($parcelas)) {
+    foreach ($parcelas as $p) {
+        $totalParcelas += (float) $p['valor'];
+    }
+}
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Fechar pedido de compra <?= (int) $registro['numero'] ?></h3>
+        <h3><?= $titulo ?></h3>
 
         <?php if ($modal): ?>
             <div class="acoes-ficha">
@@ -22,7 +32,7 @@ $pf    = $modal ? 'fechar-' : '';
             </div>
         <?php else: ?>
             <div class="acoes-ficha">
-                <a class="botao secundario pequeno" href="<?= site_url('compras/ver/' . $registro['numero']) ?>">Ver ficha</a>
+                <a class="botao secundario pequeno" href="<?= site_url('compras/ver/' . $registro['numero']) ?>">Ver Ficha</a>
                 <a class="botao secundario pequeno" href="<?= site_url('compras') ?>">Voltar</a>
             </div>
         <?php endif; ?>
@@ -70,7 +80,7 @@ $pf    = $modal ? 'fechar-' : '';
             <div class="form-grid">
                 <div class="campo quarto">
                     <label for="<?= $pf ?>forma_recebimento">Forma de pagamento</label>
-                    <select name="forma_recebimento" id="<?= $pf ?>forma_recebimento">
+                    <select name="forma_recebimento" id="<?= $pf ?>forma_recebimento"<?= $ro ?>>
                         <option value="">-</option>
                         <?php foreach ($dominios['forma_recebimento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>"
@@ -83,7 +93,7 @@ $pf    = $modal ? 'fechar-' : '';
 
                 <div class="campo quarto">
                     <label for="<?= $pf ?>condicao_pagamento">Condicao de pagamento</label>
-                    <select name="condicao_pagamento" id="<?= $pf ?>condicao_pagamento">
+                    <select name="condicao_pagamento" id="<?= $pf ?>condicao_pagamento"<?= $ro ?>>
                         <option value="">-</option>
                         <?php foreach ($dominios['condicao_pagamento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>"
@@ -97,12 +107,12 @@ $pf    = $modal ? 'fechar-' : '';
                 <div class="campo quarto">
                     <label for="<?= $pf ?>num_nf">Numero da nota fiscal</label>
                     <input type="text" name="num_nf" id="<?= $pf ?>num_nf" maxlength="30"
-                           value="<?= html_escape($registro['num_nf']) ?>">
+                           value="<?= html_escape($registro['num_nf']) ?>"<?= $ro ?>>
                 </div>
 
                 <div class="campo quarto">
                     <label for="<?= $pf ?>data_nf">Data da nota fiscal</label>
-                    <input type="date" name="data_nf" id="<?= $pf ?>data_nf" value="<?= html_escape($registro['data_nf']) ?>">
+                    <input type="date" name="data_nf" id="<?= $pf ?>data_nf" value="<?= html_escape($registro['data_nf']) ?>"<?= $ro ?>>
                 </div>
 
             </div>
@@ -117,20 +127,20 @@ $pf    = $modal ? 'fechar-' : '';
                         <div class="campo full">
                             <label for="<?= $pf ?>data_vencimento">Vencimento Base</label>
                             <input type="date" name="data_vencimento" id="<?= $pf ?>data_vencimento"
-                                   value="<?= html_escape($registro['data_vencimento'] ? $registro['data_vencimento'] : date('Y-m-d')) ?>" required>
+                                   value="<?= html_escape($registro['data_vencimento'] ? $registro['data_vencimento'] : date('Y-m-d')) ?>" required<?= $ro ?>>
                             <div class="ajuda">Base para calcular o vencimento de cada parcela.</div>
                         </div>
 
                         <div class="campo full">
                             <label for="<?= $pf ?>quantidade_parcelas">Quantidade de parcelas</label>
                             <input type="number" id="<?= $pf ?>quantidade_parcelas" data-quantidade-parcelas
-                                   min="1" step="1" placeholder="Informe a quantidade">
+                                   min="1" step="1" placeholder="Informe a quantidade"<?= $ro ?>>
                             <div class="ajuda">Ao informar, as parcelas e os valores sao gerados automaticamente.</div>
                         </div>
 
                         <div class="campo full">
                             <label class="check">
-                                <input type="checkbox" name="gerar_contas" value="S" checked>
+                                <input type="checkbox" name="gerar_contas" value="S"<?= ! empty($registro['conta_pagar_numero']) ? ' checked' : '' ?><?= $ro ?>>
                                 Gerar contas a pagar com as parcelas ao lado
                             </label>
                         </div>
@@ -143,7 +153,8 @@ $pf    = $modal ? 'fechar-' : '';
                     <div class="parcelas-bloco">
                         <div class="tabela-wrap tabela-wrap-parcelas">
                             <table class="tabela tabela-itens tabela-parcelas"
-                                   data-parcelas data-template="linha-parcela" data-grupo="parcelas" data-iniciais="1">
+                                   data-parcelas data-template="linha-parcela" data-grupo="parcelas" data-iniciais="1"
+                                   <?= $somenteLeitura ? 'data-somente-leitura="1"' : '' ?>>
                                 <thead>
                                     <tr>
                                         <th class="num" style="width:34px">#</th>
@@ -153,11 +164,25 @@ $pf    = $modal ? 'fechar-' : '';
                                         <th class="centro" style="width:40px"></th>
                                     </tr>
                                 </thead>
-                                <tbody></tbody>
+                                <tbody>
+                                    <?php if ($somenteLeitura && ! empty($parcelas)): ?>
+                                        <?php foreach ($parcelas as $indice => $p): ?>
+                                            <tr class="linha-item">
+                                                <td class="num numero-item"><?= (int) $indice + 1 ?></td>
+                                                <td class="num valor-parcela"><?= moeda_br($p['valor']) ?></td>
+                                                <td><input type="number" name="parcela_dias[]" class="dias"
+                                                           value="<?= (int) $p['dias'] ?>" disabled></td>
+                                                <td><input type="date" name="parcela_vencimento[]"
+                                                           value="<?= html_escape($p['vencimento']) ?>" disabled></td>
+                                                <td class="centro"><button type="button" class="botao perigo pequeno remover-item" disabled>×</button></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </tbody>
                                 <tfoot>
                                     <tr>
                                         <td colspan="2" class="num"><strong>Total</strong></td>
-                                        <td class="num total-parcelas"><strong>0,00</strong></td>
+                                        <td class="num total-parcelas"><strong><?= moeda_br($totalParcelas) ?></strong></td>
                                         <td colspan="2"></td>
                                     </tr>
                                 </tfoot>
@@ -165,11 +190,11 @@ $pf    = $modal ? 'fechar-' : '';
                         </div>
 
                         <div class="form-acoes parcelas-acoes">
-                            <button type="button" class="botao secundario" data-adicionar-item="parcelas">Adicionar Parcela</button>
-                            <button type="button" class="botao" data-botao-fechar>Fechar pedido</button>
+                            <button type="button" class="botao secundario" data-adicionar-item="parcelas"<?= $ro ?>>Adicionar Parcela</button>
+                            <button type="button" class="botao" data-botao-fechar<?= $ro ?>>Fechar Pedido</button>
 
                             <?php if ($modal): ?>
-                                <button type="button" class="botao secundario" data-fechar-modal>Cancelar Fechamento</button>
+                                <button type="button" class="botao secundario" data-fechar-modal<?= $ro ?>>Cancelar Fechamento</button>
                             <?php else: ?>
                                 <a class="botao secundario" href="<?= site_url('compras/ver/' . $registro['numero']) ?>">Cancelar Fechamento</a>
                             <?php endif; ?>
@@ -199,26 +224,28 @@ $pf    = $modal ? 'fechar-' : '';
                 </div>
             <?php endif; ?>
 
-            <div class="modal-confirmacao" data-confirma-fechamento role="dialog" aria-modal="true">
-                <div class="modal-confirmacao-caixa">
-                    <h4>Confirma&ccedil;&atilde;o</h4>
-                    <p data-confirma-mensagem></p>
-                    <div class="modal-confirmacao-acoes">
-                        <button type="button" class="botao" data-confirma-sim>Sim</button>
-                        <button type="button" class="botao secundario" data-confirma-nao>N&atilde;o</button>
+            <?php if ( ! $somenteLeitura): ?>
+                <div class="modal-confirmacao" data-confirma-fechamento role="dialog" aria-modal="true">
+                    <div class="modal-confirmacao-caixa">
+                        <h4>Confirma&ccedil;&atilde;o</h4>
+                        <p data-confirma-mensagem></p>
+                        <div class="modal-confirmacao-acoes">
+                            <button type="button" class="botao" data-confirma-sim>Sim</button>
+                            <button type="button" class="botao secundario" data-confirma-nao>Não</button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="modal-confirmacao" data-aviso-fechamento role="dialog" aria-modal="true">
-                <div class="modal-confirmacao-caixa">
-                    <h4>Fechamento</h4>
-                    <p data-aviso-mensagem></p>
-                    <div class="modal-confirmacao-acoes">
-                        <button type="button" class="botao" data-aviso-ok>Ok</button>
+                <div class="modal-confirmacao" data-aviso-fechamento role="dialog" aria-modal="true">
+                    <div class="modal-confirmacao-caixa">
+                        <h4>Fechamento</h4>
+                        <p data-aviso-mensagem></p>
+                        <div class="modal-confirmacao-acoes">
+                            <button type="button" class="botao" data-aviso-ok>Ok</button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            <?php endif; ?>
 
         <?= form_close() ?>
     </div>
@@ -231,7 +258,7 @@ $pf    = $modal ? 'fechar-' : '';
             <td class="num valor-parcela">0,00</td>
             <td><input type="number" name="parcela_dias[]" class="dias" value="0" min="0" step="1" style="width:78px"></td>
             <td><input type="date" name="parcela_vencimento[]" style="width:150px"></td>
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover parcela">&times;</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover parcela">×</button></td>
         </tr>
     </tbody></table>
 </template>

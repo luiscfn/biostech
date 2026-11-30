@@ -100,7 +100,7 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
     <div class="secao-titulo-linha">
         <h4 class="secao-titulo destaque titulo-grande">Composição do total</h4>
         <?php if ($pode_editar): ?>
-            <button type="submit" form="form-dim-composicao" class="botao pequeno">Salvar composição</button>
+            <button type="submit" form="form-dim-composicao" class="botao pequeno">Salvar Composição</button>
         <?php endif; ?>
     </div>
 

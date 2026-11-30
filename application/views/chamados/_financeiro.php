@@ -82,7 +82,7 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Gerar parcelas</button>
+                <button type="submit" class="botao">Gerar Parcelas</button>
             </div>
         <?= form_close() ?>
     <?php endif; ?>

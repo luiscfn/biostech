@@ -6,7 +6,7 @@ $valor = (float) $registro['valor'];
         <h3>Baixar conta a pagar <?= (int) $registro['numero'] ?>/<?= (int) $registro['parcela'] ?></h3>
 
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_pagar_ver/' . $registro['id']) ?>">Voltar</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_pagar_editar/' . $registro['id']) ?>">Voltar</a>
         </div>
     </div>
 
@@ -99,8 +99,8 @@ $valor = (float) $registro['valor'];
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Confirmar baixa</button>
-                <a class="botao secundario" href="<?= site_url('financeiro/conta_pagar_ver/' . $registro['id']) ?>">Cancelar</a>
+                <button type="submit" class="botao">Confirmar Baixa</button>
+                <a class="botao secundario" href="<?= site_url('financeiro/conta_pagar_editar/' . $registro['id']) ?>">Cancelar</a>
             </div>
 
         <?= form_close() ?>

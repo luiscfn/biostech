@@ -55,9 +55,9 @@ function cp_situacao_badge($situacao)
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cp') ?>">Relatorio</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cp') ?>">Relatório</a>
             <?php if ($pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Novo titulo</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Novo Título</a>
             <?php endif; ?>
         </div>
     </div>
@@ -124,7 +124,7 @@ function cp_situacao_badge($situacao)
                     <?php foreach ($registros as $r): ?>
                         <tr>
                             <td>
-                                <a href="<?= site_url('financeiro/conta_pagar_ver/' . $r['id']) ?>">
+                                <a href="<?= site_url('financeiro/conta_pagar_editar/' . $r['id']) ?>">
                                     <strong><?= (int) $r['numero'] ?>/<?= (int) $r['parcela'] ?></strong>
                                 </a>
                             </td>
@@ -146,7 +146,7 @@ function cp_situacao_badge($situacao)
                             <td class="num"><strong><?= moeda_br($r['valor']) ?></strong></td>
                             <td class="centro"><?= cp_situacao_badge($r['situacao']) ?></td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_pagar_ver/' . $r['id']) ?>">Abrir</a>
+                                <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_pagar_editar/' . $r['id']) ?>">Abrir</a>
                                 <?php if ((int) $r['situacao'] === 1): ?>
                                     <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_baixar/' . $r['id']) ?>">Baixar</a>
                                 <?php endif; ?>

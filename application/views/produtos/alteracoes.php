@@ -40,7 +40,7 @@
         <?php endif; ?>
 
         <div class="form-acoes">
-            <a class="botao secundario" href="<?= site_url('produtos/ver/' . (int) $registro['id']) ?>">Voltar ao produto</a>
+            <a class="botao secundario" href="<?= site_url('produtos/ver/' . (int) $registro['id']) ?>">Voltar Ao Produto</a>
         </div>
     </div>
 </div>

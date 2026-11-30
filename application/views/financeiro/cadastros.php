@@ -23,7 +23,7 @@ $grupos = array(
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios') ?>">Relatorios</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios') ?>">Relatórios</a>
         </div>
     </div>
 

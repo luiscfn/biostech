@@ -28,7 +28,11 @@ $abas_rotulos = array(
         <div class="acoes-ficha">
             <?php if ($aberto && $pode_editar): ?>
                 <a class="botao secundario pequeno" href="<?= site_url('compras/editar/' . $registro['numero']) ?>">Editar</a>
-                <a class="botao pequeno" href="<?= site_url('compras/fechar/' . $registro['numero']) ?>">Fechar pedido</a>
+                <a class="botao pequeno" href="<?= site_url('compras/fechar/' . $registro['numero']) ?>">Fechar Pedido</a>
+            <?php endif; ?>
+
+            <?php if ($fechado && $pode_editar): ?>
+                <button type="button" class="botao pequeno" id="btn-mostrar-parcelas">Mostrar Parcelas</button>
             <?php endif; ?>
 
             <?php if ($pode_editar): ?>
@@ -108,3 +112,62 @@ $abas_rotulos = array(
         )); ?>
     </div>
 </div>
+
+<?php if ($fechado && $pode_editar): ?>
+    <div class="modal-confirmacao modal-fechamento" id="modal-parcelas-pedido" role="dialog" aria-modal="true"
+         aria-label="Parcelas do pedido">
+        <div class="modal-confirmacao-caixa modal-fechamento-caixa">
+            <div id="modal-parcelas-conteudo"></div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var abrir = document.getElementById('btn-mostrar-parcelas');
+        var modal = document.getElementById('modal-parcelas-pedido');
+        var corpo = document.getElementById('modal-parcelas-conteudo');
+
+        if (!abrir || !modal || !corpo) { return; }
+
+        function fechar() { modal.classList.remove('visivel'); }
+
+        function ligarBotoes() {
+            var botoes = corpo.querySelectorAll('[data-fechar-modal]');
+
+            for (var i = 0; i < botoes.length; i++) {
+                botoes[i].addEventListener('click', fechar);
+            }
+        }
+
+        abrir.addEventListener('click', function () {
+            corpo.innerHTML = '<p style="padding:20px">Carregando...</p>';
+            modal.classList.add('visivel');
+
+            fetch('<?= site_url('compras/parcelas_modal/' . $registro['numero']) ?>', {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function (resposta) {
+                if (!resposta.ok) { throw new Error('erro'); }
+                return resposta.text();
+            })
+            .then(function (html) {
+                corpo.innerHTML = html;
+                ligarBotoes();
+            })
+            .catch(function () {
+                corpo.innerHTML = '<p style="padding:20px">N&atilde;o foi poss&iacute;vel carregar as parcelas.</p>';
+                ligarBotoes();
+            });
+        });
+
+        modal.addEventListener('click', function (ev) {
+            if (ev.target === modal) { fechar(); }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
+        });
+    })();
+    </script>
+<?php endif; ?>

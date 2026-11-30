@@ -107,7 +107,7 @@ $edicao = ! empty($registro['id']);
             <?php endif; ?>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar alteracoes' : 'Gravar movimento' ?></button>
+                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Gravar Movimento' ?></button>
                 <a class="botao secundario" href="<?= site_url('financeiro/movimentos') ?>">Cancelar</a>
             </div>
 
@@ -120,7 +120,7 @@ $edicao = ! empty($registro['id']);
             <?= form_open('financeiro/movimento_excluir/' . $registro['id']) ?>
                 <div class="ajuda">A exclusao e definitiva e nao recalcula os saldos seguintes.</div>
                 <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                    <button type="submit" class="botao perigo pequeno">Excluir movimento</button>
+                    <button type="submit" class="botao perigo pequeno">Excluir Movimento</button>
                 </div>
             <?= form_close() ?>
         <?php endif; ?>

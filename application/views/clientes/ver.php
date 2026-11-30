@@ -99,11 +99,11 @@
         <?php endif; ?>
 
         <div class="form-acoes" style="flex-wrap:wrap;align-items:center">
-            <a class="botao" href="<?= site_url('clientes/editar/' . $registro['id']) ?>">Editar cliente</a>
+            <a class="botao" href="<?= site_url('clientes/editar/' . $registro['id']) ?>">Editar Cliente</a>
 
             <?php if ( ! empty($especial_qtd)): ?>
                 <a class="botao secundario" href="<?= site_url('clientes/especiais/' . $registro['id']) ?>">
-                    Precos especiais (<?= (int) $especial_qtd ?>)
+                    Preços Especiais (<?= (int) $especial_qtd ?>)
                 </a>
 
                 <?= form_open('clientes/especial_alternar/' . $registro['id'], array(
@@ -111,7 +111,7 @@
                     'onsubmit' => "return confirm('Excluir este cliente dos precos especiais? Os " . (int) $especial_qtd . " preco(s) cadastrado(s) serao removidos.');",
                 )) ?>
                     <input type="hidden" name="acao" value="excluir">
-                    <button type="submit" class="botao perigo">Excluir como cliente especial</button>
+                    <button type="submit" class="botao perigo">Excluir Como Cliente Especial</button>
                 <?= form_close() ?>
             <?php else: ?>
                 <?= form_open('clientes/especial_alternar/' . $registro['id'], array(
@@ -119,7 +119,7 @@
                     'onsubmit' => "return confirm('Inserir este cliente como cliente especial? Serao criados precos para todos os produtos ativos, com 15% sobre o custo.');",
                 )) ?>
                     <input type="hidden" name="acao" value="incluir">
-                    <button type="submit" class="botao">Inserir como cliente especial</button>
+                    <button type="submit" class="botao">Inserir Como Cliente Especial</button>
                 <?= form_close() ?>
             <?php endif; ?>
 

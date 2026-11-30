@@ -515,6 +515,142 @@ class Financeiro_model extends MY_Model
         )->row_array();
     }
 
+    public function parcelas_conta_pagar($numero)
+    {
+        return $this->db->query(
+            "SELECT * FROM " . T_CONTAS_PAGAR . "
+              WHERE numero = ?
+              ORDER BY parcela",
+            array((int) $numero)
+        )->result_array();
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Regera todas as parcelas de um titulo a partir da quantidade e do prazo
+     * informados. Replica a logica do F_CONTAS_PAGAR_03 do Access: rateio com
+     * a sobra na ultima parcela e vencimento calculado sobre a data de emissao.
+     */
+    public function gerar_parcelas_conta_pagar($id, $dados, $usuario)
+    {
+        $conta = $this->conta_pagar($id);
+
+        if (empty($conta))
+        {
+            return $this->_erro('Titulo nao encontrado.');
+        }
+
+        if ((int) $conta['situacao'] !== 1)
+        {
+            return $this->_erro('Somente titulos em aberto podem ter as parcelas regeradas.');
+        }
+
+        $baixas = $this->db->query(
+            "SELECT count(*) AS n FROM " . T_CONTAS_PAGAR_BAIXAS . " WHERE numero = ?",
+            array($conta['numero'])
+        )->row_array();
+
+        if ( ! empty($baixas['n']))
+        {
+            return $this->_erro('Este titulo ja possui parcelas baixadas e nao pode ser regerado.');
+        }
+
+        $parcelas = (int) $this->_dec($this->_v($dados, 'parcelas'));
+        $parcelas = $parcelas > 0 ? $parcelas : 1;
+
+        $intervalo = (int) $this->_dec($this->_v($dados, 'intervalo_dias'));
+        $intervalo = $intervalo > 0 ? $intervalo : 30;
+
+        $soma = $this->db->query(
+            "SELECT COALESCE(sum(valor), 0) AS total FROM " . T_CONTAS_PAGAR . " WHERE numero = ?",
+            array($conta['numero'])
+        )->row_array();
+
+        $total = round((float) $soma['total'], 2);
+
+        if ($total <= 0)
+        {
+            return $this->_erro('O titulo nao possui valor para gerar parcelas.');
+        }
+
+        $emissao = $this->_data($conta['emissao']) ?: date('Y-m-d');
+        $centavos = (int) round($total * 100);
+        $baseCent = (int) floor($centavos / $parcelas);
+        $ultimoCent = $centavos - $baseCent * ($parcelas - 1);
+
+        $this->db->trans_begin();
+
+        try
+        {
+            $this->db->query(
+                "DELETE FROM " . T_CONTAS_PAGAR_LOG . " WHERE conta_pagar_numero = ?",
+                array($conta['numero'])
+            );
+            $this->db->query(
+                "DELETE FROM " . T_CONTAS_PAGAR . " WHERE numero = ?",
+                array($conta['numero'])
+            );
+
+            $primeiroId = NULL;
+
+            $copiar = array(
+                'fornecedor_codigo', 'portador_setor', 'emissao', 'lancamento',
+                'forma_recebimento', 'documento_recebimento', 'centro_custo',
+                'documento', 'historico', 'banco', 'agencia', 'conta', 'portador',
+                'ret_caixa', 'data_caixa', 'origem', 'origem_id', 'tipo', 'posicao',
+                'usuario_cadastro', 'data_cadastro',
+            );
+
+            for ($i = 1; $i <= $parcelas; $i++)
+            {
+                $reg = array();
+
+                foreach ($copiar as $campo)
+                {
+                    if (array_key_exists($campo, $conta))
+                    {
+                        $reg[$campo] = $conta[$campo];
+                    }
+                }
+
+                $reg['numero']         = (int) $conta['numero'];
+                $reg['parcela']        = $i;
+                $reg['total_parcelas'] = $parcelas;
+                $reg['valor']          = round(($i === $parcelas ? $ultimoCent : $baseCent) / 100, 2);
+                $reg['vencimento']     = date('Y-m-d', strtotime($emissao . ' +' . ($i * $intervalo) . ' days'));
+                $reg['situacao']       = 1;
+                $reg['usuario_alteracao'] = isset($usuario['login']) ? $usuario['login'] : NULL;
+                $reg['data_alteracao'] = date('Y-m-d H:i:s');
+
+                $this->_inserir(T_CONTAS_PAGAR, $reg);
+
+                if ($i === 1) { $primeiroId = $this->db->insert_id(); }
+            }
+
+            $this->_log_cp($conta['numero'], 1, 'A', array(
+                'geracao' => array(
+                    'parcelas'  => $parcelas,
+                    'intervalo' => $intervalo,
+                    'valor'     => $total,
+                    'usuario'   => isset($usuario['login']) ? $usuario['login'] : NULL,
+                ),
+            ), $usuario);
+
+            $this->db->trans_commit();
+
+            return $this->_ok('Parcelas geradas: ' . $parcelas . '.', array(
+                'id'     => $primeiroId ? $primeiroId : $id,
+                'numero' => $conta['numero'],
+            ));
+        }
+        catch (Exception $e)
+        {
+            $this->db->trans_rollback();
+            return $this->_erro('Erro ao gerar parcelas: ' . $e->getMessage(), FALSE);
+        }
+    }
+
     public function salvar_conta_pagar($dados, $usuario, $id = NULL, $transacao = TRUE)
     {
         if ($transacao)

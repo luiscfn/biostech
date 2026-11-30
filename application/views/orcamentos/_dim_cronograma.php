@@ -57,7 +57,7 @@ $total = 0.0;
 
     <?php if ($pode_editar): ?>
         <div class="form-acoes">
-            <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>">Editar cronograma</a>
+            <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>">Editar Cronograma</a>
         </div>
     <?php endif; ?>
 </div>

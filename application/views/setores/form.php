@@ -29,7 +29,7 @@ $nome     = $editando ? $registro['nome'] : set_value('nome');
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $editando ? 'Salvar alteracoes' : 'Cadastrar setor' ?></button>
+                <button type="submit" class="botao"><?= $editando ? 'Salvar Alterações' : 'Cadastrar Setor' ?></button>
                 <a class="botao secundario" href="<?= site_url('setores') ?>">Cancelar</a>
             </div>
 

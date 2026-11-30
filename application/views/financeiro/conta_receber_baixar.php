@@ -77,7 +77,7 @@ $valor = (float) $registro['vliq'] > 0 ? (float) $registro['vliq'] : (float) $re
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Confirmar recebimento</button>
+                <button type="submit" class="botao">Confirmar Recebimento</button>
                 <a class="botao secundario" href="<?= site_url('financeiro/conta_receber_ver/' . $registro['codigo']) ?>">Cancelar</a>
             </div>
 

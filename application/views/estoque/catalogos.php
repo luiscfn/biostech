@@ -23,7 +23,7 @@ $singular = $tipo_singular[$tipo];
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Catalogos do estoque</h3>
-        <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">&larr; Saldos</a>
+        <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">← Saldos</a>
     </div>
 
     <div class="abas abas-catalogo">

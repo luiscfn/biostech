@@ -141,7 +141,7 @@ class Financeiro extends MY_Controller
 
             $this->auditoria->registrar('alterar', 'conta_pagar', $id);
             $this->flash($r['mensagem']);
-            redirect('financeiro/conta_pagar_ver/' . $id);
+            redirect('financeiro/conta_pagar_editar/' . $id);
         }
 
         $this->titulo = 'Financeiro - Editar conta a pagar';
@@ -149,8 +149,12 @@ class Financeiro extends MY_Controller
         $this->render('financeiro/conta_pagar_form', $this->_dados_form_cp($conta));
     }
 
-    public function conta_pagar_ver($id)
+    // ------------------------------------------------------------------
+
+    public function conta_pagar_gerar_parcelas($id)
     {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
         $id    = (int) $id;
         $conta = $this->financeiro_model->conta_pagar($id);
 
@@ -159,14 +163,54 @@ class Financeiro extends MY_Controller
             show_404();
         }
 
-        $this->titulo = 'Financeiro - Conta a pagar ' . $conta['numero'] . '/' . $conta['parcela'];
+        if ( ! $this->eh_post())
+        {
+            redirect('financeiro/conta_pagar_editar/' . $id);
+        }
 
-        $this->render('financeiro/conta_pagar_ver', array(
-            'registro' => $conta,
-            'baixas'   => $this->financeiro_model->baixas_conta_pagar($id),
-            'log'      => $this->financeiro_model->log_conta_pagar((int) $conta['numero'], (int) $conta['parcela']),
-            'contas'   => $this->financeiro_model->contas_bancarias(),
+        $dados = array(
+            'parcelas'       => $this->_post('parcelas'),
+            'intervalo_dias' => $this->_post('intervalo_dias'),
+        );
+
+        $r = $this->financeiro_model->gerar_parcelas_conta_pagar($id, $dados, $this->usuario);
+
+        if ( ! $r['ok'])
+        {
+            $this->flash($r['erro'], 'erro');
+            redirect('financeiro/conta_pagar_editar/' . $id);
+        }
+
+        $novoId = ! empty($r['id']) ? (int) $r['id'] : $id;
+
+        $this->auditoria->registrar('alterar', 'conta_pagar', $novoId, array(
+            'geracao_parcelas' => TRUE,
+            'parcelas'         => $dados['parcelas'],
         ));
+        $this->flash($r['mensagem']);
+        redirect('financeiro/conta_pagar_editar/' . $novoId);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function conta_pagar_gerar_parcelas_modal($id)
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        $id    = (int) $id;
+        $conta = $this->financeiro_model->conta_pagar($id);
+
+        if (empty($conta))
+        {
+            show_404();
+        }
+
+        $html = $this->load->view('financeiro/conta_pagar_gerar_parcelas', array(
+            'registro' => $conta,
+            'parcelas' => $this->financeiro_model->parcelas_conta_pagar($conta['numero']),
+        ), TRUE);
+
+        $this->output->set_content_type('text/html')->set_output($html);
     }
 
     public function conta_pagar_baixar($id)
@@ -215,7 +259,7 @@ class Financeiro extends MY_Controller
 
             $this->auditoria->registrar('alterar', 'conta_pagar', $id, array('baixa' => TRUE));
             $this->flash($r['mensagem']);
-            redirect('financeiro/conta_pagar_ver/' . $id);
+            redirect('financeiro/conta_pagar_editar/' . $id);
         }
 
         $this->titulo = 'Financeiro - Baixar conta a pagar';
@@ -237,7 +281,7 @@ class Financeiro extends MY_Controller
         $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
         $this->auditoria->registrar('alterar', 'conta_pagar', $id, array('estorno' => TRUE));
 
-        redirect('financeiro/conta_pagar_ver/' . $id);
+        redirect('financeiro/conta_pagar_editar/' . $id);
     }
 
     public function conta_pagar_cancelar($id)
@@ -252,7 +296,7 @@ class Financeiro extends MY_Controller
         $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
         $this->auditoria->registrar('alterar', 'conta_pagar', $id, array('cancelamento' => $motivo));
 
-        redirect('financeiro/conta_pagar_ver/' . $id);
+        redirect('financeiro/conta_pagar_editar/' . $id);
     }
 
     public function conta_pagar_excluir($id)
@@ -271,7 +315,7 @@ class Financeiro extends MY_Controller
             redirect('financeiro/contas_pagar');
         }
 
-        redirect('financeiro/conta_pagar_ver/' . $id);
+        redirect('financeiro/conta_pagar_editar/' . $id);
     }
 
     public function conta_pagar_comprovante($id)
@@ -1195,9 +1239,19 @@ class Financeiro extends MY_Controller
     {
         return array(
             'registro' => $registro,
+            'parcelas' => ! empty($registro['numero'])
+                            ? $this->financeiro_model->parcelas_conta_pagar($registro['numero'])
+                            : array(),
+            'log'      => ! empty($registro['numero'])
+                            ? $this->financeiro_model->log_conta_pagar(
+                                (int) $registro['numero'], (int) $registro['parcela'])
+                            : array(),
             'bancos'   => $this->financeiro_model->bancos(),
             'centros'  => $this->financeiro_model->centros_custo(),
+            'setores'  => $this->financeiro_model->setores(),
+            'agencias' => $this->financeiro_model->agencias(),
             'contas'   => $this->financeiro_model->contas_bancarias(),
+            'fornecedores' => $this->financeiro_model->buscar_fornecedores('', 500),
             'dominios' => $this->_dominios(),
         );
     }

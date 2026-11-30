@@ -177,7 +177,7 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
         </div>
 
         <div class="form-acoes">
-            <button type="submit" class="botao">Salvar atendimento</button>
+            <button type="submit" class="botao">Salvar Atendimento</button>
         </div>
 
     <?= form_close() ?>

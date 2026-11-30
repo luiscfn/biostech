@@ -245,7 +245,7 @@ $tipos = array(
                         <?php foreach ($registros as $r): ?>
                             <tr>
                                 <td>
-                                    <a href="<?= site_url('financeiro/conta_pagar_ver/' . $r['id']) ?>">
+                                    <a href="<?= site_url('financeiro/conta_pagar_editar/' . $r['id']) ?>">
                                         <?= (int) $r['numero'] ?>/<?= (int) $r['parcela'] ?>
                                     </a>
                                 </td>

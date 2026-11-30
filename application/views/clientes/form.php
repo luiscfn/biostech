@@ -136,7 +136,7 @@ $cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $editando ? 'Salvar alteracoes' : 'Cadastrar cliente' ?></button>
+                <button type="submit" class="botao"><?= $editando ? 'Salvar Alterações' : 'Cadastrar Cliente' ?></button>
                 <a class="botao secundario" href="<?= $cancelar ?>">Cancelar</a>
             </div>
 

@@ -19,7 +19,7 @@ $dinheiro = function ($campo) use ($v) {
 
         <div class="acoes-ficha">
             <?php if ($edicao): ?>
-                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/ver/' . $registro['numero']) ?>">Ver ficha</a>
+                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/ver/' . $registro['numero']) ?>">Ver Ficha</a>
             <?php endif; ?>
             <a class="botao secundario pequeno" href="<?= site_url('orcamentos') ?>">Voltar</a>
         </div>
@@ -229,7 +229,7 @@ $dinheiro = function ($campo) use ($v) {
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar alteracoes' : 'Criar orcamento' ?></button>
+                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Criar Orçamento' ?></button>
                 <a class="botao secundario" href="<?= site_url($edicao ? 'orcamentos/ver/' . $registro['numero'] : 'orcamentos') ?>">Cancelar</a>
             </div>
 

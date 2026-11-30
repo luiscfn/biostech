@@ -28,9 +28,9 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== ''
         <h3>Dimensionamentos</h3>
 
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('orcamentos') ?>">Orcamentos</a>
+            <a class="botao secundario pequeno" href="<?= site_url('orcamentos') ?>">Orçamentos</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('orcamentos/dimensionamento_novo') ?>">+ Novo dimensionamento</a>
+                <a class="botao pequeno" href="<?= site_url('orcamentos/dimensionamento_novo') ?>">+ Novo Dimensionamento</a>
             <?php endif; ?>
         </div>
     </div>

@@ -133,7 +133,7 @@ $solucao_hora = ! empty($at['solucao_hora']) ? substr((string) $at['solucao_hora
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Confirmar encerramento</button>
+                <button type="submit" class="botao">Confirmar Encerramento</button>
                 <a class="botao secundario" href="<?= site_url('chamados/ver/' . $registro['numero']) ?>">Cancelar</a>
             </div>
         <?= form_close() ?>

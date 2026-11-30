@@ -44,18 +44,18 @@ foreach ($posicao as $p)
         <h3>Atalhos</h3>
 
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_pagar') ?>">Contas a pagar</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Contas a receber</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_pagar') ?>">Contas A Pagar</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Contas A Receber</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/movimentos') ?>">Movimentos</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Caixa</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/cheques') ?>">Cheques</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/balanco') ?>">Balanco</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/balanco') ?>">Balanço</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/cadastros') ?>">Cadastros</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios') ?>">Relatorios</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios') ?>">Relatórios</a>
 
             <?php if ($pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Conta a pagar</a>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Conta a receber</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Conta A Pagar</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Conta A Receber</a>
             <?php endif; ?>
         </div>
     </div>
@@ -101,7 +101,7 @@ foreach ($posicao as $p)
     <div class="painel">
         <div class="painel-cabecalho">
             <h3>Contas a pagar a vencer</h3>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_pagar') ?>">Ver todas</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_pagar') ?>">Ver Todas</a>
         </div>
 
         <div class="tabela-wrap">
@@ -115,7 +115,7 @@ foreach ($posicao as $p)
                     <?php else: ?>
                         <?php foreach ($vencendo as $r): ?>
                             <tr>
-                                <td><a href="<?= site_url('financeiro/conta_pagar_ver/' . $r['id']) ?>"><?= (int) $r['numero'] ?>/<?= (int) $r['parcela'] ?></a></td>
+                                <td><a href="<?= site_url('financeiro/conta_pagar_editar/' . $r['id']) ?>"><?= (int) $r['numero'] ?>/<?= (int) $r['parcela'] ?></a></td>
                                 <td><?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : '-') ?></td>
                                 <td><?= data_br($r['vencimento']) ?></td>
                                 <td class="num"><?= moeda_br($r['valor']) ?></td>
@@ -130,7 +130,7 @@ foreach ($posicao as $p)
     <div class="painel">
         <div class="painel-cabecalho">
             <h3>Contas a receber em aberto</h3>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Ver todas</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Ver Todas</a>
         </div>
 
         <div class="tabela-wrap">
@@ -160,7 +160,7 @@ foreach ($posicao as $p)
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Ultimos dias de caixa</h3>
-        <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Ver todos</a>
+        <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Ver Todos</a>
     </div>
 
     <div class="tabela-wrap">

@@ -51,7 +51,7 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
 
                     <div class="campo" style="grid-column:span 2">
                         <label>&nbsp;</label>
-                        <button type="submit" class="botao" style="width:100%">Incluir item</button>
+                        <button type="submit" class="botao" style="width:100%">Incluir Item</button>
                     </div>
                 </div>
 
@@ -163,7 +163,7 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                     <label for="desc_itens">Desconto nos itens (%)</label>
                     <div class="campo-linha">
                         <input type="text" name="percentual" id="desc_itens" inputmode="decimal" placeholder="0,00">
-                        <button type="submit" class="botao secundario pequeno">Aplicar desconto</button>
+                        <button type="submit" class="botao secundario pequeno">Aplicar Desconto</button>
                         <button type="submit" class="botao secundario pequeno"
                                 formaction="<?= site_url('orcamentos/restaurar_percentual/' . $registro['numero'] . '/desconto') ?>"
                                 title="Restaura o valor original antes do desconto">Restaurar</button>
@@ -178,7 +178,7 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                     <label for="acr_itens">Acrescimo nos itens (%)</label>
                     <div class="campo-linha">
                         <input type="text" name="percentual" id="acr_itens" inputmode="decimal" placeholder="0,00">
-                        <button type="submit" class="botao secundario pequeno">Aplicar acrescimo</button>
+                        <button type="submit" class="botao secundario pequeno">Aplicar Acréscimo</button>
                         <button type="submit" class="botao secundario pequeno"
                                 formaction="<?= site_url('orcamentos/restaurar_percentual/' . $registro['numero'] . '/acrescimo') ?>"
                                 title="Restaura o valor original antes do acrescimo">Restaurar</button>

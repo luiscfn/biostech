@@ -18,7 +18,7 @@
             <?php endif; ?>
         </form>
 
-        <a class="botao" href="<?= site_url('clientes/novo') ?>">+ Novo cliente</a>
+        <a class="botao" href="<?= site_url('clientes/novo') ?>">+ Novo Cliente</a>
     </div>
 
     <div class="tabela-wrap">

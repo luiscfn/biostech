@@ -19,7 +19,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
 
         <div class="acoes-ficha">
             <?php if ($edicao): ?>
-                <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_receber_ver/' . $registro['codigo']) ?>">Ver ficha</a>
+                <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_receber_ver/' . $registro['codigo']) ?>">Ver Ficha</a>
             <?php endif; ?>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Voltar</a>
         </div>
@@ -232,7 +232,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar alteracoes' : 'Criar titulo' ?></button>
+                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Criar Título' ?></button>
                 <a class="botao secundario" href="<?= site_url('financeiro/contas_receber') ?>">Cancelar</a>
             </div>
 

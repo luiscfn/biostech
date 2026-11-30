@@ -1,7 +1,7 @@
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Saida de estoque</h3>
-        <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">&larr; Saldos</a>
+        <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">← Saldos</a>
     </div>
 
     <div class="painel-corpo">
@@ -76,8 +76,8 @@
             <div class="ajuda">O saldo nunca pode ficar negativo. A saida consome o saldo e soma no total consumido do produto.</div>
 
             <div class="form-acoes">
-                <button type="button" class="botao secundario" data-adicionar-item="saida">+ Adicionar item</button>
-                <button type="submit" class="botao">Registrar saida</button>
+                <button type="button" class="botao secundario" data-adicionar-item="saida">+ Adicionar Item</button>
+                <button type="submit" class="botao">Registrar Saída</button>
                 <a class="botao secundario" href="<?= site_url('estoque') ?>">Cancelar</a>
             </div>
 
@@ -105,7 +105,7 @@
             <td><input type="number" name="quantidade[]" class="qtd" value="1" min="1" step="1" style="text-align:right"></td>
             <td><input type="text" name="custo[]" class="custo" value="" readonly tabindex="-1" style="text-align:right"></td>
             <td class="num total-linha">0,00</td>
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">&times;</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
         </tr>
     </tbody></table>
 </template>

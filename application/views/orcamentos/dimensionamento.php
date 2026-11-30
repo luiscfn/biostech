@@ -41,7 +41,7 @@ $partial = isset($classificacoes[$aba])
                 <?php if ( ! $tem_orcamento): ?>
                     <?= form_open('orcamentos/dimensionamento_gerar_orcamento/' . $registro['numero'], array('style' => 'display:inline')) ?>
                         <button type="submit" class="botao pequeno"
-                                title="Gera um orcamento comercial com os itens e servicos deste dimensionamento">Gerar orcamento</button>
+                                title="Gera um orcamento comercial com os itens e servicos deste dimensionamento">Gerar Orçamento</button>
                     <?= form_close() ?>
                 <?php endif; ?>
             <?php endif; ?>

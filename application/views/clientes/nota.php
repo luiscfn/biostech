@@ -62,7 +62,7 @@ else
         <div class="acoes-ficha">
             <span class="badge <?= $classe_nf ?>"><?= $rotulo_nf ?></span>
             <span class="badge info"><?= html_escape($registro['nome']) ?></span>
-            <a class="botao secundario pequeno" href="<?= site_url('clientes/notas/' . (int) $registro['id']) ?>">Voltar as notas</a>
+            <a class="botao secundario pequeno" href="<?= site_url('clientes/notas/' . (int) $registro['id']) ?>">Voltar As Notas</a>
         </div>
     </div>
 

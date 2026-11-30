@@ -123,7 +123,7 @@ $cancelado = $registro['situacao'] === 'cancelado';
                         <input type="text" name="motivo" id="motivo_cancelamento" maxlength="200" placeholder="Motivo do cancelamento" required>
                         <div class="ajuda">O cancelamento mantem os itens e permite reabrir depois.</div>
                         <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                            <button type="submit" class="botao perigo pequeno">Cancelar pedido</button>
+                            <button type="submit" class="botao perigo pequeno">Cancelar Pedido</button>
                         </div>
                     <?= form_close() ?>
                 </div>
@@ -133,7 +133,7 @@ $cancelado = $registro['situacao'] === 'cancelado';
                         <label>Excluir o pedido</label>
                         <div class="ajuda">Somente pedidos abertos podem ser excluidos. A exclusao remove itens e parcelas.</div>
                         <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                            <button type="submit" class="botao perigo pequeno">Excluir definitivamente</button>
+                            <button type="submit" class="botao perigo pequeno">Excluir Definitivamente</button>
                         </div>
                     <?= form_close() ?>
                 </div>
@@ -143,7 +143,7 @@ $cancelado = $registro['situacao'] === 'cancelado';
                         <label>Reabrir o pedido</label>
                         <div class="ajuda">Volta a situacao Aberto para permitir correcoes.</div>
                         <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                            <button type="submit" class="botao pequeno">Reabrir pedido</button>
+                            <button type="submit" class="botao pequeno">Reabrir Pedido</button>
                         </div>
                     <?= form_close() ?>
                 </div>

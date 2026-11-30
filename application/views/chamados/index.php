@@ -46,7 +46,7 @@
                 <?php endif; ?>
             </form>
 
-            <a class="botao" href="<?= site_url('chamados/novo') ?>">+ Novo chamado / OS</a>
+            <a class="botao" href="<?= site_url('chamados/novo') ?>">+ Novo Chamado / OS</a>
         </div>
     </div>
 

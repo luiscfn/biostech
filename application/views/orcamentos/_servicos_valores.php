@@ -33,7 +33,7 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
 
                     <div class="campo" style="grid-column:span 2">
                         <label>&nbsp;</label>
-                        <button type="submit" class="botao" style="width:100%">Incluir servico</button>
+                        <button type="submit" class="botao" style="width:100%">Incluir Serviço</button>
                     </div>
                 </div>
             <?= form_close() ?>

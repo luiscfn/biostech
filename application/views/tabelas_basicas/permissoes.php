@@ -16,7 +16,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 
         <?php if ( ! $pode_editar): ?>
             <div class="acoes-ficha">
-                <a class="botao pequeno" href="<?= site_url('tabelas_basicas') ?>">Retornar as Tabelas Basicas</a>
+                <a class="botao pequeno" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas Básicas</a>
             </div>
         <?php endif; ?>
     </div>
@@ -63,12 +63,12 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao"><?= $edicao ? 'Gravar alteracoes' : 'Incluir modulo' ?></button>
+                    <button type="submit" class="botao"><?= $edicao ? 'Gravar Alterações' : 'Incluir Módulo' ?></button>
                     <?php if ($edicao): ?>
                         <a class="botao" href="<?= site_url('tabelas_basicas/permissoes') ?>">Cancelar</a>
                         <a class="botao" href="<?= site_url('tabelas_basicas/permissoes') ?>">Novo</a>
                     <?php endif; ?>
-                    <a class="botao" href="<?= site_url('tabelas_basicas') ?>">Retornar as Tabelas Basicas</a>
+                    <a class="botao" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas Básicas</a>
                 </div>
             <?= form_close() ?>
         <?php else: ?>

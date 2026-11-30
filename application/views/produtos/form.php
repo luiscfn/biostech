@@ -240,12 +240,12 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                     <div class="pf-dados-acoes">
                         <button type="submit" class="botao secundario pequeno"
                                 formaction="<?= site_url('produtos/atualizar_precos') ?>"
-                                onclick="return confirm('Atualiza todo Percentual de Lucro e Preco de venda pelo do produto acima. Confirma?');">Atualizar Preco de Venda - Geral</button>
+                                onclick="return confirm('Atualiza todo Percentual de Lucro e Preco de venda pelo do produto acima. Confirma?');">Atualizar Preço De Venda - Geral</button>
 
                         <?php if ($editando): ?>
                             <button type="submit" class="botao secundario pequeno"
                                     formaction="<?= site_url('produtos/migrar_especiais/' . $id) ?>"
-                                    onclick="return confirm('Este procedimento ira acoplar o cliente a precos especiais de venda. Confirma?');">Migrar os Clientes Especiais</button>
+                                    onclick="return confirm('Este procedimento ira acoplar o cliente a precos especiais de venda. Confirma?');">Migrar Os Clientes Especiais</button>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -277,7 +277,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                         <input type="text" class="pf-data" value="<?= $editando && $registro['updated_at'] ? data_hora_br($registro['updated_at']) : '-' ?>" readonly tabindex="-1">
                     </div>
                     <?php if ($editando): ?>
-                        <a class="botao secundario pequeno" href="<?= site_url('produtos/alteracoes/' . $id) ?>">Mostrar Alteracoes</a>
+                        <a class="botao secundario pequeno" href="<?= site_url('produtos/alteracoes/' . $id) ?>">Mostrar Alterações</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -310,10 +310,10 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                                    value="<?= $editar_esp && $esp_editar['valor_venda'] !== NULL ? html_escape(numero_br($esp_editar['valor_venda'], 2)) : '' ?>">
                         </div>
                         <div class="esp-campo esp-campo-botao">
-                            <button type="submit" class="botao pequeno"><?= $editar_esp ? 'Atualizar preco especial' : 'Salvar preco especial' ?></button>
+                            <button type="submit" class="botao pequeno"><?= $editar_esp ? 'Atualizar Preço Especial' : 'Salvar Preço Especial' ?></button>
                         </div>
                         <?php if ($editar_esp): ?>
-                            <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id) ?>">Cancelar edicao</a>
+                            <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id) ?>">Cancelar Edição</a>
                         <?php endif; ?>
                     </div>
                 <?= form_close() ?>
@@ -364,7 +364,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
             <a class="botao secundario pequeno" href="<?= site_url('produtos/novo') ?>">Novo</a>
             <button type="submit" form="form-produto" class="botao pequeno"><?= $editando ? 'Atualizar' : 'Salvar' ?></button>
             <a class="botao secundario pequeno" href="<?= site_url('produtos') ?>">Cancela</a>
-            <a class="botao secundario pequeno" href="<?= $editando ? site_url('produtos/dados_gerais/' . $id) : '#bloco-dados-gerais' ?>">Dados Gerais do Produto</a>
+            <a class="botao secundario pequeno" href="<?= $editando ? site_url('produtos/dados_gerais/' . $id) : '#bloco-dados-gerais' ?>">Dados Gerais Do Produto</a>
 
             <?php if ($editando): ?>
                 <?php foreach (array('primeiro' => 'Primeiro', 'anterior' => 'Anterior', 'proximo' => 'Proximo', 'ultimo' => 'Ultimo') as $chave => $rotulo): ?>

@@ -3,10 +3,12 @@ $edicao = ! empty($registro['numero']);
 $hora   = $edicao && $registro['hora'] ? substr((string) $registro['hora'], 0, 5) : date('H:i');
 $data   = $edicao ? $registro['data'] : date('Y-m-d');
 $bruto  = 0.0;
+$desconto_itens = 0.0;
 
 foreach ($itens as $item)
 {
     $bruto += (float) $item['valor_total'];
+    $desconto_itens += (float) $item['desconto_item'];
 }
 
 $desconto = $edicao ? (float) $registro['desconto'] : 0.0;
@@ -68,7 +70,10 @@ $formatar_auditoria = function ($nome, $data) {
 .divisor { margin:10px 0 14px; }
 table.tabela-itens thead th { padding:7px 8px; font-size:11px; }
 table.tabela-itens tbody td, table.tabela-itens tfoot td { padding:6px 8px; font-size:12px; }
-.tabela-itens input[type=text], .tabela-itens input[type=number] { padding:4px 6px; font-size:12px; border-radius:4px; }
+table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#eef4fa; }
+.tabela-itens input[type=text], .tabela-itens input[type=number] { padding:3px 5px; font-size:11px; border-radius:4px; }
+.campo.desc-pequeno { grid-column:span 2; }
+.campo.total-pedido { grid-column:span 5; }
 .transf-grid { display:grid; grid-template-columns:190px 1fr; gap:10px 12px; align-items:center; }
 .transf-grid label { font-size:12px; color:#2a3a55; font-weight:600; }
 .transf-grid input, .transf-grid select { width:100%; box-sizing:border-box; border:1px solid #7f90a8; border-radius:3px; padding:5px 7px; font-size:12px; height:28px; }
@@ -102,7 +107,7 @@ table.tabela-itens tbody td, table.tabela-itens tfoot td { padding:6px 8px; font
 
         <div class="acoes-ficha">
             <?php if ($edicao): ?>
-                <a class="botao secundario pequeno" href="<?= site_url('compras/ver/' . $registro['numero']) ?>">Ver ficha</a>
+                <a class="botao secundario pequeno" href="<?= site_url('compras/ver/' . $registro['numero']) ?>">Ver Ficha</a>
             <?php endif; ?>
             <a class="botao secundario pequeno" href="<?= site_url('compras') ?>">Voltar</a>
         </div>
@@ -315,20 +320,20 @@ table.tabela-itens tbody td, table.tabela-itens tfoot td { padding:6px 8px; font
                             <th class="num" style="width:36px">#</th>
                             <th style="min-width:435px">Produto</th>
                             <th class="centro" style="width:58px">Unid.</th>
-                            <th class="num" style="width:70px">Saldo</th>
-                            <th class="num" style="width:80px">Qtd</th>
-                            <th class="num" style="width:100px">Vlr unit</th>
-                            <th class="num" style="width:85px">Novo VLR</th>
-                            <th class="num" style="width:75px">Desc. %</th>
-                            <th class="num" style="width:95px">Desc. R$</th>
-                            <th class="num" style="width:105px">Total</th>
+                            <th class="num" style="width:60px">Saldo</th>
+                            <th class="num" style="width:65px">Qtd</th>
+                            <th class="num" style="width:90px">Vlr unit</th>
+                            <th class="num" style="width:78px">Novo VLR</th>
+                            <th class="num" style="width:70px">Desc. %</th>
+                            <th class="num" style="width:85px">Desc. R$</th>
+                            <th class="num" style="width:95px">Total</th>
                             <th class="centro" style="width:44px"></th>
                         </tr>
                     </thead>
                     <tbody></tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="9" class="num"><strong>Total bruto</strong></td>
+                            <td colspan="9" class="num"><strong>Total dos Itens</strong></td>
                             <td class="num"><strong><span id="pedido-bruto"><?= number_format($bruto, 2, ',', '.') ?></span></strong></td>
                             <td colspan="1"></td>
                         </tr>
@@ -337,19 +342,25 @@ table.tabela-itens tbody td, table.tabela-itens tfoot td { padding:6px 8px; font
             </div>
 
             <div class="form-grid" style="margin-top:14px">
-                <div class="campo terco">
+                <div class="campo quarto">
+                    <label>Desconto nos Itens</label>
+                    <div class="saldo-grande" id="desconto-itens"><?= moeda_br($desconto_itens) ?></div>
+                    <div class="ajuda">Somat&oacute;rio do Desc. R$ aplicado nos itens.</div>
+                </div>
+
+                <div class="campo desc-pequeno">
                     <label for="desconto_percentual">Desconto (%)</label>
                     <input type="text" name="desconto_pedido_percentual" id="desconto_percentual" inputmode="decimal"
                            value="<?= $perc !== NULL ? number_format($perc, 2, ',', '.') : '' ?>" placeholder="0,00">
                 </div>
 
-                <div class="campo terco">
+                <div class="campo desc-pequeno">
                     <label for="desconto">Desconto (R$)</label>
                     <input type="text" name="desconto" id="desconto" inputmode="decimal"
                            value="<?= number_format($desconto, 2, ',', '.') ?>" placeholder="0,00">
                 </div>
 
-                <div class="campo terco">
+                <div class="campo total-pedido">
                     <label>Total do pedido</label>
                     <div class="saldo-grande" id="pedido-total"><?= moeda_br($total) ?></div>
                     <div class="ajuda">Bruto menos o desconto do cabecalho.</div>
@@ -357,13 +368,13 @@ table.tabela-itens tbody td, table.tabela-itens tfoot td { padding:6px 8px; font
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar alteracoes' : 'Criar pedido' ?></button>
+                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Criar Pedido' ?></button>
                 <a class="botao secundario" href="<?= site_url($edicao ? 'compras/ver/' . $registro['numero'] : 'compras') ?>">Cancelar</a>
 
                 <?php if ($edicao): ?>
-                    <button type="button" class="botao secundario" id="btn-transfere-item">Transfere item</button>
+                    <button type="button" class="botao secundario" id="btn-transfere-item">Transfere Item</button>
                     <button type="button" class="botao secundario" id="btn-fechar-pedido">Fechar Pedido</button>
-                    <a class="botao secundario" href="<?= site_url('compras/ver/' . $registro['numero'] . '?aba=log') ?>">Mostrar Alteracoes</a>
+                    <a class="botao secundario" href="<?= site_url('compras/ver/' . $registro['numero'] . '?aba=log') ?>">Mostrar Alterações</a>
                     <button type="submit" class="botao pequeno perigo"
                             formaction="<?= site_url('compras/excluir/' . $registro['numero']) ?>"
                             onclick="return confirm('Excluir definitivamente o pedido <?= (int) $registro['numero'] ?>?');">Apaga</button>
@@ -427,7 +438,7 @@ table.tabela-itens tbody td, table.tabela-itens tfoot td { padding:6px 8px; font
             <p id="transf-confirma-msg"></p>
             <div class="modal-confirmacao-acoes">
                 <button type="button" class="botao" id="transf-confirma-sim">Sim</button>
-                <button type="button" class="botao secundario" id="transf-confirma-nao">N&atilde;o</button>
+                <button type="button" class="botao secundario" id="transf-confirma-nao">Não</button>
             </div>
         </div>
     </div>
@@ -463,7 +474,7 @@ table.tabela-itens tbody td, table.tabela-itens tfoot td { padding:6px 8px; font
             <td><input type="text" name="desconto_percentual[]" class="desc-perc" inputmode="decimal" style="text-align:right"></td>
             <td><input type="text" name="desconto_item[]" class="desc-item" inputmode="decimal" style="text-align:right"></td>
             <td class="num total-linha">0,00</td>
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">&times;</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
         </tr>
     </tbody></table>
 </template>
@@ -657,3 +668,20 @@ window.BIOSTECH_ITENS = <?= json_encode(array_map(function ($i) {
 })();
 </script>
 <?php endif; ?>
+
+<script>
+(function () {
+    var form = document.getElementById('form-pedido');
+
+    if (!form) { return; }
+
+    // Enter em qualquer campo nao deve salvar o pedido;
+    // a mensagem de atualizacao so aparece ao clicar em Salvar alteracoes.
+    form.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && ev.target && ev.target.tagName === 'INPUT'
+            && ev.target.type !== 'submit' && ev.target.type !== 'button') {
+            ev.preventDefault();
+        }
+    });
+})();
+</script>

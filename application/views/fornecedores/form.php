@@ -162,13 +162,13 @@ $prazo_form = array(
                 <?php if ($editando): ?>
                     <button type="submit" form="form-copiar-cliente" class="botao"
                             title="Criar ou atualizar o cliente com os dados deste fornecedor"
-                            onclick="return confirm('Copiar este fornecedor para a base de clientes?');">Copiar p/ cliente</button>
+                            onclick="return confirm('Copiar este fornecedor para a base de clientes?');">Copiar P/ Cliente</button>
 
                     <button type="submit" form="form-excluir-fornecedor" class="botao perigo"
                             onclick="return confirm('Excluir este fornecedor?');">Excluir</button>
                 <?php endif; ?>
 
-                <a class="botao" href="<?= site_url('fornecedores') ?>">Retornar aos Fornecedores</a>
+                <a class="botao" href="<?= site_url('fornecedores') ?>">Retornar Aos Fornecedores</a>
             </div>
 
         <?= form_close() ?>
@@ -305,7 +305,7 @@ $prazo_form = array(
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao">Vincular produto</button>
+                    <button type="submit" class="botao">Vincular Produto</button>
                 </div>
             <?= form_close() ?>
         </div>

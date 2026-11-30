@@ -82,7 +82,7 @@
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Registrar contato</button>
+                <button type="submit" class="botao">Registrar Contato</button>
             </div>
         <?= form_close() ?>
     <?php endif; ?>

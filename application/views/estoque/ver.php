@@ -20,11 +20,11 @@ if ( ! function_exists('_estoque_tipo_badge'))
         <h3><?= html_escape($produto['descricao']) ?></h3>
 
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">&larr; Saldos</a>
+            <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">← Saldos</a>
             <a class="botao secundario pequeno" href="<?= site_url('estoque/movimentos?produto_id=' . $produto['id']) ?>">Movimentos</a>
             <a class="botao secundario pequeno" href="<?= site_url('estoque/ajuste?produto_id=' . $produto['id']) ?>">Ajuste</a>
             <a class="botao pequeno" href="<?= site_url('estoque/entrada') ?>">+ Entrada</a>
-            <a class="botao secundario pequeno" href="<?= site_url('estoque/saida') ?>">- Saida</a>
+            <a class="botao secundario pequeno" href="<?= site_url('estoque/saida') ?>">- Saída</a>
         </div>
     </div>
 

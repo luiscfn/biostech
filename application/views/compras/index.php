@@ -10,7 +10,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
 
         <div class="acoes-ficha">
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('compras/novo') ?>">+ Novo pedido</a>
+                <a class="botao pequeno" href="<?= site_url('compras/novo') ?>">+ Novo Pedido</a>
             <?php endif; ?>
         </div>
     </div>

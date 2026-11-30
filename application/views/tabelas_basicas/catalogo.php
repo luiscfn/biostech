@@ -31,7 +31,7 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
 
         <?php if ( ! $pode_editar): ?>
             <div class="acoes-ficha">
-                <a class="botao pequeno" href="<?= site_url('tabelas_basicas') ?>">Retornar as Tabelas Basicas</a>
+                <a class="botao pequeno" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas Básicas</a>
             </div>
         <?php endif; ?>
     </div>
@@ -84,12 +84,12 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao"><?= $edicao ? 'Gravar alteracoes' : 'Incluir' ?></button>
+                    <button type="submit" class="botao"><?= $edicao ? 'Gravar Alterações' : 'Incluir' ?></button>
                     <?php if ($edicao): ?>
                         <a class="botao" href="<?= site_url('tabelas_basicas/categoria/' . $chave) ?>">Cancelar</a>
                         <a class="botao" href="<?= site_url('tabelas_basicas/categoria/' . $chave) ?>">Novo</a>
                     <?php endif; ?>
-                    <a class="botao" href="<?= site_url('tabelas_basicas') ?>">Retornar as Tabelas Basicas</a>
+                    <a class="botao" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas Básicas</a>
                 </div>
             <?= form_close() ?>
         <?php else: ?>

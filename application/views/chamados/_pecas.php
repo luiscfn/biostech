@@ -92,11 +92,11 @@ foreach ($pecas as $p)
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Incluir peca</button>
+                <button type="submit" class="botao">Incluir Peça</button>
 
                 <button type="submit" class="botao secundario" formaction="<?= site_url('chamados/baixar_estoque/' . $registro['numero']) ?>" formmethod="post"
                         onclick="return confirm('Baixar do estoque todas as pecas pendentes?');">
-                    Baixar estoque pendente
+                    Baixar Estoque Pendente
                 </button>
             </div>
         <?= form_close() ?>

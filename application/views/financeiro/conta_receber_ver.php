@@ -215,7 +215,7 @@ foreach ($baixas as $b)
                             <label>Estornar o recebimento</label>
                             <div class="ajuda">Remove a baixa e devolve o titulo para Aberta.</div>
                             <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                                <button type="submit" class="botao pequeno">Estornar baixa</button>
+                                <button type="submit" class="botao pequeno">Estornar Baixa</button>
                             </div>
                         <?= form_close() ?>
                     </div>
@@ -227,7 +227,7 @@ foreach ($baixas as $b)
                             <label for="motivo_cancelamento">Cancelar o titulo</label>
                             <input type="text" name="motivo" id="motivo_cancelamento" maxlength="200" placeholder="Motivo do cancelamento">
                             <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                                <button type="submit" class="botao perigo pequeno">Cancelar titulo</button>
+                                <button type="submit" class="botao perigo pequeno">Cancelar Título</button>
                             </div>
                         <?= form_close() ?>
                     </div>
@@ -239,7 +239,7 @@ foreach ($baixas as $b)
                             <label>Excluir o titulo</label>
                             <div class="ajuda">Somente titulos sem baixa. A exclusao e definitiva.</div>
                             <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                                <button type="submit" class="botao perigo pequeno">Excluir definitivamente</button>
+                                <button type="submit" class="botao perigo pequeno">Excluir Definitivamente</button>
                             </div>
                         <?= form_close() ?>
                     </div>

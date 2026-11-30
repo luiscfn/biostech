@@ -102,7 +102,7 @@ foreach ($servicos as $s)
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Incluir servico</button>
+                <button type="submit" class="botao">Incluir Serviço</button>
             </div>
         <?= form_close() ?>
     <?php endif; ?>

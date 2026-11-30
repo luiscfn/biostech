@@ -100,7 +100,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar alteracoes' : 'Gravar cheque' ?></button>
+                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Gravar Cheque' ?></button>
                 <a class="botao secundario" href="<?= site_url('financeiro/cheques') ?>">Cancelar</a>
             </div>
 

@@ -21,7 +21,7 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao pequeno" href="<?= site_url('financeiro/caixa_dia/' . date('Y-m-d')) ?>">Caixa de hoje</a>
+            <a class="botao pequeno" href="<?= site_url('financeiro/caixa_dia/' . date('Y-m-d')) ?>">Caixa De Hoje</a>
         </div>
     </div>
 

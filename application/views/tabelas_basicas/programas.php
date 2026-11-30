@@ -20,7 +20,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 
         <div class="acoes-ficha">
             <?php if ( ! $pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('tabelas_basicas/permissoes') ?>">Retornar aos Modulos</a>
+                <a class="botao pequeno" href="<?= site_url('tabelas_basicas/permissoes') ?>">Retornar Aos Módulos</a>
             <?php endif; ?>
         </div>
     </div>
@@ -67,12 +67,12 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao"><?= $edicao ? 'Gravar alteracoes' : 'Incluir programa' ?></button>
+                    <button type="submit" class="botao"><?= $edicao ? 'Gravar Alterações' : 'Incluir Programa' ?></button>
                     <?php if ($edicao): ?>
                         <a class="botao" href="<?= site_url('tabelas_basicas/programas/' . (int) $modulo['codigo']) ?>">Cancelar</a>
                         <a class="botao" href="<?= site_url('tabelas_basicas/programas/' . (int) $modulo['codigo']) ?>">Novo</a>
                     <?php endif; ?>
-                    <a class="botao" href="<?= site_url('tabelas_basicas/permissoes') ?>">Retornar aos Modulos</a>
+                    <a class="botao" href="<?= site_url('tabelas_basicas/permissoes') ?>">Retornar Aos Módulos</a>
                 </div>
             <?= form_close() ?>
         <?php else: ?>

@@ -29,7 +29,7 @@ $especial = $quantidade > 0;
             <?php endif; ?>
         </form>
 
-        <a class="botao secundario" href="<?= site_url('clientes/ver/' . $id) ?>">Voltar ao cliente</a>
+        <a class="botao secundario" href="<?= site_url('clientes/ver/' . $id) ?>">Voltar Ao Cliente</a>
     </div>
 
     <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'especiais')); ?>
@@ -92,7 +92,7 @@ $especial = $quantidade > 0;
                 </div>
 
                 <div class="campo terco" style="align-self:end">
-                    <button type="submit" class="botao">Salvar preco especial</button>
+                    <button type="submit" class="botao">Salvar Preço Especial</button>
                 </div>
             </div>
 
@@ -110,7 +110,7 @@ $especial = $quantidade > 0;
                 )) ?>
                     <input type="hidden" name="acao" value="incluir">
                     <input type="hidden" name="perc_lucro" value="15">
-                    <button type="submit" class="botao">Incluir produtos ativos faltantes</button>
+                    <button type="submit" class="botao">Incluir Produtos Ativos Faltantes</button>
                 <?= form_close() ?>
 
                 <?php if ($especial): ?>
@@ -119,7 +119,7 @@ $especial = $quantidade > 0;
                         'onsubmit' => "return confirm('Excluir este cliente dos precos especiais? Os " . (int) $quantidade . " preco(s) cadastrado(s) serao removidos.');",
                     )) ?>
                         <input type="hidden" name="acao" value="excluir">
-                        <button type="submit" class="botao perigo">Excluir como cliente especial</button>
+                        <button type="submit" class="botao perigo">Excluir Como Cliente Especial</button>
                     <?= form_close() ?>
                 <?php endif; ?>
             </div>

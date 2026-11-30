@@ -74,7 +74,7 @@
                     </label>
                 </div>
                 <div class="campo terco" style="align-self:end">
-                    <button type="submit" class="botao">Incluir servico</button>
+                    <button type="submit" class="botao">Incluir Serviço</button>
                 </div>
             </div>
         <?= form_close() ?>

@@ -77,7 +77,7 @@
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Registrar intervencao</button>
+                <button type="submit" class="botao">Registrar Intervenção</button>
             </div>
         <?= form_close() ?>
     <?php endif; ?>

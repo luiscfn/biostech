@@ -86,7 +86,7 @@ $bruto  = 0.0;
 
     <?php if ($aberto && $pode_editar): ?>
         <div class="form-acoes">
-            <a class="botao" href="<?= site_url('compras/editar/' . $registro['numero']) ?>">Editar itens</a>
+            <a class="botao" href="<?= site_url('compras/editar/' . $registro['numero']) ?>">Editar Itens</a>
         </div>
     <?php endif; ?>
 </div>

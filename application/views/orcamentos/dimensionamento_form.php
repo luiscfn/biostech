@@ -29,7 +29,7 @@ $dias = array(
 
         <div class="acoes-ficha">
             <?php if ($edicao): ?>
-                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento/' . $registro['numero']) ?>">Ver ficha</a>
+                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento/' . $registro['numero']) ?>">Ver Ficha</a>
             <?php endif; ?>
             <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamentos') ?>">Voltar</a>
         </div>
@@ -285,7 +285,7 @@ $dias = array(
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar alteracoes' : 'Criar dimensionamento' ?></button>
+                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Criar Dimensionamento' ?></button>
                 <a class="botao secundario" href="<?= site_url($edicao ? 'orcamentos/dimensionamento/' . $registro['numero'] : 'orcamentos/dimensionamentos') ?>">Cancelar</a>
             </div>
 

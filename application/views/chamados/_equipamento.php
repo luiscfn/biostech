@@ -144,7 +144,7 @@ function _eq_check($equipamento, $campo)
         </div>
 
         <div class="form-acoes">
-            <button type="submit" class="botao">Salvar equipamento</button>
+            <button type="submit" class="botao">Salvar Equipamento</button>
         </div>
 
     <?= form_close() ?>

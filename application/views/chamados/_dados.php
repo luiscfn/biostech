@@ -71,7 +71,7 @@
             <?= form_close() ?>
 
             <?= form_open('chamados/cancelar_encerramento/' . $registro['numero'], array('class' => 'inline', 'onsubmit' => "return confirm('Cancelar o encerramento e as contas a receber geradas?');")) ?>
-                <button type="submit" class="botao perigo pequeno">Cancelar encerramento</button>
+                <button type="submit" class="botao perigo pequeno">Cancelar Encerramento</button>
             <?= form_close() ?>
         <?php endif; ?>
     </div>

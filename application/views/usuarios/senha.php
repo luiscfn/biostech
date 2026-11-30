@@ -27,7 +27,7 @@
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Alterar senha</button>
+                <button type="submit" class="botao">Alterar Senha</button>
                 <a class="botao secundario" href="<?= site_url('usuarios') ?>">Cancelar</a>
             </div>
 

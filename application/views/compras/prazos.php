@@ -8,8 +8,8 @@ $selecionado = ! empty($fornecedor['codigo']);
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('compras') ?>">Pedidos</a>
-            <a class="botao secundario pequeno" href="<?= site_url('compras/cotacoes') ?>">Cotacoes</a>
-            <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Solicitacoes</a>
+            <a class="botao secundario pequeno" href="<?= site_url('compras/cotacoes') ?>">Cotações</a>
+            <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Solicitações</a>
         </div>
     </div>
 
@@ -130,7 +130,7 @@ $selecionado = ! empty($fornecedor['codigo']);
                     </div>
 
                     <div class="form-acoes" style="justify-content:flex-start">
-                        <button type="submit" class="botao">Salvar prazo</button>
+                        <button type="submit" class="botao">Salvar Prazo</button>
                         <button type="reset" class="botao secundario" id="limpar-prazo">Limpar</button>
                     </div>
                 <?= form_close() ?>

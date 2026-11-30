@@ -92,7 +92,7 @@ $flags = array(
 
     <?php if ($pode_editar): ?>
         <div class="form-acoes">
-            <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>">Editar levantamento</a>
+            <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>">Editar Levantamento</a>
         </div>
     <?php endif; ?>
 
@@ -147,7 +147,7 @@ $flags = array(
                 <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
                     <?= form_open('orcamentos/dimensionamento_excluir/' . $registro['numero'],
                         array('onsubmit' => "return confirm('Excluir definitivamente o dimensionamento " . (int) $registro['numero'] . "?')")) ?>
-                        <button type="submit" class="botao perigo pequeno">Excluir definitivamente</button>
+                        <button type="submit" class="botao perigo pequeno">Excluir Definitivamente</button>
                     <?= form_close() ?>
                 </div>
             <?php endif; ?>

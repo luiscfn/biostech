@@ -257,7 +257,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar alteracoes' : 'Incluir cadastro' ?></button>
+                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Incluir Cadastro' ?></button>
                 <?php if ($edicao): ?>
                     <a class="botao secundario" href="<?= site_url('financeiro/cadastro/' . $tipo) ?>">Cancelar</a>
                 <?php endif; ?>

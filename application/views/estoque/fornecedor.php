@@ -17,7 +17,7 @@ function _forn_valor($registro, $campo, $padrao = '')
     <div class="painel-cabecalho">
         <h3><?= $editando ? 'Editar fornecedor' : 'Novo fornecedor' ?></h3>
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('estoque/fornecedores') ?>">&larr; Fornecedores</a>
+            <a class="botao secundario pequeno" href="<?= site_url('estoque/fornecedores') ?>">← Fornecedores</a>
             <?php if ($editando): ?>
                 <span class="badge info">codigo <?= (int) $registro['codigo'] ?></span>
             <?php endif; ?>
@@ -133,7 +133,7 @@ function _forn_valor($registro, $campo, $padrao = '')
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Salvar fornecedor</button>
+                <button type="submit" class="botao">Salvar Fornecedor</button>
                 <a class="botao secundario" href="<?= site_url('estoque/fornecedores') ?>">Cancelar</a>
             </div>
         <?= form_close() ?>
@@ -219,7 +219,7 @@ function _forn_valor($registro, $campo, $padrao = '')
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao">Vincular produto</button>
+                    <button type="submit" class="botao">Vincular Produto</button>
                 </div>
             <?= form_close() ?>
         </div>

@@ -44,7 +44,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
             <a class="botao secundario pequeno" href="<?= site_url('estoque/fornecedores') ?>">Fornecedores</a>
             <a class="botao secundario pequeno" href="<?= site_url('estoque/catalogos') ?>">Catalogos</a>
             <a class="botao secundario pequeno" href="<?= site_url('estoque/ajuste') ?>">Ajuste</a>
-            <a class="botao secundario pequeno" href="<?= site_url('estoque/saida') ?>">- Saida</a>
+            <a class="botao secundario pequeno" href="<?= site_url('estoque/saida') ?>">- Saída</a>
             <a class="botao pequeno" href="<?= site_url('estoque/entrada') ?>">+ Entrada</a>
         </div>
     </div>

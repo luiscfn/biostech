@@ -25,7 +25,7 @@ $classe_perfil = array(
             </form>
 
             <?php if ($usuario['perfil'] === PERFIL_ADMIN): ?>
-                <a class="botao" href="<?= site_url('usuarios/novo') ?>">+ Novo usuario</a>
+                <a class="botao" href="<?= site_url('usuarios/novo') ?>">+ Novo Usuário</a>
             <?php endif; ?>
         </div>
     </div>

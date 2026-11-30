@@ -60,7 +60,7 @@ foreach ($parcelas as $p)
                 </div>
             </div>
             <div class="form-acoes">
-                <button type="submit" class="botao perigo">Cancelar fechamento</button>
+                <button type="submit" class="botao perigo">Cancelar Fechamento</button>
             </div>
         <?= form_close() ?>
     <?php endif; ?>

@@ -61,11 +61,11 @@ $data = $registro['data'];
         <div class="acoes-ficha">
             <?php if ($fechado && $pode_editar): ?>
                 <?= form_open('financeiro/caixa_reabrir/' . $data, array('style' => 'display:inline')) ?>
-                    <button type="submit" class="botao secundario pequeno">Reabrir caixa</button>
+                    <button type="submit" class="botao secundario pequeno">Reabrir Caixa</button>
                 <?= form_close() ?>
             <?php elseif ( ! $fechado): ?>
                 <?= form_open('financeiro/caixa_fechar/' . $data, array('style' => 'display:inline')) ?>
-                    <button type="submit" class="botao pequeno">Fechar caixa</button>
+                    <button type="submit" class="botao pequeno">Fechar Caixa</button>
                 <?= form_close() ?>
             <?php endif; ?>
 
@@ -130,7 +130,7 @@ $data = $registro['data'];
         <h3><?= $edicao ? 'Editar movimento ' . (int) $mov_edicao['numero'] : 'Novo movimento de caixa' ?></h3>
 
         <?php if ($edicao): ?>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar edicao</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar Edição</a>
         <?php endif; ?>
     </div>
 
@@ -207,7 +207,7 @@ $data = $registro['data'];
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar movimento' : 'Lancar movimento' ?></button>
+                <button type="submit" class="botao"><?= $edicao ? 'Salvar Movimento' : 'Lancar Movimento' ?></button>
                 <a class="botao secundario" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar</a>
             </div>
         <?= form_close() ?>

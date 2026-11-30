@@ -397,6 +397,40 @@ class Compras extends MY_Controller
 
     // ------------------------------------------------------------------
 
+    /**
+     * Exibe as parcelas de um pedido ja fechado em modo somente leitura,
+     * dentro do modal da ficha do pedido.
+     */
+    public function parcelas_modal($numero)
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        $numero = (int) $numero;
+        $pedido = $this->compras_model->pedido($numero);
+
+        if (empty($pedido) || $pedido['situacao'] !== 'fechado')
+        {
+            show_404();
+        }
+
+        $html = $this->load->view('compras/fechar', array(
+            'registro'        => $pedido,
+            'itens'           => $this->compras_model->itens_pedido($numero),
+            'prazos'          => ! empty($pedido['fornecedor_codigo'])
+                                    ? $this->compras_model->prazos($pedido['fornecedor_codigo'])
+                                    : array(),
+            'dominios'        => $this->_dominios(),
+            'parcelas'        => $this->compras_model->parcelas($numero),
+            'modal'           => TRUE,
+            'somente_leitura' => TRUE,
+            'titulo'          => 'Parcelas do Pedido de Compra N&ordm; ' . $numero,
+        ), TRUE);
+
+        $this->output->set_content_type('text/html')->set_output($html);
+    }
+
+    // ------------------------------------------------------------------
+
     private function _preparar_fechamento($numero)
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));

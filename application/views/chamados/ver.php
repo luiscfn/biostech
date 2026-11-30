@@ -33,7 +33,7 @@ $abas = array(
         <div class="acoes-ficha">
             <?php if ( ! $encerrado): ?>
                 <a class="botao secundario pequeno" href="<?= site_url('chamados/editar/' . $registro['numero']) ?>">Editar</a>
-                <a class="botao secundario pequeno" href="<?= site_url('chamados/status/' . $registro['numero']) ?>">Mudar status</a>
+                <a class="botao secundario pequeno" href="<?= site_url('chamados/status/' . $registro['numero']) ?>">Mudar Status</a>
                 <a class="botao pequeno" href="<?= site_url('chamados/encerrar/' . $registro['numero']) ?>">Encerrar</a>
             <?php endif; ?>
 

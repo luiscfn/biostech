@@ -15,6 +15,10 @@
 (function () {
     'use strict';
 
+    // Qual dos descontos do cabecalho foi informado por ultimo (% ou R$).
+    var campoDescontoAtivo = null;
+    var itemCampoDescAtivo = null;
+
     function numero(valor) {
         if (typeof valor === 'number') {
             return valor;
@@ -62,6 +66,16 @@
             minimumFractionDigits: 2,
             maximumFractionDigits: 3
         });
+    }
+
+    function formatarInteiro(valor) {
+        var n = Number(valor);
+
+        if (!isFinite(n)) {
+            n = 0;
+        }
+
+        return n.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
     }
 
     function linhas(tabela) {
@@ -125,10 +139,10 @@
         if (unidade) { unidade.value = dados.unidade || ''; }
 
         var saldo = linha.querySelector('.saldo');
-        if (saldo) { saldo.value = dados.saldo !== undefined ? formatarQtd(dados.saldo) : ''; }
+        if (saldo) { saldo.value = dados.saldo !== undefined ? formatarInteiro(dados.saldo) : ''; }
 
         var qtd = linha.querySelector('.qtd');
-        if (qtd) { qtd.value = formatarQtd(dados.quantidade); }
+        if (qtd) { qtd.value = formatarInteiro(dados.quantidade); }
 
         var unit = linha.querySelector('.valor-unit');
         if (unit) { unit.value = formatar(dados.valor_unitario || 0); }
@@ -157,9 +171,11 @@
         var qtd = numero(linha.querySelector('.qtd') ? linha.querySelector('.qtd').value : 0);
         var unit = numero(linha.querySelector('.valor-unit') ? linha.querySelector('.valor-unit').value : 0);
         var novo = numero(linha.querySelector('.novo-valor') ? linha.querySelector('.novo-valor').value : 0);
-        var perc = numero(linha.querySelector('.desc-perc') ? linha.querySelector('.desc-perc').value : 0);
+        var campPerc = linha.querySelector('.desc-perc');
+        var perc = numero(campPerc ? campPerc.value : 0);
         var campDesc = linha.querySelector('.desc-item');
         var desc = numero(campDesc ? campDesc.value : 0);
+        var origem = linha.getAttribute('data-desc-origem');
 
         var base = qtd * unit;
         var total;
@@ -170,7 +186,11 @@
 
             if (campDesc) { campDesc.value = formatar(desc); }
         } else {
-            if (perc > 0) {
+            if (origem === 'valor') {
+                perc = base > 0 ? Math.round((desc / base) * 10000) / 100 : 0;
+
+                if (campPerc) { campPerc.value = formatar(perc); }
+            } else if (origem === 'perc' || perc > 0) {
                 desc = base * perc / 100;
 
                 if (campDesc) { campDesc.value = formatar(desc); }
@@ -195,9 +215,13 @@
     function atualizarTotaisPedido(tabela) {
         var itens = linhas(tabela);
         var bruto = 0;
+        var descontoItens = 0;
 
         for (var i = 0; i < itens.length; i++) {
             bruto += recalcularLinha(itens[i]);
+
+            var campoDescItem = itens[i].querySelector('.desc-item');
+            descontoItens += numero(campoDescItem ? campoDescItem.value : 0);
         }
 
         var saida = document.getElementById('pedido-bruto');
@@ -206,10 +230,26 @@
             saida.textContent = formatar(bruto);
         }
 
-        var perc = numero(document.getElementById('desconto_percentual') ? document.getElementById('desconto_percentual').value : 0);
-        var desc = numero(document.getElementById('desconto') ? document.getElementById('desconto').value : 0);
+        var saidaDescItens = document.getElementById('desconto-itens');
 
-        if (perc > 0) {
+        if (saidaDescItens) {
+            saidaDescItens.textContent = formatar(descontoItens);
+        }
+
+        var campoPerc = document.getElementById('desconto_percentual');
+        var campoDesc = document.getElementById('desconto');
+        var perc = numero(campoPerc ? campoPerc.value : 0);
+        var desc = numero(campoDesc ? campoDesc.value : 0);
+
+        if (campoDescontoAtivo === 'percentual') {
+            desc = Math.round(bruto * perc) / 100;
+
+            if (campoDesc) { campoDesc.value = formatar(desc); }
+        } else if (campoDescontoAtivo === 'valor') {
+            perc = bruto > 0 ? Math.round((desc / bruto) * 10000) / 100 : 0;
+
+            if (campoPerc) { campoPerc.value = formatar(perc); }
+        } else if (perc > 0) {
             desc = bruto * perc / 100;
         }
 
@@ -283,19 +323,39 @@
 
                 var totalItem = document.getElementById('item-total');
                 if (totalItem) { totalItem.textContent = '0,00'; }
+
+                itemCampoDescAtivo = null;
             });
 
             function calcularItemCadastro() {
                 var alvo = document.getElementById('item-total');
                 if (!alvo) { return; }
 
+                var campoPerc = document.getElementById('item-desc-perc');
+                var campoDesc = document.getElementById('item-desc-valor');
                 var qtd = numero(document.getElementById('item-qtd').value);
                 var unit = numero(document.getElementById('item-valor-unit').value);
                 var novo = numero(document.getElementById('item-novo-valor').value);
-                var perc = numero(document.getElementById('item-desc-perc').value);
-                var desc = numero(document.getElementById('item-desc-valor').value);
+                var perc = numero(campoPerc ? campoPerc.value : 0);
+                var desc = numero(campoDesc ? campoDesc.value : 0);
                 var base = qtd * unit;
-                var total = novo > 0 ? qtd * novo : base - (perc > 0 ? base * perc / 100 : desc);
+                var total;
+
+                if (novo > 0) {
+                    total = qtd * novo;
+                } else {
+                    if (itemCampoDescAtivo === 'valor') {
+                        perc = base > 0 ? Math.round((desc / base) * 10000) / 100 : 0;
+
+                        if (campoPerc) { campoPerc.value = formatar(perc); }
+                    } else if (perc > 0) {
+                        desc = base * perc / 100;
+
+                        if (campoDesc) { campoDesc.value = formatar(desc); }
+                    }
+
+                    total = base - desc;
+                }
 
                 if (total < 0) { total = 0; }
                 alvo.textContent = formatar(total);
@@ -305,13 +365,17 @@
                 var campo = document.getElementById(id);
                 if (!campo) { return; }
 
-                campo.addEventListener('input', calcularItemCadastro);
+                campo.addEventListener('input', function () {
+                    if (id === 'item-desc-perc') { itemCampoDescAtivo = 'perc'; }
+                    if (id === 'item-desc-valor') { itemCampoDescAtivo = 'valor'; }
+                    calcularItemCadastro();
+                });
 
                 campo.addEventListener('focusout', function () {
                     if (campo.value.trim() === '') { return; }
 
                     campo.value = id === 'item-qtd'
-                        ? formatarQtd(numero(campo.value))
+                        ? formatarInteiro(numero(campo.value))
                         : formatar(numero(campo.value));
                     calcularItemCadastro();
                 });
@@ -334,7 +398,7 @@
                 if (estoque) {
                     var campoEstoque = document.querySelector(estoque);
                     if (campoEstoque && campoEstoque.value !== '') {
-                        campoEstoque.value = formatarQtd(numero(campoEstoque.value));
+                        campoEstoque.value = formatarInteiro(numero(campoEstoque.value));
                     }
                 }
             });
@@ -342,7 +406,21 @@
 
         atualizarTotaisPedido(tabela);
 
-        tabela.addEventListener('input', function () {
+        tabela.addEventListener('input', function (ev) {
+            var origem = null;
+
+            if (ev.target.classList.contains('desc-perc')) {
+                origem = 'perc';
+            } else if (ev.target.classList.contains('desc-item')) {
+                origem = 'valor';
+            }
+
+            if (origem) {
+                var linhaOrigem = ev.target.closest('tr.linha-item');
+
+                if (linhaOrigem) { linhaOrigem.setAttribute('data-desc-origem', origem); }
+            }
+
             atualizarTotaisPedido(tabela);
         });
 
@@ -357,7 +435,7 @@
 
             if (campo.classList.contains('qtd') || campo.classList.contains('saldo')) {
                 if (campo.value.trim() !== '') {
-                    campo.value = formatarQtd(numero(campo.value));
+                    campo.value = formatarInteiro(numero(campo.value));
                 }
             } else if (campo.matches('.valor-unit, .novo-valor, .desc-item, .desc-perc')) {
                 if (campo.value.trim() !== '') {
@@ -388,12 +466,14 @@
 
             if (campo) {
                 campo.addEventListener('input', function () {
+                    campoDescontoAtivo = id === 'desconto_percentual' ? 'percentual' : 'valor';
                     atualizarTotaisPedido(tabela);
                 });
 
                 campo.addEventListener('focusout', function () {
                     if (campo.value.trim() === '') { return; }
 
+                    campoDescontoAtivo = id === 'desconto_percentual' ? 'percentual' : 'valor';
                     campo.value = formatar(numero(campo.value));
                     atualizarTotaisPedido(tabela);
                 });
@@ -761,7 +841,8 @@
     }
 
     function iniciarParcelas(tabela) {
-        if (tabela.getAttribute('data-iniciada') === '1') {
+        if (tabela.getAttribute('data-iniciada') === '1'
+            || tabela.getAttribute('data-somente-leitura') === '1') {
             return;
         }
 

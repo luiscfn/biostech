@@ -21,7 +21,7 @@ $limpar = $na_ficha
         <div class="acoes-ficha">
             <?php if ( ! empty($registro)): ?>
                 <span class="badge info"><?= html_escape($registro['nome']) ?></span>
-                <a class="botao secundario pequeno" href="<?= site_url('clientes/ver/' . (int) $registro['id']) ?>">Voltar ao cliente</a>
+                <a class="botao secundario pequeno" href="<?= site_url('clientes/ver/' . (int) $registro['id']) ?>">Voltar Ao Cliente</a>
             <?php endif; ?>
         </div>
     </div>

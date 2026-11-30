@@ -41,7 +41,7 @@ $abas_rotulos = array(
                 <?php if ( ! $tem_os): ?>
                     <?= form_open('orcamentos/gerar_chamado/' . $registro['numero'], array('id' => 'form-gerar-chamado', 'style' => 'display:inline')) ?>
                         <button type="submit" class="botao pequeno"
-                                title="Exige situacao Concluido/Encerrado, resultado Aprovado e datas de envio e aprovacao">Gerar chamado</button>
+                                title="Exige situacao Concluido/Encerrado, resultado Aprovado e datas de envio e aprovacao">Gerar Chamado</button>
                     <?= form_close() ?>
                 <?php endif; ?>
             <?php endif; ?>
@@ -157,7 +157,7 @@ $abas_rotulos = array(
             <p>Deseja gerar o chamado a partir deste orcamento?</p>
             <div class="modal-confirmacao-acoes">
                 <button type="button" class="botao" id="confirmar-gerar-chamado">Sim</button>
-                <button type="button" class="botao secundario" id="cancelar-gerar-chamado">Nao</button>
+                <button type="button" class="botao secundario" id="cancelar-gerar-chamado">Não</button>
             </div>
         </div>
     </div>

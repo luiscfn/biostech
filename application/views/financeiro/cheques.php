@@ -35,7 +35,7 @@ function cheque_situacao_badge($situacao)
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
             <?php if ($pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/cheque_novo') ?>">+ Novo cheque</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/cheque_novo') ?>">+ Novo Cheque</a>
             <?php endif; ?>
         </div>
     </div>

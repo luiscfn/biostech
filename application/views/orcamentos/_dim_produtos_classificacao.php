@@ -90,7 +90,7 @@ foreach ($itens_classificacao as $item)
                         <input type="number" name="quantidade" id="class-quantidade" min="1" step="1" value="1" required>
                     </div>
                     <div class="campo quarto" style="align-self:end">
-                        <button type="submit" class="botao" <?= $subgrupo === '' ? 'disabled' : '' ?>>Incluir produto</button>
+                        <button type="submit" class="botao" <?= $subgrupo === '' ? 'disabled' : '' ?>>Incluir Produto</button>
                     </div>
                 </div>
             <?= form_close() ?>

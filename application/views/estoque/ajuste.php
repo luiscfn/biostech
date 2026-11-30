@@ -6,7 +6,7 @@ $data_padrao   = date('Y-m-d');
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Ajuste de inventario</h3>
-        <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">&larr; Saldos</a>
+        <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">← Saldos</a>
     </div>
 
     <div class="painel-corpo">
@@ -59,7 +59,7 @@ $data_padrao   = date('Y-m-d');
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Registrar contagem</button>
+                <button type="submit" class="botao">Registrar Contagem</button>
                 <a class="botao secundario" href="<?= site_url('estoque') ?>">Cancelar</a>
             </div>
 
@@ -70,7 +70,7 @@ $data_padrao   = date('Y-m-d');
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Ultimos inventarios</h3>
-        <a class="botao secundario pequeno" href="<?= site_url('estoque/movimentos?origem=inventario') ?>">Ver movimentos</a>
+        <a class="botao secundario pequeno" href="<?= site_url('estoque/movimentos?origem=inventario') ?>">Ver Movimentos</a>
     </div>
 
     <?php if (empty($inventarios)): ?>

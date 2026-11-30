@@ -81,7 +81,7 @@ $ativo   = $editando ? bd_bool($registro['ativo']) : TRUE;
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $editando ? 'Salvar alteracoes' : 'Cadastrar usuario' ?></button>
+                <button type="submit" class="botao"><?= $editando ? 'Salvar Alterações' : 'Cadastrar Usuário' ?></button>
                 <a class="botao secundario" href="<?= site_url('usuarios') ?>">Cancelar</a>
             </div>
 

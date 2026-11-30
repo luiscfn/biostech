@@ -72,7 +72,7 @@
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Confirmar mudanca</button>
+                <button type="submit" class="botao">Confirmar Mudança</button>
                 <a class="botao secundario" href="<?= site_url('chamados/ver/' . $registro['numero']) ?>">Cancelar</a>
             </div>
         <?= form_close() ?>

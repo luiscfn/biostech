@@ -42,7 +42,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamentos') ?>">Dimensionamentos</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('orcamentos/novo') ?>">+ Novo orcamento</a>
+                <a class="botao pequeno" href="<?= site_url('orcamentos/novo') ?>">+ Novo Orçamento</a>
             <?php endif; ?>
         </div>
     </div>

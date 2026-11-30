@@ -149,7 +149,7 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $editando ? 'Salvar alteracoes' : 'Abrir chamado / OS' ?></button>
+                <button type="submit" class="botao"><?= $editando ? 'Salvar Alterações' : 'Abrir Chamado / OS' ?></button>
                 <a class="botao secundario" href="<?= $cancelar ?>">Cancelar</a>
             </div>
 

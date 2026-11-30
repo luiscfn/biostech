@@ -9,7 +9,7 @@ $tem_filtro = $filtros['de'] !== '' || $filtros['ate'] !== '';
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=balanco') ?>">Relatorio</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=balanco') ?>">Relatório</a>
         </div>
     </div>
 
@@ -42,7 +42,7 @@ $tem_filtro = $filtros['de'] !== '' || $filtros['ate'] !== '';
 
                     <div class="campo terco">
                         <label>&nbsp;</label>
-                        <button type="submit" class="botao">Gerar balanco do periodo</button>
+                        <button type="submit" class="botao">Gerar Balanço Do Período</button>
                     </div>
                 </div>
             <?= form_close() ?>

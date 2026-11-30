@@ -81,7 +81,7 @@ else { $pode_gerar[] = 'ERRO: o orcamento nao possui cliente'; }
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Salvar status</button>
+                <button type="submit" class="botao">Salvar Status</button>
                 <a class="botao secundario" href="<?= site_url('orcamentos/ver/' . $registro['numero']) ?>">Cancelar</a>
             </div>
         <?= form_close() ?>

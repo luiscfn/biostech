@@ -14,7 +14,7 @@
                         <input type="number" name="quantidade" id="dim_material_quantidade" step="0.01" min="0" value="1" required>
                     </div>
                     <div class="campo" style="grid-column:span 2;align-self:end">
-                        <button type="submit" class="botao">Incluir material</button>
+                        <button type="submit" class="botao">Incluir Material</button>
                     </div>
                 </div>
             <?= form_close() ?>

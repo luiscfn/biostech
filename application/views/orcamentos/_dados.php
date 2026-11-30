@@ -173,7 +173,7 @@ $tem_os = ! empty($registro['chamado_numero']);
                         <?= form_open('orcamentos/excluir/' . $registro['numero']) ?>
                             <button type="submit" class="botao perigo pequeno"
                                     onclick="return confirm('Excluir definitivamente o orcamento <?= (int) $registro['numero'] ?>?')">
-                                Excluir definitivamente
+                                Excluir Definitivamente
                             </button>
                         <?= form_close() ?>
                     </div>
@@ -187,7 +187,7 @@ $tem_os = ! empty($registro['chamado_numero']);
                     data de envio e data de aprovacao preenchidas e cliente definido.
                 </div>
                 <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                    <a class="botao secundario pequeno" href="<?= site_url('orcamentos/status/' . $registro['numero']) ?>">Alterar status / datas</a>
+                    <a class="botao secundario pequeno" href="<?= site_url('orcamentos/status/' . $registro['numero']) ?>">Alterar Status / Datas</a>
                 </div>
             </div>
         </div>

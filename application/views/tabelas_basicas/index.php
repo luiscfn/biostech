@@ -3,7 +3,7 @@
         <h3>Tabelas Basicas</h3>
 
         <div class="acoes-ficha">
-            <a class="botao pequeno" href="<?= site_url('dashboard') ?>">Retornar ao Menu</a>
+            <a class="botao pequeno" href="<?= site_url('dashboard') ?>">Retornar Ao Menu</a>
         </div>
     </div>
 

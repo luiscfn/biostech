@@ -12,7 +12,7 @@
             </form>
 
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao" href="<?= site_url('setores/novo') ?>">+ Novo setor</a>
+                <a class="botao" href="<?= site_url('setores/novo') ?>">+ Novo Setor</a>
             <?php endif; ?>
         </div>
     </div>

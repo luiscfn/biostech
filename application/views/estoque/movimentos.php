@@ -11,7 +11,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">Saldos</a>
             <a class="botao pequeno" href="<?= site_url('estoque/entrada') ?>">+ Entrada</a>
-            <a class="botao secundario pequeno" href="<?= site_url('estoque/saida') ?>">- Saida</a>
+            <a class="botao secundario pequeno" href="<?= site_url('estoque/saida') ?>">- Saída</a>
         </div>
     </div>
 
