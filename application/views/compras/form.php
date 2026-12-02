@@ -105,12 +105,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
             </div>
         </div>
 
-        <div class="acoes-ficha">
-            <?php if ($edicao): ?>
-                <a class="botao secundario pequeno" href="<?= site_url('compras/ver/' . $registro['numero']) ?>">Ver Ficha</a>
-            <?php endif; ?>
-            <a class="botao secundario pequeno" href="<?= site_url('compras') ?>">Voltar</a>
-        </div>
+        <div class="acoes-ficha"></div>
     </div>
 
     <div class="painel-corpo">
@@ -374,8 +369,17 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                 <?php if ($edicao): ?>
                     <button type="button" class="botao secundario" id="btn-transfere-item">Transfere Item</button>
                     <button type="button" class="botao secundario" id="btn-fechar-pedido">Fechar Pedido</button>
-                    <a class="botao secundario" href="<?= site_url('compras/ver/' . $registro['numero'] . '?aba=log') ?>">Mostrar Alterações</a>
-                    <button type="submit" class="botao pequeno perigo"
+                    <button type="button" class="botao secundario" id="btn-mostrar-alteracoes">Mostrar Altera&ccedil;&otilde;es</button>
+                    <button type="button" class="botao secundario" id="btn-replicar-pedido">Replicar</button>
+                    <a class="botao secundario" href="<?= site_url('compras/imprimir_pedido/' . $registro['numero']) ?>" target="_blank" rel="noopener">Imprimir</a>
+                    <a class="botao secundario" href="<?= site_url('compras/imprimir_cotacao_pedido/' . $registro['numero']) ?>" target="_blank" rel="noopener">Imprime Cota&ccedil;&atilde;o</a>
+                    <?php if ( ! empty($contas)): ?>
+                        <button type="button" class="botao secundario" id="btn-contas-pagar">Contas a pagar</button>
+                    <?php else: ?>
+                        <button type="button" class="botao secundario" disabled>Contas a pagar</button>
+                    <?php endif; ?>
+                    <a class="botao secundario" href="<?= site_url('compras') ?>">Voltar</a>
+                    <button type="submit" class="botao pequeno perigo" style="margin-left:auto"
                             formaction="<?= site_url('compras/excluir/' . $registro['numero']) ?>"
                             onclick="return confirm('Excluir definitivamente o pedido <?= (int) $registro['numero'] ?>?');">Apaga</button>
                 <?php endif; ?>
@@ -384,6 +388,11 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
         <?= form_close() ?>
     </div>
 </div>
+
+<?php if ($edicao): ?>
+    <?= form_open('compras/replicar/' . $registro['numero'], array('id' => 'form-replicar-pedido', 'style' => 'display:none')) ?>
+    <?= form_close() ?>
+<?php endif; ?>
 
 <?php if ($edicao): ?>
     <div class="modal-confirmacao" id="modal-transfere-item" role="dialog" aria-modal="true">
@@ -456,6 +465,71 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
             <div id="modal-fechar-conteudo"></div>
         </div>
     </div>
+
+    <div class="modal-confirmacao" id="modal-confirmar-replica" role="dialog" aria-modal="true" aria-label="Replica o Pedido">
+        <div class="modal-confirmacao-caixa">
+            <p style="font-weight:700;text-align:center;margin-bottom:18px">Replica o Pedido</p>
+            <div class="modal-confirmacao-acoes">
+                <button type="button" class="botao" id="replica-confirma-sim">Sim</button>
+                <button type="button" class="botao secundario" id="replica-confirma-nao">N&atilde;o</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-confirmacao modal-fechamento" id="modal-contas-pagar" role="dialog" aria-modal="true" aria-label="Contas a pagar">
+        <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden">
+            <div id="modal-contas-pagar-conteudo"></div>
+        </div>
+    </div>
+
+    <div class="modal-confirmacao modal-fechamento" id="modal-alteracoes" role="dialog" aria-modal="true"
+         aria-label="Alteracoes do pedido">
+        <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden">
+            <div id="modal-alteracoes-conteudo"></div>
+        </div>
+    </div>
+
+<script>
+(function () {
+    var abrirReplica = document.getElementById('btn-replicar-pedido');
+    var modalReplica = document.getElementById('modal-confirmar-replica');
+    var confirmaSim  = document.getElementById('replica-confirma-sim');
+    var confirmaNao  = document.getElementById('replica-confirma-nao');
+    var formReplica  = document.getElementById('form-replicar-pedido');
+
+    if (!abrirReplica || !modalReplica) { return; }
+
+    function fecharReplica() {
+        modalReplica.classList.remove('visivel');
+    }
+
+    abrirReplica.addEventListener('click', function () {
+        modalReplica.classList.add('visivel');
+    });
+
+    if (confirmaNao) {
+        confirmaNao.addEventListener('click', fecharReplica);
+    }
+
+    if (confirmaSim) {
+        confirmaSim.addEventListener('click', function () {
+            fecharReplica();
+
+            if (formReplica) {
+                formReplica.submit();
+            }
+        });
+    }
+
+    modalReplica.addEventListener('click', function (ev) {
+        if (ev.target === modalReplica) { fecharReplica(); }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modalReplica.classList.contains('visivel')) { fecharReplica(); }
+    });
+})();
+</script>
 <?php endif; ?>
 
 <template id="linha-pedido">
@@ -664,6 +738,134 @@ window.BIOSTECH_ITENS = <?= json_encode(array_map(function ($i) {
 
     document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
+    });
+})();
+</script>
+
+<script>
+(function () {
+    var abrir  = document.getElementById('btn-mostrar-alteracoes');
+    var modal  = document.getElementById('modal-alteracoes');
+    var corpo  = document.getElementById('modal-alteracoes-conteudo');
+
+    if (!abrir || !modal || !corpo) { return; }
+
+    function fechar() {
+        modal.classList.remove('visivel');
+    }
+
+    function ligarBotoesFechar() {
+        var botoes = corpo.querySelectorAll('[data-fechar-modal]');
+
+        for (var i = 0; i < botoes.length; i++) {
+            botoes[i].addEventListener('click', fechar);
+        }
+    }
+
+    function ajustarRolagemAlteracoes() {
+        var area = corpo.querySelector('.alteracoes-scroll');
+
+        if (!area) { return; }
+
+        var itens = area.querySelectorAll('.lista-eventos li');
+        area.style.maxHeight = '';
+
+        if (itens.length <= 5) {
+            return;
+        }
+
+        var altura = 0;
+
+        for (var i = 0; i < 5; i++) {
+            altura += itens[i].offsetHeight;
+        }
+
+        area.style.maxHeight = (altura + 36) + 'px';
+        area.scrollTop = 0;
+    }
+
+    abrir.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        corpo.innerHTML = '<p style="padding:20px">Carregando...</p>';
+        modal.classList.add('visivel');
+
+        fetch('<?= site_url('compras/alteracoes_modal/' . $registro['numero']) ?>', {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (resposta) {
+            if (!resposta.ok) { throw new Error('erro'); }
+            return resposta.text();
+        })
+        .then(function (html) {
+            corpo.innerHTML = html;
+            ligarBotoesFechar();
+            ajustarRolagemAlteracoes();
+        })
+        .catch(function () {
+            corpo.innerHTML = '<p style="padding:20px">Nao foi possivel carregar as alteracoes.</p>';
+            ligarBotoesFechar();
+        });
+    });
+
+    modal.addEventListener('click', function (ev) {
+        if (ev.target === modal) { fechar(); }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
+    });
+})();
+</script>
+
+<script>
+(function () {
+    var abrirContas = document.getElementById('btn-contas-pagar');
+    var modalContas = document.getElementById('modal-contas-pagar');
+    var corpoContas = document.getElementById('modal-contas-pagar-conteudo');
+
+    if (!abrirContas || !modalContas || !corpoContas) { return; }
+
+    function fecharContas() {
+        modalContas.classList.remove('visivel');
+    }
+
+    function ligarBotoesFecharContas() {
+        var botoes = corpoContas.querySelectorAll('[data-fechar-modal]');
+
+        for (var i = 0; i < botoes.length; i++) {
+            botoes[i].addEventListener('click', fecharContas);
+        }
+    }
+
+    abrirContas.addEventListener('click', function () {
+        corpoContas.innerHTML = '<p style="padding:20px">Carregando...</p>';
+        modalContas.classList.add('visivel');
+
+        fetch('<?= site_url('compras/conta_pagar_modal/' . $registro['numero']) ?>', {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (resposta) {
+            if (!resposta.ok) { throw new Error('erro'); }
+            return resposta.text();
+        })
+        .then(function (html) {
+            corpoContas.innerHTML = html;
+            ligarBotoesFecharContas();
+        })
+        .catch(function () {
+            corpoContas.innerHTML = '<p style="padding:20px">Nao foi possivel carregar as contas a pagar.</p>';
+            ligarBotoesFecharContas();
+        });
+    });
+
+    modalContas.addEventListener('click', function (ev) {
+        if (ev.target === modalContas) { fecharContas(); }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modalContas.classList.contains('visivel')) { fecharContas(); }
     });
 })();
 </script>

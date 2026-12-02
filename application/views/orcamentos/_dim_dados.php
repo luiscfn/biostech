@@ -31,14 +31,14 @@ $flags = array(
             <?= html_escape($registro['tecnico_nome'] ? $registro['tecnico_nome'] : '-') ?>
         </div>
         <div class="dado">
-            <div class="rotulo rotulo-qtd-tecnicos">QTDE DE TECNICOS<br>PARA O SERVIÇO</div>
+            <div class="rotulo rotulo-qtd-tecnicos">QTDE DE TECNICOS<br>PARA O SERVI�O</div>
             <?= $registro['qtd_tecnicos'] !== NULL ? (int) $registro['qtd_tecnicos'] : '-' ?>
         </div>
         <div class="dado dado-dias-necessarios">
-            <div class="rotulo">DIAS NECESSÁRIOS PARA O SERVIÇO</div>
+            <div class="rotulo">DIAS NECESS�RIOS PARA O SERVI�O</div>
             <div class="sub-rotulos-dias">
                 <div class="sub-rotulo">COMERCIAIS</div>
-                <div class="sub-rotulo">NÃO COMERCIAIS</div>
+                <div class="sub-rotulo">N�O COMERCIAIS</div>
             </div>
             <div class="valores-dias">
                 <div><?= $registro['qtd_comerciais'] !== NULL ? (int) $registro['qtd_comerciais'] : '-' ?></div>
@@ -76,7 +76,7 @@ $flags = array(
             <div class="texto-longo"><?= nl2br(html_escape($registro['que_funciona'] ? $registro['que_funciona'] : '-')) ?></div>
         </div>
         <div class="dado" style="grid-column:span 2">
-            <div class="rotulo">Dificuldades para argumentação do orçamento</div>
+            <div class="rotulo">Dificuldades para argumenta��o do or�amento</div>
             <div class="texto-longo"><?= nl2br(html_escape($registro['dificuldades'] ? $registro['dificuldades'] : '-')) ?></div>
         </div>
         <div class="separador-grade"></div>

@@ -109,10 +109,10 @@ class Compras extends MY_Controller
             show_404();
         }
 
-        if ($pedido['situacao'] !== 'aberto')
+        if ($this->eh_post() && $pedido['situacao'] !== 'aberto')
         {
             $this->flash('Somente pedidos abertos podem ser alterados.', 'erro');
-            redirect('compras/ver/' . $numero);
+            redirect('compras/editar/' . $numero);
         }
 
         if ($this->eh_post())
@@ -424,6 +424,58 @@ class Compras extends MY_Controller
             'modal'           => TRUE,
             'somente_leitura' => TRUE,
             'titulo'          => 'Parcelas do Pedido de Compra N&ordm; ' . $numero,
+        ), TRUE);
+
+        $this->output->set_content_type('text/html')->set_output($html);
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Exibe as contas a pagar relativas ao pedido dentro do modal,
+     * sem redirecionar para a tela financeira.
+     */
+    public function conta_pagar_modal($numero)
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        $numero = (int) $numero;
+        $pedido = $this->compras_model->pedido($numero);
+
+        if (empty($pedido))
+        {
+            show_404();
+        }
+
+        $html = $this->load->view('compras/_contas_pagar_modal', array(
+            'registro' => $pedido,
+            'contas'   => $this->compras_model->contas_pagar($numero),
+        ), TRUE);
+
+        $this->output->set_content_type('text/html')->set_output($html);
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Exibe as alteracoes registradas de um pedido em modo somente leitura,
+     * dentro do modal da tela de edicao, sem trocar de tela.
+     */
+    public function alteracoes_modal($numero)
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        $numero = (int) $numero;
+        $pedido = $this->compras_model->pedido($numero);
+
+        if (empty($pedido))
+        {
+            show_404();
+        }
+
+        $html = $this->load->view('compras/_alteracoes_modal', array(
+            'registro' => $pedido,
+            'log'      => $this->compras_model->log_pedido($numero),
         ), TRUE);
 
         $this->output->set_content_type('text/html')->set_output($html);
@@ -927,6 +979,24 @@ class Compras extends MY_Controller
             'registro' => $pedido,
             'itens'    => $this->compras_model->itens_pedido($numero),
             'parcelas' => $this->compras_model->parcelas($numero),
+        ));
+    }
+
+    // ------------------------------------------------------------------
+
+    public function imprimir_cotacao_pedido($numero)
+    {
+        $numero = (int) $numero;
+        $pedido = $this->compras_model->pedido($numero);
+
+        if (empty($pedido))
+        {
+            show_404();
+        }
+
+        $this->load->view('compras/imprimir_cotacao_pedido', array(
+            'registro' => $pedido,
+            'itens'    => $this->compras_model->itens_pedido($numero),
         ));
     }
 

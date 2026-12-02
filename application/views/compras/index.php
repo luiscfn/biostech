@@ -55,18 +55,19 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
                     <th>Fornecedor</th>
                     <th style="width:140px">Cidade</th>
                     <th class="num" style="width:115px">Total</th>
-                    <th style="width:110px">Nota Fiscal</th>
+                    <th class="centro" style="width:110px">Nota Fiscal</th>
+                    <th class="centro" style="width:120px">Contas a pagar</th>
                     <th class="centro" style="width:100px">Situacao</th>
                     <th class="centro" style="width:250px">Acoes</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="8" class="vazio">Nenhum pedido encontrado.</td></tr>
+                    <tr><td colspan="9" class="vazio">Nenhum pedido encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
-                            <td><a href="<?= site_url('compras/ver/' . $r['numero']) ?>"><strong><?= (int) $r['numero'] ?></strong></a></td>
+                            <td><a href="<?= site_url('compras/editar/' . $r['numero']) ?>"><strong><?= (int) $r['numero'] ?></strong></a></td>
                             <td><?= data_br($r['data']) ?></td>
                             <td>
                                 <?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : 'Sem fornecedor') ?>
@@ -76,7 +77,8 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
                             </td>
                             <td><?= html_escape($r['fornecedor_cidade'] ? $r['fornecedor_cidade'] : '-') ?></td>
                             <td class="num"><strong><?= moeda_br($r['total']) ?></strong></td>
-                            <td><?= html_escape($r['num_nf'] ? $r['num_nf'] : '-') ?></td>
+                            <td class="centro"><?= html_escape($r['num_nf'] ? $r['num_nf'] : '-') ?></td>
+                            <td class="centro"><?= ! empty($r['conta_pagar_numero']) ? (int) $r['conta_pagar_numero'] : '-' ?></td>
                             <td class="centro">
                                 <?php if ($r['situacao'] === 'aberto'): ?>
                                     <span class="badge alerta">Aberto</span>
@@ -87,18 +89,11 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
                                 <?php endif; ?>
                             </td>
                             <td class="centro acoes-tabela">
-                                <a class="botao secundario pequeno" href="<?= site_url('compras/ver/' . $r['numero']) ?>">Abrir</a>
-                                <?php if ($r['situacao'] === 'aberto' && in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
+                                <a class="botao secundario pequeno" href="<?= site_url('compras/editar/' . $r['numero']) ?>">Detalhar</a>
+                                <?php if ($r['situacao'] === 'fechado'): ?>
+                                    <button type="button" class="botao pequeno" disabled>Fechar</button>
+                                <?php else: ?>
                                     <a class="botao pequeno" href="<?= site_url('compras/fechar/' . $r['numero']) ?>">Fechar</a>
-                                <?php endif; ?>
-
-                                <?php if ($r['situacao'] !== 'fechado' && in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                                    <?= form_open('compras/excluir/' . (int) $r['numero'], array(
-                                        'class'    => 'inline',
-                                        'onsubmit' => "return confirm('Excluir definitivamente o pedido " . (int) $r['numero'] . "?');",
-                                    )) ?>
-                                        <button type="submit" class="botao pequeno perigo">Excluir</button>
-                                    <?= form_close() ?>
                                 <?php endif; ?>
                             </td>
                         </tr>

@@ -172,10 +172,10 @@ class Financeiro_model extends MY_Model
         return $this->db->query(
             "SELECT codigo, razao_social AS nome, cnpj
                FROM " . T_FORNECEDORES . "
-              WHERE ativo AND (razao_social ILIKE ? OR nome_fantasia ILIKE ? OR cnpj ILIKE ?)
+              WHERE ativo AND (razao_social ILIKE ? OR nome_fantasia ILIKE ? OR cnpj ILIKE ? OR codigo::text ILIKE ?)
               ORDER BY razao_social
               LIMIT " . (int) $limite,
-            array($termo, $termo, $termo)
+            array($termo, $termo, $termo, $termo)
         )->result_array();
     }
 
@@ -474,12 +474,18 @@ class Financeiro_model extends MY_Model
         return $this->db->query(
             "SELECT p.*, f.razao_social AS fornecedor_nome, c.nome AS centro_custo_nome,
                     (SELECT count(*) FROM " . T_CONTAS_PAGAR_BAIXAS . " b
-                      WHERE b.conta_pagar_id = p.id) AS qtd_baixas
+                      WHERE b.conta_pagar_id = p.id) AS qtd_baixas,
+                    (SELECT p1.id FROM " . T_CONTAS_PAGAR . " p1
+                      WHERE p1.numero = p.numero AND p1.parcela = 1 LIMIT 1) AS id_primeira,
+                    COALESCE((SELECT sum(b.valor_pago) FROM " . T_CONTAS_PAGAR_BAIXAS . " b
+                      WHERE b.conta_pagar_id = p.id), p.valor_baixado) AS valor_pago,
+                    (SELECT max(b.data_pagamento) FROM " . T_CONTAS_PAGAR_BAIXAS . " b
+                      WHERE b.conta_pagar_id = p.id) AS data_pagamento
                FROM " . T_CONTAS_PAGAR . " p
                LEFT JOIN " . T_FORNECEDORES . " f ON f.codigo = p.fornecedor_codigo
                LEFT JOIN " . T_FIN_CENTROS_CUSTO . " c ON c.codigo = p.centro_custo
               WHERE " . $where . "
-              ORDER BY p.vencimento NULLS LAST, p.numero, p.parcela
+              ORDER BY p.numero DESC, p.parcela ASC
               LIMIT " . (int) $por_pagina . " OFFSET " . (int) $offset,
             $params
         )->result_array();
@@ -514,6 +520,41 @@ class Financeiro_model extends MY_Model
             array($id)
         )->row_array();
     }
+
+    public function id_primeira_parcela($numero)
+    {
+        $row = $this->db->query(
+            "SELECT id FROM " . T_CONTAS_PAGAR . " WHERE numero = ? AND parcela = 1 LIMIT 1",
+            array((int) $numero)
+        )->row_array();
+
+        return ! empty($row['id']) ? (int) $row['id'] : NULL;
+    }
+
+    // ------------------------------------------------------------------
+
+    public function parcela_vizinha_id($numero, $parcela, $direcao)
+    {
+        if ($direcao === 'proxima')
+        {
+            $sql = "WHERE numero = ? AND parcela > ? ORDER BY parcela ASC LIMIT 1";
+            $params = array((int) $numero, (int) $parcela);
+        }
+        else
+        {
+            $sql = "WHERE numero = ? AND parcela < ? ORDER BY parcela DESC LIMIT 1";
+            $params = array((int) $numero, (int) $parcela);
+        }
+
+        $row = $this->db->query(
+            "SELECT id FROM " . T_CONTAS_PAGAR . " " . $sql,
+            $params
+        )->row_array();
+
+        return ! empty($row['id']) ? (int) $row['id'] : NULL;
+    }
+
+    // ------------------------------------------------------------------
 
     public function parcelas_conta_pagar($numero)
     {
@@ -1021,9 +1062,7 @@ class Financeiro_model extends MY_Model
         if ( ! empty($f['busca']))
         {
             $t = '%' . trim($f['busca']) . '%';
-            $where[] = "(p.numero::text ILIKE ? OR p.documento ILIKE ? OR p.historico ILIKE ? OR f.razao_social ILIKE ?)";
-            $params[] = $t;
-            $params[] = $t;
+            $where[] = "(p.historico ILIKE ? OR f.razao_social ILIKE ?)";
             $params[] = $t;
             $params[] = $t;
         }
@@ -1087,6 +1126,60 @@ class Financeiro_model extends MY_Model
         {
             $where[] = "p.origem = ?";
             $params[] = $f['origem'];
+        }
+
+        if ( ! empty($f['forma_recebimento']))
+        {
+            $where[] = "p.forma_recebimento = ?";
+            $params[] = (int) $f['forma_recebimento'];
+        }
+
+        if ( ! empty($f['documento_recebimento']))
+        {
+            $where[] = "p.documento_recebimento = ?";
+            $params[] = (int) $f['documento_recebimento'];
+        }
+
+        if ( ! empty($f['portador_setor']))
+        {
+            $where[] = "p.portador_setor = ?";
+            $params[] = (int) $f['portador_setor'];
+        }
+
+        if ( ! empty($f['banco']))
+        {
+            $where[] = "p.banco = ?";
+            $params[] = trim($f['banco']);
+        }
+
+        if ( ! empty($f['agencia']))
+        {
+            $where[] = "p.agencia = ?";
+            $params[] = trim($f['agencia']);
+        }
+
+        if ( ! empty($f['conta']))
+        {
+            $where[] = "p.conta = ?";
+            $params[] = trim($f['conta']);
+        }
+
+        if (isset($f['ret_caixa']) && $f['ret_caixa'] !== '' && $f['ret_caixa'] !== NULL)
+        {
+            $where[] = "p.ret_caixa = ?";
+            $params[] = in_array($f['ret_caixa'], array('1', 'S', 'true', TRUE, 1), TRUE) ? 'true' : 'false';
+        }
+
+        if ( ! empty($f['pagamento_de']))
+        {
+            $where[] = "CAST(p.data_baixa AS date) >= ?";
+            $params[] = $f['pagamento_de'];
+        }
+
+        if ( ! empty($f['pagamento_ate']))
+        {
+            $where[] = "CAST(p.data_baixa AS date) <= ?";
+            $params[] = $f['pagamento_ate'];
         }
 
         return implode(' AND ', $where);
@@ -2456,6 +2549,32 @@ class Financeiro_model extends MY_Model
     // ==================================================================
     // Indicadores e relatorios
     // ==================================================================
+
+    public function resumo_filtrado($filtros = array())
+    {
+        $params = array();
+        $where = $this->_where_cp($filtros, $params);
+        $base = $params; // reuso para as duas consultas abaixo.
+
+        $cp = $this->db->query(
+            "SELECT count(*) FILTER (WHERE situacao = 1) AS abertas,
+                    COALESCE(sum(valor) FILTER (WHERE situacao = 1), 0) AS valor_aberto,
+                    COALESCE(sum(valor) FILTER (WHERE situacao = 1 AND vencimento < CURRENT_DATE), 0) AS valor_vencido,
+                    COALESCE(sum(valor_baixado) FILTER (WHERE situacao = 2 AND data_baixa >= date_trunc('month', CURRENT_DATE)), 0) AS pago_mes
+               FROM " . T_CONTAS_PAGAR . " p
+               LEFT JOIN " . T_FORNECEDORES . " f ON f.codigo = p.fornecedor_codigo
+               LEFT JOIN " . T_FIN_CENTROS_CUSTO . " c ON c.codigo = p.centro_custo
+              WHERE " . $where,
+            $params
+        )->row_array();
+
+        return array(
+            'cp_abertas' => (int) $cp['abertas'],
+            'cp_valor' => (float) $cp['valor_aberto'],
+            'cp_vencido' => (float) $cp['valor_vencido'],
+            'cp_pago_mes' => (float) $cp['pago_mes'],
+        );
+    }
 
     public function resumo()
     {

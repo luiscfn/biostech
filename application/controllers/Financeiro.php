@@ -61,18 +61,25 @@ class Financeiro extends MY_Controller
     public function contas_pagar()
     {
         $filtros = array(
-            'busca'           => trim((string) $this->input->get('busca')),
-            'fornecedor_nome' => trim((string) $this->input->get('fornecedor_nome')),
-            'situacao'        => trim((string) $this->input->get('situacao')),
-            'centro_custo'    => (int) $this->input->get('centro_custo'),
-            'venc_de'         => trim((string) $this->input->get('venc_de')),
-            'venc_ate'        => trim((string) $this->input->get('venc_ate')),
-            'origem'          => trim((string) $this->input->get('origem')),
+            'fornecedor_nome'      => trim((string) $this->input->get('fornecedor_nome')),
+            'situacao'             => trim((string) $this->input->get('situacao')),
+            'centro_custo'         => (int) $this->input->get('centro_custo'),
+            'forma_recebimento'    => (int) $this->input->get('forma_recebimento'),
+            'documento_recebimento'=> (int) $this->input->get('documento_recebimento'),
+            'portador_setor'       => (int) $this->input->get('portador_setor'),
+            'banco'                => trim((string) $this->input->get('banco')),
+            'agencia'              => trim((string) $this->input->get('agencia')),
+            'conta'                => trim((string) $this->input->get('conta')),
+            'ret_caixa'            => trim((string) $this->input->get('ret_caixa')),
+            'pagamento_de'         => trim((string) $this->input->get('pagamento_de')),
+            'pagamento_ate'        => trim((string) $this->input->get('pagamento_ate')),
+            'venc_de'              => trim((string) $this->input->get('venc_de')),
+            'venc_ate'             => trim((string) $this->input->get('venc_ate')),
         );
 
         $pagina = (int) $this->input->get('pagina');
         $conta  = $this->financeiro_model->contar_contas_pagar($filtros);
-        $pag    = $this->paginar($conta['total'], 30, $pagina);
+        $pag    = $this->paginar($conta['total'], 6, $pagina);
 
         $this->titulo = 'Financeiro - Contas a pagar';
 
@@ -81,8 +88,13 @@ class Financeiro extends MY_Controller
             'filtros'   => $filtros,
             'pag'       => $pag,
             'total'     => $conta,
-            'resumo'    => $this->financeiro_model->resumo(),
+            'resumo'    => $this->financeiro_model->resumo_filtrado($filtros),
             'centros'   => $this->financeiro_model->centros_custo(),
+            'setores'   => $this->financeiro_model->setores(),
+            'bancos'    => $this->financeiro_model->bancos(),
+            'agencias'  => $this->financeiro_model->agencias(),
+            'contas'    => $this->financeiro_model->contas_bancarias(),
+            'dominios'  => $this->_dominios(),
         ));
     }
 
@@ -126,6 +138,17 @@ class Financeiro extends MY_Controller
         if (empty($conta))
         {
             show_404();
+        }
+
+        // Ao abrir a conta, sempre exibe a 1a parcela.
+        if ((int) $conta['parcela'] !== 1)
+        {
+            $primeira = $this->financeiro_model->id_primeira_parcela($conta['numero']);
+
+            if ( ! empty($primeira))
+            {
+                redirect('financeiro/conta_pagar_editar/' . (int) $primeira);
+            }
         }
 
         if ($this->eh_post())
@@ -208,6 +231,26 @@ class Financeiro extends MY_Controller
         $html = $this->load->view('financeiro/conta_pagar_gerar_parcelas', array(
             'registro' => $conta,
             'parcelas' => $this->financeiro_model->parcelas_conta_pagar($conta['numero']),
+        ), TRUE);
+
+        $this->output->set_content_type('text/html')->set_output($html);
+    }
+
+    public function conta_pagar_baixar_modal($id)
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        $id    = (int) $id;
+        $conta = $this->financeiro_model->conta_pagar($id);
+
+        if (empty($conta) || (int) $conta['situacao'] !== 1)
+        {
+            show_404();
+        }
+
+        $html = $this->load->view('financeiro/conta_pagar_baixar_modal', array(
+            'registro' => $conta,
+            'contas'   => $this->financeiro_model->contas_bancarias(),
         ), TRUE);
 
         $this->output->set_content_type('text/html')->set_output($html);
@@ -1242,6 +1285,14 @@ class Financeiro extends MY_Controller
             'parcelas' => ! empty($registro['numero'])
                             ? $this->financeiro_model->parcelas_conta_pagar($registro['numero'])
                             : array(),
+            'anterior_id' => ! empty($registro['numero'])
+                            ? $this->financeiro_model->parcela_vizinha_id(
+                                $registro['numero'], $registro['parcela'], 'anterior')
+                            : NULL,
+            'proxima_id' => ! empty($registro['numero'])
+                            ? $this->financeiro_model->parcela_vizinha_id(
+                                $registro['numero'], $registro['parcela'], 'proxima')
+                            : NULL,
             'log'      => ! empty($registro['numero'])
                             ? $this->financeiro_model->log_conta_pagar(
                                 (int) $registro['numero'], (int) $registro['parcela'])

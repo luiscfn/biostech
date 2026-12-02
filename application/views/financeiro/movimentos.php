@@ -38,7 +38,7 @@ foreach ($posicao as $p)
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=posicao') ?>">Posição Bancária</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=posicao') ?>">Posi��o Banc�ria</a>
             <?php if ($pode_editar): ?>
                 <a class="botao pequeno" href="<?= site_url('financeiro/movimento_novo') ?>">+ Novo Movimento</a>
             <?php endif; ?>

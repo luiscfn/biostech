@@ -7,9 +7,9 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== '' || $filtros
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('compras') ?>">Pedidos</a>
-            <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Solicitações</a>
+            <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Solicita��es</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('compras/cotacao') ?>">+ Nova Cotação</a>
+                <a class="botao pequeno" href="<?= site_url('compras/cotacao') ?>">+ Nova Cota��o</a>
             <?php endif; ?>
         </div>
     </div>

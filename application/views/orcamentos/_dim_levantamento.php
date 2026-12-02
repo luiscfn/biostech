@@ -13,7 +13,7 @@ $lucro_preco_uc      = (float) $total_venda - $total_compra_desconto;
 $percentual_atual    = $total_venda > 0 ? ($lucro_preco_atual / $total_venda) * 100 : 0;
 $percentual_desconto = $total_venda > 0 ? ($lucro_preco_uc / $total_venda) * 100 : 0;
 
-// Composicao do total: mesma regra da aba financeira do orçamento (percentual sobre o acumulado anterior)
+// Composicao do total: mesma regra da aba financeira do or�amento (percentual sobre o acumulado anterior)
 $composicao_base      = round((float) $total_venda, 2);
 $composicao_linhas    = array(
     array('rotulo' => 'Mao de obra',            'perc' => 'percentual_mao_obra',        'valor' => 'mao_obra'),
@@ -98,9 +98,9 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
     <div class="composicao-grade">
     <div class="composicao-bloco">
     <div class="secao-titulo-linha">
-        <h4 class="secao-titulo destaque titulo-grande">Composição do total</h4>
+        <h4 class="secao-titulo destaque titulo-grande">Composi��o do total</h4>
         <?php if ($pode_editar): ?>
-            <button type="submit" form="form-dim-composicao" class="botao pequeno">Salvar Composição</button>
+            <button type="submit" form="form-dim-composicao" class="botao pequeno">Salvar Composi��o</button>
         <?php endif; ?>
     </div>
 
@@ -119,7 +119,7 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
             </thead>
             <tbody>
                 <tr>
-                    <td>Valor das peças (itens)</td>
+                    <td>Valor das pe�as (itens)</td>
                     <td class="num">-</td>
                     <td class="num"><?= moeda_br($composicao_base) ?></td>
                     <td class="num fin-destaque" id="dim-acum-material"><?= moeda_br($composicao_base) ?></td>
@@ -175,18 +175,18 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
         <table class="tabela resumo-geral-tabela">
             <thead>
                 <tr>
-                    <th>Descrição</th>
+                    <th>Descri��o</th>
                     <th class="num">Valor</th>
                 </tr>
             </thead>
             <tbody>
-                <tr><td>Mão de Obra</td><td class="num" id="resumo-mo"><?= moeda_br($composicao[0]['valor']) ?></td></tr>
-                <tr><td>Mat. Fixação/Taxa Administração</td><td class="num" id="resumo-mf"><?= moeda_br($composicao[1]['valor']) ?></td></tr>
-                <tr><td>Acréscimo de Custos</td><td class="num" id="resumo-ac"><?= moeda_br($composicao[2]['valor']) ?></td></tr>
+                <tr><td>M�o de Obra</td><td class="num" id="resumo-mo"><?= moeda_br($composicao[0]['valor']) ?></td></tr>
+                <tr><td>Mat. Fixa��o/Taxa Administra��o</td><td class="num" id="resumo-mf"><?= moeda_br($composicao[1]['valor']) ?></td></tr>
+                <tr><td>Acr�scimo de Custos</td><td class="num" id="resumo-ac"><?= moeda_br($composicao[2]['valor']) ?></td></tr>
                 <tr><td>Nota Fiscal</td><td class="num" id="resumo-nf"><?= moeda_br($composicao[3]['valor']) ?></td></tr>
                 <tr><td><strong>Total MO + MF + AC + NF</strong></td><td class="num" id="resumo-encargos"><strong><?= moeda_br($composicao_encargos) ?></strong></td></tr>
-                <tr><td>Valor Venda das Peças</td><td class="num" id="resumo-venda-pecas"><?= moeda_br($total_venda) ?></td></tr>
-                <tr><td><strong>Total Geral Orçamento</strong></td><td class="num" id="resumo-geral"><strong><?= moeda_br($composicao_sem_desconto) ?></strong></td></tr>
+                <tr><td>Valor Venda das Pe�as</td><td class="num" id="resumo-venda-pecas"><?= moeda_br($total_venda) ?></td></tr>
+                <tr><td><strong>Total Geral Or�amento</strong></td><td class="num" id="resumo-geral"><strong><?= moeda_br($composicao_sem_desconto) ?></strong></td></tr>
             </tbody>
         </table>
     </div>
@@ -197,24 +197,24 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
         <table class="tabela resumo-total-tabela">
             <thead>
                 <tr>
-                    <th>Descrição</th>
+                    <th>Descri��o</th>
                     <th class="num">Valor</th>
                     <th class="num">Perc.</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>Lucro Preço Atual:</td>
+                    <td>Lucro Pre�o Atual:</td>
                     <td class="num"><strong><?= moeda_br($lucro_preco_atual) ?></strong></td>
                     <td class="num percentual"><?= numero_br($percentual_atual, 2) ?>%</td>
                 </tr>
                 <tr>
-                    <td>Lucro Líquido (MO + Lucro Preço Atual)</td>
+                    <td>Lucro L�quido (MO + Lucro Pre�o Atual)</td>
                     <td class="num" id="resumo-lucro-liquido"><strong><?= moeda_br($lucro_liquido) ?></strong></td>
                     <td class="num percentual" id="resumo-lucro-liquido-perc"><?= numero_br($percentual_lucro_liquido, 2) ?>%</td>
                 </tr>
                 <tr>
-                    <td>Lucro Preço U.C.:</td>
+                    <td>Lucro Pre�o U.C.:</td>
                     <td class="num"><strong><?= moeda_br($lucro_preco_uc) ?></strong></td>
                     <td class="num percentual"><?= numero_br($percentual_desconto, 2) ?>%</td>
                 </tr>

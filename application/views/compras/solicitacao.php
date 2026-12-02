@@ -221,7 +221,7 @@ table.tabela.tabela-itens { font-size:12px; }
                 </div>
 
                 <div class="form-acoes" style="margin-top:6px;padding-top:8px">
-                    <button type="submit" class="botao" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Alterações' : 'Criar Solicitação' ?></button>
+                    <button type="submit" class="botao" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Altera��es' : 'Criar Solicita��o' ?></button>
                     <a class="botao secundario" href="<?= site_url($edicao ? 'compras/solicitacao/' . $registro['numero'] : 'compras/solicitacoes') ?>"
                        <?= $editavel ? '' : 'aria-disabled="true" tabindex="-1" onclick="return false" style="opacity:.5;pointer-events:none"' ?>>Cancelar</a>
 
@@ -232,11 +232,11 @@ table.tabela.tabela-itens { font-size:12px; }
 
                     <?php if ($edicao && ! $tem_cotacao && $pode_gerir): ?>
                         <button type="submit" class="botao secundario pequeno" <?= $disabled_attr ?>
-                                Formaction="<?= site_url('compras/importar_solicitacao/' . $registro['numero']) ?>">Importar P/ Cotação</button>
+                                Formaction="<?= site_url('compras/importar_solicitacao/' . $registro['numero']) ?>">Importar P/ Cota��o</button>
                     <?php endif; ?>
 
                     <?php if ($tem_cotacao): ?>
-                        <a class="botao secundario pequeno" href="<?= site_url('compras/cotacao/' . $registro['cotacao_codigo']) ?>">Cotação</a>
+                        <a class="botao secundario pequeno" href="<?= site_url('compras/cotacao/' . $registro['cotacao_codigo']) ?>">Cota��o</a>
                     <?php endif; ?>
 
                     <?php if ($edicao): ?>
@@ -245,8 +245,8 @@ table.tabela.tabela-itens { font-size:12px; }
 
                     <?php if ($edicao && $aberta && $pode_gerir): ?>
                         <button type="submit" class="botao secundario pequeno" <?= $disabled_attr ?>
-                                Title="Somente Finaliza A Solicitação"
-                                Formaction="<?= site_url('compras/solicitacao_fechar/' . $registro['numero']) ?>">Finalizar Solicitação</button>
+                                Title="Somente Finaliza A Solicita��o"
+                                Formaction="<?= site_url('compras/solicitacao_fechar/' . $registro['numero']) ?>">Finalizar Solicita��o</button>
                     <?php endif; ?>
 
                     <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Voltar</a>
@@ -273,7 +273,7 @@ table.tabela.tabela-itens { font-size:12px; }
                 <input type="hidden" name="periodo[]">
             </td>
             <td class="centro"><input type="checkbox" name="repor_estoque[]" value="S"></td>
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">�</button></td>
         </tr>
     </tbody></table>
 </template>

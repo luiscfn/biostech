@@ -103,7 +103,7 @@ foreach ($itens as $i)
             <th style="width:65px">Codigo</th>
             <th>Produto</th>
             <th style="width:45px">Unid.</th>
-            <th style="width:55px">Qtd</th>
+            <th style="width:55px;text-align:right">Qtd</th>
             <th>Fornecedor 1</th>
             <th style="width:75px">Preco 1</th>
             <th>Fornecedor 2</th>
@@ -127,7 +127,7 @@ foreach ($itens as $i)
                         <?php endif; ?>
                     </td>
                     <td><?= html_escape($i['unidade']) ?></td>
-                    <td class="direita"><?= numero_br($i['quantidade'], 3) ?></td>
+                    <td class="direita"><?= numero_br($i['quantidade'], 0) ?></td>
 
                     <?php foreach (array(1, 2, 3) as $k): ?>
                         <?php $este = (int) $i['fornecedor_escolhido'] === (int) $i['fornecedor_' . $k] && ! empty($i['fornecedor_' . $k]); ?>

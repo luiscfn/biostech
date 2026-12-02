@@ -174,7 +174,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                                                            value="<?= (int) $p['dias'] ?>" disabled></td>
                                                 <td><input type="date" name="parcela_vencimento[]"
                                                            value="<?= html_escape($p['vencimento']) ?>" disabled></td>
-                                                <td class="centro"><button type="button" class="botao perigo pequeno remover-item" disabled>×</button></td>
+                                                <td class="centro"><button type="button" class="botao perigo pequeno remover-item" disabled>�</button></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
@@ -231,7 +231,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                         <p data-confirma-mensagem></p>
                         <div class="modal-confirmacao-acoes">
                             <button type="button" class="botao" data-confirma-sim>Sim</button>
-                            <button type="button" class="botao secundario" data-confirma-nao>Não</button>
+                            <button type="button" class="botao secundario" data-confirma-nao>N�o</button>
                         </div>
                     </div>
                 </div>
@@ -258,7 +258,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
             <td class="num valor-parcela">0,00</td>
             <td><input type="number" name="parcela_dias[]" class="dias" value="0" min="0" step="1" style="width:78px"></td>
             <td><input type="date" name="parcela_vencimento[]" style="width:150px"></td>
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover parcela">×</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover parcela">�</button></td>
         </tr>
     </tbody></table>
 </template>

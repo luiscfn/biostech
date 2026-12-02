@@ -6,7 +6,7 @@
             <?= form_open('orcamentos/dim_adicionar_material/' . $registro['numero']) ?>
                 <div class="form-grid">
                     <div class="campo" style="grid-column:span 8">
-                        <label for="dim_material_descricao">Descrição do material</label>
+                        <label for="dim_material_descricao">Descri��o do material</label>
                         <input type="text" name="descricao" id="dim_material_descricao" maxlength="200" required>
                     </div>
                     <div class="campo" style="grid-column:span 2">
@@ -26,7 +26,7 @@
             <thead>
                 <tr>
                     <th class="num" style="width:60px">Item</th>
-                    <th>Material Necessário</th>
+                    <th>Material Necess�rio</th>
                     <th class="num" style="width:140px">Quantidade</th>
                     <?php if ($pode_editar): ?>
                         <th class="centro" style="width:160px">Acoes</th>

@@ -20,7 +20,7 @@ $dis = $pode_editar ? '' : 'disabled';
 
         <?php if ( ! $pode_editar): ?>
             <div class="acoes-ficha">
-                <a class="botao pequeno" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas Básicas</a>
+                <a class="botao pequeno" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas B�sicas</a>
             </div>
         <?php endif; ?>
     </div>
@@ -81,8 +81,8 @@ $dis = $pode_editar ? '' : 'disabled';
 
             <?php if ($pode_editar): ?>
                 <div class="form-acoes">
-                    <button type="submit" class="botao">Gravar Parâmetros</button>
-                    <a class="botao" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas Básicas</a>
+                    <button type="submit" class="botao">Gravar Par�metros</button>
+                    <a class="botao" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas B�sicas</a>
                 </div>
             <?php endif; ?>
         <?= form_close() ?>

@@ -130,7 +130,7 @@ $data = $registro['data'];
         <h3><?= $edicao ? 'Editar movimento ' . (int) $mov_edicao['numero'] : 'Novo movimento de caixa' ?></h3>
 
         <?php if ($edicao): ?>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar Edição</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar Edi��o</a>
         <?php endif; ?>
     </div>
 

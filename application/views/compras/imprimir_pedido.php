@@ -125,10 +125,10 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
             <th style="width:70px">Codigo</th>
             <th>Produto</th>
             <th style="width:50px">Unid.</th>
-            <th style="width:60px">Qtd</th>
-            <th style="width:80px">Unitario</th>
-            <th style="width:80px">Desconto</th>
-            <th style="width:85px">Total</th>
+            <th style="width:60px;text-align:right">Qtd</th>
+            <th style="width:80px;text-align:right">Unitario</th>
+            <th style="width:80px;text-align:right">Desconto</th>
+            <th style="width:85px;text-align:right">Total</th>
             <th style="width:120px">Obs.</th>
         </tr>
     </thead>
@@ -142,7 +142,7 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
                     <td><?= html_escape($i['produto_codigo'] ? $i['produto_codigo'] : (string) $i['produto_id']) ?></td>
                     <td><?= html_escape($i['descricao']) ?></td>
                     <td><?= html_escape($i['unidade']) ?></td>
-                    <td class="direita"><?= numero_br($i['quantidade'], 3) ?></td>
+                    <td class="direita"><?= numero_br($i['quantidade'], 0) ?></td>
                     <td class="direita"><?= moeda_br($i['valor_unitario']) ?></td>
                     <td class="direita"><?= moeda_br($i['desconto_item']) ?></td>
                     <td class="direita"><?= moeda_br($i['valor_total']) ?></td>

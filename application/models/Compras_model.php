@@ -134,13 +134,18 @@ class Compras_model extends MY_Model
                        f.nome_fantasia AS fornecedor_fantasia,
                        f.cidade AS fornecedor_cidade,
                        s.nome AS setor_nome,
-                       COALESCE(i.itens, 0) AS qtd_itens
+                       COALESCE(i.itens, 0) AS qtd_itens,
+                       cp.conta_pagar_numero
                   FROM " . T_COMPRAS_PEDIDOS . " p
                   LEFT JOIN " . T_FORNECEDORES . " f ON f.codigo = p.fornecedor_codigo
                   LEFT JOIN " . T_SETORES . " s ON s.id = p.setor_id
                   LEFT JOIN (SELECT pedido_numero, count(*) AS itens
                                FROM " . T_COMPRAS_ITENS . "
                               GROUP BY pedido_numero) i ON i.pedido_numero = p.numero
+                  LEFT JOIN (SELECT origem_id, MIN(numero) AS conta_pagar_numero
+                               FROM " . T_CONTAS_PAGAR . "
+                              WHERE origem = 'compra'
+                              GROUP BY origem_id) cp ON cp.origem_id = p.numero::text
                  WHERE {$where}
                  ORDER BY p.numero DESC";
 
@@ -178,8 +183,10 @@ class Compras_model extends MY_Model
                     f.razao_social AS fornecedor_nome,
                     f.nome_fantasia AS fornecedor_fantasia,
                     f.cnpj AS fornecedor_cnpj,
+                    f.inscricao_estadual AS fornecedor_inscricao_estadual,
                     f.fone AS fornecedor_fone,
                     f.contato AS fornecedor_contato,
+                    f.email AS fornecedor_email,
                     f.cidade AS fornecedor_cidade,
                     f.uf AS fornecedor_uf,
                     f.endereco AS fornecedor_endereco,
@@ -1100,13 +1107,6 @@ class Compras_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.');
         }
 
-        $itens = $this->itens_pedido($numero);
-
-        if (empty($itens))
-        {
-            return array('ok' => FALSE, 'erro' => 'O pedido nao possui itens para replicar.');
-        }
-
         $dados = array(
             'numero'               => 0,
             'data'                 => date('Y-m-d'),
@@ -1133,23 +1133,8 @@ class Compras_model extends MY_Model
             'data_nf'              => NULL,
         );
 
-        $novos = array();
-
-        foreach ($itens as $item)
-        {
-            $novos[] = array(
-                'produto_id'            => $item['produto_id'],
-                'quantidade'            => $item['quantidade'],
-                'valor_unitario'        => $item['valor_unitario'],
-                'novo_valor_unitario'   => $item['novo_valor_unitario'],
-                'desconto_percentual'   => $item['desconto_percentual'],
-                'desconto_item'         => $item['desconto_item'],
-                'observacao'            => $item['observacao'],
-                'atualiza_preco_compra' => bd_bool($item['atualiza_preco_compra']),
-            );
-        }
-
-        $r = $this->salvar_pedido($dados, $novos, $usuario);
+        // Replica apenas o pedido; os produtos/itens nao sao copiados.
+        $r = $this->salvar_pedido($dados, array(), $usuario);
 
         if ( ! $r['ok'])
         {

@@ -157,7 +157,7 @@ $abas_rotulos = array(
             <p>Deseja gerar o chamado a partir deste orcamento?</p>
             <div class="modal-confirmacao-acoes">
                 <button type="button" class="botao" id="confirmar-gerar-chamado">Sim</button>
-                <button type="button" class="botao secundario" id="cancelar-gerar-chamado">Não</button>
+                <button type="button" class="botao secundario" id="cancelar-gerar-chamado">N�o</button>
             </div>
         </div>
     </div>

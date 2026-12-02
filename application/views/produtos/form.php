@@ -240,7 +240,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                     <div class="pf-dados-acoes">
                         <button type="submit" class="botao secundario pequeno"
                                 formaction="<?= site_url('produtos/atualizar_precos') ?>"
-                                onclick="return confirm('Atualiza todo Percentual de Lucro e Preco de venda pelo do produto acima. Confirma?');">Atualizar Preço De Venda - Geral</button>
+                                onclick="return confirm('Atualiza todo Percentual de Lucro e Preco de venda pelo do produto acima. Confirma?');">Atualizar Pre�o De Venda - Geral</button>
 
                         <?php if ($editando): ?>
                             <button type="submit" class="botao secundario pequeno"
@@ -251,7 +251,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                 </div>
 
                 <div class="pf-dados-aplicacao">
-                    <label for="pf_aplicacao">Aplicação :</label>
+                    <label for="pf_aplicacao">Aplica��o :</label>
                     <input type="text" name="aplicacao" id="pf_aplicacao" value="<?= html_escape($valor('aplicacao')) ?>">
                 </div>
 
@@ -277,7 +277,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                         <input type="text" class="pf-data" value="<?= $editando && $registro['updated_at'] ? data_hora_br($registro['updated_at']) : '-' ?>" readonly tabindex="-1">
                     </div>
                     <?php if ($editando): ?>
-                        <a class="botao secundario pequeno" href="<?= site_url('produtos/alteracoes/' . $id) ?>">Mostrar Alterações</a>
+                        <a class="botao secundario pequeno" href="<?= site_url('produtos/alteracoes/' . $id) ?>">Mostrar Altera��es</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -310,10 +310,10 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                                    value="<?= $editar_esp && $esp_editar['valor_venda'] !== NULL ? html_escape(numero_br($esp_editar['valor_venda'], 2)) : '' ?>">
                         </div>
                         <div class="esp-campo esp-campo-botao">
-                            <button type="submit" class="botao pequeno"><?= $editar_esp ? 'Atualizar Preço Especial' : 'Salvar Preço Especial' ?></button>
+                            <button type="submit" class="botao pequeno"><?= $editar_esp ? 'Atualizar Pre�o Especial' : 'Salvar Pre�o Especial' ?></button>
                         </div>
                         <?php if ($editar_esp): ?>
-                            <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id) ?>">Cancelar Edição</a>
+                            <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id) ?>">Cancelar Edi��o</a>
                         <?php endif; ?>
                     </div>
                 <?= form_close() ?>

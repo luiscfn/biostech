@@ -38,6 +38,7 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
 #form-cp select { height:34px; box-sizing:border-box; font-size:11px; padding:0 6px; line-height:32px; }
 .fornecedor-filtro { margin-bottom:0; }
 .fornecedor-lista-campo { grid-column: span 9; }
+#form-cp .conta-parcelas-scroll { max-height: 165px; overflow-y: auto; }
 .check-caixa { grid-column: span 9; padding-top:0; }
 .check-caixa .check {
     display: flex;
@@ -107,24 +108,16 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
             <?php endif; ?>
 
             <div class="form-grid">
-                <div class="campo quarto">
-                    <label for="fornecedor_filtro">Fornecedor</label>
-                    <input type="text" id="fornecedor_filtro" class="fornecedor-filtro"
-                           placeholder="Filtre razão social ou CNPJ..." autocomplete="off">
-                </div>
-
-                <div class="campo fornecedor-lista-campo">
-                    <label for="fornecedor_codigo">&nbsp;</label>
-                    <select name="fornecedor_codigo" id="fornecedor_codigo" class="fornecedor-lista">
-                        <option value="">-</option>
-                        <?php foreach ($fornecedores as $f): ?>
-                            <option value="<?= (int) $f['codigo'] ?>"
-                                    data-texto="<?= html_escape(mb_strtolower($f['nome'] . ' ' . $f['cnpj'], 'UTF-8')) ?>"
-                                    <?= $edicao && (int) $registro['fornecedor_codigo'] === (int) $f['codigo'] ? 'selected' : '' ?>>
-                                <?= html_escape($f['nome'] . ($f['cnpj'] ? ' | CNPJ ' . $f['cnpj'] : '')) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                <div class="campo full">
+                    <label for="fornecedor_busca">Fornecedor</label>
+                    <div class="autocomplete" data-url="<?= site_url('financeiro/buscar_fornecedores') ?>">
+                        <input type="text" id="fornecedor_busca" class="autocomplete-busca"
+                               value="<?= $edicao ? html_escape($registro['fornecedor_nome']) : '' ?>"
+                               placeholder="Digite o nome, código ou CNPJ..." autocomplete="off">
+                        <input type="hidden" name="fornecedor_codigo" id="fornecedor_codigo"
+                               value="<?= $edicao ? (int) $registro['fornecedor_codigo'] : '' ?>">
+                        <div class="autocomplete-lista"></div>
+                    </div>
                 </div>
 
                 <div class="campo quarto">
@@ -271,10 +264,8 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
             <?php if ($edicao): ?>
                 <hr class="divisor">
 
-                <h4 class="secao-titulo">Parcelas</h4>
-
                 <div class="parcelas-bloco">
-                    <div class="tabela-wrap tabela-wrap-parcelas">
+                    <div class="tabela-wrap tabela-wrap-parcelas conta-parcelas-scroll">
                         <table class="tabela tabela-itens tabela-parcelas">
                             <thead>
                                 <tr>
@@ -323,32 +314,31 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                     <?php endif; ?>
                 <?php endif; ?>
 
+                <?php if ($edicao && ! empty($anterior_id)): ?>
+                    <a class="botao secundario" href="<?= site_url('financeiro/conta_pagar_editar/' . $anterior_id) ?>">Anterior</a>
+                <?php endif; ?>
+
+                <?php if ($edicao && ! empty($proxima_id)): ?>
+                    <a class="botao secundario" href="<?= site_url('financeiro/conta_pagar_editar/' . $proxima_id) ?>">Próxima</a>
+                <?php endif; ?>
+
                 <?php if ($edicao && (int) $registro['situacao'] === 1): ?>
                     <button type="button" class="botao secundario" id="btn-gerar-parcelas">Gerar Parcelas</button>
                 <?php endif; ?>
                 <a class="botao secundario" href="<?= site_url('financeiro/contas_pagar') ?>">Cancelar</a>
+                <?php if ($edicao && (int) $registro['situacao'] === 1): ?>
+                    <button type="button" class="botao" id="btn-baixar-cp">Baixar</button>
+                <?php endif; ?>
             </div>
 
         <?= form_close() ?>
 
         <?php if ($edicao): ?>
+            <?= form_open('financeiro/conta_pagar_estornar/' . $registro['id'], array('id' => 'form-estornar-cp', 'style' => 'display:none')) ?><?= form_close() ?>
+
             <hr class="divisor">
 
-            <h4 class="secao-titulo">Ações do título</h4>
-
             <div class="form-acoes" style="justify-content:flex-start">
-                <?php if ((int) $registro['situacao'] === 1): ?>
-                    <a class="botao" href="<?= site_url('financeiro/conta_pagar_baixar/' . $registro['id']) ?>">Baixar</a>
-                <?php endif; ?>
-
-                <a class="botao secundario" href="<?= site_url('financeiro/conta_pagar_comprovante/' . $registro['id']) ?>" target="_blank">Comprovante</a>
-
-                <?php if ((int) $registro['situacao'] === 2): ?>
-                    <?= form_open('financeiro/conta_pagar_estornar/' . $registro['id'], array('style' => 'display:inline')) ?>
-                        <button type="submit" class="botao secundario">Estornar Baixa</button>
-                    <?= form_close() ?>
-                <?php endif; ?>
-
                 <?php if ((int) $registro['situacao'] === 1): ?>
                     <?= form_open('financeiro/conta_pagar_cancelar/' . $registro['id'], array('style' => 'display:inline')) ?>
                         <input type="text" name="motivo" maxlength="200" placeholder="Motivo do cancelamento"
@@ -369,6 +359,64 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
         <?php endif; ?>
     </div>
 </div>
+
+<?php if ($edicao && (int) $registro['situacao'] === 1): ?>
+    <div class="modal-confirmacao modal-fechamento" id="modal-baixar-cp" role="dialog" aria-modal="true" aria-label="Baixar conta a pagar">
+        <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden">
+            <div id="modal-baixar-cp-conteudo"></div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var abrir = document.getElementById('btn-baixar-cp');
+        var modal = document.getElementById('modal-baixar-cp');
+        var corpo = document.getElementById('modal-baixar-cp-conteudo');
+
+        if (!abrir || !modal || !corpo) { return; }
+
+        function fechar() { modal.classList.remove('visivel'); }
+
+        function ligarBotoes() {
+            var botoes = corpo.querySelectorAll('[data-fechar-modal]');
+
+            for (var i = 0; i < botoes.length; i++) {
+                botoes[i].addEventListener('click', fechar);
+            }
+        }
+
+        abrir.addEventListener('click', function () {
+            corpo.innerHTML = '<p style="padding:20px">Carregando...</p>';
+            modal.classList.add('visivel');
+
+            fetch('<?= site_url('financeiro/conta_pagar_baixar_modal/' . $registro['id']) ?>', {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function (resposta) {
+                if (!resposta.ok) { throw new Error('erro'); }
+                return resposta.text();
+            })
+            .then(function (html) {
+                corpo.innerHTML = html;
+                ligarBotoes();
+            })
+            .catch(function () {
+                corpo.innerHTML = '<p style="padding:20px">Nao foi possivel carregar a baixa da conta a pagar.</p>';
+                ligarBotoes();
+            });
+        });
+
+        modal.addEventListener('click', function (ev) {
+            if (ev.target === modal) { fechar(); }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
+        });
+    })();
+    </script>
+<?php endif; ?>
 
 <?php if ($edicao): ?>
     <div class="modal-confirmacao modal-fechamento" id="modal-historico-cp" role="dialog" aria-modal="true"
@@ -535,21 +583,6 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
 
 <script>
 (function () {
-    var filtro = document.getElementById('fornecedor_filtro');
-    var listaFornecedores = document.getElementById('fornecedor_codigo');
-
-    if (filtro && listaFornecedores) {
-        filtro.addEventListener('input', function () {
-            var termo = filtro.value.trim().toLowerCase();
-            var opcoes = listaFornecedores.querySelectorAll('option');
-
-            for (var i = 0; i < opcoes.length; i++) {
-                var texto = (opcoes[i].getAttribute('data-texto') || opcoes[i].textContent).toLowerCase();
-                opcoes[i].hidden = termo !== '' && texto.indexOf(termo) === -1;
-            }
-        });
-    }
-
     var banco = document.getElementById('banco');
     var agencia = document.getElementById('agencia');
     var conta = document.getElementById('conta');
@@ -624,3 +657,5 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
     filtrarAgencias();
 })();
 </script>
+
+<script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>

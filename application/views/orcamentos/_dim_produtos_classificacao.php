@@ -78,7 +78,7 @@ foreach ($itens_classificacao as $item)
                         <input type="text" id="class-marca" value="-" readonly>
                     </div>
                     <div class="campo curto">
-                        <label>Referência</label>
+                        <label>Refer�ncia</label>
                         <input type="text" id="class-referencia" value="-" readonly>
                     </div>
                     <div class="campo micro">
@@ -109,13 +109,13 @@ foreach ($itens_classificacao as $item)
                     <th class="num" style="width:70px">QTDE</th>
                     <th class="num" style="width:90px">TOTAL</th>
                     <?php if ($pode_editar): ?>
-                        <th class="centro" style="width:140px">Ações</th>
+                        <th class="centro" style="width:140px">A��es</th>
                     <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($itens_classificacao)): ?>
-                    <tr><td colspan="<?= $pode_editar ? 8 : 7 ?>" class="vazio">Nenhum produto incluído nesta classificação.</td></tr>
+                    <tr><td colspan="<?= $pode_editar ? 8 : 7 ?>" class="vazio">Nenhum produto inclu�do nesta classifica��o.</td></tr>
                 <?php else: ?>
                     <?php foreach ($itens_classificacao as $item): ?>
                         <?php

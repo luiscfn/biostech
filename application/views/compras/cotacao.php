@@ -98,7 +98,7 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
 
             <div class="form-acoes">
                 <button type="button" class="botao secundario" data-adicionar-item="cotacao">+ Adicionar Item</button>
-                <button type="submit" class="botao">Salvar Cotação</button>
+                <button type="submit" class="botao">Salvar Cota��o</button>
                 <a class="botao secundario" href="<?= site_url('compras/cotacoes') ?>">Cancelar</a>
             </div>
 
@@ -148,7 +148,7 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
 
             <td><select name="fornecedor_escolhido[]" class="fornecedor-escolhido"><option value="">-</option></select></td>
 
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">�</button></td>
         </tr>
     </tbody></table>
 </template>

@@ -23,8 +23,8 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
 
         <form method="get" action="<?= site_url('produtos') ?>" class="filtros filtros-produtos" id="filtro-produtos">
             <div class="filtro-campo filtro-busca">
-                <label for="filtro-busca">Produto (nome ou código):</label>
-                <input type="text" id="filtro-busca" name="busca" value="<?= html_escape($busca) ?>" placeholder="Nome ou código do produto...">
+                <label for="filtro-busca">Produto (nome ou c�digo):</label>
+                <input type="text" id="filtro-busca" name="busca" value="<?= html_escape($busca) ?>" placeholder="Nome ou c�digo do produto...">
             </div>
 
             <div class="filtro-campo">
@@ -52,7 +52,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
             </div>
 
             <div class="filtro-campo filtro-situacao">
-                <label for="filtro-situacao">Situação:</label>
+                <label for="filtro-situacao">Situa��o:</label>
                 <select name="situacao" id="filtro-situacao">
                     <option value="ativos" <?= $situacao === 'ativos' ? 'selected' : '' ?>>Ativos</option>
                     <option value="inativos" <?= $situacao === 'inativos' ? 'selected' : '' ?>>Inativos</option>
