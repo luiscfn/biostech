@@ -1,5 +1,14 @@
 <?php
 $valor = (float) $registro['valor'];
+$saldo_caixa = isset($saldo_caixa) ? (float) $saldo_caixa : 0.0;
+$saldo_conta = isset($saldo_conta) ? (float) $saldo_conta : 0.0;
+
+$banco_texto = trim((string) $registro['banco']
+    . ( ! empty($registro['banco_nome']) ? ' - ' . $registro['banco_nome'] : ''));
+$agencia_texto = trim((string) $registro['agencia']
+    . ( ! empty($registro['agencia_nome']) ? ' - ' . $registro['agencia_nome'] : ''));
+$conta_texto = trim((string) $registro['conta']
+    . ( ! empty($registro['conta_titular']) ? ' - ' . $registro['conta_titular'] : ''));
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
@@ -56,30 +65,40 @@ $valor = (float) $registro['valor'];
                 <div class="campo terco">
                     <label for="valor_pago">Valor pago *</label>
                     <input type="text" name="valor_pago" id="valor_pago" inputmode="decimal"
-                           value="<?= number_format($valor, 2, ',', '') ?>" required
+                           value="<?= number_format($valor, 2, ',', '.') ?>" required readonly
                            data-valor-base="<?= number_format($valor, 2, '.', '') ?>">
                 </div>
 
                 <div class="campo terco">
-                    <label for="conta_codigo">Conta bancaria</label>
-                    <select name="conta_codigo" id="conta_codigo">
-                        <option value="">-</option>
-                        <?php foreach ($contas as $c): ?>
-                            <option value="<?= (int) $c['id'] ?>">
-                                <?= html_escape($c['banco_codigo'] . ' | ' . $c['agencia'] . ' | ' . $c['conta']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <label for="banco">Banco</label>
+                    <input type="text" id="banco" readonly
+                           value="<?= html_escape($banco_texto !== '' ? $banco_texto : '-') ?>"
+                           style="font-size:12px;">
+                </div>
+
+                <div class="campo terco">
+                    <label for="agencia">Agência</label>
+                    <input type="text" id="agencia" readonly
+                           value="<?= html_escape($agencia_texto !== '' ? $agencia_texto : '-') ?>">
+                </div>
+
+                <div class="campo terco">
+                    <label for="conta_codigo">Conta bancária</label>
+                    <input type="text" id="conta_codigo" readonly
+                           value="<?= html_escape($conta_texto !== '' ? $conta_texto : '-') ?>">
+                    <input type="hidden" name="conta_codigo" value="<?= (int) $registro['conta_bancaria_id'] ?>">
                 </div>
 
                 <div class="campo terco">
                     <label for="saldo_caixa">Saldo em caixa</label>
-                    <input type="text" name="saldo_caixa" id="saldo_caixa" inputmode="decimal">
+                    <input type="text" name="saldo_caixa" id="saldo_caixa" inputmode="decimal" readonly
+                           value="<?= number_format($saldo_caixa, 2, ',', '.') ?>">
                 </div>
 
                 <div class="campo terco">
                     <label for="saldo_conta">Saldo na conta</label>
-                    <input type="text" name="saldo_conta" id="saldo_conta" inputmode="decimal">
+                    <input type="text" name="saldo_conta" id="saldo_conta" inputmode="decimal" readonly
+                           value="<?= number_format($saldo_conta, 2, ',', '.') ?>">
                 </div>
 
                 <div class="campo terco">

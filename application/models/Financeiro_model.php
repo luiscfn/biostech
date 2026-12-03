@@ -512,10 +512,17 @@ class Financeiro_model extends MY_Model
     {
         return $this->db->query(
             "SELECT p.*, f.razao_social AS fornecedor_nome, f.cnpj AS fornecedor_cnpj,
-                    f.fone AS fornecedor_fone, c.nome AS centro_custo_nome
+                    f.fone AS fornecedor_fone, c.nome AS centro_custo_nome,
+                    bk.nome AS banco_nome, ag.nome AS agencia_nome,
+                    cb.titular AS conta_titular, cb.id AS conta_bancaria_id
                FROM " . T_CONTAS_PAGAR . " p
                LEFT JOIN " . T_FORNECEDORES . " f ON f.codigo = p.fornecedor_codigo
                LEFT JOIN " . T_FIN_CENTROS_CUSTO . " c ON c.codigo = p.centro_custo
+               LEFT JOIN " . T_FIN_BANCOS . " bk ON bk.codigo = p.banco
+               LEFT JOIN " . T_FIN_AGENCIAS . " ag ON ag.banco_codigo = p.banco AND ag.agencia = p.agencia
+               LEFT JOIN " . T_FIN_CONTAS . " cb ON cb.banco_codigo = p.banco
+                                              AND cb.agencia = p.agencia
+                                              AND cb.conta = p.conta
               WHERE p.id = ?",
             array($id)
         )->row_array();
@@ -809,14 +816,8 @@ class Financeiro_model extends MY_Model
             $data_pagamento = $this->_data($this->_v($dados, 'data_pagamento'));
             $data_pagamento = $data_pagamento !== NULL ? $data_pagamento : date('Y-m-d');
 
-            $valor_pago = $this->_dec($this->_v($dados, 'valor_pago'));
-
-            if ($valor_pago === NULL)
-            {
-                $valor_pago = (float) $conta['valor'] + $multa + $juros - $desconto;
-            }
-
-            $valor_pago = max(0, $valor_pago);
+            // Valor pago e sempre calculado no servidor; campo nao pode ser alterado.
+            $valor_pago = max(0, (float) $conta['valor'] + $multa + $juros - $desconto);
 
             $this->db->query(
                 "INSERT INTO " . T_CONTAS_PAGAR_BAIXAS . "
@@ -892,6 +893,23 @@ class Financeiro_model extends MY_Model
                 }
             }
 
+            if ( ! empty($dados['gerar_caixa']) && $valor_pago > 0)
+            {
+                $r = $this->salvar_caixa_movimento(array(
+                    'data' => $data_pagamento,
+                    'historico' => 'BAIXA DE CONTA A PAGAR RELATIVA A ' . $conta['numero'] . '/' . $conta['parcela'],
+                    'valor_saida' => $valor_pago,
+                    'documento' => $this->_v($conta, 'documento'),
+                    'forma_recebimento' => $this->_v($conta, 'forma_recebimento'),
+                ), $usuario, NULL, FALSE);
+
+                if ( ! $r['ok'])
+                {
+                    if ($transacao) { $this->db->trans_rollback(); }
+                    return $r;
+                }
+            }
+
             if ($transacao) { $this->db->trans_commit(); }
 
             return $this->_ok('Titulo baixado.');
@@ -917,14 +935,45 @@ class Financeiro_model extends MY_Model
             return $this->_erro('Titulo nao encontrado.', $transacao);
         }
 
-        $baixas = (int) $this->db->query(
-            "SELECT count(*) AS n FROM " . T_CONTAS_PAGAR_BAIXAS . " WHERE conta_pagar_id = ?",
+        $baixas = $this->db->query(
+            "SELECT * FROM " . T_CONTAS_PAGAR_BAIXAS . " WHERE conta_pagar_id = ?",
             array($id)
-        )->row()->n;
+        )->result_array();
 
-        if ($baixas === 0)
+        if (empty($baixas))
         {
             return $this->_erro('Titulo nao possui baixa para estornar.', $transacao);
+        }
+
+        // Reverte movimento bancario gerado pela baixa, se existir.
+        $numero = (int) $conta['numero'];
+        $parcela = (int) $conta['parcela'];
+
+        $this->db->query(
+            "DELETE FROM " . T_FIN_MOVIMENTOS . "
+              WHERE conta_pagar_numero = ? AND conta_pagar_parcela = ?",
+            array($numero, $parcela)
+        );
+
+        // Reverte saida no caixa gerada pela baixa, se existir.
+        $historico_caixa = 'BAIXA DE CONTA A PAGAR RELATIVA A ' . $numero . '/' . $parcela;
+
+        foreach ($baixas as $baixa)
+        {
+            if (empty($baixa['data_pagamento']) || (float) $baixa['valor_pago'] <= 0)
+            {
+                continue;
+            }
+
+            $data_pagamento = $baixa['data_pagamento'];
+
+            $this->db->query(
+                "DELETE FROM " . T_FIN_CAIXA_MOVIMENTOS . "
+                  WHERE data = ? AND historico = ? AND valor_saida = ?",
+                array($data_pagamento, $historico_caixa, (float) $baixa['valor_pago'])
+            );
+
+            $this->recalcular_caixa($data_pagamento);
         }
 
         $this->db->query(
@@ -941,7 +990,7 @@ class Financeiro_model extends MY_Model
             array($id)
         );
 
-        $this->_log_cp((int) $conta['numero'], (int) $conta['parcela'], 'A', array(
+        $this->_log_cp($numero, $parcela, 'A', array(
             'estorno_baixa' => array('usuario' => $usuario['login']),
         ), $usuario);
 

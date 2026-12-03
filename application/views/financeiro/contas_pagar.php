@@ -46,15 +46,42 @@ $pagamento_extra = array(
 .filtros.cp-filtros { font-size:11px; gap:8px; }
 .filtros.cp-filtros input, .filtros.cp-filtros select { height:32px; font-size:11px; }
 .cp-filtros .filtro-item { display:flex; flex-direction:column; gap:3px; }
-.cp-filtros .filtro-titulo { font-size:10px; color:#5a6b85; }
-.cp-filtros input[name=fornecedor_nome] { width:260px; }
-.cp-filtros select[name=situacao], .cp-filtros select[name=ret_caixa] { width:120px; }
-.cp-filtros .filtro-acoes { display:flex; gap:8px; align-items:flex-end; }
+.cp-filtros .filtro-titulo { font-size:10px; color:#2c3e50; font-weight:700; text-transform:uppercase; letter-spacing:.2px; }
+.cp-filtros input[name=fornecedor_nome] { width:300px; }
+.cp-filtros select[name=situacao], .cp-filtros select[name=ret_caixa] { width:140px; }
+.cp-filtros .filtro-acoes { display:flex; gap:10px; align-items:flex-end; margin-left:26px; }
+.cp-filtros .botao.limpar { background:#c6d2de; color:#2c3e50; border-color:#c6d2de; }
+.cp-filtros .botao.limpar:hover { background:#b6c2cf; }
 .tabela.cp-tabela { font-size:11px; }
 .tabela.cp-tabela thead th { padding:6px 8px; font-size:10px; }
 .tabela.cp-tabela tbody td { padding:5px 8px; }
 .tabela.cp-tabela td + td { padding-left:10px; }
-.tabela.cp-tabela td.descricao { min-width:220px; white-space:normal; }
+.tabela.cp-tabela td.descricao { min-width:320px; white-space:normal; }
+.tabela.cp-tabela td.cp-acoes { text-align:left; vertical-align:top; }
+.cp-acoes { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:6px; }
+.cp-acoes .botao,
+.cp-acoes a.botao,
+.cp-acoes button.botao {
+    box-sizing:border-box;
+    width:84px;
+    min-width:84px;
+    height:28px;
+    min-height:28px;
+    margin:0;
+    padding:6px 10px;
+    font-size:12px;
+    line-height:1;
+    justify-content:center;
+    font-family:inherit;
+}
+
+/* Mesmo grid do modal de baixa da conta a pagar */
+#modal-baixar-cp .form-grid { display:grid; grid-template-columns: repeat(6, 1fr); gap:10px 12px; align-items:start; }
+#modal-baixar-cp .form-grid .campo.full { grid-column: 1 / -1; }
+#modal-baixar-cp .form-grid .campo.metade { grid-column: span 3; min-width:0; }
+#modal-baixar-cp .form-grid .campo.longo { grid-column: 1 / -1; }
+#modal-baixar-cp .form-grid .campo.meio { grid-column: span 2; min-width:0; }
+#modal-baixar-cp .form-grid .campo.um { grid-column: span 1; min-width:0; }
 </style>
 
 <div class="cartoes">
@@ -229,10 +256,7 @@ $pagamento_extra = array(
 
             <div class="filtro-acoes">
                 <button type="submit" class="botao secundario">Pesquisar</button>
-
-                <?php if ($tem_filtro): ?>
-                    <a class="botao secundario" href="<?= site_url('financeiro/contas_pagar') ?>">Limpar</a>
-                <?php endif; ?>
+                <a class="botao secundario limpar" href="<?= site_url('financeiro/contas_pagar') ?>">Limpar</a>
             </div>
         </form>
     </div>
@@ -242,21 +266,20 @@ $pagamento_extra = array(
             <thead>
                 <tr>
                     <th style="width:90px">Titulo</th>
-                    <th style="min-width:240px">Fornecedor</th>
+                    <th style="min-width:340px">Fornecedor</th>
                     <th style="width:100px">Vencimento</th>
                     <th style="width:100px">PAGAMENTO</th>
                     <th style="width:100px">Data da baixa</th>
-                    <th>Centro de custo</th>
+                    <th class="num" style="width:80px">Parcelas</th>
                     <th class="num" style="width:95px">Valor</th>
                     <th class="num" style="width:100px">Valor pago</th>
                     <th class="centro" style="width:90px">Situação</th>
-                    <th class="num" style="width:80px">Parcelas</th>
                     <th class="centro" style="width:130px">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="11" class="vazio">Nenhum titulo encontrado.</td></tr>
+                    <tr><td colspan="10" class="vazio">Nenhum titulo encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
@@ -265,7 +288,7 @@ $pagamento_extra = array(
                                     <strong><?= (int) $r['numero'] ?>/<?= (int) $r['parcela'] ?></strong>
                                 </a>
                             </td>
-                            <td>
+                            <td class="descricao">
                                 <?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : 'Sem fornecedor') ?>
                                 <div class="ajuda"><strong>Descrição:</strong> <?= html_escape(mb_substr($r['historico'] ? $r['historico'] : '', 0, 80)) ?></div>
                             </td>
@@ -277,15 +300,14 @@ $pagamento_extra = array(
                             </td>
                             <td><?= ! empty($r['data_pagamento']) ? data_br($r['data_pagamento']) : '' ?></td>
                             <td><?= ! empty($r['data_baixa']) ? data_br($r['data_baixa']) : ( ! empty($r['data_pagamento']) ? data_br($r['data_pagamento']) : '') ?></td>
-                            <td><?= html_escape($r['centro_custo_nome'] ? $r['centro_custo_nome'] : '') ?></td>
+                            <td class="num"><?= (int) $r['total_parcelas'] ?></td>
                             <td class="num"><strong><?= moeda_br($r['valor']) ?></strong></td>
                             <td class="num"><?= ! empty($r['valor_pago']) ? moeda_br($r['valor_pago']) : '' ?></td>
                             <td class="centro"><?= cp_situacao_badge($r['situacao']) ?></td>
-                            <td class="num"><?= (int) $r['total_parcelas'] ?></td>
-                            <td class="centro">
+                            <td class="cp-acoes">
                                 <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_pagar_editar/' . (! empty($r['id_primeira']) ? $r['id_primeira'] : $r['id'])) ?>">Abrir</a>
                                 <?php if ((int) $r['situacao'] === 1): ?>
-                                    <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_baixar/' . $r['id']) ?>">Baixar</a>
+                                    <button type="button" class="botao pequeno btn-baixar-cp-lista" data-id="<?= (int) $r['id'] ?>">Baixar</button>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -301,3 +323,89 @@ $pagamento_extra = array(
         'extra' => $pagamento_extra,
     )); ?>
 </div>
+
+<!-- Modal de baixa (mesmo modal da conta a pagar) -->
+<div class="modal-confirmacao modal-fechamento" id="modal-baixar-cp" role="dialog" aria-modal="true" aria-label="Baixar conta a pagar">
+    <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden">
+        <div id="modal-baixar-cp-conteudo"></div>
+    </div>
+</div>
+
+<script src="<?= base_url('assets/js/financeiro.js') ?>"></script>
+<script>
+(function () {
+    var modal = document.getElementById('modal-baixar-cp');
+    var corpo = document.getElementById('modal-baixar-cp-conteudo');
+    var botoes = document.querySelectorAll('.btn-baixar-cp-lista');
+
+    if (!modal || !corpo) { return; }
+
+    function fechar() { modal.classList.remove('visivel'); }
+
+    function ligarBotoes() {
+        var fecharBotoes = corpo.querySelectorAll('[data-fechar-modal]');
+
+        for (var i = 0; i < fecharBotoes.length; i++) {
+            fecharBotoes[i].addEventListener('click', fechar);
+        }
+    }
+
+    function executarScripts(container) {
+        var scripts = container.querySelectorAll('script');
+
+        for (var i = 0; i < scripts.length; i++) {
+            var antigo = scripts[i];
+            var novo = document.createElement('script');
+
+            if (antigo.src) {
+                novo.src = antigo.src;
+            } else {
+                novo.textContent = antigo.textContent;
+            }
+
+            antigo.parentNode.replaceChild(novo, antigo);
+        }
+    }
+
+    function abrirBaixa(id) {
+        corpo.innerHTML = '<p style="padding:20px">Carregando...</p>';
+        modal.classList.add('visivel');
+
+        fetch('<?= rtrim(site_url('financeiro/conta_pagar_baixar_modal'), '/') ?>/' + id, {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (resposta) {
+            if (!resposta.ok) { throw new Error('erro'); }
+            return resposta.text();
+        })
+        .then(function (html) {
+            corpo.innerHTML = html;
+            ligarBotoes();
+            executarScripts(corpo);
+
+            if (typeof window.financeiroLigar === 'function') {
+                window.financeiroLigar();
+            }
+        })
+        .catch(function () {
+            corpo.innerHTML = '<p style="padding:20px">Nao foi possivel carregar a baixa da conta a pagar.</p>';
+            ligarBotoes();
+        });
+    }
+
+    for (var i = 0; i < botoes.length; i++) {
+        botoes[i].addEventListener('click', function () {
+            abrirBaixa(this.getAttribute('data-id'));
+        });
+    }
+
+    modal.addEventListener('click', function (ev) {
+        if (ev.target === modal) { fechar(); }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
+    });
+})();
+</script>

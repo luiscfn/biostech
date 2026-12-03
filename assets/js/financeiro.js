@@ -46,7 +46,12 @@
         }
 
         var negativo = valor < 0;
-        var texto = Math.abs(valor).toFixed(casas).replace('.', ',');
+        var partes = Math.abs(valor).toFixed(casas).split('.');
+
+        // Separador de milhar, como nos valores exibidos pelo PHP.
+        partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+        var texto = partes.join(',');
 
         return (negativo ? '-' : '') + texto;
     }
@@ -66,13 +71,30 @@
         campo.value = formatar(paraNumero(campo.value), casas);
     }
 
+    function avancarCampo(form, atual) {
+        var seletor = 'input:not([disabled]):not([readonly]):not([type=hidden]), ' +
+            'select:not([disabled]), textarea:not([disabled]), button:not([disabled])';
+        var campos = Array.prototype.slice.call(form.querySelectorAll(seletor)).filter(function (campo) {
+            return campo.getClientRects().length > 0;
+        });
+        var indice = campos.indexOf(atual);
+
+        if (indice === -1) { return; }
+
+        var proximo = campos[indice + 1];
+
+        if (proximo) { proximo.focus(); }
+    }
+
     // ------------------------------------------------------------------
     // Baixa de contas a pagar e a receber
     // ------------------------------------------------------------------
 
     function recalcularBaixa(form) {
-        var base = paraNumero(form.querySelector('[data-valor-base]')
-            ? form.querySelector('[data-valor-base]').value : 0);
+        var campoBase = form.querySelector('[data-valor-base]');
+        var base = campoBase
+            ? paraNumero(campoBase.getAttribute('data-valor-base'))
+            : 0;
 
         var multa = paraNumero((form.querySelector('#multa') || {}).value || 0);
         var juros = paraNumero((form.querySelector('#juros') || {}).value || 0);
@@ -127,6 +149,10 @@
         var decimais = document.querySelectorAll('input[inputmode="decimal"]');
 
         Array.prototype.forEach.call(decimais, function (campo) {
+            if (campo.getAttribute('data-fin-ligado') === '1') { return; }
+
+            campo.setAttribute('data-fin-ligado', '1');
+
             campo.addEventListener('blur', function () {
                 formatarCampo(campo);
             });
@@ -138,9 +164,31 @@
         });
 
         Array.prototype.forEach.call(document.querySelectorAll('form'), function (form) {
+            if (form.getAttribute('data-fin-ligado') === '1') { return; }
+
+            form.setAttribute('data-fin-ligado', '1');
+
             var temBase = form.querySelector('[data-valor-base]');
 
             if (temBase) {
+                // Enter em campos liberados avanca para o proximo campo;
+                // nao envia a baixa. A confirmacao fica nos botoes proprios.
+                form.addEventListener('keydown', function (evento) {
+                    var tecla = evento.key || '';
+
+                    if (tecla !== 'Enter' && evento.keyCode !== 13) {
+                        return;
+                    }
+
+                    var alvo = evento.target || {};
+                    var tag = (alvo.tagName || '').toUpperCase();
+
+                    if (tag === 'BUTTON') { return; }
+
+                    evento.preventDefault();
+                    avancarCampo(form, alvo);
+                });
+
                 Array.prototype.forEach.call(
                     form.querySelectorAll('[data-calculo="baixa"], [data-calculo="baixa-cr"]'),
                     function (campo) {
@@ -181,4 +229,7 @@
     } else {
         ligar();
     }
+
+    // Permite religar campos inseridos depois (ex.: modais carregados via AJAX).
+    window.financeiroLigar = ligar;
 })();

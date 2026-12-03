@@ -50,6 +50,19 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
 .check-caixa input[type=checkbox] { width:16px; height:16px; margin:0; }
 
 .posicao-select { height:28px; padding:2px 6px; font-size:11px; border:1px solid #b8c2d1; border-radius:3px; background:#eef1f6; }
+
+.rotulo { font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:10px; letter-spacing:.2px; }
+label { font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:11px; letter-spacing:.2px; }
+h3 { font-weight:800; color:#123; }
+
+a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
+
+.form-grid { display:grid; grid-template-columns: repeat(6, 1fr); gap:10px 12px; align-items:start; }
+.form-grid .campo.full { grid-column: 1 / -1; }
+.form-grid .campo.metade { grid-column: span 3; min-width:0; }
+.form-grid .campo.longo { grid-column: 1 / -1; }
+.form-grid .campo.meio { grid-column: span 2; min-width:0; }
+.form-grid .campo.um { grid-column: span 1; min-width:0; }
 </style>
 <div class="painel">
     <div class="painel-cabecalho">
@@ -60,18 +73,9 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                     : 'Nova Conta a Pagar' ?>
             </h3>
 
-            <div class="dados-pedido">
-                <span>Cadastro: <strong><?= html_escape($valor('usuario_cadastro', '')) ?></strong></span>
-                <span>Alteração: <strong><?= html_escape($valor('usuario_alteracao', '')) ?></strong></span>
-            </div>
         </div>
 
-        <div class="acoes-ficha">
-            <?php if ($edicao): ?>
-                <button type="button" class="botao secundario pequeno" id="btn-ver-alteracoes">Ver Alterações</button>
-            <?php endif; ?>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_pagar') ?>">Voltar</a>
-        </div>
+        <div class="acoes-ficha"></div>
     </div>
 
     <div class="painel-corpo">
@@ -120,35 +124,36 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                     </div>
                 </div>
 
-                <div class="campo quarto">
+                <!-- Linha 1: Emissão, Lançamento, Vencimento Base, Data do caixa, Valor total *, Efetua pagamento -->
+                <div class="campo um">
                     <label for="emissao">Emissão</label>
                     <input type="date" name="emissao" id="emissao" value="<?= html_escape($valor('emissao', '')) ?>">
                 </div>
-
-                <div class="campo quarto">
+                <div class="campo um">
                     <label for="lancamento">Lançamento</label>
                     <input type="date" name="lancamento" id="lancamento" value="<?= html_escape($valor('lancamento', '')) ?>">
                 </div>
-
-                <div class="campo quarto">
+                <div class="campo um">
                     <label for="vencimento">Vencimento Base</label>
                     <input type="date" name="vencimento" id="vencimento"
                            value="<?= html_escape($valor('vencimento', '')) ?>" required>
                 </div>
-
-                <div class="campo quarto">
+                <div class="campo um">
+                    <label for="data_caixa">Data do caixa</label>
+                    <input type="date" name="data_caixa" id="data_caixa" value="<?= html_escape($valor('data_caixa', '')) ?>">
+                </div>
+                <div class="campo um">
                     <label for="valor">Valor total *</label>
                     <input type="text" name="valor" id="valor" inputmode="decimal"
-                           value="<?= $edicao ? number_format((float) $registro['valor'], 2, ',', '') : '' ?>" required>
+                           value="<?= $edicao ? number_format((float) $registro['valor'], 2, ',', '.') : '' ?>" required>
                 </div>
-
-                <div class="campo quarto">
-                    <label for="documento">Número do documento</label>
+                <!-- Linha 2: Nº do documento, Forma de pagamento, Tipo de documento, Centro de custos -->
+                <div class="campo um">
+                    <label for="documento">Nº do documento</label>
                     <input type="text" name="documento" id="documento" maxlength="30"
-                           value="<?= html_escape($valor('documento', '')) ?>">
+                           value="<?= html_escape($valor('documento', '')) ?>" style="max-width:240px;">
                 </div>
-
-                <div class="campo quarto">
+                <div class="campo meio">
                     <label for="forma_recebimento">Forma de pagamento</label>
                     <select name="forma_recebimento" id="forma_recebimento">
                         <option value="">-</option>
@@ -160,8 +165,7 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                         <?php endforeach; ?>
                     </select>
                 </div>
-
-                <div class="campo quarto">
+                <div class="campo meio">
                     <label for="documento_recebimento">Tipo de documento</label>
                     <select name="documento_recebimento" id="documento_recebimento">
                         <option value="">-</option>
@@ -173,8 +177,7 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                         <?php endforeach; ?>
                     </select>
                 </div>
-
-                <div class="campo quarto">
+                <div class="campo meio">
                     <label for="centro_custo">Centro de custos</label>
                     <select name="centro_custo" id="centro_custo">
                         <option value="">-</option>
@@ -187,7 +190,8 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                     </select>
                 </div>
 
-                <div class="campo quarto">
+                <!-- Linha 3: Banco, Agência, Conta (largura aumentada) -->
+                <div class="campo meio">
                     <label for="banco">Banco</label>
                     <select name="banco" id="banco">
                         <option value="">-</option>
@@ -199,8 +203,7 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                         <?php endforeach; ?>
                     </select>
                 </div>
-
-                <div class="campo quarto">
+                <div class="campo meio">
                     <label for="agencia">Agência</label>
                     <select name="agencia" id="agencia">
                         <option value="">-</option>
@@ -213,8 +216,7 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                         <?php endforeach; ?>
                     </select>
                 </div>
-
-                <div class="campo quarto">
+                <div class="campo meio">
                     <label for="conta">Conta</label>
                     <select name="conta" id="conta">
                         <option value="">-</option>
@@ -229,7 +231,8 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                     </select>
                 </div>
 
-                <div class="campo quarto">
+                <!-- Linha 4: Setor da despesa e Efetua pagamento (alinhado com Agência) -->
+                <div class="campo meio">
                     <label for="portador_setor">Setor da despesa</label>
                     <select name="portador_setor" id="portador_setor">
                         <option value="">-</option>
@@ -241,13 +244,7 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                         <?php endforeach; ?>
                     </select>
                 </div>
-
-                <div class="campo quarto">
-                    <label for="data_caixa">Data do caixa</label>
-                    <input type="date" name="data_caixa" id="data_caixa" value="<?= html_escape($valor('data_caixa', '')) ?>">
-                </div>
-
-                <div class="campo longo check-caixa">
+                <div class="campo meio" style="grid-column: 3 / 5;">
                     <label class="check">
                         <input type="checkbox" name="ret_caixa" value="1"
                             <?= $edicao && bd_bool($registro['ret_caixa']) ? 'checked' : '' ?>>
@@ -255,53 +252,55 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                     </label>
                 </div>
 
+                <!-- Linha 5: Discriminação da despesa (esquerda, menor) + Tabela de parcelas (direita, maior) -->
                 <div class="campo full">
-                    <label for="historico">Discriminação da despesa</label>
-                    <input type="text" name="historico" id="historico" value="<?= html_escape($valor('historico', '')) ?>">
+                    <div class="discriminacao-parcelas-wrap" style="display:flex; gap:20px; align-items:flex-start; margin-top:12px; border-top:1px solid #c9d5e4; padding-top:12px;">
+                    <div class="campo metade discriminacao-campo" style="flex:0.85; min-width:0;">
+                        <label for="historico">Discriminação da despesa</label>
+                        <textarea name="historico" id="historico" rows="6" style="width:100%; box-sizing:border-box; font-size:12px; border:1px solid #7f90a8; border-radius:3px; padding:6px 8px; resize:vertical; min-height:140px;"><?= html_escape($valor('historico', '')) ?></textarea>
+                    </div>
+
+                    <?php if ($edicao): ?>
+                    <div class="parcelas-campo" style="flex:1.15; min-width:0; display:flex; flex-direction:column;">
+                        <div style="font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:11px; margin-bottom:6px;">Parcelas da conta</div>
+                        <div class="tabela-wrap tabela-wrap-parcelas conta-parcelas-scroll" style="flex:1; max-height:260px; overflow-y:auto; border:1px solid #c9d5e4; border-radius:6px; padding:8px;">
+                            <table class="tabela tabela-itens tabela-parcelas" style="font-size:11px; width:100%; border-collapse:collapse;">
+                                    <thead>
+                                        <tr>
+                                            <th class="num" style="width:60px">Parcela</th>
+                                            <th>Forma de recebimento</th>
+                                            <th>Tipo de documento</th>
+                                            <th class="num" style="width:110px">Valor</th>
+                                            <th style="width:130px">Vencimento</th>
+                                            <th class="centro" style="width:90px">Posição</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($parcelas as $p): ?>
+                                            <tr class="linha-item">
+                                                <td class="num"><?= (int) $p['parcela'] ?></td>
+                                                <td><?= html_escape(isset($formaNomes[(int) $p['forma_recebimento']]) ? $formaNomes[(int) $p['forma_recebimento']] : '-') ?></td>
+                                                <td><?= html_escape(isset($documentoNomes[(int) $p['documento_recebimento']]) ? $documentoNomes[(int) $p['documento_recebimento']] : '-') ?></td>
+                                                <td class="num valor-parcela"><?= moeda_br($p['valor']) ?></td>
+                                                <td><?= data_br($p['vencimento']) ?></td>
+                                                <td class="centro"><?= cp_situacao_texto($p['situacao']) ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="3" class="num"><strong>Total das Parcelas</strong></td>
+                                            <td class="num total-parcelas"><strong><?= moeda_br($totalParcelas) ?></strong></td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
-
-            <?php if ($edicao): ?>
-                <hr class="divisor">
-
-                <div class="parcelas-bloco">
-                    <div class="tabela-wrap tabela-wrap-parcelas conta-parcelas-scroll">
-                        <table class="tabela tabela-itens tabela-parcelas">
-                            <thead>
-                                <tr>
-                                    <th class="num" style="width:55px">Parcela</th>
-                                    <th style="width:140px">Nº Documento</th>
-                                    <th>Forma de recebimento</th>
-                                    <th>Tipo de documento</th>
-                                    <th class="num" style="width:110px">Valor</th>
-                                    <th style="width:130px">Vencimento</th>
-                                    <th class="centro" style="width:90px">Posição</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($parcelas as $p): ?>
-                                    <tr class="linha-item">
-                                        <td class="num"><?= (int) $p['parcela'] ?></td>
-                                        <td><?= html_escape($p['documento'] ? $p['documento'] : '-') ?></td>
-                                        <td><?= html_escape(isset($formaNomes[(int) $p['forma_recebimento']]) ? $formaNomes[(int) $p['forma_recebimento']] : '-') ?></td>
-                                        <td><?= html_escape(isset($documentoNomes[(int) $p['documento_recebimento']]) ? $documentoNomes[(int) $p['documento_recebimento']] : '-') ?></td>
-                                        <td class="num valor-parcela"><?= moeda_br($p['valor']) ?></td>
-                                        <td><?= data_br($p['vencimento']) ?></td>
-                                        <td class="centro"><?= cp_situacao_texto($p['situacao']) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="4" class="num"><strong>Total das Parcelas</strong></td>
-                                    <td class="num total-parcelas"><strong><?= moeda_br($totalParcelas) ?></strong></td>
-                                    <td colspan="2"></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
-            <?php endif; ?>
 
             <div class="form-acoes">
                 <button type="submit" class="botao">Salvar</button>
@@ -309,17 +308,11 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                 <?php if ($edicao): ?>
                     <a class="botao secundario" href="<?= site_url('financeiro/conta_pagar_comprovante/' . $registro['id']) ?>" target="_blank">Comprovante</a>
 
-                    <?php if ((int) $registro['situacao'] === 2): ?>
-                        <button type="submit" form="form-estornar-cp" class="botao secundario">Estornar Baixa</button>
-                    <?php endif; ?>
                 <?php endif; ?>
 
-                <?php if ($edicao && ! empty($anterior_id)): ?>
-                    <a class="botao secundario" href="<?= site_url('financeiro/conta_pagar_editar/' . $anterior_id) ?>">Anterior</a>
-                <?php endif; ?>
-
-                <?php if ($edicao && ! empty($proxima_id)): ?>
-                    <a class="botao secundario" href="<?= site_url('financeiro/conta_pagar_editar/' . $proxima_id) ?>">Próxima</a>
+                <?php if ($edicao): ?>
+                    <a class="botao secundario" href="<?= !empty($anterior_id) ? site_url('financeiro/conta_pagar_editar/' . $anterior_id) : '#' ?>" id="btn-anterior-cp" <?= empty($anterior_id) ? 'disabled style="opacity:.5;pointer-events:none"' : '' ?>>Anterior</a>
+                    <a class="botao secundario" href="<?= !empty($proxima_id) ? site_url('financeiro/conta_pagar_editar/' . $proxima_id) : '#' ?>" id="btn-proxima-cp" <?= empty($proxima_id) ? 'disabled style="opacity:.5;pointer-events:none"' : '' ?>>Próxima</a>
                 <?php endif; ?>
 
                 <?php if ($edicao && (int) $registro['situacao'] === 1): ?>
@@ -328,39 +321,26 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
                 <a class="botao secundario" href="<?= site_url('financeiro/contas_pagar') ?>">Cancelar</a>
                 <?php if ($edicao && (int) $registro['situacao'] === 1): ?>
                     <button type="button" class="botao" id="btn-baixar-cp">Baixar</button>
+                    <button type="button" class="botao perigo" id="btn-cancelar-titulo-cp">Cancelar Título</button>
+                <?php elseif ($edicao && (int) $registro['situacao'] === 2): ?>
+                    <button type="button" class="botao perigo" id="btn-cancelar-baixa-cp">Cancelar Baixa</button>
+                    <button type="button" class="botao perigo" id="btn-excluir-cp">Excluir</button>
+                <?php endif; ?>
+                <?php if ($edicao): ?>
+                    <button type="button" class="botao secundario pequeno" id="btn-ver-alteracoes">Ver Alterações</button>
+                    <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_pagar') ?>">Voltar</a>
                 <?php endif; ?>
             </div>
 
         <?= form_close() ?>
 
         <?php if ($edicao): ?>
-            <?= form_open('financeiro/conta_pagar_estornar/' . $registro['id'], array('id' => 'form-estornar-cp', 'style' => 'display:none')) ?><?= form_close() ?>
-
             <hr class="divisor">
-
-            <div class="form-acoes" style="justify-content:flex-start">
-                <?php if ((int) $registro['situacao'] === 1): ?>
-                    <?= form_open('financeiro/conta_pagar_cancelar/' . $registro['id'], array('style' => 'display:inline')) ?>
-                        <input type="text" name="motivo" maxlength="200" placeholder="Motivo do cancelamento"
-                               style="width:260px; height:32px; font-size:11px">
-                        <button type="submit" class="botao perigo">Cancelar Título</button>
-                    <?= form_close() ?>
-                <?php endif; ?>
-
-                <?php if ((int) $registro['situacao'] !== 2): ?>
-                    <?= form_open('financeiro/conta_pagar_excluir/' . $registro['id'], array(
-                        'style' => 'display:inline',
-                        'onsubmit' => "return confirm('Excluir definitivamente o título " . (int) $registro['numero'] . "/" . (int) $registro['parcela'] . "?');",
-                    )) ?>
-                        <button type="submit" class="botao perigo">Excluir Definitivamente</button>
-                    <?= form_close() ?>
-                <?php endif; ?>
-            </div>
         <?php endif; ?>
     </div>
 </div>
 
-<?php if ($edicao && (int) $registro['situacao'] === 1): ?>
+<?php if ($edicao && in_array((int) $registro['situacao'], array(1, 2), TRUE)): ?>
     <div class="modal-confirmacao modal-fechamento" id="modal-baixar-cp" role="dialog" aria-modal="true" aria-label="Baixar conta a pagar">
         <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden">
             <div id="modal-baixar-cp-conteudo"></div>
@@ -369,7 +349,7 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
 
     <script>
     (function () {
-        var abrir = document.getElementById('btn-baixar-cp');
+        var abrir = document.getElementById('btn-baixar-cp') || document.getElementById('btn-cancelar-baixa-cp');
         var modal = document.getElementById('modal-baixar-cp');
         var corpo = document.getElementById('modal-baixar-cp-conteudo');
 
@@ -382,6 +362,23 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
 
             for (var i = 0; i < botoes.length; i++) {
                 botoes[i].addEventListener('click', fechar);
+            }
+        }
+
+        function executarScripts(container) {
+            var scripts = container.querySelectorAll('script');
+
+            for (var i = 0; i < scripts.length; i++) {
+                var antigo = scripts[i];
+                var novo = document.createElement('script');
+
+                if (antigo.src) {
+                    novo.src = antigo.src;
+                } else {
+                    novo.textContent = antigo.textContent;
+                }
+
+                antigo.parentNode.replaceChild(novo, antigo);
             }
         }
 
@@ -400,6 +397,11 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
             .then(function (html) {
                 corpo.innerHTML = html;
                 ligarBotoes();
+                executarScripts(corpo);
+
+                if (typeof window.financeiroLigar === 'function') {
+                    window.financeiroLigar();
+                }
             })
             .catch(function () {
                 corpo.innerHTML = '<p style="padding:20px">Nao foi possivel carregar a baixa da conta a pagar.</p>';
@@ -658,4 +660,129 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
 })();
 </script>
 
+<script src="<?= base_url('assets/js/financeiro.js') ?>"></script>
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
+
+<?php if ($edicao && (int) $registro['situacao'] === 1): ?>
+<div class="modal-confirmacao modal-fechamento" id="modal-cancelar-titulo-cp" role="dialog" aria-modal="true" aria-label="Cancelar título">
+    <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="max-width:520px;">
+        <h4 style="margin:0 0 10px;">Confirma Cancelamento da Conta a Pagar</h4>
+        <div style="margin-bottom:18px;">
+            <label style="display:block; font-weight:700; font-size:11px; margin-bottom:6px;">Motivo do cancelamento</label>
+            <input type="text" name="motivo_cancelar_cp" id="motivo_cancelar_cp" maxlength="200"
+                   placeholder="Informe o motivo do cancelamento"
+                   style="width:100%; box-sizing:border-box; height:32px; font-size:12px; border:1px solid #7f90a8; border-radius:3px; padding:4px 6px;">
+        </div>
+        <div class="modal-confirmacao-acoes" style="justify-content:flex-end; gap:10px;">
+            <button type="button" class="botao secundario" id="btn-cancelar-titulo-nao">Não</button>
+            <button type="button" class="botao perigo" id="btn-cancelar-titulo-sim">Sim</button>
+        </div>
+    </div>
+</div>
+
+<?php endif; ?>
+
+<?php if ($edicao && (int) $registro['situacao'] !== 2): ?>
+<div class="modal-confirmacao modal-fechamento" id="modal-excluir-cp" role="dialog" aria-modal="true" aria-label="Excluir título">
+    <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="max-width:520px;">
+        <h4 style="margin:0 0 10px;">Confirma Exclusão</h4>
+        <p style="margin-bottom:18px;">Confirma a exclusão do título <strong><?= (int) $registro['numero'] ?>/<?= (int) $registro['parcela'] ?></strong>?</p>
+        <div class="modal-confirmacao-acoes" style="justify-content:flex-end; gap:10px;">
+            <button type="button" class="botao secundario" id="btn-excluir-cp-nao">Não</button>
+            <button type="button" class="botao perigo" id="btn-excluir-cp-sim">Sim</button>
+        </div>
+    </div>
+</div>
+
+<?php endif; ?>
+
+<script>
+(function () {
+    // Modal Cancelar Título
+    var btnCancelarTitulo = document.getElementById('btn-cancelar-titulo-cp');
+    var modalCancelarTitulo = document.getElementById('modal-cancelar-titulo-cp');
+    var btnSimCancelar = document.getElementById('btn-cancelar-titulo-sim');
+    var btnNaoCancelar = document.getElementById('btn-cancelar-titulo-nao');
+
+    if (btnCancelarTitulo && modalCancelarTitulo && btnSimCancelar && btnNaoCancelar) {
+        function fecharCancelar() { modalCancelarTitulo.classList.remove('visivel'); }
+
+        btnCancelarTitulo.addEventListener('click', function () {
+            modalCancelarTitulo.classList.add('visivel');
+            document.getElementById('motivo_cancelar_cp').focus();
+        });
+
+        btnNaoCancelar.addEventListener('click', fecharCancelar);
+
+        btnSimCancelar.addEventListener('click', function () {
+            var motivo = document.getElementById('motivo_cancelar_cp').value.trim();
+            if (motivo === '') {
+                document.getElementById('motivo_cancelar_cp').focus();
+                return;
+            }
+
+            var fd = new FormData();
+            fd.append('motivo', motivo);
+
+            fetch('<?= site_url('financeiro/conta_pagar_cancelar/' . $registro['id']) ?>', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: fd
+            })
+            .then(function (resposta) {
+                if (!resposta.ok) { throw new Error('erro'); }
+                return resposta.text();
+            })
+            .then(function () {
+                modalCancelarTitulo.classList.remove('visivel');
+                window.location.reload();
+            })
+            .catch(function () {
+                alert('Não foi possível cancelar o título.');
+            });
+        });
+
+        modalCancelarTitulo.addEventListener('click', function (ev) {
+            if (ev.target === modalCancelarTitulo) { fecharCancelar(); }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && modalCancelarTitulo.classList.contains('visivel')) { fecharCancelar(); }
+        });
+    }
+
+    // Modal Excluir
+    var btnExcluir = document.getElementById('btn-excluir-cp');
+    var modalExcluir = document.getElementById('modal-excluir-cp');
+    var btnSimExcluir = document.getElementById('btn-excluir-cp-sim');
+    var btnNaoExcluir = document.getElementById('btn-excluir-cp-nao');
+
+    if (btnExcluir && modalExcluir && btnSimExcluir && btnNaoExcluir) {
+        function fecharExcluir() { modalExcluir.classList.remove('visivel'); }
+
+        btnExcluir.addEventListener('click', function () {
+            modalExcluir.classList.add('visivel');
+        });
+
+        btnNaoExcluir.addEventListener('click', fecharExcluir);
+
+        btnSimExcluir.addEventListener('click', function () {
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '<?= site_url('financeiro/conta_pagar_excluir/' . $registro['id']) ?>';
+            form.style.display = 'none';
+            document.body.appendChild(form);
+            form.submit();
+        });
+
+        modalExcluir.addEventListener('click', function (ev) {
+            if (ev.target === modalExcluir) { fecharExcluir(); }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && modalExcluir.classList.contains('visivel')) { fecharExcluir(); }
+        });
+    }
+})();
+</script>

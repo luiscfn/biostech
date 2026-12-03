@@ -243,14 +243,15 @@ class Financeiro extends MY_Controller
         $id    = (int) $id;
         $conta = $this->financeiro_model->conta_pagar($id);
 
-        if (empty($conta) || (int) $conta['situacao'] !== 1)
+        if (empty($conta) || ! in_array((int) $conta['situacao'], array(1, 2), TRUE))
         {
             show_404();
         }
 
         $html = $this->load->view('financeiro/conta_pagar_baixar_modal', array(
-            'registro' => $conta,
-            'contas'   => $this->financeiro_model->contas_bancarias(),
+            'registro'    => $conta,
+            'saldo_caixa' => $this->financeiro_model->caixa_saldo_atual(),
+            'saldo_conta' => $this->_saldo_conta_titulo($conta),
         ), TRUE);
 
         $this->output->set_content_type('text/html')->set_output($html);
@@ -289,17 +290,6 @@ class Financeiro extends MY_Controller
                 redirect('financeiro/conta_pagar_baixar/' . $id);
             }
 
-            if ( ! empty($dados['gerar_caixa']) && $r['ok'])
-            {
-                $this->financeiro_model->salvar_caixa_movimento(array(
-                    'data'           => $dados['data_pagamento'],
-                    'historico'      => 'BAIXA DE CONTA A PAGAR RELATIVA A ' . $conta['numero'] . '/' . $conta['parcela'],
-                    'valor_saida'    => $this->_post('valor_pago'),
-                    'documento'      => $conta['documento'],
-                    'forma_recebimento' => $conta['forma_recebimento'],
-                ), $this->usuario, NULL, FALSE);
-            }
-
             $this->auditoria->registrar('alterar', 'conta_pagar', $id, array('baixa' => TRUE));
             $this->flash($r['mensagem']);
             redirect('financeiro/conta_pagar_editar/' . $id);
@@ -308,8 +298,9 @@ class Financeiro extends MY_Controller
         $this->titulo = 'Financeiro - Baixar conta a pagar';
 
         $this->render('financeiro/conta_pagar_baixar', array(
-            'registro' => $conta,
-            'contas'   => $this->financeiro_model->contas_bancarias(),
+            'registro'    => $conta,
+            'saldo_caixa' => $this->financeiro_model->caixa_saldo_atual(),
+            'saldo_conta' => $this->_saldo_conta_titulo($conta),
         ));
     }
 
@@ -318,11 +309,15 @@ class Financeiro extends MY_Controller
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
         $this->_exigir_post();
 
-        $id = (int) $id;
-        $r  = $this->financeiro_model->estornar_baixa_pagar($id, $this->usuario);
+        $id     = (int) $id;
+        $motivo = trim((string) $this->_post('motivo'));
+        $r      = $this->financeiro_model->estornar_baixa_pagar($id, $this->usuario);
 
         $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
-        $this->auditoria->registrar('alterar', 'conta_pagar', $id, array('estorno' => TRUE));
+        $this->auditoria->registrar('alterar', 'conta_pagar', $id, array(
+            'estorno_baixa' => TRUE,
+            'motivo'        => $motivo,
+        ));
 
         redirect('financeiro/conta_pagar_editar/' . $id);
     }
@@ -1484,6 +1479,16 @@ class Financeiro extends MY_Controller
         )->row_array();
 
         return empty($row) ? 0.0 : (float) $row['saldo_atual'];
+    }
+
+    private function _saldo_conta_titulo($conta)
+    {
+        if (empty($conta['banco']) || empty($conta['conta']))
+        {
+            return 0.0;
+        }
+
+        return $this->financeiro_model->saldo_conta($conta['banco'], $conta['conta'], date('Y-m-d'));
     }
 
     private function _soma_caixa($data, $coluna)
