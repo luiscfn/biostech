@@ -172,7 +172,7 @@ $tem_os = ! empty($registro['chamado_numero']);
                     <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
                         <?= form_open('orcamentos/excluir/' . $registro['numero']) ?>
                             <button type="submit" class="botao perigo pequeno"
-                                    onclick="return confirm('Excluir definitivamente o orcamento <?= (int) $registro['numero'] ?>?')">
+                                    data-confirmar-exclusao="Confirma Exclusão do Registro Orçamento <?= (int) $registro['numero'] ?>?">
                                 Excluir Definitivamente
                             </button>
                         <?= form_close() ?>

@@ -42,8 +42,8 @@ foreach ($pecas as $p)
                             </td>
                             <td class="centro">
                                 <?php if ( ! bd_bool($p['saiu_estoque']) && ! $encerrado): ?>
-                                    <?= form_open('chamados/excluir_peca/' . $registro['numero'] . '/' . $p['id'], array('class' => 'inline', 'onsubmit' => "return confirm('Excluir esta peca?');")) ?>
-                                        <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                    <?= form_open('chamados/excluir_peca/' . $registro['numero'] . '/' . $p['id'], array('class' => 'inline')) ?>
+                                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Peça <?= (int) $p['id'] ?> do Chamado <?= (int) $registro['numero'] ?>?">Excluir</button>
                                     <?= form_close() ?>
                                 <?php else: ?>
                                     -

@@ -1,8 +1,9 @@
 <?php
-$edicao = ! empty($registro['numero']);
-$hora   = $edicao && $registro['hora'] ? substr((string) $registro['hora'], 0, 5) : date('H:i');
-$data   = $edicao ? $registro['data'] : date('Y-m-d');
-$bruto  = 0.0;
+$edicao  = ! empty($registro['numero']);
+$fechado = $edicao && isset($registro['situacao']) && $registro['situacao'] === 'fechado';
+$hora    = $edicao && $registro['hora'] ? substr((string) $registro['hora'], 0, 5) : date('H:i');
+$data    = $edicao ? $registro['data'] : date('Y-m-d');
+$bruto   = 0.0;
 $desconto_itens = 0.0;
 
 foreach ($itens as $item)
@@ -26,9 +27,19 @@ $formatar_auditoria = function ($nome, $data) {
 };
 ?>
 <style>
-.cabecalho-titulo { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
-.dados-pedido { display:flex; gap:16px; flex-wrap:wrap; align-items:center; font-size:13px; color:#2a3a55; }
-.dados-pedido strong { color:#123; }
+.cabecalho-titulo { display:flex; align-items:flex-end; gap:24px; flex-wrap:wrap; }
+.cabecalho-titulo h3 { margin:0; white-space:nowrap; }
+.titulo-pedido { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.status-pedido { font-size:14px; font-weight:700; padding:4px 10px; border-radius:4px; white-space:nowrap; }
+.status-pedido.aberto { color:#1a7a3a; background:#e8f6ee; border:1px solid #bfe3cd; }
+.status-pedido.fechado { color:#b42318; background:#fdecea; border:1px solid #f5c2c0; }
+.dados-pedido { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; font-size:14px; color:#2a3a55; }
+.dados-pedido .dado { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; }
+.dados-pedido .dado.dado-esquerda { align-items:flex-start; }
+.dados-pedido .dado .rotulo { font-size:13px; font-weight:600; color:#4a5e78; white-space:nowrap; }
+.dados-pedido .dado .valor { font-size:14px; font-weight:700; color:#123; white-space:nowrap; text-align:center; }
+.dados-pedido .dado.dado-esquerda .valor { text-align:left; }
+.dados-pedido .dado .valor.normal { font-weight:400; }
 .pedido-grid { display:grid; grid-template-columns:repeat(12, 1fr); gap:10px 12px; }
 .pedido-grid .campo { grid-column:span 3; }
 .pedido-grid .p1 { grid-column:span 1; }
@@ -65,7 +76,7 @@ $formatar_auditoria = function ($nome, $data) {
 .item-grid #item-novo-valor, .item-grid #item-desc-perc, .item-grid #item-desc-valor { text-align:center; }
 .item-total { display:block; box-sizing:border-box; height:26px; line-height:14px; background:#d9f2e6; padding:5px 8px; text-align:center; font-weight:700; border:1px solid #bfe6d4; border-radius:3px; }
 .item-linha-acoes { display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:12px; }
-.tabela-itens-rolagem { max-height:264px; overflow-y:auto; }
+.tabela-itens-rolagem { max-height:225px; overflow-y:auto; }
 .titulo-itens-pedido { margin:0 0 6px; }
 .divisor { margin:10px 0 14px; }
 table.tabela-itens thead th { padding:7px 8px; font-size:11px; }
@@ -82,25 +93,49 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
 <div class="painel">
     <div class="painel-cabecalho">
         <div class="cabecalho-titulo">
-            <h3>Pedido de Compra</h3>
+            <div class="titulo-pedido">
+                <h3>Pedido de Compra</h3>
+                <span class="status-pedido <?= $fechado ? 'fechado' : 'aberto' ?>"><?= $fechado ? 'PEDIDO FECHADO' : 'PEDIDO ABERTO' ?></span>
+            </div>
             <div class="dados-pedido">
-                <span>N&deg;: <strong><?= $edicao ? (int) $registro['numero'] : '-' ?></strong></span>
-                <span>Data: <strong><?= data_br($data) ?></strong></span>
-                <span>N&deg; SC: <strong><?= $edicao && ! empty($registro['solicitacao_numero']) ? (int) $registro['solicitacao_numero'] : '' ?></strong></span>
-                <span>N&deg; conta a pagar: <strong><?= html_escape($conta_numero) ?></strong></span>
+                <div class="dado">
+                    <span class="rotulo">N&deg; do Pedido</span>
+                    <span class="valor"><?= $edicao ? (int) $registro['numero'] : '' ?></span>
+                </div>
+                <div class="dado">
+                    <span class="rotulo">Data do Pedido</span>
+                    <span class="valor"><?= data_br($data) ?></span>
+                </div>
+                <div class="dado">
+                    <span class="rotulo">Solic. Compra</span>
+                    <span class="valor"><?= $edicao && ! empty($registro['solicitacao_numero']) ? (int) $registro['solicitacao_numero'] : '' ?></span>
+                </div>
+                <div class="dado">
+                    <span class="rotulo">Conta a Pagar</span>
+                    <span class="valor"><?= $conta_numero !== '' ? html_escape((string) $conta_numero) : '' ?></span>
+                </div>
                 <?php if ($edicao): ?>
-                    <span style="margin-left:24px">Cadastro: <strong><?= html_escape($formatar_auditoria(
-                        $registro['usuario_cadastro_nome'] ? $registro['usuario_cadastro_nome'] : $registro['usuario_cadastro'],
-                        ! empty($registro['data_cadastro']) ? data_hora_br($registro['data_cadastro']) : ''
-                    )) ?></strong></span>
-                    <span>Altera&ccedil;&atilde;o: <strong><?= html_escape($formatar_auditoria(
-                        $registro['usuario_ultima_alteracao'],
-                        ! empty($registro['data_ultima_alteracao']) ? data_hora_br($registro['data_ultima_alteracao']) : ''
-                    )) ?></strong></span>
-                    <span>Fechamento: <strong><?= html_escape($formatar_auditoria(
-                        $registro['usuario_fechamento_nome'] ? $registro['usuario_fechamento_nome'] : $registro['usuario_fechamento'],
-                        ! empty($registro['data_fechamento']) ? data_hora_br($registro['data_fechamento']) : ''
-                    )) ?></strong></span>
+                    <div class="dado dado-esquerda" style="margin-left:28px;">
+                        <span class="rotulo">Cadastro</span>
+                        <span class="valor normal"><?= html_escape($formatar_auditoria(
+                            $registro['usuario_cadastro_nome'] ? $registro['usuario_cadastro_nome'] : $registro['usuario_cadastro'],
+                            ! empty($registro['data_cadastro']) ? data_br($registro['data_cadastro']) : ''
+                        )) ?></span>
+                    </div>
+                    <div class="dado dado-esquerda" style="margin-left:18px;">
+                        <span class="rotulo">Altera&ccedil;&atilde;o</span>
+                        <span class="valor normal"><?= html_escape($formatar_auditoria(
+                            $registro['usuario_ultima_alteracao'],
+                            ! empty($registro['data_ultima_alteracao']) ? data_br($registro['data_ultima_alteracao']) : ''
+                        )) ?></span>
+                    </div>
+                    <div class="dado dado-esquerda" style="margin-left:18px;">
+                        <span class="rotulo">Fechamento</span>
+                        <span class="valor normal"><?= html_escape($formatar_auditoria(
+                            $registro['usuario_fechamento_nome'] ? $registro['usuario_fechamento_nome'] : $registro['usuario_fechamento'],
+                            ! empty($registro['data_fechamento']) ? data_br($registro['data_fechamento']) : ''
+                        )) ?></span>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>
@@ -381,7 +416,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                     <a class="botao secundario" href="<?= site_url('compras') ?>">Voltar</a>
                     <button type="submit" class="botao pequeno perigo" style="margin-left:auto"
                             formaction="<?= site_url('compras/excluir/' . $registro['numero']) ?>"
-                            onclick="return confirm('Excluir definitivamente o pedido <?= (int) $registro['numero'] ?>?');">Apaga</button>
+                            data-confirmar-exclusao="Confirma Exclusão do Registro Pedido <?= (int) $registro['numero'] ?>?">Apaga</button>
                 <?php endif; ?>
             </div>
 
@@ -477,7 +512,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
     </div>
 
     <div class="modal-confirmacao modal-fechamento" id="modal-contas-pagar" role="dialog" aria-modal="true" aria-label="Contas a pagar">
-        <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden">
+        <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden; width:min(1200px, 96vw);">
             <div id="modal-contas-pagar-conteudo"></div>
         </div>
     </div>
@@ -548,7 +583,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
             <td><input type="text" name="desconto_percentual[]" class="desc-perc" inputmode="decimal" style="text-align:right"></td>
             <td><input type="text" name="desconto_item[]" class="desc-item" inputmode="decimal" style="text-align:right"></td>
             <td class="num total-linha">0,00</td>
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item"<?= $fechado ? ' disabled="disabled"' : '' ?>>×</button></td>
         </tr>
     </tbody></table>
 </template>
@@ -830,6 +865,8 @@ window.BIOSTECH_ITENS = <?= json_encode(array_map(function ($i) {
         modalContas.classList.remove('visivel');
     }
 
+    window.fecharModalContasPagar = fecharContas;
+
     function ligarBotoesFecharContas() {
         var botoes = corpoContas.querySelectorAll('[data-fechar-modal]');
 
@@ -887,3 +924,32 @@ window.BIOSTECH_ITENS = <?= json_encode(array_map(function ($i) {
     });
 })();
 </script>
+
+<?php if ($fechado): ?>
+<script>
+(function () {
+    var form = document.getElementById('form-pedido');
+    if (!form) { return; }
+
+    var permitir = {
+        'btn-mostrar-alteracoes': true,
+        'btn-replicar-pedido': true,
+        'btn-contas-pagar': true,
+        'btn-transfere-item': true
+    };
+
+    var campos = form.querySelectorAll('input, select, textarea, button');
+    for (var i = 0; i < campos.length; i++) {
+        var el = campos[i];
+        if (el.id && permitir[el.id]) { continue; }
+        el.disabled = true;
+    }
+
+    // Garante desabilitacao dos botoes de remocao de itens da tabela.
+    var remover = document.querySelectorAll('.remover-item');
+    for (var j = 0; j < remover.length; j++) {
+        remover[j].disabled = true;
+    }
+})();
+</script>
+<?php endif; ?>

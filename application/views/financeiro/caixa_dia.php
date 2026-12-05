@@ -105,7 +105,7 @@ $data = $registro['data'];
 
                                 <?php if ($pode_editar): ?>
                                     <?= form_open('financeiro/caixa_movimento_excluir/' . $m['id'], array('style' => 'display:inline')) ?>
-                                        <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Movimento de Caixa <?= (int) $m['id'] ?>?">Excluir</button>
                                     <?= form_close() ?>
                                 <?php endif; ?>
                             </td>

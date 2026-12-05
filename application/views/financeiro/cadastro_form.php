@@ -329,7 +329,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                                    href="<?= site_url('financeiro/cadastro/' . $tipo . '/' . rawurlencode($r[$pk])) ?>">Editar</a>
 
                                 <?= form_open('financeiro/cadastro_excluir/' . $tipo . '/' . rawurlencode($r[$pk]), array('style' => 'display:inline')) ?>
-                                    <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                    <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro <?= html_escape(ucfirst((string) $singular)) ?> <?= html_escape((string) $r[$pk]) ?>?">Excluir</button>
                                 <?= form_close() ?>
                             </td>
                         </tr>

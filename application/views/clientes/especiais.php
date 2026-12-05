@@ -114,12 +114,9 @@ $especial = $quantidade > 0;
                 <?= form_close() ?>
 
                 <?php if ($especial): ?>
-                    <?= form_open('clientes/especial_alternar/' . $id, array(
-                        'style'    => 'display:inline',
-                        'onsubmit' => "return confirm('Excluir este cliente dos precos especiais? Os " . (int) $quantidade . " preco(s) cadastrado(s) serao removidos.');",
-                    )) ?>
+                    <?= form_open('clientes/especial_alternar/' . $id, array('style' => 'display:inline')) ?>
                         <input type="hidden" name="acao" value="excluir">
-                        <button type="submit" class="botao perigo">Excluir Como Cliente Especial</button>
+                        <button type="submit" class="botao perigo" data-confirmar-exclusao="Confirma Exclusão do Registro Cliente Especial <?= (int) $id ?>? Os <?= (int) $quantidade ?> preço(s) cadastrado(s) serão removidos.">Excluir Como Cliente Especial</button>
                     <?= form_close() ?>
                 <?php endif; ?>
             </div>
@@ -183,11 +180,8 @@ $especial = $quantidade > 0;
 
                                     <button type="submit" form="<?= $form_id ?>" class="botao pequeno">Salvar</button>
 
-                                    <?= form_open('clientes/especial_excluir/' . $id . '/' . $pid, array(
-                                        'style'    => 'display:inline',
-                                        'onsubmit' => "return confirm('Remover o preco especial deste produto?');",
-                                    )) ?>
-                                        <button type="submit" class="botao pequeno perigo">Remover</button>
+                                    <?= form_open('clientes/especial_excluir/' . $id . '/' . $pid, array('style' => 'display:inline')) ?>
+                                        <button type="submit" class="botao pequeno perigo" data-confirmar-exclusao="Confirma Exclusão do Registro Preço Especial do Produto <?= (int) $pid ?> (Cliente <?= (int) $id ?>)?">Remover</button>
                                     <?= form_close() ?>
                                 </td>
                             </tr>

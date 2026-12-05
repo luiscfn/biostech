@@ -116,7 +116,7 @@ function cheque_situacao_badge($situacao)
                                     <?php endif; ?>
 
                                     <?= form_open('financeiro/cheque_excluir/' . $r['id'], array('style' => 'display:inline')) ?>
-                                        <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Cheque <?= (int) $r['id'] ?>?">Excluir</button>
                                     <?= form_close() ?>
                                 <?php else: ?>
                                     -

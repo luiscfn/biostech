@@ -131,9 +131,8 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                                             <button type="submit" class="botao secundario pequeno">Salvar</button>
                                         <?= form_close() ?>
 
-                                        <?= form_open('orcamentos/excluir_item/' . $registro['numero'] . '/' . $item['id'],
-                                            array('onsubmit' => "return confirm('Excluir o item " . (int) $item['numero_item'] . "?')")) ?>
-                                            <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                        <?= form_open('orcamentos/excluir_item/' . $registro['numero'] . '/' . $item['id'], array('class' => 'inline')) ?>
+                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Item <?= (int) $item['numero_item'] ?> do Orçamento <?= (int) $registro['numero'] ?>?">Excluir</button>
                                         <?= form_close() ?>
                                     </div>
                                 </td>

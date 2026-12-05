@@ -173,10 +173,10 @@ function _forn_valor($registro, $campo, $padrao = '')
                                 <td><?= html_escape($p['nome_fornecedor'] ? $p['nome_fornecedor'] : '-') ?></td>
                                 <td class="num"><?= $p['preco_venda'] !== NULL ? moeda_br($p['preco_venda']) : '-' ?></td>
                                 <td class="centro">
-                                    <?= form_open('estoque/fornecedor_desvincular', array('class' => 'inline', 'onsubmit' => "return confirm('Remover este vinculo?');")) ?>
+                                    <?= form_open('estoque/fornecedor_desvincular', array('class' => 'inline')) ?>
                                         <input type="hidden" name="fornecedor_codigo" value="<?= (int) $registro['codigo'] ?>">
                                         <input type="hidden" name="produto_id" value="<?= (int) $p['produto_id'] ?>">
-                                        <button type="submit" class="botao perigo pequeno">Remover</button>
+                                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Vínculo do Produto <?= (int) $p['produto_id'] ?> com Fornecedor <?= (int) $registro['codigo'] ?>?">Remover</button>
                                     <?= form_close() ?>
                                 </td>
                             </tr>

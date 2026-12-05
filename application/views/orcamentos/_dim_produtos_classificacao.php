@@ -151,12 +151,11 @@ foreach ($itens_classificacao as $item)
                                             <button type="submit" class="botao secundario pequeno">Salvar</button>
                                         <?= form_close() ?>
 
-                                        <?= form_open('orcamentos/dim_excluir_item/' . $registro['numero'] . '/' . $item['id'],
-                                            array('onsubmit' => "return confirm('Excluir o produto?')")) ?>
+                                        <?= form_open('orcamentos/dim_excluir_item/' . $registro['numero'] . '/' . $item['id'], array('class' => 'inline')) ?>
                                             <input type="hidden" name="aba" value="<?= html_escape($aba) ?>">
                                             <input type="hidden" name="grupo" value="<?= html_escape($grupo) ?>">
                                             <input type="hidden" name="subgrupo" value="<?= html_escape($subgrupo) ?>">
-                                            <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Produto <?= (int) $item['id'] ?> do Dimensionamento <?= (int) $registro['numero'] ?>?">Excluir</button>
                                         <?= form_close() ?>
                                     </div>
                                 </td>

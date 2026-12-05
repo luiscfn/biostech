@@ -140,14 +140,20 @@ class Financeiro extends MY_Controller
             show_404();
         }
 
-        // Ao abrir a conta, sempre exibe a 1a parcela.
-        if ((int) $conta['parcela'] !== 1)
+        $modal         = (bool) $this->input->get('modal');
+        $pedido_numero = (int) $this->input->get('pedido');
+        $navegar       = (bool) $this->input->get('navegar');
+
+        // Ao abrir a conta pela lista, sempre exibe a 1a parcela. Durante a
+        // navegacao (Anterior/Proxima) ou no modal do pedido, respeita a
+        // parcela solicitada. Em um POST, processa a gravacao normalmente.
+        if ( ! $this->eh_post() && ! $modal && ! $navegar && (int) $conta['parcela'] !== 1)
         {
             $primeira = $this->financeiro_model->id_primeira_parcela($conta['numero']);
 
             if ( ! empty($primeira))
             {
-                redirect('financeiro/conta_pagar_editar/' . (int) $primeira);
+                redirect($this->_url_cp_editar($primeira, $modal, $pedido_numero));
             }
         }
 
@@ -159,17 +165,30 @@ class Financeiro extends MY_Controller
             if ( ! $r['ok'])
             {
                 $this->flash($r['erro'], 'erro');
-                redirect('financeiro/conta_pagar_editar/' . $id);
+                redirect($this->_url_cp_editar($id, $modal, $pedido_numero, TRUE));
             }
 
             $this->auditoria->registrar('alterar', 'conta_pagar', $id);
             $this->flash($r['mensagem']);
-            redirect('financeiro/conta_pagar_editar/' . $id);
+            redirect($this->_url_cp_editar($id, $modal, $pedido_numero, TRUE));
         }
 
         $this->titulo = 'Financeiro - Editar conta a pagar';
 
-        $this->render('financeiro/conta_pagar_form', $this->_dados_form_cp($conta));
+        $dados = $this->_dados_form_cp($conta);
+        $dados['modal']         = $modal;
+        $dados['pedido_numero'] = $pedido_numero;
+        $dados['navegar']       = $navegar;
+
+        if ($modal)
+        {
+            $dados['conteudo'] = $this->load->view('financeiro/conta_pagar_form', $dados, TRUE);
+            $dados['flash']    = $this->pegar_flash();
+            $this->load->view('financeiro/conta_pagar_modal', $dados);
+            return;
+        }
+
+        $this->render('financeiro/conta_pagar_form', $dados);
     }
 
     // ------------------------------------------------------------------
@@ -191,6 +210,9 @@ class Financeiro extends MY_Controller
             redirect('financeiro/conta_pagar_editar/' . $id);
         }
 
+        $modal         = (bool) $this->input->post('modal');
+        $pedido_numero = (int) $this->input->post('pedido');
+
         $dados = array(
             'parcelas'       => $this->_post('parcelas'),
             'intervalo_dias' => $this->_post('intervalo_dias'),
@@ -201,7 +223,7 @@ class Financeiro extends MY_Controller
         if ( ! $r['ok'])
         {
             $this->flash($r['erro'], 'erro');
-            redirect('financeiro/conta_pagar_editar/' . $id);
+            redirect($this->_url_cp_editar($id, $modal, $pedido_numero, TRUE));
         }
 
         $novoId = ! empty($r['id']) ? (int) $r['id'] : $id;
@@ -211,7 +233,7 @@ class Financeiro extends MY_Controller
             'parcelas'         => $dados['parcelas'],
         ));
         $this->flash($r['mensagem']);
-        redirect('financeiro/conta_pagar_editar/' . $novoId);
+        redirect($this->_url_cp_editar($novoId, $modal, $pedido_numero, TRUE));
     }
 
     // ------------------------------------------------------------------
@@ -229,8 +251,10 @@ class Financeiro extends MY_Controller
         }
 
         $html = $this->load->view('financeiro/conta_pagar_gerar_parcelas', array(
-            'registro' => $conta,
-            'parcelas' => $this->financeiro_model->parcelas_conta_pagar($conta['numero']),
+            'registro'      => $conta,
+            'parcelas'      => $this->financeiro_model->parcelas_conta_pagar($conta['numero']),
+            'modal'         => (bool) $this->input->get('modal'),
+            'pedido_numero' => (int) $this->input->get('pedido'),
         ), TRUE);
 
         $this->output->set_content_type('text/html')->set_output($html);
@@ -249,9 +273,11 @@ class Financeiro extends MY_Controller
         }
 
         $html = $this->load->view('financeiro/conta_pagar_baixar_modal', array(
-            'registro'    => $conta,
-            'saldo_caixa' => $this->financeiro_model->caixa_saldo_atual(),
-            'saldo_conta' => $this->_saldo_conta_titulo($conta),
+            'registro'      => $conta,
+            'saldo_caixa'   => $this->financeiro_model->caixa_saldo_atual(),
+            'saldo_conta'   => $this->_saldo_conta_titulo($conta),
+            'modal'         => (bool) $this->input->get('modal'),
+            'pedido_numero' => (int) $this->input->get('pedido'),
         ), TRUE);
 
         $this->output->set_content_type('text/html')->set_output($html);
@@ -269,6 +295,9 @@ class Financeiro extends MY_Controller
 
         if ($this->eh_post())
         {
+            $modal         = (bool) $this->input->post('modal');
+            $pedido_numero = (int) $this->input->post('pedido');
+
             $dados = array(
                 'data_pagamento'  => $this->_post('data_pagamento'),
                 'multa'           => $this->_post('multa'),
@@ -287,12 +316,18 @@ class Financeiro extends MY_Controller
             if ( ! $r['ok'])
             {
                 $this->flash($r['erro'], 'erro');
+
+                if ($modal)
+                {
+                    redirect($this->_url_cp_editar($id, TRUE, $pedido_numero, TRUE));
+                }
+
                 redirect('financeiro/conta_pagar_baixar/' . $id);
             }
 
             $this->auditoria->registrar('alterar', 'conta_pagar', $id, array('baixa' => TRUE));
             $this->flash($r['mensagem']);
-            redirect('financeiro/conta_pagar_editar/' . $id);
+            redirect($this->_url_cp_editar($id, $modal, $pedido_numero, TRUE));
         }
 
         $this->titulo = 'Financeiro - Baixar conta a pagar';
@@ -342,6 +377,9 @@ class Financeiro extends MY_Controller
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
         $this->_exigir_post();
 
+        $modal         = (bool) $this->input->post('modal');
+        $pedido_numero = (int) $this->input->post('pedido');
+
         $id = (int) $id;
         $r  = $this->financeiro_model->excluir_conta_pagar($id);
 
@@ -350,7 +388,20 @@ class Financeiro extends MY_Controller
         if ($r['ok'])
         {
             $this->auditoria->registrar('excluir', 'conta_pagar', $id);
+
+            if ($modal)
+            {
+                // Fecha o modal do pedido recarregando a tela que o contem.
+                $this->load->view('financeiro/conta_pagar_excluir_modal');
+                return;
+            }
+
             redirect('financeiro/contas_pagar');
+        }
+
+        if ($modal)
+        {
+            redirect($this->_url_cp_editar($id, TRUE, $pedido_numero, TRUE));
         }
 
         redirect('financeiro/conta_pagar_editar/' . $id);
@@ -1271,6 +1322,23 @@ class Financeiro extends MY_Controller
             'condicao_pagamento'=> $this->financeiro_model->dominios('condicao_pagamento'),
             'tipo_pagamento'    => $this->financeiro_model->dominios('tipo_pagamento'),
         );
+    }
+
+    private function _url_cp_editar($id, $modal = FALSE, $pedido = 0, $navegar = FALSE)
+    {
+        $url = 'financeiro/conta_pagar_editar/' . (int) $id;
+
+        if ($modal)
+        {
+            return $url . '?modal=1&pedido=' . (int) $pedido;
+        }
+
+        if ($navegar)
+        {
+            return $url . '?navegar=1';
+        }
+
+        return $url;
     }
 
     private function _dados_form_cp($registro)

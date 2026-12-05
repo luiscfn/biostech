@@ -104,9 +104,8 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
                                             <button type="submit" class="botao secundario pequeno">Salvar</button>
                                         <?= form_close() ?>
 
-                                        <?= form_open('orcamentos/excluir_servico_valor/' . $registro['numero'] . '/' . $servico['id'],
-                                            array('onsubmit' => "return confirm('Excluir o servico?')")) ?>
-                                            <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                        <?= form_open('orcamentos/excluir_servico_valor/' . $registro['numero'] . '/' . $servico['id'], array('class' => 'inline')) ?>
+                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Serviço <?= (int) $servico['id'] ?> do Orçamento <?= (int) $registro['numero'] ?>?">Excluir</button>
                                         <?= form_close() ?>
                                     </div>
                                 </td>

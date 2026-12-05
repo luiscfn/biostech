@@ -135,7 +135,7 @@ class Compras extends MY_Controller
             ));
 
             $this->flash('Pedido ' . $numero . ' atualizado.');
-            redirect('compras/ver/' . $numero);
+            redirect('compras/editar/' . $numero);
         }
 
         $this->render('compras/form', array(
@@ -447,9 +447,15 @@ class Compras extends MY_Controller
             show_404();
         }
 
+        $contas      = $this->compras_model->contas_pagar($numero);
+        $primeira_id = ! empty($contas) ? (int) $contas[0]['id'] : NULL;
+
         $html = $this->load->view('compras/_contas_pagar_modal', array(
-            'registro' => $pedido,
-            'contas'   => $this->compras_model->contas_pagar($numero),
+            'registro'  => $pedido,
+            'url_conta' => ! empty($primeira_id)
+                            ? site_url('financeiro/conta_pagar_editar/' . $primeira_id)
+                                . '?modal=1&pedido=' . $numero
+                            : NULL,
         ), TRUE);
 
         $this->output->set_content_type('text/html')->set_output($html);

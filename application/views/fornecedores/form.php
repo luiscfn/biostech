@@ -165,7 +165,7 @@ $prazo_form = array(
                             onclick="return confirm('Copiar este fornecedor para a base de clientes?');">Copiar P/ Cliente</button>
 
                     <button type="submit" form="form-excluir-fornecedor" class="botao perigo"
-                            onclick="return confirm('Excluir este fornecedor?');">Excluir</button>
+                            data-confirmar-exclusao="Confirma Exclusão do Registro Fornecedor <?= (int) $fornecedor['codigo'] ?>?">Excluir</button>
                 <?php endif; ?>
 
                 <a class="botao" href="<?= site_url('fornecedores') ?>">Retornar Aos Fornecedores</a>
@@ -255,7 +255,7 @@ $prazo_form = array(
                                         <input type="hidden" name="fornecedor_codigo" value="<?= (int) $registro['codigo'] ?>">
                                         <input type="hidden" name="prazo_codigo" value="<?= (int) $p['codigo'] ?>">
                                         <button type="submit" class="botao perigo pequeno"
-                                                onclick="return confirm('Remover este prazo?');">Excluir</button>
+                                                data-confirmar-exclusao="Confirma Exclusão do Registro Prazo <?= (int) $p['codigo'] ?> do Fornecedor <?= (int) $registro['codigo'] ?>?">Excluir</button>
                                     <?= form_close() ?>
                                 </td>
                             </tr>
@@ -340,7 +340,7 @@ $prazo_form = array(
                                         <input type="hidden" name="fornecedor_codigo" value="<?= (int) $registro['codigo'] ?>">
                                         <input type="hidden" name="produto_id" value="<?= (int) $p['produto_id'] ?>">
                                         <button type="submit" class="botao perigo pequeno"
-                                                onclick="return confirm('Remover este produto do fornecedor?');">Excluir</button>
+                                                data-confirmar-exclusao="Confirma Exclusão do Registro Produto <?= (int) $p['produto_id'] ?> do Fornecedor <?= (int) $registro['codigo'] ?>?">Excluir</button>
                                     <?= form_close() ?>
                                 </td>
                             </tr>

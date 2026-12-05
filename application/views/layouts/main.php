@@ -23,9 +23,13 @@
             <div class="grupo">Principal</div>
             <a class="item <?= $menu_ativo === 'dashboard' ? 'ativo' : '' ?>" href="<?= site_url('dashboard') ?>">Painel</a>
 
-            <?php $tb_aberto = ($menu_ativo === 'tabelas_basicas'); ?>
+            <?php
+                $tb_aberto = ($menu_ativo === 'tabelas_basicas');
+                $almox_aberto = in_array($menu_ativo, array('produtos', 'compras', 'estoque'), TRUE)
+                    || ($menu_ativo === 'compras');
+                $catalogo_tipo = (string) $this->input->get('tipo');
+            ?>
 
-            <div class="grupo">Tabelas Basicas</div>
             <button type="button" class="item submenu-toggle <?= $tb_aberto ? 'ativo aberto' : '' ?>"
                     aria-expanded="<?= $tb_aberto ? 'true' : 'false' ?>"
                     aria-controls="submenu-tabelas-basicas">
@@ -58,9 +62,23 @@
                 <a class="item <?= $menu_ativo === 'usuarios' ? 'ativo' : '' ?>" href="<?= site_url('usuarios') ?>">Usuarios</a>
             <?php endif; ?>
 
-            <div class="grupo">Almoxarifado</div>
-            <a class="item <?= $menu_ativo === 'produtos' ? 'ativo' : '' ?>" href="<?= site_url('produtos') ?>">Produtos</a>
-            <a class="item <?= $menu_ativo === 'compras' && $this->uri->segment(2) === 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras/solicitacoes') ?>">Solicitacao de Compra</a>
+            <button type="button" class="item submenu-toggle <?= $almox_aberto ? 'ativo aberto' : '' ?>"
+                    aria-expanded="<?= $almox_aberto ? 'true' : 'false' ?>"
+                    aria-controls="submenu-almoxarifado">
+                <span>Almoxarifado</span>
+                <span class="seta" aria-hidden="true"></span>
+            </button>
+
+            <div class="submenu <?= $almox_aberto ? 'aberto' : '' ?>" id="submenu-almoxarifado">
+                <a class="item sub <?= $menu_ativo === 'produtos' ? 'ativo' : '' ?>" href="<?= site_url('produtos') ?>">Produtos</a>
+                <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) === 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras/solicitacoes') ?>">Solicita&ccedil;&atilde;o de Compra</a>
+                <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) !== 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'catalogos' && $catalogo_tipo === 'grupos' ? 'ativo' : '' ?>" href="<?= site_url('estoque/catalogos?tipo=grupos') ?>">Grupos</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'catalogos' && $catalogo_tipo === 'subgrupos' ? 'ativo' : '' ?>" href="<?= site_url('estoque/catalogos?tipo=subgrupos') ?>">Subgrupos</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'catalogos' && $catalogo_tipo === 'estantes' ? 'ativo' : '' ?>" href="<?= site_url('estoque/catalogos?tipo=estantes') ?>">Estantes</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'catalogos' && $catalogo_tipo === 'prateleiras' ? 'ativo' : '' ?>" href="<?= site_url('estoque/catalogos?tipo=prateleiras') ?>">Prateleiras</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'ajuste' ? 'ativo' : '' ?>" href="<?= site_url('estoque/ajuste') ?>">Atualiza Estoque (Invent&aacute;rio)</a>
+            </div>
 
 
             <div class="grupo">Operacao</div>
@@ -117,6 +135,17 @@
     </div>
 <?php endif; ?>
 
+<div class="modal-confirmacao" id="modal-confirmar-exclusao" role="dialog" aria-modal="true" aria-labelledby="modal-confirmar-exclusao-titulo">
+    <div class="modal-confirmacao-caixa">
+        <h4 id="modal-confirmar-exclusao-titulo">Confirma&ccedil;&atilde;o</h4>
+        <p id="modal-confirmar-exclusao-msg" style="margin:10px 0 24px; font-size:14px; color:#2a3a55;"></p>
+        <div class="modal-confirmacao-acoes" style="justify-content:center;">
+            <button type="button" class="botao perigo pequeno" id="modal-confirmar-exclusao-sim">Sim</button>
+            <button type="button" class="botao secundario pequeno" id="modal-confirmar-exclusao-nao">N&atilde;o</button>
+        </div>
+    </div>
+</div>
+
 <script>
 (function () {
     var modal = document.getElementById('modal-mensagem');
@@ -138,23 +167,106 @@
 })();
 
 (function () {
-    var botao = document.querySelector('.sidebar .submenu-toggle');
+    var botoes = document.querySelectorAll('.sidebar .submenu-toggle');
 
-    if ( ! botao) {
+    if ( ! botoes || ! botoes.length) {
         return;
     }
 
-    var submenu = document.getElementById(botao.getAttribute('aria-controls'));
+    for (var i = 0; i < botoes.length; i++) {
+        (function (botao) {
+            var submenu = document.getElementById(botao.getAttribute('aria-controls'));
+            if ( ! submenu) { return; }
 
-    if ( ! submenu) {
-        return;
+            botao.addEventListener('click', function () {
+                var aberto = botao.classList.toggle('aberto');
+                submenu.classList.toggle('aberto', aberto);
+                botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+            });
+        })(botoes[i]);
+    }
+})();
+
+(function () {
+    var modal = document.getElementById('modal-confirmar-exclusao');
+    var msgEl = document.getElementById('modal-confirmar-exclusao-msg');
+    var btnSim = document.getElementById('modal-confirmar-exclusao-sim');
+    var btnNao = document.getElementById('modal-confirmar-exclusao-nao');
+    if (!modal || !msgEl || !btnSim || !btnNao) { return; }
+
+    var pendente = null; // { tipo: 'form'|'link'|'button', el: element }
+
+    function fechar() {
+        modal.classList.remove('visivel');
+        pendente = null;
     }
 
-    botao.addEventListener('click', function () {
-        var aberto = botao.classList.toggle('aberto');
+    function abrir(mensagem, acao) {
+        msgEl.textContent = mensagem || 'Confirma Exclusão do Registro?';
+        pendente = acao;
+        modal.classList.add('visivel');
+        btnNao.focus();
+    }
 
-        submenu.classList.toggle('aberto', aberto);
-        botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+    btnNao.addEventListener('click', fechar);
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) { fechar(); } });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
+    });
+
+    btnSim.addEventListener('click', function () {
+        if (!pendente) { fechar(); return; }
+        var acao = pendente;
+        fechar();
+        if (acao.tipo === 'form') {
+            acao.el.submit();
+        } else if (acao.tipo === 'link') {
+            window.location.href = acao.href;
+        } else if (acao.tipo === 'button-form') {
+            // submit the form, preserving formaction if any
+            var btn = acao.btn;
+            var form = acao.form;
+            if (btn.getAttribute('formaction')) {
+                form.setAttribute('action', btn.getAttribute('formaction'));
+            }
+            form.submit();
+        }
+    });
+
+    // Intercepta cliques em elementos com data-confirmar-exclusao
+    document.addEventListener('click', function (ev) {
+        var el = ev.target.closest('[data-confirmar-exclusao]');
+        if (!el) { return; }
+
+        var mensagem = el.getAttribute('data-confirmar-exclusao');
+        if (!mensagem) { return; }
+
+        // Link
+        if (el.tagName === 'A' && el.href) {
+            ev.preventDefault();
+            abrir(mensagem, { tipo: 'link', href: el.href });
+            return;
+        }
+
+        // Botão submit
+        if ((el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.form) {
+            ev.preventDefault();
+            // Guarda referência para submit manual
+            // Evita loop: marca form como confirmado
+            abrir(mensagem, { tipo: 'button-form', btn: el, form: el.form });
+            return;
+        }
+    });
+
+    // Intercepta submit de forms com data-confirmar-exclusao (fallback)
+    document.addEventListener('submit', function (ev) {
+        var form = ev.target;
+        if (!form || !form.getAttribute) { return; }
+        var mensagem = form.getAttribute('data-confirmar-exclusao');
+        if (!mensagem) { return; }
+        if (form.__confirmadoExclusao) { form.__confirmadoExclusao = false; return; }
+        ev.preventDefault();
+        abrir(mensagem, { tipo: 'form', el: form });
     });
 })();
 </script>

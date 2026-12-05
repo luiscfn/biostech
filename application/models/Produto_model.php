@@ -313,4 +313,32 @@ class Produto_model extends MY_Model
                FROM {$this->tabela}"
         )->row_array();
     }
+
+    // ------------------------------------------------------------------
+
+    public function uso($id)
+    {
+        $id = (int) $id;
+
+        return $this->db->query(
+            "SELECT
+                (SELECT count(*) FROM " . T_COMPRAS_ITENS . " WHERE produto_id = ?) AS compras_itens,
+                (SELECT count(*) FROM " . T_ESTOQUE_MOVIMENTOS . " WHERE produto_id = ?) AS estoque_movimentos,
+                (SELECT count(*) FROM " . T_ORCAMENTO_ITENS . " WHERE produto_id = ?) AS orcamento_itens,
+                (SELECT count(*) FROM " . T_PRODUTO_FORNECEDOR . " WHERE produto_id = ?) AS fornecedor_vinculos,
+                (SELECT count(*) FROM " . T_CHAMADO_PECAS . " WHERE produto_id = ?) AS chamado_pecas",
+            array($id, $id, $id, $id, $id)
+        )->row_array();
+    }
+
+    public function excluir($id)
+    {
+        $id = (int) $id;
+
+        $this->db->trans_start();
+        $this->db->query("DELETE FROM {$this->tabela} WHERE id = ?", array($id));
+        $this->db->trans_complete();
+
+        return $this->db->trans_status() !== FALSE;
+    }
 }

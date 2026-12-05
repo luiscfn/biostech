@@ -91,7 +91,7 @@ $selecionado = ! empty($fornecedor['codigo']);
                                         </button>
 
                                         <?= form_open('compras/prazo_excluir/' . (int) $fornecedor['codigo'] . '/' . (int) $p['codigo'], array('style' => 'display:inline')) ?>
-                                            <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Prazo <?= (int) $p['codigo'] ?> do Fornecedor <?= (int) $fornecedor['codigo'] ?>?">Excluir</button>
                                         <?= form_close() ?>
                                     </td>
                                 </tr>

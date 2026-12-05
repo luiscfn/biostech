@@ -84,7 +84,7 @@ $tem_filtro = $filtros['de'] !== '' || $filtros['ate'] !== '';
                             <td class="centro">
                                 <?php if ($pode_editar): ?>
                                     <?= form_open('financeiro/balanco_excluir/' . $r['id'], array('style' => 'display:inline')) ?>
-                                        <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Balanço <?= (int) $r['id'] ?>?">Excluir</button>
                                     <?= form_close() ?>
                                 <?php else: ?>
                                     -

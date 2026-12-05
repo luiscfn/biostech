@@ -106,12 +106,9 @@
                     Preços Especiais (<?= (int) $especial_qtd ?>)
                 </a>
 
-                <?= form_open('clientes/especial_alternar/' . $registro['id'], array(
-                    'style'    => 'display:inline',
-                    'onsubmit' => "return confirm('Excluir este cliente dos precos especiais? Os " . (int) $especial_qtd . " preco(s) cadastrado(s) serao removidos.');",
-                )) ?>
+                <?= form_open('clientes/especial_alternar/' . $registro['id'], array('style' => 'display:inline')) ?>
                     <input type="hidden" name="acao" value="excluir">
-                    <button type="submit" class="botao perigo">Excluir Como Cliente Especial</button>
+                    <button type="submit" class="botao perigo" data-confirmar-exclusao="Confirma Exclusão do Registro Cliente Especial <?= (int) $registro['id'] ?>? Os <?= (int) $especial_qtd ?> preço(s) cadastrado(s) serão removidos.">Excluir Como Cliente Especial</button>
                 <?= form_close() ?>
             <?php else: ?>
                 <?= form_open('clientes/especial_alternar/' . $registro['id'], array(

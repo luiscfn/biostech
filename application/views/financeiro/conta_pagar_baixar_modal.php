@@ -54,6 +54,11 @@ $conta_texto = trim((string) $registro['conta']
         <?php if ( ! $fechada): ?>
         <?= form_open('financeiro/conta_pagar_baixar/' . $registro['id'], array('id' => 'form-baixa-cp')) ?>
 
+            <?php if ( ! empty($modal)): ?>
+                <input type="hidden" name="modal" value="1">
+                <input type="hidden" name="pedido" value="<?= (int) $pedido_numero ?>">
+            <?php endif; ?>
+
             <div class="form-grid">
                 <!-- Linha 1: Data do pagamento, Multa, Juros, Desconto, Valor pago -->
                 <div class="campo meio">

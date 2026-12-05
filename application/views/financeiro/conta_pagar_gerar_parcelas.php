@@ -32,6 +32,11 @@ if (count($parcelas) > 1)
     <div class="painel-corpo">
         <?= form_open('financeiro/conta_pagar_gerar_parcelas/' . (int) $registro['id'], array('id' => 'form-gerar-parcelas')) ?>
 
+            <?php if ( ! empty($modal)): ?>
+                <input type="hidden" name="modal" value="1">
+                <input type="hidden" name="pedido" value="<?= (int) $pedido_numero ?>">
+            <?php endif; ?>
+
             <input type="hidden" id="cp-valor-total" data-valor="<?= number_format($total, 2, '.', '') ?>" value="">
             <input type="hidden" id="cp-data-emissao" data-emissao="<?= html_escape($emissao) ?>" value="">
 

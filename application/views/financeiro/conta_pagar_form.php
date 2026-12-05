@@ -3,6 +3,11 @@ $edicao = ! empty($registro['id']);
 $hoje   = date('Y-m-d');
 $parcelas = ! empty($parcelas) ? $parcelas : array();
 
+$modal         = ! empty($modal);
+$pedido_numero = isset($pedido_numero) ? (int) $pedido_numero : 0;
+$query_modal   = $modal ? '?modal=1&pedido=' . $pedido_numero : '';
+$query_nav     = $modal ? $query_modal : '?navegar=1';
+
 $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
     if ( ! $edicao) { return $default; }
 
@@ -104,7 +109,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             </div>
         </div>
 
-        <?= form_open($edicao ? 'financeiro/conta_pagar_editar/' . $registro['id'] : 'financeiro/conta_pagar_novo', array('id' => 'form-cp')) ?>
+        <?= form_open(($edicao ? 'financeiro/conta_pagar_editar/' . $registro['id'] : 'financeiro/conta_pagar_novo') . $query_modal, array('id' => 'form-cp')) ?>
 
             <?php if ( ! $edicao): ?>
                 <input type="hidden" name="parcelas" value="1">
@@ -311,14 +316,16 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <?php endif; ?>
 
                 <?php if ($edicao): ?>
-                    <a class="botao secundario" href="<?= !empty($anterior_id) ? site_url('financeiro/conta_pagar_editar/' . $anterior_id) : '#' ?>" id="btn-anterior-cp" <?= empty($anterior_id) ? 'disabled style="opacity:.5;pointer-events:none"' : '' ?>>Anterior</a>
-                    <a class="botao secundario" href="<?= !empty($proxima_id) ? site_url('financeiro/conta_pagar_editar/' . $proxima_id) : '#' ?>" id="btn-proxima-cp" <?= empty($proxima_id) ? 'disabled style="opacity:.5;pointer-events:none"' : '' ?>>Próxima</a>
+                    <a class="botao secundario" href="<?= !empty($anterior_id) ? site_url('financeiro/conta_pagar_editar/' . $anterior_id . $query_nav) : '#' ?>" id="btn-anterior-cp" <?= empty($anterior_id) ? 'disabled style="opacity:.5;pointer-events:none"' : '' ?>>Anterior</a>
+                    <a class="botao secundario" href="<?= !empty($proxima_id) ? site_url('financeiro/conta_pagar_editar/' . $proxima_id . $query_nav) : '#' ?>" id="btn-proxima-cp" <?= empty($proxima_id) ? 'disabled style="opacity:.5;pointer-events:none"' : '' ?>>Próxima</a>
                 <?php endif; ?>
 
                 <?php if ($edicao && (int) $registro['situacao'] === 1): ?>
                     <button type="button" class="botao secundario" id="btn-gerar-parcelas">Gerar Parcelas</button>
                 <?php endif; ?>
-                <a class="botao secundario" href="<?= site_url('financeiro/contas_pagar') ?>">Cancelar</a>
+                <?php if ( ! $modal): ?>
+                    <a class="botao secundario" href="<?= site_url('financeiro/contas_pagar') ?>">Cancelar</a>
+                <?php endif; ?>
                 <?php if ($edicao && (int) $registro['situacao'] === 1): ?>
                     <button type="button" class="botao" id="btn-baixar-cp">Baixar</button>
                     <button type="button" class="botao perigo" id="btn-cancelar-titulo-cp">Cancelar Título</button>
@@ -328,7 +335,11 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <?php endif; ?>
                 <?php if ($edicao): ?>
                     <button type="button" class="botao secundario pequeno" id="btn-ver-alteracoes">Ver Alterações</button>
-                    <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_pagar') ?>">Voltar</a>
+                    <?php if ($modal): ?>
+                        <button type="button" class="botao secundario pequeno" id="btn-fechar-modal-cp">Fechar</button>
+                    <?php else: ?>
+                        <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_pagar') ?>">Voltar</a>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
 
@@ -386,7 +397,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             corpo.innerHTML = '<p style="padding:20px">Carregando...</p>';
             modal.classList.add('visivel');
 
-            fetch('<?= site_url('financeiro/conta_pagar_baixar_modal/' . $registro['id']) ?>', {
+            fetch('<?= site_url('financeiro/conta_pagar_baixar_modal/' . $registro['id']) . $query_modal ?>', {
                 credentials: 'same-origin',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
@@ -554,7 +565,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             corpo.innerHTML = '<p style="padding:20px">Carregando...</p>';
             modal.classList.add('visivel');
 
-            fetch('<?= site_url('financeiro/conta_pagar_gerar_parcelas_modal/' . $registro['id']) ?>', {
+            fetch('<?= site_url('financeiro/conta_pagar_gerar_parcelas_modal/' . $registro['id']) . $query_modal ?>', {
                 credentials: 'same-origin',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
@@ -724,6 +735,9 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             var fd = new FormData();
             fd.append('motivo', motivo);
 
+            var csrf = document.querySelector('input[name="biostech_csrf"]');
+            if (csrf) { fd.append(csrf.name, csrf.value); }
+
             fetch('<?= site_url('financeiro/conta_pagar_cancelar/' . $registro['id']) ?>', {
                 method: 'POST',
                 credentials: 'same-origin',
@@ -772,6 +786,30 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             form.method = 'POST';
             form.action = '<?= site_url('financeiro/conta_pagar_excluir/' . $registro['id']) ?>';
             form.style.display = 'none';
+
+            var csrf = document.querySelector('input[name="biostech_csrf"]');
+            if (csrf) {
+                var campoCsrf = document.createElement('input');
+                campoCsrf.type = 'hidden';
+                campoCsrf.name = csrf.name;
+                campoCsrf.value = csrf.value;
+                form.appendChild(campoCsrf);
+            }
+
+            <?php if ($modal): ?>
+                var campoModal = document.createElement('input');
+                campoModal.type = 'hidden';
+                campoModal.name = 'modal';
+                campoModal.value = '1';
+                form.appendChild(campoModal);
+
+                var campoPedido = document.createElement('input');
+                campoPedido.type = 'hidden';
+                campoPedido.name = 'pedido';
+                campoPedido.value = '<?= (int) $pedido_numero ?>';
+                form.appendChild(campoPedido);
+            <?php endif; ?>
+
             document.body.appendChild(form);
             form.submit();
         });
@@ -786,3 +824,21 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
     }
 })();
 </script>
+
+<?php if ($modal): ?>
+<script>
+(function () {
+    var botao = document.getElementById('btn-fechar-modal-cp');
+
+    if (!botao) { return; }
+
+    botao.addEventListener('click', function () {
+        if (window.parent && window.parent !== window
+            && typeof window.parent.fecharModalContasPagar === 'function')
+        {
+            window.parent.fecharModalContasPagar();
+        }
+    });
+})();
+</script>
+<?php endif; ?>

@@ -89,9 +89,8 @@
                             </td>
                             <?php if ($pode_editar): ?>
                                 <td class="centro">
-                                    <?= form_open('orcamentos/excluir_contato/' . $registro['numero'] . '/' . $contato['id'],
-                                        array('onsubmit' => "return confirm('Excluir o contato?')")) ?>
-                                        <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                    <?= form_open('orcamentos/excluir_contato/' . $registro['numero'] . '/' . $contato['id'], array('class' => 'inline')) ?>
+                                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Contato <?= (int) $contato['id'] ?> do Orçamento <?= (int) $registro['numero'] ?>?">Excluir</button>
                                     <?= form_close() ?>
                                 </td>
                             <?php endif; ?>

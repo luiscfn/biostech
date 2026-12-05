@@ -825,11 +825,14 @@ class Estoque_model extends MY_Model
     public function grupos()
     {
         return $this->db->query(
-            "SELECT g.*, count(p.id) AS produtos
+            "SELECT g.*,
+                    count(DISTINCT p.id) AS produtos,
+                    count(DISTINCT sg.codigo) AS subgrupos
                FROM " . T_ESTOQUE_GRUPOS . " g
                LEFT JOIN " . T_PRODUTOS . " p ON p.grupo = g.codigo
+               LEFT JOIN " . T_ESTOQUE_SUBGRUPOS . " sg ON sg.grupo_codigo = g.codigo
               GROUP BY g.codigo
-              ORDER BY g.codigo"
+              ORDER BY g.nome, g.codigo"
         )->result_array();
     }
 
@@ -847,7 +850,7 @@ class Estoque_model extends MY_Model
         }
 
         $sql .= " GROUP BY sg.grupo_codigo, sg.codigo, g.nome
-                  ORDER BY sg.grupo_codigo, sg.codigo";
+                  ORDER BY g.nome, sg.nome, sg.codigo";
 
         return $this->db->query($sql)->result_array();
     }
@@ -894,12 +897,43 @@ class Estoque_model extends MY_Model
     public function estantes()
     {
         return $this->db->query(
-            "SELECT e.*, count(p.id) AS produtos
+            "SELECT e.*,
+                    count(DISTINCT p.id) AS produtos,
+                    count(DISTINCT pr.codigo) AS prateleiras
                FROM " . T_ESTOQUE_ESTANTES . " e
                LEFT JOIN " . T_PRODUTOS . " p ON p.estante = e.codigo
+               LEFT JOIN " . T_ESTOQUE_PRATELEIRAS . " pr ON pr.estante_codigo = e.codigo
               GROUP BY e.codigo
               ORDER BY e.codigo"
         )->result_array();
+    }
+
+    public function proximo_codigo_grupo()
+    {
+        $row = $this->db->query(
+            "SELECT COALESCE(MAX(CAST(NULLIF(regexp_replace(codigo, '[^0-9]', '', 'g'), '') AS INTEGER)), 0) + 1 AS proximo
+               FROM " . T_ESTOQUE_GRUPOS
+        )->row_array();
+
+        return isset($row['proximo']) ? (int) $row['proximo'] : 1;
+    }
+
+    public function proximos_codigos_subgrupos()
+    {
+        $rows = $this->db->query(
+            "SELECT grupo_codigo,
+                    COALESCE(MAX(CAST(NULLIF(regexp_replace(codigo, '[^0-9]', '', 'g'), '') AS INTEGER)), 0) + 1 AS proximo
+               FROM " . T_ESTOQUE_SUBGRUPOS . "
+              GROUP BY grupo_codigo"
+        )->result_array();
+
+        $mapa = array();
+        foreach ($rows as $r)
+        {
+            $mapa[(string) $r['grupo_codigo']] = (int) $r['proximo'];
+        }
+
+        return $mapa;
     }
 
     public function prateleiras_por_estante($estante)
@@ -919,17 +953,25 @@ class Estoque_model extends MY_Model
         )->result_array();
     }
 
-    public function prateleiras()
+    public function prateleiras($estante = NULL)
     {
-        return $this->db->query(
-            "SELECT pr.*, e.nome AS estante_nome, count(p.id) AS produtos
-               FROM " . T_ESTOQUE_PRATELEIRAS . " pr
-               LEFT JOIN " . T_ESTOQUE_ESTANTES . " e ON e.codigo = pr.estante_codigo
-               LEFT JOIN " . T_PRODUTOS . " p
-                      ON p.estante = pr.estante_codigo AND p.prateleira = pr.codigo
-              GROUP BY pr.estante_codigo, pr.codigo, e.nome
-              ORDER BY pr.estante_codigo, pr.codigo"
-        )->result_array();
+        $sql = "SELECT pr.*, e.nome AS estante_nome, count(p.id) AS produtos
+                  FROM " . T_ESTOQUE_PRATELEIRAS . " pr
+                  LEFT JOIN " . T_ESTOQUE_ESTANTES . " e ON e.codigo = pr.estante_codigo
+                  LEFT JOIN " . T_PRODUTOS . " p
+                         ON p.estante = pr.estante_codigo AND p.prateleira = pr.codigo";
+
+        $params = array();
+        if ($estante !== NULL && $estante !== '')
+        {
+            $sql .= " WHERE pr.estante_codigo = ?";
+            $params[] = (int) $estante;
+        }
+
+        $sql .= " GROUP BY pr.estante_codigo, pr.codigo, e.nome
+                  ORDER BY e.nome, pr.nome, pr.codigo";
+
+        return $this->db->query($sql, $params)->result_array();
     }
 
     public function finalidades()
@@ -946,9 +988,14 @@ class Estoque_model extends MY_Model
             $codigo = mb_strtoupper(trim((string) $this->_v($dados, 'codigo')), 'UTF-8');
             $nome   = trim((string) $this->_v($dados, 'nome'));
 
-            if ($codigo === '' || $nome === '')
+            if ($codigo === '')
             {
-                return array('ok' => FALSE, 'erro' => 'Informe o codigo e o nome do grupo.');
+                $codigo = (string) $this->proximo_codigo_grupo();
+            }
+
+            if ($nome === '')
+            {
+                return array('ok' => FALSE, 'erro' => 'Informe a descrição do grupo.');
             }
 
             $this->db->query(
@@ -969,9 +1016,20 @@ class Estoque_model extends MY_Model
             $codigo = mb_strtoupper(trim((string) $this->_v($dados, 'codigo')), 'UTF-8');
             $nome   = trim((string) $this->_v($dados, 'nome'));
 
+            if ($codigo === '' && $grupo !== '')
+            {
+                $row = $this->db->query(
+                    "SELECT COALESCE(MAX(CAST(NULLIF(regexp_replace(codigo, '[^0-9]', '', 'g'), '') AS INTEGER)), 0) + 1 AS proximo
+                       FROM " . T_ESTOQUE_SUBGRUPOS . "
+                      WHERE grupo_codigo = ?",
+                    array($grupo)
+                )->row_array();
+                $codigo = isset($row['proximo']) ? (string) ((int) $row['proximo']) : '1';
+            }
+
             if ($grupo === '' || $codigo === '' || $nome === '')
             {
-                return array('ok' => FALSE, 'erro' => 'Informe o grupo, o codigo e o nome do subgrupo.');
+                return array('ok' => FALSE, 'erro' => 'Informe o grupo, o código e a descrição do subgrupo.');
             }
 
             $this->db->query(
@@ -1052,7 +1110,7 @@ class Estoque_model extends MY_Model
 
         if ($uso > 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Nao e possivel excluir: existem ' . $uso . ' produto(s) usando este cadastro.');
+            return array('ok' => FALSE, 'erro' => 'Não é possível excluir: existem registros vinculados a este cadastro (' . $uso . ').');
         }
 
         if ($tipo === 'grupo')
@@ -1100,8 +1158,9 @@ class Estoque_model extends MY_Model
         if ($tipo === 'grupo')
         {
             $row = $this->db->query(
-                "SELECT count(*) AS total FROM " . T_PRODUTOS . " WHERE grupo = ?",
-                array($this->_v($chaves, 'codigo'))
+                "SELECT (SELECT count(*) FROM " . T_PRODUTOS . " WHERE grupo = ?)
+                      + (SELECT count(*) FROM " . T_ESTOQUE_SUBGRUPOS . " WHERE grupo_codigo = ?) AS total",
+                array($this->_v($chaves, 'codigo'), $this->_v($chaves, 'codigo'))
             )->row_array();
         }
         elseif ($tipo === 'subgrupo')

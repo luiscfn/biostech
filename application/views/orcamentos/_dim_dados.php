@@ -145,9 +145,8 @@ $flags = array(
 
             <?php if (empty($registro['orcamento_numero'])): ?>
                 <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                    <?= form_open('orcamentos/dimensionamento_excluir/' . $registro['numero'],
-                        array('onsubmit' => "return confirm('Excluir definitivamente o dimensionamento " . (int) $registro['numero'] . "?')")) ?>
-                        <button type="submit" class="botao perigo pequeno">Excluir Definitivamente</button>
+                    <?= form_open('orcamentos/dimensionamento_excluir/' . $registro['numero'], array('class' => 'inline')) ?>
+                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Dimensionamento <?= (int) $registro['numero'] ?>?">Excluir Definitivamente</button>
                     <?= form_close() ?>
                 </div>
             <?php endif; ?>

@@ -135,17 +135,18 @@ class Compras_model extends MY_Model
                        f.cidade AS fornecedor_cidade,
                        s.nome AS setor_nome,
                        COALESCE(i.itens, 0) AS qtd_itens,
-                       cp.conta_pagar_numero
+                       COALESCE(p.conta_pagar_numero, cp.conta_pagar_numero) AS conta_pagar_numero
                   FROM " . T_COMPRAS_PEDIDOS . " p
                   LEFT JOIN " . T_FORNECEDORES . " f ON f.codigo = p.fornecedor_codigo
                   LEFT JOIN " . T_SETORES . " s ON s.id = p.setor_id
                   LEFT JOIN (SELECT pedido_numero, count(*) AS itens
                                FROM " . T_COMPRAS_ITENS . "
                               GROUP BY pedido_numero) i ON i.pedido_numero = p.numero
-                  LEFT JOIN (SELECT origem_id, MIN(numero) AS conta_pagar_numero
+                  LEFT JOIN (SELECT DISTINCT ON (origem_id) origem_id, numero AS conta_pagar_numero
                                FROM " . T_CONTAS_PAGAR . "
                               WHERE origem = 'compra'
-                              GROUP BY origem_id) cp ON cp.origem_id = p.numero::text
+                              ORDER BY origem_id, CASE WHEN situacao = 3 THEN 1 ELSE 0 END, numero DESC) cp
+                         ON cp.origem_id = p.numero::text
                  WHERE {$where}
                  ORDER BY p.numero DESC";
 
@@ -255,11 +256,39 @@ class Compras_model extends MY_Model
 
     public function contas_pagar($numero)
     {
+        $numero = (int) $numero;
+
+        // O pedido guarda o numero do titulo atual. Depois de um cancelamento
+        // de fechamento e novo fechamento, os titulos antigos ficam cancelados
+        // na tabela; filtrar pelo titulo atual evita linhas duplicadas na tela.
+        $pedido = $this->db->query(
+            "SELECT conta_pagar_numero FROM " . T_COMPRAS_PEDIDOS . " WHERE numero = ?",
+            array($numero)
+        )->row_array();
+
+        if ( ! empty($pedido['conta_pagar_numero']))
+        {
+            return $this->db->query(
+                "SELECT * FROM " . T_CONTAS_PAGAR . "
+                  WHERE numero = ?
+                  ORDER BY parcela",
+                array((int) $pedido['conta_pagar_numero'])
+            )->result_array();
+        }
+
+        // Sem titulo atual gravado, usa o titulo mais recente do pedido
+        // (preferindo um titulo nao cancelado, se existir).
         return $this->db->query(
             "SELECT * FROM " . T_CONTAS_PAGAR . "
               WHERE origem = 'compra' AND origem_id = ?
+                AND numero = (
+                    SELECT numero FROM " . T_CONTAS_PAGAR . "
+                     WHERE origem = 'compra' AND origem_id = ?
+                     ORDER BY CASE WHEN situacao = 3 THEN 1 ELSE 0 END, numero DESC
+                     LIMIT 1
+                )
               ORDER BY parcela",
-            array((string) (int) $numero)
+            array((string) $numero, (string) $numero)
         )->result_array();
     }
 

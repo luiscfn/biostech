@@ -133,7 +133,7 @@ $cancelado = $registro['situacao'] === 'cancelado';
                         <label>Excluir o pedido</label>
                         <div class="ajuda">Somente pedidos abertos podem ser excluidos. A exclusao remove itens e parcelas.</div>
                         <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                            <button type="submit" class="botao perigo pequeno">Excluir Definitivamente</button>
+                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Pedido <?= (int) $registro['numero'] ?>?">Excluir Definitivamente</button>
                         </div>
                     <?= form_close() ?>
                 </div>

@@ -239,7 +239,7 @@ foreach ($baixas as $b)
                             <label>Excluir o titulo</label>
                             <div class="ajuda">Somente titulos sem baixa. A exclusao e definitiva.</div>
                             <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                                <button type="submit" class="botao perigo pequeno">Excluir Definitivamente</button>
+                                <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Conta a Receber <?= (int) $registro['codigo'] ?>?">Excluir Definitivamente</button>
                             </div>
                         <?= form_close() ?>
                     </div>

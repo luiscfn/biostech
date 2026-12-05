@@ -56,7 +56,7 @@ $bruto  = 0.0;
                                     <?= form_close() ?>
 
                                     <?= form_open('compras/excluir_item/' . $registro['numero'] . '/' . $item['produto_id'], array('style' => 'margin-top:4px')) ?>
-                                        <button type="submit" class="botao perigo pequeno">Excluir</button>
+                                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Item <?= html_escape($item['descricao']) ?> (Produto <?= (int) $item['produto_id'] ?>) do Pedido <?= (int) $registro['numero'] ?>?">Excluir</button>
                                     <?= form_close() ?>
                                 </td>
                             <?php endif; ?>

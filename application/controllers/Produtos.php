@@ -470,6 +470,32 @@ class Produtos extends MY_Controller
             show_404();
         }
 
+        $uso = $this->produto_model->uso($id);
+        $total_uso = is_array($uso) ? array_sum(array_map('intval', $uso)) : 0;
+
+        if ($total_uso > 0)
+        {
+            $partes = array();
+            $mapa = array(
+                'compras_itens'       => 'item(ns) de pedido de compra',
+                'estoque_movimentos'  => 'movimento(s) de estoque',
+                'orcamento_itens'     => 'item(ns) de orçamento',
+                'fornecedor_vinculos' => 'vínculo(s) com fornecedor',
+                'chamado_pecas'       => 'peça(s) de chamado',
+            );
+
+            foreach ($mapa as $chave => $rotulo)
+            {
+                if (isset($uso[$chave]) && (int) $uso[$chave] > 0)
+                {
+                    $partes[] = (int) $uso[$chave] . ' ' . $rotulo;
+                }
+            }
+
+            $this->flash('Não é possível excluir o produto: existem ' . implode(', ', $partes) . ' vinculados.', 'erro');
+            redirect('produtos');
+        }
+
         try
         {
             $this->produto_model->excluir($id);

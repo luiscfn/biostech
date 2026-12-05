@@ -314,7 +314,7 @@ class Estoque extends MY_Controller
     {
         $tipo = (string) $this->input->get('tipo');
 
-        $tipos = array('grupos', 'subgrupos', 'posicoes', 'estantes', 'prateleiras', 'finalidades');
+        $tipos = array('grupos', 'subgrupos', 'estantes', 'prateleiras');
 
         if ( ! in_array($tipo, $tipos, TRUE))
         {
@@ -322,14 +322,18 @@ class Estoque extends MY_Controller
         }
 
         $grupo = trim((string) $this->input->get('grupo'));
+        $estante = trim((string) $this->input->get('estante'));
 
         $dados = array(
-            'tipo'        => $tipo,
-            'tipos'       => $tipos,
-            'grupo'       => $grupo,
-            'registros'   => $this->_registros_catalogo($tipo, $grupo),
-            'grupos'      => $this->estoque_model->grupos(),
-            'estantes'    => $this->estoque_model->estantes(),
+            'tipo'                  => $tipo,
+            'tipos'                 => $tipos,
+            'grupo'                 => $grupo,
+            'estante'               => $estante,
+            'registros'             => $this->_registros_catalogo($tipo, $grupo, $estante),
+            'grupos'                => $this->estoque_model->grupos(),
+            'estantes'              => $this->estoque_model->estantes(),
+            'proximo_codigo_grupo'  => $this->estoque_model->proximo_codigo_grupo(),
+            'proximos_codigos_subgrupos' => $this->estoque_model->proximos_codigos_subgrupos(),
         );
 
         $this->render('estoque/catalogos', $dados);
@@ -613,7 +617,7 @@ class Estoque extends MY_Controller
 
     // ------------------------------------------------------------------
 
-    private function _registros_catalogo($tipo, $grupo)
+    private function _registros_catalogo($tipo, $grupo, $estante = NULL)
     {
         switch ($tipo)
         {
@@ -624,7 +628,7 @@ class Estoque extends MY_Controller
             case 'estantes':
                 return $this->estoque_model->estantes();
             case 'prateleiras':
-                return $this->estoque_model->prateleiras();
+                return $this->estoque_model->prateleiras($estante);
             case 'finalidades':
                 return $this->estoque_model->finalidades();
             case 'grupos':
