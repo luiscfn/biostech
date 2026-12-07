@@ -37,19 +37,36 @@ class Financeiro extends MY_Controller
     // Painel
     // ==================================================================
 
-    public function index()
+        public function index()
     {
         $resumo = $this->financeiro_model->resumo();
+
+        $vencendo = $this->db->query(
+            "SELECT p.id, p.numero, p.parcela, p.vencimento, p.valor,
+                    f.razao_social AS fornecedor_nome
+               FROM " . T_CONTAS_PAGAR . " p
+               LEFT JOIN " . T_FORNECEDORES . " f ON f.codigo = p.fornecedor_codigo
+              WHERE p.situacao = 1 AND COALESCE(p.cancelado,false)=false
+              ORDER BY p.vencimento DESC NULLS LAST, p.numero DESC, p.parcela DESC
+              LIMIT 30"
+        )->result_array();
+
+        $recebendo = $this->db->query(
+            "SELECT r.codigo, r.parcela, r.data_vencimento, r.valor,
+                    cl.nome AS cliente_nome
+               FROM " . T_CONTAS_RECEBER . " r
+               LEFT JOIN " . T_CLIENTES . " cl ON cl.id = r.cliente_id
+              WHERE COALESCE(r.cancelado,false)=false
+                AND NOT EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b WHERE b.conta_codigo = r.codigo)
+              ORDER BY r.data_vencimento DESC NULLS LAST, r.codigo DESC
+              LIMIT 30"
+        )->result_array();
 
         $this->render('financeiro/index', array(
             'resumo'    => $resumo,
             'posicao'   => $this->financeiro_model->posicao_bancaria(),
-            'vencendo'  => $this->financeiro_model->contas_pagar(
-                array('situacao' => 'aberta'), 1, 8
-            ),
-            'recebendo' => $this->financeiro_model->contas_receber(
-                array('situacao' => 'aberta'), 1, 8
-            ),
+            'vencendo'  => $vencendo,
+            'recebendo' => $recebendo,
             'caixa'     => $this->financeiro_model->caixa_dias(array(), 1, 7),
         ));
     }

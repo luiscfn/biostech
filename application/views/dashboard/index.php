@@ -2,6 +2,27 @@
 $moeda = function ($valor) {
     return number_format((float) $valor, 2, ',', '.');
 };
+$dt = function ($data) {
+    return $data ? date('d/m/Y', strtotime($data)) : '';
+};
+$mes_sel = (int) $mes;
+$ano_sel = (int) $ano;
+$meses = array(1=>'Janeiro',2=>'Fevereiro',3=>'Março',4=>'Abril',5=>'Maio',6=>'Junho',7=>'Julho',8=>'Agosto',9=>'Setembro',10=>'Outubro',11=>'Novembro',12=>'Dezembro');
+
+function situacao_cp($row) {
+    if (!empty($row['cancelado'])) return 'Cancelado';
+    $s = (int) $row['situacao'];
+    if ($s === 2) return 'Pago';
+    if ($s === 1) return 'Aberto';
+    return (string)$row['situacao'];
+}
+function situacao_cr($row) {
+    if (!empty($row['cancelado'])) return 'Cancelado';
+    $s = (int) $row['situacao'];
+    if ($s === 2) return 'Recebido';
+    if ($s === 1) return 'Aberto';
+    return (string)$row['situacao'];
+}
 ?>
 
 <div class="cartoes">
@@ -12,77 +33,314 @@ $moeda = function ($valor) {
     </div>
 
     <div class="cartao verde">
+        <div class="rotulo">Fornecedores</div>
+        <div class="valor"><?= number_format($fornecedores_total, 0, ',', '.') ?></div>
+        <div class="detalhe"><?= number_format($fornecedores_ativos, 0, ',', '.') ?> ativos</div>
+    </div>
+
+    <div class="cartao">
         <div class="rotulo">Produtos</div>
         <div class="valor"><?= number_format($produtos_total, 0, ',', '.') ?></div>
         <div class="detalhe"><?= number_format($produtos_ativos, 0, ',', '.') ?> ativos</div>
     </div>
+</div>
 
-    <div class="cartao">
-        <div class="rotulo">Setores</div>
-        <div class="valor"><?= number_format($setores_total, 0, ',', '.') ?></div>
-        <div class="detalhe">estrutura organizacional</div>
+<div class="painel" style="margin-bottom:16px;">
+    <div class="painel-cabecalho">
+        <h3>Dashboard</h3>
+        <form method="get" action="<?= site_url('dashboard') ?>" class="filtros" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label for="filtro_mes" style="font-size:12px;color:#555;">M&ecirc;s</label>
+            <select name="mes" id="filtro_mes">
+                <option value="0" <?= (int)$mes_sel === 0 ? 'selected' : '' ?>>Todos</option>
+                <?php foreach ($meses as $num => $nome): ?>
+                    <option value="<?= $num ?>" <?= $num === (int)$mes_sel ? 'selected' : '' ?>><?= html_escape($nome) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <label for="filtro_ano" style="font-size:12px;color:#555;">Ano</label>
+            <input type="number" name="ano" id="filtro_ano" value="<?= ((int)$ano_sel > 0 ? (int)$ano_sel : '') ?>" min="2000" max="2100" style="width:90px;" placeholder="Todos">
+            <label for="filtro_situacao" style="font-size:12px;color:#555;">Situa&ccedil;&atilde;o (CP/CR)</label>
+            <select name="situacao" id="filtro_situacao">
+                <option value="" <?= empty($situacao_filtro) ? 'selected' : '' ?>>Todos</option>
+                <option value="aberta" <?= (isset($situacao_filtro) && $situacao_filtro === 'aberta') ? 'selected' : '' ?>>Aberta</option>
+                <option value="quitada" <?= (isset($situacao_filtro) && $situacao_filtro === 'quitada') ? 'selected' : '' ?>>Quitada</option>
+                <option value="emitida" <?= (isset($situacao_filtro) && $situacao_filtro === 'emitida') ? 'selected' : '' ?>>Emitida</option>
+                <option value="cancelada" <?= (isset($situacao_filtro) && $situacao_filtro === 'cancelada') ? 'selected' : '' ?>>Cancelada</option>
+            </select>
+            <button type="submit" class="botao secundario pequeno">Filtrar</button>
+            <a href="<?= site_url('dashboard') ?>" class="botao secundario pequeno">Limpar</a>
+        </form>
     </div>
-
-    <div class="cartao">
-        <div class="rotulo">Usuarios</div>
-        <div class="valor"><?= number_format($usuarios_total, 0, ',', '.') ?></div>
-        <div class="detalhe">acessos cadastrados</div>
+    <div class="painel-corpo" style="padding:10px 16px; color:#5a6a7a; font-size:12px;">
+        Per&iacute;odo: <strong><?= ((int)$mes_sel > 0 && isset($meses[(int)$mes_sel])) ? html_escape($meses[(int)$mes_sel]) : 'Todos' ?>/<?= ((int)$ano_sel > 0 ? (int)$ano_sel : 'Todos') ?></strong>
+        <?php if (!empty($situacao_filtro)): ?>
+            &nbsp;|&nbsp; Situa&ccedil;&atilde;o: <strong><?= html_escape(ucfirst($situacao_filtro)) ?></strong>
+        <?php endif; ?>
     </div>
 </div>
 
-<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px" class="grid-dashboard">
-
+<div class="dash-grid">
     <div class="painel">
         <div class="painel-cabecalho">
-            <h3>Ultimos eventos</h3>
-            <span class="badge info">auditoria</span>
+            <h3>1. Contas a Pagar (m&ecirc;s)</h3>
+            <span class="badge info"><?= count($contas_pagar) ?> registro(s)</span>
         </div>
-
-        <?php if (empty($eventos)): ?>
-            <div class="vazio-estado">Nenhum evento registrado ainda.</div>
-        <?php else: ?>
-            <div class="painel-corpo">
-                <ul class="lista-eventos">
-                    <?php foreach ($eventos as $evento): ?>
-                        <li>
-                            <span class="quando"><?= date('d/m/Y H:i', strtotime($evento['created_at'])) ?></span>
-                            <span>
-                                <span class="quem"><?= html_escape($evento['usuario_login'] ? $evento['usuario_login'] : 'sistema') ?></span>
-                                <?= html_escape($evento['acao']) ?>
-                                <strong><?= html_escape($evento['entidade']) ?></strong>
-                                <?= html_escape($evento['entidade_id']) ?>
-                            </span>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-        <?php endif; ?>
+        <div class="tabela-wrap dash-scroll">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Vencimento</th>
+                        <th>N&ordm;</th>
+                        <th class="centro">Parcela</th>
+                        <th>Fornecedor</th>
+                        <th>Situa&ccedil;&atilde;o</th>
+                        <th class="num">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($contas_pagar)): ?>
+                        <tr><td colspan="6" class="vazio">Nenhuma conta a pagar no per&iacute;odo.</td></tr>
+                    <?php else: ?>
+                        <?php $tot = 0; foreach ($contas_pagar as $r): $tot += (float)$r['valor']; ?>
+                            <tr>
+                                <td><?= $dt($r['data_vencimento']) ?></td>
+                                <td><?= (int)$r['numero'] ?></td>
+                                <td class="centro"><?= html_escape($r['parcela']) ?></td>
+                                <td><?= html_escape($r['fornecedor_nome']) ?></td>
+                                <td><?= html_escape(situacao_cp($r)) ?></td>
+                                <td class="num"><?= $moeda($r['valor']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5"><strong>Total</strong></td>
+                        <td class="num"><strong><?= $moeda(!empty($contas_pagar) ? $tot : 0) ?></strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
     </div>
 
     <div class="painel">
         <div class="painel-cabecalho">
-            <h3>Conversao</h3>
-            <span class="badge alerta">fase 1</span>
+            <h3>1. Contas a Receber (m&ecirc;s)</h3>
+            <span class="badge info"><?= count($contas_receber) ?> registro(s)</span>
         </div>
-        <div class="painel-corpo">
-            <p style="margin-top:0;color:#6b7785;font-size:13px">
-                Modulos ja disponiveis sobre os dados migrados do Access:
-            </p>
-            <ul style="padding-left:18px;font-size:13px;line-height:1.9;margin:0">
-                <li>Autenticacao e perfis</li>
-                <li>Cadastro de clientes</li>
-                <li>Catalogo de produtos</li>
-                <li>Setores</li>
-                <li>Usuarios e permissoes</li>
-                <li>Auditoria</li>
-            </ul>
+        <div class="tabela-wrap dash-scroll">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Vencimento</th>
+                        <th>C&oacute;digo</th>
+                        <th>Documento</th>
+                        <th>Cliente</th>
+                        <th>Situa&ccedil;&atilde;o</th>
+                        <th class="num">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($contas_receber)): ?>
+                        <tr><td colspan="6" class="vazio">Nenhuma conta a receber no per&iacute;odo.</td></tr>
+                    <?php else: ?>
+                        <?php $tot = 0; foreach ($contas_receber as $r): $tot += (float)$r['valor']; ?>
+                            <tr>
+                                <td><?= $dt($r['data_vencimento']) ?></td>
+                                <td><?= (int)$r['codigo'] ?></td>
+                                <td><?= html_escape($r['numero_documento']) ?></td>
+                                <td><?= html_escape($r['cliente_nome']) ?></td>
+                                <td><?= html_escape(situacao_cr($r)) ?></td>
+                                <td class="num"><?= $moeda($r['valor']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5"><strong>Total</strong></td>
+                        <td class="num"><strong><?= $moeda(!empty($contas_receber) ? $tot : 0) ?></strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="dash-grid" style="margin-top:16px;">
+    <div class="painel">
+        <div class="painel-cabecalho">
+            <h3>2. Contas a Pagar por Fornecedor/Data</h3>
+            <span class="badge info"><?= count($pagar_por_fornecedor) ?> linha(s)</span>
+        </div>
+        <div class="tabela-wrap dash-scroll">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Fornecedor</th>
+                        <th>Data</th>
+                        <th class="centro">Qtd</th>
+                        <th class="num">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($pagar_por_fornecedor)): ?>
+                        <tr><td colspan="4" class="vazio">Sem dados no per&iacute;odo.</td></tr>
+                    <?php else: ?>
+                        <?php $tot = 0; $tq = 0; foreach ($pagar_por_fornecedor as $r): $tot += (float)$r['valor']; $tq += (int)$r['qtd']; ?>
+                            <tr>
+                                <td><?= html_escape($r['nome']) ?></td>
+                                <td><?= $dt($r['data_vencimento']) ?></td>
+                                <td class="centro"><?= (int)$r['qtd'] ?></td>
+                                <td class="num"><?= $moeda($r['valor']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2"><strong>Total</strong></td>
+                        <td class="centro"><strong><?= !empty($pagar_por_fornecedor) ? $tq : 0 ?></strong></td>
+                        <td class="num"><strong><?= $moeda(!empty($pagar_por_fornecedor) ? $tot : 0) ?></strong></td>
+                    </tr>
+                </tfoot>
+            </table>
         </div>
     </div>
 
+    <div class="painel">
+        <div class="painel-cabecalho">
+            <h3>2. Contas a Receber por Cliente/Data</h3>
+            <span class="badge info"><?= count($receber_por_cliente) ?> linha(s)</span>
+        </div>
+        <div class="tabela-wrap dash-scroll">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Data</th>
+                        <th class="centro">Qtd</th>
+                        <th class="num">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($receber_por_cliente)): ?>
+                        <tr><td colspan="4" class="vazio">Sem dados no per&iacute;odo.</td></tr>
+                    <?php else: ?>
+                        <?php $tot = 0; $tq = 0; foreach ($receber_por_cliente as $r): $tot += (float)$r['valor']; $tq += (int)$r['qtd']; ?>
+                            <tr>
+                                <td><?= html_escape($r['nome']) ?></td>
+                                <td><?= $dt($r['data_vencimento']) ?></td>
+                                <td class="centro"><?= (int)$r['qtd'] ?></td>
+                                <td class="num"><?= $moeda($r['valor']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2"><strong>Total</strong></td>
+                        <td class="centro"><strong><?= !empty($receber_por_cliente) ? $tq : 0 ?></strong></td>
+                        <td class="num"><strong><?= $moeda(!empty($receber_por_cliente) ? $tot : 0) ?></strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="dash-grid" style="margin-top:16px;">
+    <div class="painel">
+        <div class="painel-cabecalho">
+            <h3>3. Or&ccedil;amentos (m&ecirc;s) - Posi&ccedil;&atilde;o/Valor</h3>
+            <span class="badge info"><?= count($orcamentos_resumo) ?> situa&ccedil;&atilde;o(&otilde;es)</span>
+        </div>
+        <div class="tabela-wrap dash-scroll">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Posi&ccedil;&atilde;o (Situa&ccedil;&atilde;o)</th>
+                        <th class="centro">Qtd</th>
+                        <th class="num">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($orcamentos_resumo)): ?>
+                        <tr><td colspan="3" class="vazio">Sem or&ccedil;amentos no per&iacute;odo.</td></tr>
+                    <?php else: ?>
+                        <?php $tq=0; $tv=0; foreach ($orcamentos_resumo as $r): $tq += (int)$r['qtd']; $tv += (float)$r['valor']; ?>
+                            <tr>
+                                <td><?= html_escape($r['situacao_nome']) ?></td>
+                                <td class="centro"><?= (int)$r['qtd'] ?></td>
+                                <td class="num"><?= $moeda($r['valor']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td><strong>Total</strong></td>
+                        <td class="centro"><strong><?= !empty($orcamentos_resumo) ? $tq : 0 ?></strong></td>
+                        <td class="num"><strong><?= $moeda(!empty($orcamentos_resumo) ? $tv : 0) ?></strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="painel">
+        <div class="painel-cabecalho">
+            <h3>4. Compras (m&ecirc;s) - Posi&ccedil;&atilde;o/Valor</h3>
+            <span class="badge info"><?= count($compras_resumo) ?> situa&ccedil;&atilde;o(&otilde;es)</span>
+        </div>
+        <div class="tabela-wrap dash-scroll">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Posi&ccedil;&atilde;o (Situa&ccedil;&atilde;o)</th>
+                        <th class="centro">Qtd</th>
+                        <th class="num">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($compras_resumo)): ?>
+                        <tr><td colspan="3" class="vazio">Sem compras no per&iacute;odo.</td></tr>
+                    <?php else: ?>
+                        <?php $tq=0; $tv=0; foreach ($compras_resumo as $r): $tq += (int)$r['qtd']; $tv += (float)$r['valor']; ?>
+                            <tr>
+                                <td><?= html_escape(ucfirst((string)$r['situacao'])) ?></td>
+                                <td class="centro"><?= (int)$r['qtd'] ?></td>
+                                <td class="num"><?= $moeda($r['valor']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td><strong>Total</strong></td>
+                        <td class="centro"><strong><?= !empty($compras_resumo) ? $tq : 0 ?></strong></td>
+                        <td class="num"><strong><?= $moeda(!empty($compras_resumo) ? $tv : 0) ?></strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
 </div>
 
 <style>
-@media (max-width: 900px) {
-    .grid-dashboard { grid-template-columns: 1fr !important; }
+.dash-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.dash-scroll { max-height: 320px; overflow:auto; }
+.dash-scroll .tabela { font-size: 12px; }
+.dash-scroll .tabela th,
+.dash-scroll .tabela td { padding: 6px 8px; font-size: 12px; }
+.dash-scroll .tabela tfoot td {
+    position: sticky;
+    bottom: 0;
+    background: #f3f6fa;
+    z-index: 2;
+    box-shadow: 0 -1px 0 #d9e2ef;
 }
+.cartoes .cartao .rotulo { font-size: 12px; }
+.cartoes .cartao .valor { font-size: 24px; }
+.cartoes .cartao .detalhe { font-size: 12px; }
+@media (max-width: 1100px) { .dash-grid { grid-template-columns:1fr; } }
 </style>

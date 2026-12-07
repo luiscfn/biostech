@@ -109,7 +109,8 @@ class Financeiro_model extends MY_Model
         $sql = "SELECT c.*, b.nome AS banco_nome
                   FROM " . T_FIN_CONTAS . " c
                   LEFT JOIN " . T_FIN_BANCOS . " b ON b.codigo = c.banco_codigo
-                 WHERE c.ativo";
+               LEFT JOIN " . T_FIN_AGENCIAS . " ag ON ag.banco_codigo = c.banco_codigo AND ag.agencia = c.agencia
+              WHERE c.ativo";
         $params = array();
 
         if ($banco !== NULL && $banco !== '')
@@ -2663,7 +2664,7 @@ class Financeiro_model extends MY_Model
     public function posicao_bancaria()
     {
         return $this->db->query(
-            "SELECT b.nome AS banco_nome, c.banco_codigo, c.agencia, c.conta, c.titular,
+            "SELECT b.nome AS banco_nome, c.banco_codigo, c.agencia, ag.nome AS agencia_nome, c.conta, c.titular,
                     COALESCE((
                         SELECT m.saldo_atual FROM " . T_FIN_MOVIMENTOS . " m
                          WHERE m.banco_codigo = c.banco_codigo AND m.conta = c.conta
@@ -2675,6 +2676,7 @@ class Financeiro_model extends MY_Model
                     )) AS saldo
                FROM " . T_FIN_CONTAS . " c
                LEFT JOIN " . T_FIN_BANCOS . " b ON b.codigo = c.banco_codigo
+               LEFT JOIN " . T_FIN_AGENCIAS . " ag ON ag.banco_codigo = c.banco_codigo AND ag.agencia = c.agencia
               WHERE c.ativo
               ORDER BY b.nome, c.conta"
         )->result_array();

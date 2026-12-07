@@ -49,9 +49,9 @@ foreach ($posicao as $p)
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/movimentos') ?>">Movimentos</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Caixa</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/cheques') ?>">Cheques</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/balanco') ?>">Balanço</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/balanco') ?>">Balan&ccedil;o</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/cadastros') ?>">Cadastros</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios') ?>">Relatórios</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios') ?>">Relat&oacute;rios</a>
 
             <?php if ($pode_editar): ?>
                 <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Conta A Pagar</a>
@@ -67,32 +67,36 @@ foreach ($posicao as $p)
         <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=posicao') ?>">Detalhar</a>
     </div>
 
-    <div class="tabela-wrap">
+    <div class="tabela-wrap fin-scroll">
         <table class="tabela">
             <thead>
                 <tr>
                     <th>Banco</th>
-                    <th>Agencia</th>
+                    <th>Ag&ecirc;ncia</th>
                     <th>Conta</th>
-                    <th>Titular</th>
                     <th class="num" style="width:140px">Saldo</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($posicao)): ?>
-                    <tr><td colspan="5" class="vazio">Nenhuma conta bancaria cadastrada.</td></tr>
+                    <tr><td colspan="4" class="vazio">Nenhuma conta bancaria cadastrada.</td></tr>
                 <?php else: ?>
                     <?php foreach ($posicao as $p): ?>
                         <tr>
                             <td><?= html_escape($p['banco_nome'] ? $p['banco_nome'] : $p['banco_codigo']) ?></td>
-                            <td><?= html_escape($p['agencia'] ? $p['agencia'] : '-') ?></td>
+                            <td><?= html_escape(!empty($p['agencia_nome']) ? $p['agencia_nome'] : ($p['agencia'] ? $p['agencia'] : '-')) ?></td>
                             <td><?= html_escape($p['conta'] ? $p['conta'] : '-') ?></td>
-                            <td><?= html_escape($p['titular'] ? $p['titular'] : '-') ?></td>
                             <td class="num"><strong><?= moeda_br($p['saldo']) ?></strong></td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3"><strong>Total</strong></td>
+                    <td class="num"><strong><?= moeda_br($saldo_bancos) ?></strong></td>
+                </tr>
+            </tfoot>
         </table>
     </div>
 </div>
@@ -104,16 +108,17 @@ foreach ($posicao as $p)
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_pagar') ?>">Ver Todas</a>
         </div>
 
-        <div class="tabela-wrap">
+        <div class="tabela-wrap fin-scroll fin-scroll-6">
             <table class="tabela">
                 <thead>
                     <tr><th>Titulo</th><th>Fornecedor</th><th>Vencimento</th><th class="num">Valor</th></tr>
                 </thead>
                 <tbody>
+                    <?php $total_vencendo = 0.0; ?>
                     <?php if (empty($vencendo)): ?>
                         <tr><td colspan="4" class="vazio">Nenhum titulo em aberto.</td></tr>
                     <?php else: ?>
-                        <?php foreach ($vencendo as $r): ?>
+                        <?php foreach ($vencendo as $r): $total_vencendo += (float) $r['valor']; ?>
                             <tr>
                                 <td><a href="<?= site_url('financeiro/conta_pagar_editar/' . $r['id']) ?>"><?= (int) $r['numero'] ?>/<?= (int) $r['parcela'] ?></a></td>
                                 <td><?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : '-') ?></td>
@@ -123,6 +128,12 @@ foreach ($posicao as $p)
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3"><strong>Total</strong></td>
+                        <td class="num"><strong><?= moeda_br($total_vencendo) ?></strong></td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     </div>
@@ -133,16 +144,17 @@ foreach ($posicao as $p)
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Ver Todas</a>
         </div>
 
-        <div class="tabela-wrap">
+        <div class="tabela-wrap fin-scroll fin-scroll-6">
             <table class="tabela">
                 <thead>
                     <tr><th>Titulo</th><th>Cliente</th><th>Vencimento</th><th class="num">Valor</th></tr>
                 </thead>
                 <tbody>
+                    <?php $total_recebendo = 0.0; ?>
                     <?php if (empty($recebendo)): ?>
                         <tr><td colspan="4" class="vazio">Nenhum titulo em aberto.</td></tr>
                     <?php else: ?>
-                        <?php foreach ($recebendo as $r): ?>
+                        <?php foreach ($recebendo as $r): $total_recebendo += (float) $r['valor']; ?>
                             <tr>
                                 <td><a href="<?= site_url('financeiro/conta_receber_ver/' . $r['codigo']) ?>"><?= (int) $r['codigo'] ?>/<?= (int) $r['parcela'] ?></a></td>
                                 <td><?= html_escape($r['cliente_nome'] ? $r['cliente_nome'] : '-') ?></td>
@@ -152,6 +164,12 @@ foreach ($posicao as $p)
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3"><strong>Total</strong></td>
+                        <td class="num"><strong><?= moeda_br($total_recebendo) ?></strong></td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
     </div>
@@ -163,7 +181,7 @@ foreach ($posicao as $p)
         <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Ver Todos</a>
     </div>
 
-    <div class="tabela-wrap">
+    <div class="tabela-wrap fin-scroll">
         <table class="tabela">
             <thead>
                 <tr>
@@ -176,10 +194,17 @@ foreach ($posicao as $p)
                 </tr>
             </thead>
             <tbody>
+                <?php $tot_abertura = 0.0; $tot_entradas = 0.0; $tot_saidas = 0.0; $tot_fechamento = 0.0; ?>
                 <?php if (empty($caixa)): ?>
                     <tr><td colspan="6" class="vazio">Nenhum dia de caixa registrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($caixa as $c): ?>
+                        <?php
+                            $tot_abertura += (float) $c['saldo_anterior'];
+                            $tot_entradas += (float) $c['total_entradas'];
+                            $tot_saidas += (float) $c['total_saidas'];
+                            $tot_fechamento += (float) $c['saldo_atual'];
+                        ?>
                         <tr>
                             <td><a href="<?= site_url('financeiro/caixa_dia/' . $c['data']) ?>"><?= data_br($c['data']) ?></a></td>
                             <td class="num"><?= moeda_br($c['saldo_anterior']) ?></td>
@@ -197,6 +222,46 @@ foreach ($posicao as $p)
                     <?php endforeach; ?>
                 <?php endif; ?>
             </tbody>
+            <tfoot>
+                <tr>
+                    <td><strong>Total</strong></td>
+                    <td class="num"><strong><?= moeda_br($tot_abertura) ?></strong></td>
+                    <td class="num"><strong><?= moeda_br($tot_entradas) ?></strong></td>
+                    <td class="num"><strong><?= moeda_br($tot_saidas) ?></strong></td>
+                    <td class="num"><strong><?= moeda_br($tot_fechamento) ?></strong></td>
+                    <td></td>
+                </tr>
+            </tfoot>
         </table>
     </div>
 </div>
+
+<style>
+.fin-scroll { max-height: 260px; overflow: auto; }
+.fin-scroll-6 { max-height: 270px; overflow: auto; } /* ~6 registros + cabeçalho */
+.fin-scroll .tabela { border-collapse: separate; border-spacing: 0; }
+.fin-scroll .tabela thead th {
+    position: sticky;
+    top: 0;
+    background: #f3f6fa;
+    color: #2a3a55;
+    z-index: 3;
+    box-shadow: 0 1px 0 #d9e2ef;
+}
+.fin-scroll .tabela tfoot td {
+    position: sticky;
+    bottom: 0;
+    background: #f3f6fa;
+    color: #2a3a55;
+    z-index: 3;
+    box-shadow: 0 -1px 0 #d9e2ef;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.fin-scroll .tabela tfoot td:first-child { padding-left: 16px; }
+.fin-scroll .tabela tfoot td:last-child,
+.fin-scroll .tabela thead th:last-child { padding-right: 16px; }
+.fin-scroll .tabela tbody tr:last-child td {
+    padding-bottom: 14px;
+}
+</style>
