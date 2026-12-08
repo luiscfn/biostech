@@ -81,7 +81,7 @@ $modo = function ($percentual) {
                                 <td class="num">
                                     <input type="text" class="fin-campo fin-valor"
                                            name="<?= $linha['valor'] ?>" id="fin-valor-<?= $linha['valor'] ?>"
-                                           data-linha="<?= $linha['valor'] ?>" inputmode="decimal"
+                                           data-linha="<?= $linha['valor'] ?>" inputmode="decimal" data-moeda
                                            value="<?= moeda_br($registro[$linha['valor']]) ?>"
                                            <?= $pode_editar ? '' : 'disabled' ?>>
                                     <input type="hidden" name="modo_<?= $linha['valor'] ?>" id="fin-modo-<?= $linha['valor'] ?>"

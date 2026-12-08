@@ -328,7 +328,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                         </div>
                     </div>
                     <div class="campo i1"><label>Unid.</label><input type="text" id="item-unidade" readonly tabindex="-1"></div>
-                    <div class="campo i1"><label>Saldo</label><input type="text" id="item-saldo" readonly tabindex="-1"></div>
+                    <div class="campo i1"><label>Saldo</label><input type="text" id="item-saldo" readonly tabindex="-1" data-sem-moeda></div>
                     <div class="campo i1"><label>Qtd</label><input type="text" inputmode="numeric" id="item-qtd" value="1"></div>
                     <div class="campo i1"><label>VLR UNIT</label><input type="text" inputmode="decimal" id="item-valor-unit" placeholder="0,00"></div>
                     <div class="campo i1"><label>Novo valor</label><input type="text" inputmode="decimal" id="item-novo-valor" placeholder="0,00"></div>

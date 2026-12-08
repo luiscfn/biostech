@@ -64,6 +64,7 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
                         <div class="campo valor">
                             <label for="valor"><?= html_escape($cfg['rotulo_valor']) ?></label>
                             <input type="text" name="valor" id="valor" inputmode="decimal"
+                                   <?= strpos((string) $cfg['rotulo_valor'], '%') !== FALSE ? 'data-sem-moeda' : 'data-moeda' ?>
                                    value="<?= html_escape($valor_decimal($campo('valor'))) ?>">
                         </div>
                     <?php endif; ?>

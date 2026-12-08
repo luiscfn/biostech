@@ -40,7 +40,7 @@ $modal         = ! empty($modal);
                     <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
                         <div class="campo" style="max-width:140px; margin:0;">
                             <label>Saldo Atual</label>
-                            <input type="text" id="saldo_atual" readonly tabindex="-1"
+                            <input type="text" id="saldo_atual" readonly tabindex="-1" data-sem-moeda
                                    value="<?= $edita_produto ? (int) $produto['saldo'] : '' ?>">
                         </div>
 

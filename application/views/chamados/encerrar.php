@@ -57,23 +57,23 @@ $solucao_hora = ! empty($at['solucao_hora']) ? substr((string) $at['solucao_hora
             <div class="form-grid">
                 <div class="campo">
                     <label for="valor_mao_obra">Mao de obra</label>
-                    <input type="number" step="0.01" min="0" name="valor_mao_obra" id="valor_mao_obra" value="<?= number_format((float) $registro['valor_mao_obra'], 2, '.', '') ?>">
+                    <input type="text" inputmode="decimal" name="valor_mao_obra" id="valor_mao_obra" value="<?= moeda_br($registro['valor_mao_obra']) ?>">
                 </div>
                 <div class="campo">
                     <label for="material_fixacao">Material de fixacao</label>
-                    <input type="number" step="0.01" min="0" name="material_fixacao" id="material_fixacao" value="<?= number_format((float) $registro['material_fixacao'], 2, '.', '') ?>">
+                    <input type="text" inputmode="decimal" name="material_fixacao" id="material_fixacao" value="<?= moeda_br($registro['material_fixacao']) ?>">
                 </div>
                 <div class="campo">
                     <label for="valor_imposto">Imposto</label>
-                    <input type="number" step="0.01" min="0" name="valor_imposto" id="valor_imposto" value="<?= number_format((float) $registro['valor_imposto'], 2, '.', '') ?>">
+                    <input type="text" inputmode="decimal" name="valor_imposto" id="valor_imposto" value="<?= moeda_br($registro['valor_imposto']) ?>">
                 </div>
                 <div class="campo">
                     <label for="acrescimo_custo">Acrescimo de custo</label>
-                    <input type="number" step="0.01" min="0" name="acrescimo_custo" id="acrescimo_custo" value="<?= number_format((float) $registro['acrescimo_custo'], 2, '.', '') ?>">
+                    <input type="text" inputmode="decimal" name="acrescimo_custo" id="acrescimo_custo" value="<?= moeda_br($registro['acrescimo_custo']) ?>">
                 </div>
                 <div class="campo">
                     <label for="valor_desconto">Desconto</label>
-                    <input type="number" step="0.01" min="0" name="valor_desconto" id="valor_desconto" value="<?= number_format((float) $registro['valor_desconto'], 2, '.', '') ?>">
+                    <input type="text" inputmode="decimal" name="valor_desconto" id="valor_desconto" value="<?= moeda_br($registro['valor_desconto']) ?>">
                 </div>
                 <div class="campo">
                     <label for="data_emissao">Data de emissao do titulo</label>

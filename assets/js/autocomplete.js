@@ -47,13 +47,13 @@
             partes.push(item.unidade);
         }
         if (item.valor_venda !== undefined && item.valor_venda !== null) {
-            partes.push('venda ' + Number(item.valor_venda).toFixed(2).replace('.', ','));
+            partes.push('venda ' + (window.moedaBR ? window.moedaBR(item.valor_venda) : Number(item.valor_venda).toFixed(2).replace('.', ',')));
             if (Number(item.especial) === 1) {
                 partes.push('preco especial');
             }
         }
         if (item.valor_compra !== undefined && item.valor_compra !== null) {
-            partes.push('custo ' + Number(item.valor_compra).toFixed(2).replace('.', ','));
+            partes.push('custo ' + (window.moedaBR ? window.moedaBR(item.valor_compra) : Number(item.valor_compra).toFixed(2).replace('.', ',')));
         }
         if (item.saldo !== undefined && item.saldo !== null) {
             partes.push('estoque ' + item.saldo);
@@ -172,12 +172,16 @@
 
             var preco = acharCampo(box, box.getAttribute('data-preco'));
             if (preco && item.valor_venda !== undefined && item.valor_venda !== null) {
-                preco.value = Number(item.valor_venda).toFixed(2);
+                preco.value = window.moedaBR
+                    ? window.moedaBR(item.valor_venda)
+                    : Number(item.valor_venda).toFixed(2);
             }
 
             var custo = acharCampo(box, box.getAttribute('data-custo'));
             if (custo && item.valor_compra !== undefined && item.valor_compra !== null) {
-                custo.value = Number(item.valor_compra).toFixed(2);
+                custo.value = window.moedaBR
+                    ? window.moedaBR(item.valor_compra)
+                    : Number(item.valor_compra).toFixed(2);
             }
 
             var estoque = acharCampo(box, box.getAttribute('data-estoque'));

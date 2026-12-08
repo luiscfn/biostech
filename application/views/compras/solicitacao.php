@@ -182,7 +182,7 @@ table.tabela.tabela-itens { font-size:12px; }
                         </div>
                         <div class="campo sol-saldo">
                             <label for="pf_novo_saldo">Saldo</label>
-                            <input type="text" id="pf_novo_saldo" class="saldo-cad" readonly tabindex="-1">
+                            <input type="text" id="pf_novo_saldo" class="saldo-cad" readonly tabindex="-1" data-sem-moeda>
                         </div>
                         <div class="campo sol-qtd">
                             <label for="pf_novo_qtd">Qtd</label>

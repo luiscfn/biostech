@@ -303,7 +303,7 @@ class Fornecedor_model extends MY_Model
         }
 
         $preco = isset($dados['preco_venda']) ? trim((string) $dados['preco_venda']) : '';
-        $preco = ($preco === '') ? NULL : (float) str_replace(',', '.', $preco);
+        $preco = ($preco === '') ? NULL : moeda_para_float($preco);
 
         $this->db->query(
             "INSERT INTO " . T_PRODUTO_FORNECEDOR . "

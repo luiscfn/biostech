@@ -298,6 +298,13 @@ class Chamados extends MY_Controller
             $dados[$campo] = $this->chamado_model->inteiro_ou_nulo($dados[$campo]);
         }
 
+        foreach (array('valor_recolhimento', 'valor_entrega') as $campo)
+        {
+            $dados[$campo] = trim((string) $dados[$campo]) === ''
+                ? NULL
+                : moeda_para_float($dados[$campo]);
+        }
+
         $ok = $this->chamado_model->salvar_atendimento($numero, $dados, $this->usuario);
 
         $this->flash($ok ? 'Atendimento atualizado.' : 'Nao foi possivel salvar o atendimento.', $ok ? 'success' : 'danger');

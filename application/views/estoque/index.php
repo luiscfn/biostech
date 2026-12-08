@@ -38,15 +38,6 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Saldos em estoque</h3>
-
-        <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('estoque/movimentos') ?>">Movimentos</a>
-            <a class="botao secundario pequeno" href="<?= site_url('estoque/fornecedores') ?>">Fornecedores</a>
-            <a class="botao secundario pequeno" href="<?= site_url('estoque/catalogos') ?>">Catalogos</a>
-            <a class="botao secundario pequeno" href="<?= site_url('estoque/ajuste') ?>">Ajuste</a>
-            <a class="botao secundario pequeno" href="<?= site_url('estoque/saida') ?>">- Sa&iacute;da</a>
-            <a class="botao pequeno" href="<?= site_url('estoque/entrada') ?>">+ Entrada</a>
-        </div>
     </div>
 
     <div class="painel-corpo">
@@ -106,7 +97,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
     </div>
 
     <div class="tabela-wrap">
-        <table class="tabela">
+        <table class="tabela" style="font-size:12px;">
             <thead>
                 <tr>
                     <th style="width:90px">C&oacute;digo</th>
@@ -117,7 +108,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
                     <th style="width:150px">Prateleira</th>
                     <th class="centro" style="width:90px">Saldo</th>
                     <th class="centro" style="width:90px">Situa&ccedil;&atilde;o</th>
-                    <th class="centro" style="width:90px">A&ccedil;&otilde;es</th>
+                    <th class="centro" style="width:190px">A&ccedil;&otilde;es</th>
                 </tr>
             </thead>
             <tbody>
@@ -130,6 +121,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
                         $minimo = (int) $r['estoque_minimo'];
                         $abaixo = bd_bool($r['ativo']) && $saldo <= $minimo;
                         $ativo  = bd_bool($r['ativo']);
+                        $tem_mov = bd_bool($r['tem_movimentos']);
                         ?>
                         <tr>
                             <td style="color:#1a1a1a;"><?= (int) $r['id'] ?></td>
@@ -157,7 +149,14 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('estoque/ver/' . $r['id']) ?>">Abrir</a>
+                                <div style="display:flex; gap:6px; justify-content:center;">
+                                    <a class="botao secundario pequeno" href="<?= site_url('estoque/ver/' . $r['id']) ?>">Abrir</a>
+                                    <?php if ($tem_mov): ?>
+                                        <button type="button" class="botao secundario pequeno btn-mov-produto" data-url="<?= site_url('estoque/movimentos_produto/' . $r['id'] . '?modal=1') ?>">Movimentos</button>
+                                    <?php else: ?>
+                                        <button type="button" class="botao secundario pequeno" disabled title="Produto sem movimenta&ccedil;&atilde;o">Movimentos</button>
+                                    <?php endif; ?>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -180,6 +179,51 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
         ),
     )); ?>
 </div>
+
+<div id="modal-mov-estoque" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; padding:20px;">
+    <div style="background:#fff; max-width:1100px; width:100%; margin:20px auto; border-radius:6px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.25);">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid #e5e7eb; background:#f8f9fb;">
+            <strong>Movimentos do Produto</strong>
+            <button type="button" class="botao secundario pequeno" id="modal-mov-fechar">Fechar</button>
+        </div>
+        <iframe id="modal-mov-frame" src="about:blank" style="width:100%; height:75vh; border:0; background:#fff;"></iframe>
+    </div>
+</div>
+
+<script>
+(function () {
+    var modal = document.getElementById('modal-mov-estoque');
+    var frame = document.getElementById('modal-mov-frame');
+    var btnFechar = document.getElementById('modal-mov-fechar');
+    var botoes = document.querySelectorAll('.btn-mov-produto');
+
+    function abrir(url) {
+        if (!modal || !frame) return;
+        frame.src = url;
+        modal.style.display = 'block';
+    }
+    function fechar(recarregar) {
+        if (!modal || !frame) return;
+        frame.src = 'about:blank';
+        modal.style.display = 'none';
+        if (recarregar) window.location.reload();
+    }
+
+    for (var i = 0; i < botoes.length; i++) {
+        botoes[i].addEventListener('click', function () {
+            abrir(this.getAttribute('data-url'));
+        });
+    }
+    if (btnFechar) btnFechar.addEventListener('click', function () { fechar(true); });
+    if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) fechar(true); });
+
+    window.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'fechar-modal-estoque') {
+            fechar(true);
+        }
+    });
+})();
+</script>
 
 <script>
 (function () {

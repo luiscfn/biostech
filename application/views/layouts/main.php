@@ -77,8 +77,11 @@
                 <a class="item sub <?= $menu_ativo === 'produtos' ? 'ativo' : '' ?>" href="<?= site_url('produtos') ?>">Produtos</a>
                 <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) === 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras/solicitacoes') ?>">Solicita&ccedil;&atilde;o de Compra</a>
                 <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) !== 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras de Produtos</a>
-                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) !== 'catalogos' && $this->uri->segment(2) !== 'ajuste' ? 'ativo' : '' ?>" href="<?= site_url('estoque') ?>">Estoque de Produtos</a>
-                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'ajuste' ? 'ativo' : '' ?>" href="<?= site_url('estoque/ajuste') ?>">Invent&aacute;rio de Estoque</a>
+                <?php $estoque_seg = $this->uri->segment(2); ?>
+                <a class="item sub <?= $menu_ativo === 'estoque' && ! in_array($estoque_seg, array('catalogos', 'ajuste', 'entrada', 'saida'), TRUE) ? 'ativo' : '' ?>" href="<?= site_url('estoque') ?>">Estoque de Produtos</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $estoque_seg === 'entrada' ? 'ativo' : '' ?>" href="<?= site_url('estoque/entrada') ?>">Entrada no Estoque</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $estoque_seg === 'saida' ? 'ativo' : '' ?>" href="<?= site_url('estoque/saida') ?>">Sa&iacute;da do Estoque</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $estoque_seg === 'ajuste' ? 'ativo' : '' ?>" href="<?= site_url('estoque/ajuste') ?>">Invent&aacute;rio de Estoque</a>
             </div>
 
 
@@ -270,5 +273,6 @@
     });
 })();
 </script>
+<script src="<?= base_url('assets/js/moeda.js') ?>"></script>
 </body>
 </html>

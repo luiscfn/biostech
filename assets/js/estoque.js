@@ -33,7 +33,9 @@
     }
 
     function formatar(valor) {
-        return Number(valor).toFixed(2).replace('.', ',');
+        return window.moedaBR
+            ? window.moedaBR(valor)
+            : Number(valor).toFixed(2).replace('.', ',');
     }
 
     function linhas(tabela) {

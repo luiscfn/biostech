@@ -31,8 +31,8 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
             <div class="form-grid">
                 <div class="campo">
                     <label for="valor_total">Valor total</label>
-                    <input type="number" step="0.01" min="0" name="valor_total" id="valor_total"
-                           value="<?= number_format($valor_plano, 2, '.', '') ?>">
+                    <input type="text" inputmode="decimal" name="valor_total" id="valor_total"
+                           value="<?= moeda_br($valor_plano) ?>">
                 </div>
                 <div class="campo">
                     <label for="quantidade_parcelas">Quantidade de parcelas</label>

@@ -219,7 +219,9 @@ $especial = $quantidade > 0;
     }
 
     function formatar(valor) {
-        return valor.toFixed(2).replace('.', ',');
+        return window.moedaBR
+            ? window.moedaBR(valor)
+            : valor.toFixed(2).replace('.', ',');
     }
 
     function calcular(perc, valor, custo) {

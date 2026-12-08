@@ -624,7 +624,7 @@ class Chamado_model extends MY_Model
         }
 
         $valor_unit = isset($dados['valor_unitario']) && $dados['valor_unitario'] !== ''
-            ? (float) str_replace(',', '.', $dados['valor_unitario'])
+            ? moeda_para_float($dados['valor_unitario'])
             : (float) $produto['valor_venda'];
 
         $proximo = $this->db->query(
@@ -731,7 +731,7 @@ class Chamado_model extends MY_Model
         $valor = 0;
         if ($tipo === 'avulso')
         {
-            $valor = (float) str_replace(',', '.', (string) $dados['valor_unitario']);
+            $valor = (float) moeda_para_float($dados['valor_unitario']);
             if ($valor < 0)
             {
                 return array('ok' => FALSE, 'erro' => 'Valor invalido.');
@@ -886,7 +886,7 @@ class Chamado_model extends MY_Model
 
     public function emite_parcelas($numero, $dados, $usuario)
     {
-        $total = isset($dados['valor_total']) ? (float) $dados['valor_total'] : 0;
+        $total = isset($dados['valor_total']) ? (float) moeda_para_float($dados['valor_total']) : 0;
         $qtd   = isset($dados['quantidade_parcelas']) ? (int) $dados['quantidade_parcelas'] : 1;
 
         if ($qtd < 1 || $qtd > 12)
@@ -991,11 +991,11 @@ class Chamado_model extends MY_Model
             return 0;
         }
 
-        $mao_obra  = isset($valores['valor_mao_obra']) ? (float) $valores['valor_mao_obra'] : (float) $c['valor_mao_obra'];
-        $imposto   = isset($valores['valor_imposto']) ? (float) $valores['valor_imposto'] : (float) $c['valor_imposto'];
-        $acrescimo = isset($valores['acrescimo_custo']) ? (float) $valores['acrescimo_custo'] : (float) $c['acrescimo_custo'];
-        $fixacao   = isset($valores['material_fixacao']) ? (float) $valores['material_fixacao'] : (float) $c['material_fixacao'];
-        $desconto  = isset($valores['valor_desconto']) ? (float) $valores['valor_desconto'] : (float) $c['valor_desconto'];
+        $mao_obra  = isset($valores['valor_mao_obra']) ? (float) moeda_para_float($valores['valor_mao_obra']) : (float) $c['valor_mao_obra'];
+        $imposto   = isset($valores['valor_imposto']) ? (float) moeda_para_float($valores['valor_imposto']) : (float) $c['valor_imposto'];
+        $acrescimo = isset($valores['acrescimo_custo']) ? (float) moeda_para_float($valores['acrescimo_custo']) : (float) $c['acrescimo_custo'];
+        $fixacao   = isset($valores['material_fixacao']) ? (float) moeda_para_float($valores['material_fixacao']) : (float) $c['material_fixacao'];
+        $desconto  = isset($valores['valor_desconto']) ? (float) moeda_para_float($valores['valor_desconto']) : (float) $c['valor_desconto'];
 
         return round(
             (float) $c['total_pecas']
@@ -1071,11 +1071,11 @@ class Chamado_model extends MY_Model
         $this->_update(T_CHAMADOS, 'numero', $numero, array(
             'valor_material'   => $this->dinheiro((float) $c['total_pecas']),
             'valor_servico'    => $this->dinheiro((float) $c['total_servicos']),
-            'valor_mao_obra'   => $this->dinheiro(isset($dados['valor_mao_obra']) ? $dados['valor_mao_obra'] : $c['valor_mao_obra']),
-            'valor_imposto'    => $this->dinheiro(isset($dados['valor_imposto']) ? $dados['valor_imposto'] : $c['valor_imposto']),
-            'acrescimo_custo'  => $this->dinheiro(isset($dados['acrescimo_custo']) ? $dados['acrescimo_custo'] : $c['acrescimo_custo']),
-            'material_fixacao' => $this->dinheiro(isset($dados['material_fixacao']) ? $dados['material_fixacao'] : $c['material_fixacao']),
-            'valor_desconto'   => $this->dinheiro(isset($dados['valor_desconto']) ? $dados['valor_desconto'] : $c['valor_desconto']),
+            'valor_mao_obra'   => $this->dinheiro(moeda_para_float(isset($dados['valor_mao_obra']) ? $dados['valor_mao_obra'] : $c['valor_mao_obra'])),
+            'valor_imposto'    => $this->dinheiro(moeda_para_float(isset($dados['valor_imposto']) ? $dados['valor_imposto'] : $c['valor_imposto'])),
+            'acrescimo_custo'  => $this->dinheiro(moeda_para_float(isset($dados['acrescimo_custo']) ? $dados['acrescimo_custo'] : $c['acrescimo_custo'])),
+            'material_fixacao' => $this->dinheiro(moeda_para_float(isset($dados['material_fixacao']) ? $dados['material_fixacao'] : $c['material_fixacao'])),
+            'valor_desconto'   => $this->dinheiro(moeda_para_float(isset($dados['valor_desconto']) ? $dados['valor_desconto'] : $c['valor_desconto'])),
             'qtd_parcelas'     => $sem_valor ? 0 : count($parcelas),
         ));
 

@@ -158,6 +158,11 @@
             });
 
             campo.addEventListener('focus', function () {
+                // Campos com a mascara de moeda mantem os separadores.
+                if (typeof window.moedaEhCampo === 'function' && window.moedaEhCampo(campo)) {
+                    return;
+                }
+
                 // Remove separador de milhar ao editar.
                 campo.value = campo.value.replace(/\./g, '');
             });

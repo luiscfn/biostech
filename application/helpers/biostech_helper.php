@@ -56,6 +56,79 @@ if ( ! function_exists('moeda_br'))
     }
 }
 
+if ( ! function_exists('moeda_para_float'))
+{
+    /**
+     * Converte um valor monetario para float.
+     *
+     * Aceita o formato brasileiro (1.234,56), o numerico (1234.56), valores
+     * ja numericos e textos com "R$". Retorna NULL quando o valor e vazio.
+     */
+    function moeda_para_float($valor)
+    {
+        if ($valor === NULL)
+        {
+            return NULL;
+        }
+
+        if (is_int($valor) || is_float($valor))
+        {
+            return (float) $valor;
+        }
+
+        if (is_bool($valor))
+        {
+            return $valor ? 1.0 : 0.0;
+        }
+
+        $texto = trim((string) $valor);
+
+        if ($texto === '')
+        {
+            return NULL;
+        }
+
+        $negativo = (strpos($texto, '-') !== FALSE);
+        $texto    = preg_replace('/[^\d,.]/', '', $texto);
+
+        if ($texto === '')
+        {
+            return NULL;
+        }
+
+        if (strpos($texto, ',') !== FALSE)
+        {
+            // Virgula decimal: pontos sao separadores de milhar.
+            $texto = str_replace('.', '', $texto);
+            $texto = str_replace(',', '.', $texto);
+        }
+        else
+        {
+            $pontos = substr_count($texto, '.');
+
+            if ($pontos > 1)
+            {
+                // Varios pontos sem virgula: separadores de milhar.
+                $texto = str_replace('.', '', $texto);
+            }
+            elseif ($pontos === 1 && preg_match('/^\d{1,3}\.\d{3}$/', $texto))
+            {
+                // Um ponto entre grupos de milhar (1.234).
+                $texto = str_replace('.', '', $texto);
+            }
+        }
+
+        if ( ! is_numeric($texto))
+        {
+            return NULL;
+        }
+
+        $numero = (float) $texto;
+
+        return $negativo ? -$numero : $numero;
+    }
+}
+
 if ( ! function_exists('numero_br'))
 {
     function numero_br($valor, $decimais = 0)

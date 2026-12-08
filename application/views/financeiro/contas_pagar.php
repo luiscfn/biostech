@@ -384,6 +384,10 @@ $pagamento_extra = array(
             ligarBotoes();
             executarScripts(corpo);
 
+            if (typeof window.moedaLigar === 'function') {
+                window.moedaLigar(corpo);
+            }
+
             if (typeof window.financeiroLigar === 'function') {
                 window.financeiroLigar();
             }

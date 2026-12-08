@@ -65,5 +65,6 @@
     }
 })();
 </script>
+<script src="<?= base_url('assets/js/moeda.js') ?>"></script>
 </body>
 </html>

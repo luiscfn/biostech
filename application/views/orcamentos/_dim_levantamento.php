@@ -142,7 +142,7 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
                         <td class="num">
                             <input type="text" class="fin-campo dim-valor"
                                    name="<?= $campo_valor ?>" id="dim-valor-<?= $campo_valor ?>"
-                                   inputmode="decimal"
+                                   inputmode="decimal" data-moeda
                                    value="<?= moeda_br($registro[$campo_valor]) ?>"
                                    <?= $pode_editar ? '' : 'disabled' ?>>
                             <input type="hidden" name="modo_<?= $campo_valor ?>"

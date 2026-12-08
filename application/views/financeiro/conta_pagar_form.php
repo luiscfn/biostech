@@ -410,6 +410,10 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 ligarBotoes();
                 executarScripts(corpo);
 
+                if (typeof window.moedaLigar === 'function') {
+                    window.moedaLigar(corpo);
+                }
+
                 if (typeof window.financeiroLigar === 'function') {
                     window.financeiroLigar();
                 }

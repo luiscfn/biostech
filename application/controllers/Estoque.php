@@ -158,7 +158,7 @@ class Estoque extends MY_Controller
             ));
 
             $this->flash('Entrada registrada (lote ' . $resultado['lote'] . ', ' . $resultado['itens'] . ' item(ns)).');
-            redirect($modal ? 'estoque/entrada' . $suf : 'estoque/movimentos?origem=manual&tipo=entrada');
+            redirect('estoque/entrada' . $suf);
         }
 
         $dados = array('modal' => $modal);
@@ -209,7 +209,7 @@ class Estoque extends MY_Controller
             ));
 
             $this->flash('Saida registrada (lote ' . $resultado['lote'] . ', ' . $resultado['itens'] . ' item(ns)).');
-            redirect($modal ? 'estoque/saida' . $suf : 'estoque/movimentos?origem=manual&tipo=saida');
+            redirect('estoque/saida' . $suf);
         }
 
         $dados = array(

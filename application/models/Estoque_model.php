@@ -133,7 +133,11 @@ class Estoque_model extends MY_Model
                        p.estoque_minimo, p.valor_compra, p.valor_venda,
                        p.marca, p.ativo,
                        COALESCE(s.quantidade, 0) AS saldo,
-                       COALESCE(s.quantidade_consumida, 0) AS consumida
+                       COALESCE(s.quantidade_consumida, 0) AS consumida,
+                       EXISTS (
+                           SELECT 1 FROM " . T_ESTOQUE_MOVIMENTOS . " m
+                            WHERE m.produto_id = p.id
+                       ) AS tem_movimentos
                   " . $this->_from_saldos() . "
                   {$where}
                  ORDER BY {$order}";
@@ -1433,7 +1437,7 @@ class Estoque_model extends MY_Model
 
         $preco = ($preco === NULL || trim((string) $preco) === '')
             ? NULL
-            : (float) str_replace(',', '.', (string) $preco);
+            : moeda_para_float($preco);
 
         $this->db->query(
             "INSERT INTO " . T_PRODUTO_FORNECEDOR . "
@@ -1499,7 +1503,7 @@ class Estoque_model extends MY_Model
             }
 
             $custo = isset($item['custo_unitario']) && $item['custo_unitario'] !== ''
-                ? (float) str_replace(',', '.', (string) $item['custo_unitario'])
+                ? moeda_para_float($item['custo_unitario'])
                 : NULL;
 
             $saida[] = array(
@@ -1576,6 +1580,6 @@ class Estoque_model extends MY_Model
             return NULL;
         }
 
-        return (float) str_replace(',', '.', (string) $v);
+        return moeda_para_float($v);
     }
 }
