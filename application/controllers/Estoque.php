@@ -30,27 +30,37 @@ class Estoque extends MY_Controller
     public function index()
     {
         $filtros = array(
-            'busca'    => trim((string) $this->input->get('busca')),
-            'grupo'    => trim((string) $this->input->get('grupo')),
-            'subgrupo' => trim((string) $this->input->get('subgrupo')),
-            'estante'  => trim((string) $this->input->get('estante')),
-            'situacao' => trim((string) $this->input->get('situacao')),
+            'busca'     => trim((string) $this->input->get('busca')),
+            'grupo'     => trim((string) $this->input->get('grupo')),
+            'subgrupo'  => trim((string) $this->input->get('subgrupo')),
+            'estante'   => trim((string) $this->input->get('estante')),
+            'prateleira'=> trim((string) $this->input->get('prateleira')),
+            'situacao'  => trim((string) $this->input->get('situacao')),
         );
 
-        $ordem  = (string) $this->input->get('ordem');
         $pagina = (int) $this->input->get('pagina');
 
         $total = $this->estoque_model->total_saldos($filtros);
-        $pag   = $this->paginar($total, 25, $pagina);
+        $pag   = $this->paginar($total, 8, $pagina);
+
+        $subgrupos = !empty($filtros['grupo'])
+            ? $this->estoque_model->subgrupos($filtros['grupo'])
+            : array();
+
+        $prateleiras = !empty($filtros['estante'])
+            ? $this->estoque_model->prateleiras_por_estante((int) $filtros['estante'])
+            : array();
 
         $dados = array(
-            'registros' => $this->estoque_model->listar_saldos($filtros, $pag['por_pagina'], $pag['offset'], $ordem),
-            'filtros'   => $filtros,
-            'ordem'     => $ordem,
-            'pag'       => $pag,
-            'stats'     => $this->estoque_model->stats(),
-            'grupos'    => $this->estoque_model->grupos(),
-            'estantes'  => $this->estoque_model->estantes(),
+            'registros'   => $this->estoque_model->listar_saldos($filtros, $pag['por_pagina'], $pag['offset'], 'produto'),
+            'filtros'     => $filtros,
+            'ordem'       => 'produto',
+            'pag'         => $pag,
+            'stats'       => $this->estoque_model->stats(),
+            'grupos'      => $this->estoque_model->grupos(),
+            'subgrupos'   => $subgrupos,
+            'estantes'    => $this->estoque_model->estantes(),
+            'prateleiras' => $prateleiras,
         );
 
         $this->render('estoque/index', $dados);
@@ -113,6 +123,8 @@ class Estoque extends MY_Controller
     public function entrada()
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $modal = $this->input->get_post('modal') === '1';
+        $suf   = $modal ? '?modal=1' : '';
 
         if ($this->eh_post())
         {
@@ -121,7 +133,7 @@ class Estoque extends MY_Controller
             if (empty($itens))
             {
                 $this->flash('Informe pelo menos um produto com quantidade.', 'erro');
-                redirect('estoque/entrada');
+                redirect('estoque/entrada' . $suf);
             }
 
             $cabecalho = array(
@@ -136,7 +148,7 @@ class Estoque extends MY_Controller
             if ( ! $resultado['ok'])
             {
                 $this->flash($resultado['erro'], 'erro');
-                redirect('estoque/entrada');
+                redirect('estoque/entrada' . $suf);
             }
 
             $this->auditoria->registrar('criar', 'estoque_entrada', $resultado['lote'], array(
@@ -146,10 +158,10 @@ class Estoque extends MY_Controller
             ));
 
             $this->flash('Entrada registrada (lote ' . $resultado['lote'] . ', ' . $resultado['itens'] . ' item(ns)).');
-            redirect('estoque/movimentos?origem=manual&tipo=entrada');
+            redirect($modal ? 'estoque/entrada' . $suf : 'estoque/movimentos?origem=manual&tipo=entrada');
         }
 
-        $dados = array();
+        $dados = array('modal' => $modal);
 
         $this->render('estoque/entrada', $dados);
     }
@@ -161,6 +173,8 @@ class Estoque extends MY_Controller
     public function saida()
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $modal = $this->input->get_post('modal') === '1';
+        $suf   = $modal ? '?modal=1' : '';
 
         if ($this->eh_post())
         {
@@ -169,7 +183,7 @@ class Estoque extends MY_Controller
             if (empty($itens))
             {
                 $this->flash('Informe pelo menos um produto com quantidade.', 'erro');
-                redirect('estoque/saida');
+                redirect('estoque/saida' . $suf);
             }
 
             $cabecalho = array(
@@ -185,7 +199,7 @@ class Estoque extends MY_Controller
             if ( ! $resultado['ok'])
             {
                 $this->flash($resultado['erro'], 'erro');
-                redirect('estoque/saida');
+                redirect('estoque/saida' . $suf);
             }
 
             $this->auditoria->registrar('criar', 'estoque_saida', $resultado['lote'], array(
@@ -195,12 +209,13 @@ class Estoque extends MY_Controller
             ));
 
             $this->flash('Saida registrada (lote ' . $resultado['lote'] . ', ' . $resultado['itens'] . ' item(ns)).');
-            redirect('estoque/movimentos?origem=manual&tipo=saida');
+            redirect($modal ? 'estoque/saida' . $suf : 'estoque/movimentos?origem=manual&tipo=saida');
         }
 
         $dados = array(
             'setores'     => $this->estoque_model->setores(),
             'funcionarios'=> $this->estoque_model->funcionarios(),
+            'modal'       => $modal,
         );
 
         $this->render('estoque/saida', $dados);
@@ -213,6 +228,8 @@ class Estoque extends MY_Controller
     public function ajuste()
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $modal = $this->input->get_post('modal') === '1';
+        $suf   = $modal ? '&modal=1' : '';
 
         if ($this->eh_post())
         {
@@ -224,7 +241,7 @@ class Estoque extends MY_Controller
             if ($produto_id <= 0)
             {
                 $this->flash('Selecione o produto para ajustar.', 'erro');
-                redirect('estoque/ajuste');
+                redirect('estoque/ajuste' . ($modal ? '?modal=1' : ''));
             }
 
             $resultado = $this->estoque_model->ajustar($produto_id, $contada, $motivo, $this->usuario, $data);
@@ -232,7 +249,7 @@ class Estoque extends MY_Controller
             if ( ! $resultado['ok'])
             {
                 $this->flash($resultado['erro'], 'erro');
-                redirect('estoque/ajuste?produto_id=' . $produto_id);
+                redirect('estoque/ajuste?produto_id=' . $produto_id . $suf);
             }
 
             $this->auditoria->registrar('alterar', 'estoque_inventario', $resultado['inventario_id'], array(
@@ -252,7 +269,7 @@ class Estoque extends MY_Controller
                 $this->flash('Ajuste registrado: ' . $sinal . $resultado['diferenca'] . ' unidade(s). Novo saldo: ' . $resultado['saldo'] . '.');
             }
 
-            redirect('estoque/ver/' . $produto_id);
+            redirect($modal ? 'estoque/ajuste?produto_id=' . $produto_id . $suf : 'estoque/ver/' . $produto_id);
         }
 
         $produto_id = (int) $this->input->get('produto_id');
@@ -261,9 +278,33 @@ class Estoque extends MY_Controller
         $dados = array(
             'produto'    => $produto,
             'inventarios'=> $this->estoque_model->listar_inventarios(30, 0),
+            'modal'      => $modal,
         );
 
         $this->render('estoque/ajuste', $dados);
+    }
+
+    // ==================================================================
+    // Movimentos do produto (modal)
+    // ==================================================================
+
+    public function movimentos_produto($produto_id)
+    {
+        $produto = $this->estoque_model->por_produto((int) $produto_id);
+
+        if ( ! $produto)
+        {
+            show_404();
+        }
+
+        $dados = array(
+            'produto'    => $produto,
+            'movimentos' => $this->estoque_model->listar_movimentos(array('produto_id' => (int) $produto_id), 200, 0),
+            'modal'      => $this->input->get_post('modal') === '1',
+        );
+
+        $this->titulo = 'Movimentos do Produto';
+        $this->render('estoque/movimentos_produto', $dados);
     }
 
     // ==================================================================
@@ -273,10 +314,11 @@ class Estoque extends MY_Controller
     public function estornar($movimento_id)
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $modal = $this->input->get_post('modal') === '1';
 
         if ( ! $this->eh_post())
         {
-            redirect('estoque/movimentos');
+            redirect('estoque/movimentos' . ($modal ? '?modal=1' : ''));
         }
 
         $motivo = trim((string) $this->input->post('motivo'));
@@ -303,7 +345,7 @@ class Estoque extends MY_Controller
             redirect($voltar);
         }
 
-        redirect('estoque/movimentos');
+        redirect('estoque/movimentos' . ($modal ? '?modal=1' : ''));
     }
 
     // ==================================================================

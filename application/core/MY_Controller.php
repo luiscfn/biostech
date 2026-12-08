@@ -111,6 +111,12 @@ class MY_Controller extends CI_Controller
         $dados['conteudo']    = $this->load->view($view, $dados, TRUE);
         $dados['flash']       = $this->pegar_flash();
 
+        $modal = $this->input->get('modal');
+        if ($modal === '1' || $modal === 'true') {
+            $this->load->view('layouts/modal', $dados);
+            return;
+        }
+
         $this->load->view('layouts/main', $dados);
     }
 

@@ -70,21 +70,21 @@
             </button>
 
             <div class="submenu <?= $almox_aberto ? 'aberto' : '' ?>" id="submenu-almoxarifado">
-                <a class="item sub <?= $menu_ativo === 'produtos' ? 'ativo' : '' ?>" href="<?= site_url('produtos') ?>">Produtos</a>
-                <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) === 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras/solicitacoes') ?>">Solicita&ccedil;&atilde;o de Compra</a>
-                <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) !== 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras</a>
                 <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'catalogos' && $catalogo_tipo === 'grupos' ? 'ativo' : '' ?>" href="<?= site_url('estoque/catalogos?tipo=grupos') ?>">Grupos</a>
                 <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'catalogos' && $catalogo_tipo === 'subgrupos' ? 'ativo' : '' ?>" href="<?= site_url('estoque/catalogos?tipo=subgrupos') ?>">Subgrupos</a>
                 <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'catalogos' && $catalogo_tipo === 'estantes' ? 'ativo' : '' ?>" href="<?= site_url('estoque/catalogos?tipo=estantes') ?>">Estantes</a>
                 <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'catalogos' && $catalogo_tipo === 'prateleiras' ? 'ativo' : '' ?>" href="<?= site_url('estoque/catalogos?tipo=prateleiras') ?>">Prateleiras</a>
-                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'ajuste' ? 'ativo' : '' ?>" href="<?= site_url('estoque/ajuste') ?>">Atualiza Estoque (Invent&aacute;rio)</a>
+                <a class="item sub <?= $menu_ativo === 'produtos' ? 'ativo' : '' ?>" href="<?= site_url('produtos') ?>">Produtos</a>
+                <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) === 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras/solicitacoes') ?>">Solicita&ccedil;&atilde;o de Compra</a>
+                <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) !== 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras de Produtos</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) !== 'catalogos' && $this->uri->segment(2) !== 'ajuste' ? 'ativo' : '' ?>" href="<?= site_url('estoque') ?>">Estoque de Produtos</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'ajuste' ? 'ativo' : '' ?>" href="<?= site_url('estoque/ajuste') ?>">Invent&aacute;rio de Estoque</a>
             </div>
 
 
             <div class="grupo">Operacao</div>
             <a class="item <?= $menu_ativo === 'chamados' ? 'ativo' : '' ?>" href="<?= site_url('chamados') ?>">Chamados / OS</a>
             <a class="item <?= $menu_ativo === 'orcamentos' ? 'ativo' : '' ?>" href="<?= site_url('orcamentos') ?>">Orcamentos</a>
-            <a class="item <?= $menu_ativo === 'estoque' ? 'ativo' : '' ?>" href="<?= site_url('estoque') ?>">Estoque</a>
             <a class="item <?= $menu_ativo === 'compras' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras</a>
             <a class="item <?= $menu_ativo === 'financeiro' ? 'ativo' : '' ?>" href="<?= site_url('financeiro') ?>">Financeiro</a>
 

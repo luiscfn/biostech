@@ -1,16 +1,16 @@
-<?php
+﻿<?php
 $edita_produto = ! empty($produto);
 $data_padrao   = date('Y-m-d');
+$modal         = ! empty($modal);
 ?>
 
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Ajuste de inventario</h3>
-        <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">← Saldos</a>
     </div>
 
     <div class="painel-corpo">
-        <?= form_open('estoque/ajuste') ?>
+        <?= form_open('estoque/ajuste' . ($modal ? '?modal=1' : ''), array('id' => 'form-ajuste-estoque')) ?>
 
             <div class="form-grid">
                 <div class="campo full">
@@ -21,7 +21,8 @@ $data_padrao   = date('Y-m-d');
                          data-unidade="#unidade_atual">
                         <input type="text" id="produto_busca" class="autocomplete-busca"
                                value="<?= $edita_produto ? html_escape($produto['descricao']) : '' ?>"
-                               placeholder="Digite o codigo ou a descricao do produto..." autocomplete="off">
+                               placeholder="Digite o codigo ou a descricao do produto..." autocomplete="off"
+                               <?= $modal ? 'readonly tabindex="-1" style="background:#f3f4f6; cursor:not-allowed;"' : '' ?>>
                         <input type="hidden" name="produto_id" id="produto_id"
                                value="<?= $edita_produto ? (int) $produto['id'] : '' ?>">
                         <div class="autocomplete-lista"></div>
@@ -29,80 +30,122 @@ $data_padrao   = date('Y-m-d');
                     <?= form_error('produto_id') ?>
                 </div>
 
-                <div class="campo">
-                    <label>Saldo atual no sistema</label>
-                    <input type="text" id="saldo_atual" readonly tabindex="-1"
-                           value="<?= $edita_produto ? (int) $produto['saldo'] : '' ?>">
-                </div>
-
-                <div class="campo">
+                <div class="campo" style="max-width:420px; min-width:320px;">
                     <label>Unidade</label>
                     <input type="text" id="unidade_atual" readonly tabindex="-1"
                            value="<?= $edita_produto ? html_escape($produto['unidade']) : '' ?>">
                 </div>
 
-                <div class="campo">
-                    <label for="data">Data da contagem *</label>
-                    <input type="date" name="data" id="data" value="<?= html_escape($data_padrao) ?>">
-                </div>
+                <div class="campo full" style="padding:0; margin:0;">
+                    <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
+                        <div class="campo" style="max-width:140px; margin:0;">
+                            <label>Saldo Atual</label>
+                            <input type="text" id="saldo_atual" readonly tabindex="-1"
+                                   value="<?= $edita_produto ? (int) $produto['saldo'] : '' ?>">
+                        </div>
 
-                <div class="campo">
-                    <label for="quantidade_contada">Quantidade contada *</label>
-                    <input type="number" name="quantidade_contada" id="quantidade_contada" min="0" step="1" value="0">
-                    <div class="ajuda">Informe o saldo fisico encontrado. A diferenca sera lancada como ajuste.</div>
+                        <div class="campo" style="max-width:170px; margin:0;">
+                            <label for="quantidade_contada">Quantidade contada *</label>
+                            <input type="number" name="quantidade_contada" id="quantidade_contada" min="0" step="1" value="0" style="height:38px;" oninput="if(this.value!=='' && Number(this.value)<0){this.value=0;}">
+                        </div>
+
+                        <div class="campo" style="max-width:180px; margin:0;">
+                            <label for="data">Data da contagem *</label>
+                            <input type="date" name="data" id="data" value="<?= html_escape($data_padrao) ?>" style="height:38px;">
+                        </div>
+                    </div>
                 </div>
 
                 <div class="campo full">
                     <label for="motivo">Motivo / observacao</label>
                     <input type="text" name="motivo" id="motivo" maxlength="200" placeholder="Contagem mensal, perda, avaria, correcao...">
+                    <div class="ajuda">Informe o saldo fisico encontrado. A diferenca sera lancada como ajuste.</div>
                 </div>
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Registrar Contagem</button>
-                <a class="botao secundario" href="<?= site_url('estoque') ?>">Cancelar</a>
+                <button type="submit" class="botao" id="btn-confirmar-ajuste">Confirmar Ajuste</button>
+                <button type="reset" class="botao secundario">Cancelar</button>
+                <button type="button" class="botao secundario" id="btn-fechar-ajuste">Fechar</button>
             </div>
 
         <?= form_close() ?>
     </div>
 </div>
 
-<div class="painel">
-    <div class="painel-cabecalho">
-        <h3>Ultimos inventarios</h3>
-        <a class="botao secundario pequeno" href="<?= site_url('estoque/movimentos?origem=inventario') ?>">Ver Movimentos</a>
-    </div>
-
-    <?php if (empty($inventarios)): ?>
-        <div class="vazio-estado">Nenhum inventario registrado.</div>
-    <?php else: ?>
-        <div class="tabela-wrap">
-            <table class="tabela">
-                <thead>
-                    <tr>
-                        <th style="width:60px">#</th>
-                        <th style="width:100px">Data</th>
-                        <th>Usuario</th>
-                        <th class="num" style="width:80px">Itens</th>
-                        <th class="num" style="width:120px">Dif. total</th>
-                        <th>Observacao</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($inventarios as $i): ?>
-                        <tr>
-                            <td><?= (int) $i['id'] ?></td>
-                            <td><?= data_br($i['data']) ?></td>
-                            <td><?= html_escape($i['usuario']) ?></td>
-                            <td class="num"><?= numero_br($i['itens']) ?></td>
-                            <td class="num"><?= numero_br($i['diferenca_total']) ?></td>
-                            <td><?= html_escape($i['observacao'] ? $i['observacao'] : '-') ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+<div id="modal-confirma-ajuste" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; padding:20px;">
+    <div style="background:#fff; max-width:520px; width:100%; margin:60px auto; border-radius:6px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.25);">
+        <div style="padding:14px 16px; border-bottom:1px solid #e5e7eb; background:#f8f9fb;">
+            <strong>Confirmação</strong>
         </div>
-    <?php endif; ?>
+        <div style="padding:18px 16px; font-size:14px; color:#333;">
+            <div id="modal-confirma-ajuste-texto">Confirma Ajuste de Estoque deste Produto?</div>
+            <div id="modal-confirma-ajuste-aviso" style="display:none; margin-top:12px; padding:10px 12px; border-radius:4px; background:#fff3cd; color:#856404; border:1px solid #ffeeba; font-weight:600;">
+                Atenção: a quantidade informada é zero. Isso vai zerar a quantidade em estoque deste produto.
+            </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; padding:12px 16px; border-top:1px solid #e5e7eb; background:#fafafa;">
+            <button type="button" class="botao secundario" id="modal-confirma-ajuste-nao">Não</button>
+            <button type="button" class="botao" id="modal-confirma-ajuste-sim">Sim</button>
+        </div>
+    </div>
 </div>
 
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
+<script>
+(function () {
+    var topo = document.getElementById('modal-fechar-topo');
+    if (topo) topo.style.display = 'none';
+
+    var btnFechar = document.getElementById('btn-fechar-ajuste');
+    if (btnFechar) {
+        btnFechar.addEventListener('click', function () {
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({type:'fechar-modal-estoque'}, '*');
+            } else {
+                window.location.href = '<?= site_url('estoque') ?>';
+            }
+        });
+    }
+
+    var form = document.getElementById('form-ajuste-estoque');
+    var qtd = document.getElementById('quantidade_contada');
+    var modal = document.getElementById('modal-confirma-ajuste');
+    var aviso = document.getElementById('modal-confirma-ajuste-aviso');
+    var btnSim = document.getElementById('modal-confirma-ajuste-sim');
+    var btnNao = document.getElementById('modal-confirma-ajuste-nao');
+    var confirmado = false;
+
+    function abrirConfirmacao() {
+        if (!modal) return;
+        var valor = qtd ? Number(qtd.value) : 0;
+        if (aviso) aviso.style.display = (valor === 0) ? 'block' : 'none';
+        modal.style.display = 'block';
+    }
+    function fecharConfirmacao() {
+        if (modal) modal.style.display = 'none';
+    }
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            if (confirmado) return true;
+            e.preventDefault();
+            if (qtd && qtd.value !== '' && Number(qtd.value) < 0) {
+                qtd.value = 0;
+            }
+            abrirConfirmacao();
+            return false;
+        });
+    }
+    if (btnNao) btnNao.addEventListener('click', fecharConfirmacao);
+    if (btnSim) btnSim.addEventListener('click', function () {
+        confirmado = true;
+        fecharConfirmacao();
+        if (form) form.submit();
+    });
+    if (modal) modal.addEventListener('click', function (e) {
+        if (e.target === modal) fecharConfirmacao();
+    });
+})();
+</script>
+

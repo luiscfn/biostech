@@ -149,6 +149,20 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
             'situacao' => $situacao,
         ),
     )); ?>
+
+    <div class="painel-corpo" style="border-top:1px solid #e5e7eb; margin-top:8px; padding-top:14px;">
+        <h3 style="margin:0 0 10px 0; font-size:16px;">Relat&oacute;rio de Produtos e Estoque</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <a class="botao secundario" target="_blank"
+               href="<?= site_url('produtos/relatorio_produtos_estoque?' . http_build_query(array('busca'=>$busca,'grupo'=>$grupo,'subgrupo'=>$subgrupo,'situacao'=>$situacao))) ?>">
+                Prod. Grupo e Subgrupo
+            </a>
+            <a class="botao secundario" target="_blank"
+               href="<?= site_url('produtos/relatorio_produtos_alfabetico?' . http_build_query(array('busca'=>$busca,'grupo'=>$grupo,'subgrupo'=>$subgrupo,'situacao'=>$situacao))) ?>">
+                Prod. Alfab&eacute;tico
+            </a>
+        </div>
+    </div>
 </div>
 
 <script>

@@ -70,8 +70,9 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
                     <tr><td colspan="8" class="vazio">Nenhum movimento encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $m): ?>
+                        <?php $data_mov = data_hora_br($m['created_at']); ?>
                         <tr>
-                            <td><?= data_hora_br($m['created_at']) ?></td>
+                            <td><?= $data_mov ?></td>
                             <td>
                                 <a href="<?= site_url('estoque/ver/' . $m['produto_id']) ?>"><?= html_escape($m['produto']) ?></a>
                                 <?php if ($m['produto_codigo']): ?>
@@ -115,7 +116,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
                                 <?php elseif ($m['origem'] === 'estorno'): ?>
                                     <span class="ajuda">-</span>
                                 <?php else: ?>
-                                    <?= form_open('estoque/estornar/' . $m['id'], array('class' => 'inline', 'onsubmit' => "return confirm('Estornar este movimento?');")) ?>
+                                    <?= form_open('estoque/estornar/' . $m['id'], array('class' => 'inline', 'onsubmit' => "return confirm('Confirma Estorno do Movimento da " . addslashes($data_mov) . "?');")) ?>
                                         <input type="hidden" name="voltar" value="estoque/movimentos">
                                         <input type="text" name="motivo" placeholder="motivo" style="width:95px;padding:6px 8px;border:1px solid var(--borda);border-radius:6px;font-size:12px">
                                         <button type="submit" class="botao perigo pequeno">Estornar</button>

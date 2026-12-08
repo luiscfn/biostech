@@ -6,7 +6,25 @@ $tipos = array(
     'posicao' => 'Posicao bancaria',
     'balanco' => 'Balanco',
 );
+$emissao = date('d/m/Y H:i');
 ?>
+<style>
+    .relatorio-print-header, .relatorio-print-footer { display: none; }
+    @page {
+        margin: 18mm 12mm 18mm 12mm;
+        @bottom-left { content: "Emissão: <?= $emissao ?>"; font-size: 10px; color: #444; }
+        @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 10px; color: #444; }
+    }
+    @media print {
+        .relatorio-print-header { display: block; text-align: center; margin-bottom: 12px; border-bottom: 1px solid #999; padding-bottom: 8px; }
+        .relatorio-print-header .empresa { font-size: 16px; font-weight: bold; margin-bottom: 2px; }
+        .relatorio-print-header .titulo-relatorio { font-size: 14px; font-weight: bold; }
+    }
+</style>
+<div class="relatorio-print-header">
+    <div class="empresa">BIOSTECH - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</div>
+    <div class="titulo-relatorio"><?= html_escape($tipos[$tipo]) ?></div>
+</div>
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Relatorios do financeiro</h3>

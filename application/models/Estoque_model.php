@@ -46,7 +46,7 @@ class Estoque_model extends MY_Model
 
         if ($busca !== '')
         {
-            $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+            $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
             $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
 
             $onde[] = '(' . sprintf($sem_acento, 'p.descricao') . ' LIKE ?'
@@ -74,6 +74,12 @@ class Estoque_model extends MY_Model
         {
             $onde[]   = 'p.estante = ?';
             $params[] = (int) $filtros['estante'];
+        }
+
+        if ( ! empty($filtros['prateleira']))
+        {
+            $onde[]   = 'p.prateleira = ?';
+            $params[] = (int) $filtros['prateleira'];
         }
 
         $situacao = isset($filtros['situacao']) ? $filtros['situacao'] : '';
@@ -222,7 +228,7 @@ class Estoque_model extends MY_Model
 
         if ($busca !== '')
         {
-            $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+            $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
             $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
 
             $onde[] = '(' . sprintf($sem_acento, 'p.descricao') . ' LIKE ? OR lower(p.codigo) LIKE ?)';
@@ -995,7 +1001,7 @@ class Estoque_model extends MY_Model
 
             if ($nome === '')
             {
-                return array('ok' => FALSE, 'erro' => 'Informe a descrição do grupo.');
+                return array('ok' => FALSE, 'erro' => 'Informe a descriÃ§Ã£o do grupo.');
             }
 
             $this->db->query(
@@ -1029,7 +1035,7 @@ class Estoque_model extends MY_Model
 
             if ($grupo === '' || $codigo === '' || $nome === '')
             {
-                return array('ok' => FALSE, 'erro' => 'Informe o grupo, o código e a descrição do subgrupo.');
+                return array('ok' => FALSE, 'erro' => 'Informe o grupo, o cÃ³digo e a descriÃ§Ã£o do subgrupo.');
             }
 
             $this->db->query(
@@ -1110,7 +1116,7 @@ class Estoque_model extends MY_Model
 
         if ($uso > 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Não é possível excluir: existem registros vinculados a este cadastro (' . $uso . ').');
+            return array('ok' => FALSE, 'erro' => 'NÃ£o Ã© possÃ­vel excluir: existem registros vinculados a este cadastro (' . $uso . ').');
         }
 
         if ($tipo === 'grupo')
@@ -1206,7 +1212,7 @@ class Estoque_model extends MY_Model
             return array();
         }
 
-        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+        $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
         $like       = '%' . mb_strtolower($termo, 'UTF-8') . '%';
 
         $sql = "SELECT p.id, p.codigo, p.descricao, p.unidade, p.valor_compra, p.valor_venda,
@@ -1257,7 +1263,7 @@ class Estoque_model extends MY_Model
             return array('', array());
         }
 
-        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+        $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
         $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
 
         $onde = '(' . sprintf($sem_acento, 'razao_social') . ' LIKE ?'

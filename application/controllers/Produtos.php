@@ -18,6 +18,145 @@ class Produtos extends MY_Controller
     // Listagem
     // ------------------------------------------------------------------
 
+    public function relatorio_produtos_estoque()
+    {
+        $busca    = trim((string) $this->input->get('busca'));
+        $grupo    = trim((string) $this->input->get('grupo'));
+        $subgrupo = trim((string) $this->input->get('subgrupo'));
+        $situacao = trim((string) $this->input->get('situacao'));
+
+        if ( ! in_array($situacao, array('ativos', 'inativos'), TRUE))
+        {
+            $situacao = '';
+        }
+
+        $grupos  = $this->estoque_model->grupos();
+        $codigos = array();
+        foreach ($grupos as $g)
+        {
+            $codigos[] = (string) $g['codigo'];
+        }
+        if ($grupo !== '' && ! in_array($grupo, $codigos, TRUE))
+        {
+            $grupo = '';
+        }
+
+        $subgrupos = $grupo !== '' ? $this->estoque_model->subgrupos($grupo) : array();
+        $codigos_subgrupos = array();
+        foreach ($subgrupos as $sg)
+        {
+            $codigos_subgrupos[] = (string) $sg['codigo'];
+        }
+        if ($subgrupo !== '' && ! in_array($subgrupo, $codigos_subgrupos, TRUE))
+        {
+            $subgrupo = '';
+        }
+
+        $registros = $this->produto_model->listar($busca, $grupo, $subgrupo, $situacao, NULL, NULL);
+
+        $grupo_nome = '';
+        $subgrupo_nome = '';
+        foreach ($grupos as $g)
+        {
+            if ((string) $g['codigo'] === $grupo) { $grupo_nome = $g['nome']; break; }
+        }
+        foreach ($subgrupos as $sg)
+        {
+            if ((string) $sg['codigo'] === $subgrupo) { $subgrupo_nome = $sg['nome']; break; }
+        }
+
+        $dados = array(
+            'registros'     => $registros,
+            'busca'         => $busca,
+            'grupo'         => $grupo,
+            'subgrupo'      => $subgrupo,
+            'situacao'      => $situacao,
+            'grupo_nome'    => $grupo_nome,
+            'subgrupo_nome' => $subgrupo_nome,
+            'titulo'        => 'Relatório de Produtos e Estoque',
+        );
+
+        $this->load->view('produtos/relatorio_produtos_estoque', $dados);
+    }
+
+    public function relatorio_produtos_alfabetico()
+    {
+        $busca    = trim((string) $this->input->get('busca'));
+        $grupo    = trim((string) $this->input->get('grupo'));
+        $subgrupo = trim((string) $this->input->get('subgrupo'));
+        $situacao = trim((string) $this->input->get('situacao'));
+
+        if ( ! in_array($situacao, array('ativos', 'inativos'), TRUE))
+        {
+            $situacao = '';
+        }
+
+        $grupos  = $this->estoque_model->grupos();
+        $codigos = array();
+        foreach ($grupos as $g)
+        {
+            $codigos[] = (string) $g['codigo'];
+        }
+        if ($grupo !== '' && ! in_array($grupo, $codigos, TRUE))
+        {
+            $grupo = '';
+        }
+
+        $subgrupos = $grupo !== '' ? $this->estoque_model->subgrupos($grupo) : array();
+        $codigos_subgrupos = array();
+        foreach ($subgrupos as $sg)
+        {
+            $codigos_subgrupos[] = (string) $sg['codigo'];
+        }
+        if ($subgrupo !== '' && ! in_array($subgrupo, $codigos_subgrupos, TRUE))
+        {
+            $subgrupo = '';
+        }
+
+        $registros = $this->produto_model->listar($busca, $grupo, $subgrupo, $situacao, NULL, NULL);
+
+        // Garante ordenacao alfabetica considerando acentos.
+        $normaliza = function ($txt) {
+            $txt = mb_strtolower((string) $txt, 'UTF-8');
+            $mapa = array(
+                'á'=>'a','à'=>'a','ã'=>'a','â'=>'a','ä'=>'a',
+                'é'=>'e','ê'=>'e','è'=>'e','ë'=>'e',
+                'í'=>'i','ì'=>'i','î'=>'i','ï'=>'i',
+                'ó'=>'o','ô'=>'o','õ'=>'o','ò'=>'o','ö'=>'o',
+                'ú'=>'u','ù'=>'u','û'=>'u','ü'=>'u',
+                'ç'=>'c','ñ'=>'n',
+            );
+            return strtr($txt, $mapa);
+        };
+        usort($registros, function ($a, $b) use ($normaliza) {
+            return strcmp($normaliza($a['descricao']), $normaliza($b['descricao']));
+        });
+
+        $grupo_nome = '';
+        $subgrupo_nome = '';
+        foreach ($grupos as $g)
+        {
+            if ((string) $g['codigo'] === $grupo) { $grupo_nome = $g['nome']; break; }
+        }
+        foreach ($subgrupos as $sg)
+        {
+            if ((string) $sg['codigo'] === $subgrupo) { $subgrupo_nome = $sg['nome']; break; }
+        }
+
+        $dados = array(
+            'registros'     => $registros,
+            'busca'         => $busca,
+            'grupo'         => $grupo,
+            'subgrupo'      => $subgrupo,
+            'situacao'      => $situacao,
+            'grupo_nome'    => $grupo_nome,
+            'subgrupo_nome' => $subgrupo_nome,
+            'titulo'        => 'Relatório de Produtos - Ordem Alfabética',
+        );
+
+        $this->load->view('produtos/relatorio_produtos_alfabetico', $dados);
+    }
+
     public function index()
     {
         $busca    = trim((string) $this->input->get('busca'));

@@ -376,7 +376,8 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                 <?php endforeach; ?>
             <?php endif; ?>
 
-            <a class="botao secundario pequeno" href="<?= site_url('dashboard') ?>">Sair</a>
+            <a class="botao secundario pequeno" href="<?= site_url('produtos') ?>">Fechar Tela</a>
+            <a class="botao secundario pequeno" href="<?= site_url('dashboard') ?>">Painel de Inicio</a>
         </div>
     </div>
 </div>
