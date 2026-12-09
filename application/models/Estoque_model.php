@@ -131,6 +131,9 @@ class Estoque_model extends MY_Model
                        p.estante, e.nome AS estante_nome,
                        p.prateleira, pr.nome AS prateleira_nome,
                        p.estoque_minimo, p.valor_compra, p.valor_venda,
+                       CASE WHEN p.valor_compra > 0
+                            THEN round(((p.valor_venda - p.valor_compra) / p.valor_compra) * 100, 2)
+                       END AS perc_lucro,
                        p.marca, p.ativo,
                        COALESCE(s.quantidade, 0) AS saldo,
                        COALESCE(s.quantidade_consumida, 0) AS consumida,
@@ -1207,7 +1210,7 @@ class Estoque_model extends MY_Model
     // Autocomplete
     // ==================================================================
 
-    public function buscar_produtos($termo, $limite = 20)
+    public function buscar_produtos($termo, $limite = 20, $excluir_id = 0)
     {
         $termo = trim((string) $termo);
 
@@ -1218,18 +1221,30 @@ class Estoque_model extends MY_Model
 
         $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
         $like       = '%' . mb_strtolower($termo, 'UTF-8') . '%';
+        $excluir_id = (int) $excluir_id;
 
         $sql = "SELECT p.id, p.codigo, p.descricao, p.unidade, p.valor_compra, p.valor_venda,
-                       COALESCE(s.quantidade, 0) AS saldo, p.ativo
+                       COALESCE(s.quantidade, 0) AS saldo, p.ativo,
+                       p.referencia, p.marca, p.cor,
+                       CASE WHEN p.valor_compra > 0
+                            THEN round(((p.valor_venda - p.valor_compra) / p.valor_compra) * 100, 2)
+                            ELSE 0 END AS perc_lucro
                   FROM " . T_PRODUTOS . " p
                   LEFT JOIN " . T_ESTOQUE_SALDOS . " s ON s.produto_id = p.id
                  WHERE (" . sprintf($sem_acento, 'p.descricao') . " LIKE ?
                         OR lower(p.codigo) LIKE ?
-                        OR p.descricao LIKE ?)
-                 ORDER BY p.ativo DESC, p.descricao
-                 LIMIT " . (int) $limite;
+                        OR p.descricao LIKE ?)";
+        $params = array($like, $like, '%' . $termo . '%');
 
-        return $this->db->query($sql, array($like, $like, '%' . $termo . '%'))->result_array();
+        if ($excluir_id > 0)
+        {
+            $sql .= " AND p.id <> ?";
+            $params[] = $excluir_id;
+        }
+
+        $sql .= " ORDER BY p.ativo DESC, p.descricao LIMIT " . (int) $limite;
+
+        return $this->db->query($sql, $params)->result_array();
     }
 
     public function buscar_fornecedores($termo, $limite = 20)
@@ -1581,5 +1596,330 @@ class Estoque_model extends MY_Model
         }
 
         return moeda_para_float($v);
+    }
+
+    // ==================================================================
+    // Troca de produtos (legado F_TROCA_PRODUTO_01)
+    // ==================================================================
+
+    public function trocar_produtos($id_fica, $id_sai, $apagar_destino, $usuario)
+    {
+        $id_fica = (int) $id_fica;
+        $id_sai  = (int) $id_sai;
+        $apagar_destino = ! empty($apagar_destino);
+
+        if ($id_fica <= 0 || $id_sai <= 0)
+        {
+            return array('ok' => FALSE, 'erro' => 'Selecione o produto base e o produto a ser trocado.');
+        }
+
+        if ($id_fica === $id_sai)
+        {
+            return array('ok' => FALSE, 'erro' => 'O produto base e o produto a ser trocado devem ser diferentes.');
+        }
+
+        $this->db->trans_start();
+
+        $base = $this->db->query(
+            "SELECT id, codigo, descricao, valor_compra, valor_venda
+               FROM " . T_PRODUTOS . " WHERE id = ? FOR UPDATE",
+            array($id_fica)
+        )->row_array();
+
+        $destino = $this->db->query(
+            "SELECT id, codigo, descricao, valor_compra, valor_venda
+               FROM " . T_PRODUTOS . " WHERE id = ? FOR UPDATE",
+            array($id_sai)
+        )->row_array();
+
+        if (empty($base))
+        {
+            $this->db->trans_rollback();
+            return array('ok' => FALSE, 'erro' => 'Produto base não encontrado.');
+        }
+
+        if (empty($destino))
+        {
+            $this->db->trans_rollback();
+            return array('ok' => FALSE, 'erro' => 'Produto a ser trocado não encontrado.');
+        }
+
+        if ((float) $base['valor_compra'] <= 0)
+        {
+            $this->db->trans_rollback();
+            return array('ok' => FALSE, 'erro' => 'Produto base está com valor de compra nulo ou menor/igual a zero. Altere o valor no cadastro de produtos.');
+        }
+
+        if ((float) $base['valor_venda'] <= 0)
+        {
+            $this->db->trans_rollback();
+            return array('ok' => FALSE, 'erro' => 'Produto base está com valor de venda nulo ou menor/igual a zero. Altere o valor no cadastro de produtos.');
+        }
+
+        $this->db->query(
+            "INSERT INTO " . T_ESTOQUE_SALDOS . " (produto_id, quantidade, quantidade_consumida)
+             VALUES (?, 0, 0)
+             ON CONFLICT (produto_id) DO NOTHING",
+            array($id_fica)
+        );
+        $this->db->query(
+            "INSERT INTO " . T_ESTOQUE_SALDOS . " (produto_id, quantidade, quantidade_consumida)
+             VALUES (?, 0, 0)
+             ON CONFLICT (produto_id) DO NOTHING",
+            array($id_sai)
+        );
+
+        $saldo_base = $this->db->query(
+            "SELECT quantidade, quantidade_consumida FROM " . T_ESTOQUE_SALDOS . " WHERE produto_id = ? FOR UPDATE",
+            array($id_fica)
+        )->row_array();
+        $saldo_dest = $this->db->query(
+            "SELECT quantidade, quantidade_consumida FROM " . T_ESTOQUE_SALDOS . " WHERE produto_id = ? FOR UPDATE",
+            array($id_sai)
+        )->row_array();
+
+        $qtd_base = (int) $saldo_base['quantidade'] + (int) $saldo_dest['quantidade'];
+        $cons_base = (int) $saldo_base['quantidade_consumida'] + (int) $saldo_dest['quantidade_consumida'];
+
+        // Reatribui referências do produto destino para o produto base.
+        $this->_troca_reatribuir($id_fica, $id_sai, $base);
+
+        // Consolida saldo no produto base e remove saldo do destino.
+        $this->db->query(
+            "UPDATE " . T_ESTOQUE_SALDOS . "
+                SET quantidade = ?, quantidade_consumida = ?, updated_at = now()
+              WHERE produto_id = ?",
+            array($qtd_base, $cons_base, $id_fica)
+        );
+        $this->db->query(
+            "DELETE FROM " . T_ESTOQUE_SALDOS . " WHERE produto_id = ?",
+            array($id_sai)
+        );
+
+        $apagado = FALSE;
+        if ($apagar_destino)
+        {
+            // Remove vínculos residuais que possam impedir exclusão.
+            $materiais = DB_SCHEMA . '.biostech_chamado_materiais_cliente';
+            $this->db->query("DELETE FROM " . T_CLIENTES_ESPECIAIS . " WHERE produto_id = ?", array($id_sai));
+            $this->db->query("DELETE FROM " . T_PRODUTO_FORNECEDOR . " WHERE produto_id = ?", array($id_sai));
+            $this->db->query("DELETE FROM " . T_ESTOQUE_INVENTARIO_ITENS . " WHERE produto_id = ?", array($id_sai));
+            $this->db->query("DELETE FROM {$materiais} WHERE produto_id = ?", array($id_sai));
+
+            $pend = $this->db->query(
+                "SELECT 'orcamento_item' AS ref FROM " . T_ORCAMENTO_ITENS . " WHERE produto_id = ? LIMIT 1
+                 UNION ALL SELECT 'orc_dim_item' FROM " . T_ORCAMENTO_DIMENSIONAMENTO_ITENS . " WHERE produto_id = ? LIMIT 1
+                 UNION ALL SELECT 'orc_dim_cot' FROM " . T_ORCAMENTO_DIMENSIONAMENTO_COTACOES . " WHERE produto_id = ? LIMIT 1
+                 UNION ALL SELECT 'chamado_peca' FROM " . T_CHAMADO_PECAS . " WHERE produto_id = ? LIMIT 1
+                 UNION ALL SELECT 'chamado_material' FROM {$materiais} WHERE produto_id = ? LIMIT 1
+                 UNION ALL SELECT 'movimento' FROM " . T_ESTOQUE_MOVIMENTOS . " WHERE produto_id = ? LIMIT 1
+                 UNION ALL SELECT 'compra_item' FROM " . T_COMPRAS_ITENS . " WHERE produto_id = ? LIMIT 1
+                 UNION ALL SELECT 'cotacao_item' FROM " . T_COMPRAS_COTACAO_ITENS . " WHERE produto_id = ? LIMIT 1
+                 UNION ALL SELECT 'solicitacao_item' FROM " . T_COMPRAS_SOLICITACAO_ITENS . " WHERE produto_id = ? LIMIT 1",
+                array($id_sai, $id_sai, $id_sai, $id_sai, $id_sai, $id_sai, $id_sai, $id_sai, $id_sai)
+            )->row_array();
+
+            if (empty($pend))
+            {
+                $this->db->query("DELETE FROM " . T_PRODUTOS . " WHERE id = ?", array($id_sai));
+                $apagado = ($this->db->affected_rows() > 0);
+            }
+            else
+            {
+                $this->db->trans_rollback();
+                return array('ok' => FALSE, 'erro' => 'A troca foi calculada, mas o produto de destino ainda possui referências (' . $pend['ref'] . ') e não pode ser apagado. Desmarque a opção de apagar ou revise os vínculos.');
+            }
+        }
+
+        if ($this->db->trans_status() === FALSE)
+        {
+            $this->db->trans_rollback();
+            return array('ok' => FALSE, 'erro' => 'Não foi possível concluir a troca de produtos.');
+        }
+
+        $this->db->trans_complete();
+
+        if ($this->db->trans_status() === FALSE)
+        {
+            return array('ok' => FALSE, 'erro' => 'Não foi possível concluir a troca de produtos.');
+        }
+
+        return array(
+            'ok' => TRUE,
+            'erro' => NULL,
+            'base_id' => $id_fica,
+            'destino_id' => $id_sai,
+            'apagado' => $apagado,
+            'saldo_final' => $qtd_base,
+        );
+    }
+
+    private function _troca_reatribuir($id_fica, $id_sai, $base)
+    {
+        $nome = $base['descricao'];
+        $venda = (float) $base['valor_venda'];
+        $compra = (float) $base['valor_compra'];
+
+        // Orçamento itens (ORCAMENTO_02)
+        $this->db->query(
+            "UPDATE " . T_ORCAMENTO_ITENS . "
+                SET produto_id = ?, descricao = ?, descricao_produto = ?,
+                    valor_unitario = ?, valor_total = ROUND(quantidade * ?, 2),
+                    valor_unitario_original = ?, valor_total_original = ROUND(quantidade * ?, 2)
+              WHERE produto_id = ?",
+            array($id_fica, $nome, $nome, $venda, $venda, $venda, $venda, $id_sai)
+        );
+
+        // Dimensionamento itens (ORCAM_DIMEN_02)
+        $this->db->query(
+            "UPDATE " . T_ORCAMENTO_DIMENSIONAMENTO_ITENS . "
+                SET produto_id = ?, descricao = ?, descricao_produto = ?,
+                    valor_compra = ?, total_compra = ROUND(quantidade * ?, 2),
+                    valor_venda = ?, total_venda = ROUND(quantidade * ?, 2)
+              WHERE produto_id = ?",
+            array($id_fica, $nome, $nome, $compra, $compra, $venda, $venda, $id_sai)
+        );
+
+        // Cotações de dimensão - conflito por (dimensionamento_numero, produto, fornecedor)
+        $this->db->query(
+            "DELETE FROM " . T_ORCAMENTO_DIMENSIONAMENTO_COTACOES . " d
+              WHERE d.produto_id = ?
+                AND EXISTS (
+                    SELECT 1 FROM " . T_ORCAMENTO_DIMENSIONAMENTO_COTACOES . " b
+                     WHERE b.dimensionamento_numero = d.dimensionamento_numero
+                       AND b.produto_id = ?
+                       AND COALESCE(b.fornecedor_codigo, 0) = COALESCE(d.fornecedor_codigo, 0)
+                )",
+            array($id_sai, $id_fica)
+        );
+        $this->db->query(
+            "UPDATE " . T_ORCAMENTO_DIMENSIONAMENTO_COTACOES . "
+                SET produto_id = ?, descricao_produto = ?
+              WHERE produto_id = ?",
+            array($id_fica, $nome, $id_sai)
+        );
+
+        // Chamado peças (CHAMADO_06) - conflito por chamado/produto ativo
+        $conflitos = $this->db->query(
+            "SELECT d.id AS dest_id, b.id AS base_id
+               FROM " . T_CHAMADO_PECAS . " d
+               JOIN " . T_CHAMADO_PECAS . " b
+                 ON b.chamado_numero = d.chamado_numero AND b.produto_id = ? AND b.excluido_em IS NULL
+              WHERE d.produto_id = ? AND d.excluido_em IS NULL",
+            array($id_fica, $id_sai)
+        )->result_array();
+        foreach ($conflitos as $c)
+        {
+            $this->db->query(
+                "UPDATE " . T_CHAMADO_PECAS . "
+                    SET quantidade = quantidade + (SELECT quantidade FROM " . T_CHAMADO_PECAS . " WHERE id = ?),
+                        quantidade_atendida = quantidade_atendida + (SELECT quantidade_atendida FROM " . T_CHAMADO_PECAS . " WHERE id = ?),
+                        valor_total = ROUND((quantidade + (SELECT quantidade FROM " . T_CHAMADO_PECAS . " WHERE id = ?)) * valor_unitario, 2)
+                  WHERE id = ?",
+                array($c['dest_id'], $c['dest_id'], $c['dest_id'], $c['base_id'])
+            );
+            $this->db->query("DELETE FROM " . T_CHAMADO_PECAS . " WHERE id = ?", array($c['dest_id']));
+        }
+        $this->db->query(
+            "UPDATE " . T_CHAMADO_PECAS . "
+                SET produto_id = ?, descricao_produto = ?,
+                    valor_unitario = ?, valor_total = ROUND(quantidade * ?, 2)
+              WHERE produto_id = ?",
+            array($id_fica, $nome, $venda, $venda, $id_sai)
+        );
+
+        // Materiais de cliente (mesma semântica de produto)
+        $materiais = DB_SCHEMA . '.biostech_chamado_materiais_cliente';
+        $this->db->query(
+            "DELETE FROM {$materiais} d
+              WHERE d.produto_id = ?
+                AND EXISTS (SELECT 1 FROM {$materiais} b WHERE b.chamado_numero = d.chamado_numero AND b.produto_id = ?)",
+            array($id_sai, $id_fica)
+        );
+        $this->db->query(
+            "UPDATE {$materiais} SET produto_id = ? WHERE produto_id = ?",
+            array($id_fica, $id_sai)
+        );
+
+        // Cotação de preços itens (COTACAO_PRECOS_02)
+        $this->_troca_merge_itens_simples(T_COMPRAS_COTACAO_ITENS, 'cotacao_codigo', $id_fica, $id_sai, array('quantidade'));
+
+        // Itens de pedido de compra (SOLICITACAO_COMPRA_02 / compras_itens)
+        $this->_troca_merge_itens_simples(T_COMPRAS_ITENS, 'pedido_numero', $id_fica, $id_sai, array('quantidade', 'valor_total'));
+
+        // Solicitação de compra interna (SOLICITACAO_COMPRA_02A)
+        $this->_troca_merge_itens_simples(T_COMPRAS_SOLICITACAO_ITENS, 'solicitacao_numero', $id_fica, $id_sai, array('quantidade'));
+
+        // Movimentos de estoque (SAIDAPROD_02)
+        $this->db->query(
+            "UPDATE " . T_ESTOQUE_MOVIMENTOS . " SET produto_id = ? WHERE produto_id = ?",
+            array($id_fica, $id_sai)
+        );
+
+        // Produto x fornecedor (PROD_FORNEC_01 / PRODUTO_FORNECEDOR)
+        $this->db->query(
+            "DELETE FROM " . T_PRODUTO_FORNECEDOR . " d
+              WHERE d.produto_id = ?
+                AND EXISTS (SELECT 1 FROM " . T_PRODUTO_FORNECEDOR . " b WHERE b.fornecedor_codigo = d.fornecedor_codigo AND b.produto_id = ?)",
+            array($id_sai, $id_fica)
+        );
+        $this->db->query(
+            "UPDATE " . T_PRODUTO_FORNECEDOR . " SET produto_id = ? WHERE produto_id = ?",
+            array($id_fica, $id_sai)
+        );
+
+        // Clientes especiais
+        $this->db->query(
+            "DELETE FROM " . T_CLIENTES_ESPECIAIS . " d
+              WHERE d.produto_id = ?
+                AND EXISTS (SELECT 1 FROM " . T_CLIENTES_ESPECIAIS . " b WHERE b.cliente_id = d.cliente_id AND b.produto_id = ?)",
+            array($id_sai, $id_fica)
+        );
+        $this->db->query(
+            "UPDATE " . T_CLIENTES_ESPECIAIS . " SET produto_id = ? WHERE produto_id = ?",
+            array($id_fica, $id_sai)
+        );
+
+        // Inventário itens
+        $this->db->query(
+            "DELETE FROM " . T_ESTOQUE_INVENTARIO_ITENS . " d
+              WHERE d.produto_id = ?
+                AND EXISTS (SELECT 1 FROM " . T_ESTOQUE_INVENTARIO_ITENS . " b WHERE b.inventario_id = d.inventario_id AND b.produto_id = ?)",
+            array($id_sai, $id_fica)
+        );
+        $this->db->query(
+            "UPDATE " . T_ESTOQUE_INVENTARIO_ITENS . " SET produto_id = ? WHERE produto_id = ?",
+            array($id_fica, $id_sai)
+        );
+    }
+
+    private function _troca_merge_itens_simples($tabela, $chave_pai, $id_fica, $id_sai, $campos_soma)
+    {
+        $conflitos = $this->db->query(
+            "SELECT d.id AS dest_id, b.id AS base_id
+               FROM {$tabela} d
+               JOIN {$tabela} b ON b.{$chave_pai} = d.{$chave_pai} AND b.produto_id = ?
+              WHERE d.produto_id = ?",
+            array($id_fica, $id_sai)
+        )->result_array();
+
+        foreach ($conflitos as $c)
+        {
+            $sets = array();
+            foreach ($campos_soma as $campo)
+            {
+                $sets[] = $campo . " = COALESCE(" . $campo . ", 0) + COALESCE((SELECT " . $campo . " FROM {$tabela} WHERE id = ?), 0)";
+            }
+            $params = array();
+            foreach ($campos_soma as $campo)
+            {
+                $params[] = $c['dest_id'];
+            }
+            $params[] = $c['base_id'];
+            $this->db->query("UPDATE {$tabela} SET " . implode(', ', $sets) . " WHERE id = ?", $params);
+            $this->db->query("DELETE FROM {$tabela} WHERE id = ?", array($c['dest_id']));
+        }
+
+        $this->db->query("UPDATE {$tabela} SET produto_id = ? WHERE produto_id = ?", array($id_fica, $id_sai));
     }
 }

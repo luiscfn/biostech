@@ -10,54 +10,96 @@ class Cliente_model extends MY_Model
 
     // ------------------------------------------------------------------
 
-    private function _filtro($busca)
+    private function _normalizar_filtros($filtros)
     {
-        if ($busca === '')
-        {
-            return array('', array());
+        if (is_array($filtros)) {
+            return array(
+                'busca' => isset($filtros['busca']) ? trim((string) $filtros['busca']) : '',
+                'situacao' => isset($filtros['situacao']) ? trim((string) $filtros['situacao']) : '',
+                'especial' => isset($filtros['especial']) ? trim((string) $filtros['especial']) : '',
+                'cidade' => isset($filtros['cidade']) ? trim((string) $filtros['cidade']) : '',
+                'classificacao' => isset($filtros['classificacao']) ? trim((string) $filtros['classificacao']) : '',
+            );
         }
+        return array('busca' => trim((string) $filtros), 'situacao' => '', 'especial' => '', 'cidade' => '', 'classificacao' => '');
+    }
 
+    private function _filtro($filtros, $alias = '')
+    {
+        $f = $this->_normalizar_filtros($filtros);
+        $where = array();
+        $params = array();
+        $pfx = $alias !== '' ? $alias . '.' : '';
         $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
 
-        $campos = array('nome', 'fantasia', 'cpf_cnpj', 'cidade', 'bairro', 'email');
-        $onde   = array();
-        $params = array();
-
-        foreach ($campos as $campo)
-        {
-            $onde[]   = sprintf($sem_acento, $campo) . " LIKE ?";
-            $params[] = '%' . strtolower($busca) . '%';
+        if ($f['busca'] !== '') {
+            $where[] = sprintf($sem_acento, $pfx . 'nome') . " LIKE ?";
+            $params[] = '%' . mb_strtolower($f['busca'], 'UTF-8') . '%';
         }
 
-        return array('WHERE (' . implode(' OR ', $onde) . ')', $params);
+        if ($f['situacao'] === 'ativos') {
+            $where[] = $pfx . 'ativo IS TRUE';
+        } elseif ($f['situacao'] === 'inativos') {
+            $where[] = $pfx . 'ativo IS NOT TRUE';
+        }
+
+        if ($f['especial'] === 'sim') {
+            $where[] = "EXISTS (SELECT 1 FROM " . T_CLIENTES_ESPECIAIS . " e WHERE e.cliente_id = " . $pfx . "id)";
+        }
+
+        if ($f['cidade'] !== '') {
+            $where[] = sprintf($sem_acento, $pfx . 'cidade') . " LIKE ?";
+            $params[] = '%' . mb_strtolower($f['cidade'], 'UTF-8') . '%';
+        }
+
+        if ($f['classificacao'] === 'fisica') {
+            $where[] = "CAST(" . $pfx . "tipo AS text) = '2'";
+        } elseif ($f['classificacao'] === 'juridica') {
+            $where[] = "CAST(" . $pfx . "tipo AS text) = '1'";
+        }
+
+        return array($where ? 'WHERE ' . implode(' AND ', $where) : '', $params);
     }
 
     // ------------------------------------------------------------------
 
-    public function listar($busca = '', $limit = NULL, $offset = NULL, $ordem = 'nome')
+    public function listar($filtros = '', $limit = NULL, $offset = NULL, $ordem = 'nome')
     {
-        list($where, $params) = $this->_filtro($busca);
+        list($where, $params) = $this->_filtro($filtros, '');
+        $ordem = trim((string) $ordem);
+        if ($ordem === '') $ordem = 'nome';
 
-        $sql = "SELECT id, nome, fantasia, cpf_cnpj, cidade, uf, telefone, celular, email, ativo,
+        $sql = "SELECT id, nome, fantasia, tipo, cpf_cnpj, cidade, uf, telefone, celular, email, ativo,
                        fornecedor_codigo
                   FROM {$this->tabela}
                   {$where}
                  ORDER BY {$ordem}";
 
-        if ($limit !== NULL)
-        {
+        if ($limit !== NULL) {
             $sql .= " LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
         }
 
         return $this->db->query($sql, $params)->result_array();
     }
 
-    public function total($busca = '')
+    public function total($filtros = '')
     {
-        list($where, $params) = $this->_filtro($busca);
-
+        list($where, $params) = $this->_filtro($filtros, '');
         $row = $this->db->query("SELECT count(*) AS total FROM {$this->tabela} {$where}", $params)->row_array();
         return (int) $row['total'];
+    }
+
+    public function listar_relatorio_alfabetico($filtros = '')
+    {
+        list($where, $params) = $this->_filtro($filtros, 'c');
+
+        $sql = "SELECT c.id, c.nome, c.endereco, c.numero, c.complemento, c.bairro, c.cidade, c.uf,
+                       c.telefone, c.celular, c.email, c.contato, c.ativo, c.tipo,
+                       EXISTS(SELECT 1 FROM " . T_CLIENTES_ESPECIAIS . " e WHERE e.cliente_id = c.id) AS especial
+                  FROM {$this->tabela} c
+                  {$where}
+                 ORDER BY lower(c.nome), c.id";
+        return $this->db->query($sql, $params)->result_array();
     }
 
     // ------------------------------------------------------------------

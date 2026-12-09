@@ -23,11 +23,12 @@ class Cliente_especial_model extends MY_Model
         }
 
         $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
-        $like       = '%' . strtolower($busca) . '%';
+        $termo = '%' . mb_strtolower($busca, 'UTF-8') . '%';
+        $codigo = '%' . $busca . '%';
 
         return array(
-            ' AND (' . sprintf($sem_acento, 'p.descricao') . " LIKE ? OR p.codigo LIKE ?)",
-            array($like, $like),
+            ' AND (' . sprintf($sem_acento, 'p.descricao') . " LIKE ? OR lower(CAST(p.codigo AS text)) LIKE ? OR CAST(p.id AS text) LIKE ?)",
+            array($termo, $termo, $codigo),
         );
     }
 
@@ -53,6 +54,28 @@ class Cliente_especial_model extends MY_Model
         }
 
         return $this->db->query($sql, $params)->result_array();
+    }
+
+    public function buscar($cliente_id, $termo, $limite = 20)
+    {
+        $termo = trim((string) $termo);
+        if ($termo === '') return array();
+
+        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+        $like  = '%' . mb_strtolower($termo, 'UTF-8') . '%';
+        $cod   = '%' . $termo . '%';
+
+        $sql = "SELECT p.id, p.codigo, p.descricao, p.unidade, p.valor_compra, p.valor_venda
+                  FROM {$this->tabela} e
+                  JOIN " . T_PRODUTOS . " p ON p.id = e.produto_id
+                 WHERE e.cliente_id = ?
+                   AND (" . sprintf($sem_acento, 'p.descricao') . " LIKE ?
+                        OR lower(CAST(p.codigo AS text)) LIKE ?
+                        OR CAST(p.id AS text) LIKE ?)
+                 ORDER BY p.descricao
+                 LIMIT " . (int) $limite;
+
+        return $this->db->query($sql, array((int)$cliente_id, $like, $like, $cod))->result_array();
     }
 
     public function total($cliente_id, $busca = '')

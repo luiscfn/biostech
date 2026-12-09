@@ -16,7 +16,13 @@ class Clientes extends MY_Controller
 
     public function index()
     {
-        $busca  = trim((string) $this->input->get('busca'));
+        $filtros = array(
+            'busca' => trim((string) $this->input->get('busca')),
+            'situacao' => trim((string) $this->input->get('situacao')),
+            'especial' => trim((string) $this->input->get('especial')),
+            'cidade' => trim((string) $this->input->get('cidade')),
+            'classificacao' => trim((string) $this->input->get('classificacao')),
+        );
         $pagina = (int) $this->input->get('pagina');
         $ordem  = (string) $this->input->get('ordem');
 
@@ -31,12 +37,13 @@ class Clientes extends MY_Controller
             $ordem = 'nome';
         }
 
-        $total = $this->cliente_model->total($busca);
-        $pag   = $this->paginar($total, 8, $pagina);
+        $total = $this->cliente_model->total($filtros);
+        $pag   = $this->paginar($total, 7, $pagina);
 
         $dados = array(
-            'registros' => $this->cliente_model->listar($busca, $pag['por_pagina'], $pag['offset'], $ordens[$ordem]),
-            'busca'     => $busca,
+            'registros' => $this->cliente_model->listar($filtros, $pag['por_pagina'], $pag['offset'], $ordens[$ordem]),
+            'busca'     => $filtros['busca'],
+            'filtros'   => $filtros,
             'ordem'     => $ordem,
             'pag'       => $pag,
         );
@@ -84,7 +91,7 @@ class Clientes extends MY_Controller
         $pagina = (int) $this->input->get('pagina');
 
         $total = $this->cliente_especial_model->total((int) $id, $busca);
-        $pag   = $this->paginar($total, 20, $pagina);
+        $pag   = $this->paginar($total, 7, $pagina);
 
         $this->titulo = 'Precos especiais - ' . $registro['nome'];
 
@@ -163,6 +170,32 @@ class Clientes extends MY_Controller
     /**
      * Inclui/atualiza o preco especial de um produto.
      */
+    public function especial_produto($id)
+    {
+        $cliente_id = (int) $id;
+        $produto_id = (int) $this->input->get('produto_id');
+        $reg = ($cliente_id > 0 && $produto_id > 0)
+            ? $this->cliente_especial_model->por_produto($cliente_id, $produto_id)
+            : NULL;
+
+        $this->_json(array(
+            'ok' => TRUE,
+            'existe' => ! empty($reg),
+            'perc_lucro' => ! empty($reg) && $reg['perc_lucro'] !== NULL ? (float) $reg['perc_lucro'] : NULL,
+            'valor_venda' => ! empty($reg) && $reg['valor_venda'] !== NULL ? (float) $reg['valor_venda'] : NULL,
+        ));
+    }
+
+    public function especial_buscar($id)
+    {
+        $cliente_id = (int) $id;
+        $termo = trim((string) $this->input->get('termo'));
+        $rows = ($cliente_id > 0 && $termo !== '')
+            ? $this->cliente_especial_model->buscar($cliente_id, $termo, 20)
+            : array();
+        $this->_json($rows);
+    }
+
     public function especial_salvar($id)
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
@@ -508,6 +541,25 @@ class Clientes extends MY_Controller
     }
 
     // ------------------------------------------------------------------
+
+    public function relatorio_alfabetico()
+    {
+        $filtros = array(
+            'busca' => trim((string) $this->input->get('busca')),
+            'situacao' => trim((string) $this->input->get('situacao')),
+            'especial' => trim((string) $this->input->get('especial')),
+            'cidade' => trim((string) $this->input->get('cidade')),
+            'classificacao' => trim((string) $this->input->get('classificacao')),
+        );
+        $dados = array(
+            'registros' => $this->cliente_model->listar_relatorio_alfabetico($filtros),
+            'busca'     => $filtros['busca'],
+            'filtros'   => $filtros,
+            'titulo'    => 'Relatório de Clientes - Ordem Alfabética',
+        );
+
+        $this->load->view('clientes/relatorio_alfabetico', $dados);
+    }
 
     public function buscar_clientes()
     {

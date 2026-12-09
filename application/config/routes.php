@@ -29,12 +29,15 @@ $route['clientes/novo']          = 'clientes/novo';
 $route['clientes/editar/(:num)'] = 'clientes/editar/$1';
 $route['clientes/ver/(:num)']    = 'clientes/ver/$1';
 $route['clientes/buscar_clientes'] = 'clientes/buscar_clientes';
+$route['clientes/relatorio_alfabetico'] = 'clientes/relatorio_alfabetico';
 $route['clientes/ordens/(:num)'] = 'clientes/ordens/$1';
 $route['clientes/orcamentos/(:num)'] = 'clientes/orcamentos/$1';
 $route['clientes/notas/(:num)']  = 'clientes/notas/$1';
 $route['clientes/nota/(:num)']   = 'clientes/nota/$1';
 $route['clientes/especiais/(:num)']            = 'clientes/especiais/$1';
 $route['clientes/especial_alternar/(:num)']    = 'clientes/especial_alternar/$1';
+$route['clientes/especial_produto/(:num)']     = 'clientes/especial_produto/$1';
+$route['clientes/especial_buscar/(:num)']      = 'clientes/especial_buscar/$1';
 $route['clientes/especial_salvar/(:num)']      = 'clientes/especial_salvar/$1';
 $route['clientes/especial_excluir/(:num)/(:num)'] = 'clientes/especial_excluir/$1/$2';
 
@@ -77,10 +80,13 @@ $route['chamados/imprimir/(:any)']            = 'chamados/imprimir/$1';
 
 // Estoque
 $route['estoque']                              = 'estoque/index';
+$route['estoque/relatorio_grupo_subgrupo']     = 'estoque/relatorio_grupo_subgrupo';
+$route['estoque/relatorio_alfabetico']         = 'estoque/relatorio_alfabetico';
 $route['estoque/movimentos']                   = 'estoque/movimentos';
 $route['estoque/entrada']                      = 'estoque/entrada';
 $route['estoque/saida']                        = 'estoque/saida';
 $route['estoque/ajuste']                       = 'estoque/ajuste';
+$route['estoque/troca_produtos']               = 'estoque/troca_produtos';
 $route['estoque/ver/(:num)']                   = 'estoque/ver/$1';
 $route['estoque/estornar/(:num)']              = 'estoque/estornar/$1';
 $route['estoque/catalogos']                    = 'estoque/catalogos';

@@ -1,0 +1,142 @@
+<?php
+$filtro_txt = array();
+if ($busca !== '') $filtro_txt[] = 'Busca: ' . $busca;
+if ($grupo !== '') $filtro_txt[] = 'Grupo: ' . ($grupo_nome !== '' ? $grupo_nome : $grupo);
+if ($subgrupo !== '') $filtro_txt[] = 'Subgrupo: ' . ($subgrupo_nome !== '' ? $subgrupo_nome : $subgrupo);
+if ($estante !== '') $filtro_txt[] = 'Estante: ' . ($estante_nome !== '' ? $estante_nome : $estante);
+if ($prateleira !== '') $filtro_txt[] = 'Prateleira: ' . ($prateleira_nome !== '' ? $prateleira_nome : $prateleira);
+if ($situacao !== '') $filtro_txt[] = 'Situação: ' . ($situacao_nome !== '' ? $situacao_nome : $situacao);
+$emissao = date('d/m/Y H:i');
+?>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <title><?= html_escape($titulo) ?></title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 11px; color: #111; margin: 20px; }
+        .cabecalho-relatorio { text-align: center; margin-bottom: 10px; border-bottom: 1px solid #999; padding-bottom: 8px; }
+        .cabecalho-relatorio .empresa { font-size: 16px; font-weight: bold; margin-bottom: 2px; }
+        .cabecalho-relatorio .titulo-relatorio { font-size: 14px; font-weight: bold; }
+        .meta { color: #555; margin-bottom: 10px; font-size: 10px; }
+        .acoes { margin-bottom: 14px; }
+        .acoes button { padding: 6px 12px; border: 1px solid #999; background: #f5f5f5; cursor: pointer; border-radius: 4px; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 8px; table-layout: fixed; }
+        th, td { border: 1px solid #ccc; padding: 4px 5px; vertical-align: middle; font-size: 9.5px; }
+        th { background: #e8e8e8; text-align: left; font-weight: bold; }
+        thead { display: table-header-group; }
+        tr { page-break-inside: avoid; }
+        .num { text-align: right; white-space: nowrap; }
+        .centro { text-align: center; }
+        .total { margin-top: 10px; font-weight: bold; font-size: 11px; }
+        .th-valores { text-align: center; background: #dcdcdc; }
+        .th-sub { background: #ededed; }
+        @page {
+            size: A4 landscape;
+            margin: 16mm 8mm 14mm 8mm;
+            @top-center {
+                content: "BIOSTECH - Informática e Segurança Eletrônica\A Relatório de Estoque - Ordem Alfabética";
+                white-space: pre;
+                text-align: center;
+                font-size: 10px;
+                font-weight: bold;
+                color: #333;
+                border-bottom: 0.5px solid #aaa;
+                padding-bottom: 3mm;
+            }
+            @bottom-left { content: "Emissão: <?= $emissao ?>"; font-size: 9px; color: #444; }
+            @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 9px; color: #444; }
+        }
+        @media print {
+            .acoes { display: none; }
+            .cabecalho-relatorio { display: none; }
+            .meta { font-size: 9px; }
+            body { margin: 0; }
+            th, td { font-size: 8.5px; padding: 2px 3px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cabecalho-relatorio">
+        <div class="empresa">BIOSTECH - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</div>
+        <div class="titulo-relatorio"><?= html_escape($titulo) ?></div>
+    </div>
+
+    <div class="meta">
+        <?php if (!empty($filtro_txt)): ?>
+            Filtros: <?= html_escape(implode(' | ', $filtro_txt)) ?>
+        <?php else: ?>
+            Filtros: Todos
+        <?php endif; ?>
+    </div>
+
+    <div class="acoes">
+        <button type="button" onclick="window.print()">Imprimir</button>
+        <button type="button" onclick="window.close()">Fechar</button>
+    </div>
+
+    <?php if (empty($registros)): ?>
+        <p>Nenhum produto encontrado.</p>
+    <?php else: ?>
+        <table>
+            <colgroup>
+                <col style="width:5%;">
+                <col style="width:42%;">
+                <col style="width:5%;">
+                <col style="width:5%;">
+                <col style="width:7%;">
+                <col style="width:6%;">
+                <col style="width:7%;">
+                <col style="width:6%;">
+                <col style="width:8.5%;">
+                <col style="width:8.5%;">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="centro" rowspan="2">C&oacute;digo</th>
+                    <th rowspan="2">Descri&ccedil;&atilde;o do Produto</th>
+                    <th class="centro" rowspan="2">Unidade</th>
+                    <th class="centro" rowspan="2">Ativo</th>
+                    <th class="th-valores" colspan="3">Valores</th>
+                    <th class="centro" rowspan="2">Qtd Est</th>
+                    <th class="th-valores" colspan="2">Valores</th>
+                </tr>
+                <tr>
+                    <th class="num th-sub">Compra</th>
+                    <th class="centro th-sub">% lucro</th>
+                    <th class="num th-sub">Venda</th>
+                    <th class="num th-sub">Estoque Compra</th>
+                    <th class="num th-sub">Estoque Venda</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php $total_geral = 0; ?>
+                <?php foreach ($registros as $r): ?>
+                    <?php
+                    $total_geral++;
+                    $saldo = (int) $r['saldo'];
+                    $estoque_compra = $saldo * (float) $r['valor_compra'];
+                    $estoque_venda  = $saldo * (float) $r['valor_venda'];
+                    ?>
+                    <tr>
+                        <td class="centro"><?= (int) $r['id'] ?></td>
+                        <td><?= html_escape($r['descricao']) ?></td>
+                        <td class="centro"><?= html_escape($r['unidade'] ? $r['unidade'] : '-') ?></td>
+                        <td class="centro"><?= bd_bool($r['ativo']) ? 'Ativo' : 'Inativo' ?></td>
+                        <td class="num"><?= moeda_br($r['valor_compra']) ?></td>
+                        <td class="centro"><?= $r['perc_lucro'] !== null && $r['perc_lucro'] !== '' ? numero_br($r['perc_lucro'], 2) . '%' : '-' ?></td>
+                        <td class="num"><?= moeda_br($r['valor_venda']) ?></td>
+                        <td class="centro"><?= numero_br($saldo) ?></td>
+                        <td class="num"><?= moeda_br($estoque_compra) ?></td>
+                        <td class="num"><?= moeda_br($estoque_venda) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+
+        <div class="total">
+            Total de produtos: <?= (int) $total_geral ?>
+        </div>
+    <?php endif; ?>
+</body>
+</html>

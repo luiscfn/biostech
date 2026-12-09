@@ -258,7 +258,20 @@
                 return;
             }
 
-            fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'termo=' + encodeURIComponent(termo), {
+            var urlAtual = box.getAttribute('data-url') || url;
+            var extra = '';
+            if (typeof box.biostechParametrosAutocomplete === 'function') {
+                var p = box.biostechParametrosAutocomplete();
+                if (p && typeof p === 'object') {
+                    Object.keys(p).forEach(function (k) {
+                        if (p[k] !== undefined && p[k] !== null && String(p[k]) !== '') {
+                            extra += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(p[k]);
+                        }
+                    });
+                }
+            }
+
+            fetch(urlAtual + (urlAtual.indexOf('?') === -1 ? '?' : '&') + 'termo=' + encodeURIComponent(termo) + extra, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin'
             })

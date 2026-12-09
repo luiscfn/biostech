@@ -178,6 +178,34 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
             'situacao'  => $filtros['situacao'],
         ),
     )); ?>
+
+    <div class="painel-corpo" style="border-top:1px solid #e5e7eb; margin-top:8px; padding-top:14px;">
+        <h3 style="margin:0 0 10px 0; font-size:16px;">Relat&oacute;rios de Estoque</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <a class="botao secundario" target="_blank"
+               href="<?= site_url('estoque/relatorio_grupo_subgrupo?' . http_build_query(array(
+                   'busca'      => $filtros['busca'],
+                   'grupo'      => $filtros['grupo'],
+                   'subgrupo'   => $filtros['subgrupo'],
+                   'estante'    => $filtros['estante'],
+                   'prateleira' => $filtros['prateleira'],
+                   'situacao'   => $filtros['situacao'],
+               ))) ?>">
+                Estoque Grupo/Subgrupo
+            </a>
+            <a class="botao secundario" target="_blank"
+               href="<?= site_url('estoque/relatorio_alfabetico?' . http_build_query(array(
+                   'busca'      => $filtros['busca'],
+                   'grupo'      => $filtros['grupo'],
+                   'subgrupo'   => $filtros['subgrupo'],
+                   'estante'    => $filtros['estante'],
+                   'prateleira' => $filtros['prateleira'],
+                   'situacao'   => $filtros['situacao'],
+               ))) ?>">
+                Estoque Alfab&eacute;tico
+            </a>
+        </div>
+    </div>
 </div>
 
 <div id="modal-mov-estoque" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; padding:20px;">

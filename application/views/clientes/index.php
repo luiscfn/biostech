@@ -1,24 +1,114 @@
+<?php
+$filtros = isset($filtros) ? $filtros : array();
+$situacao = isset($filtros['situacao']) ? $filtros['situacao'] : '';
+$especial = isset($filtros['especial']) ? $filtros['especial'] : '';
+$cidade = isset($filtros['cidade']) ? $filtros['cidade'] : '';
+$classificacao = isset($filtros['classificacao']) ? $filtros['classificacao'] : '';
+$tem_filtro = ($busca !== '' || $situacao !== '' || $especial !== '' || $cidade !== '' || $classificacao !== '');
+$qs = http_build_query(array_filter(array(
+    'busca' => $busca,
+    'situacao' => $situacao,
+    'especial' => $especial,
+    'cidade' => $cidade,
+    'classificacao' => $classificacao,
+)));
+?>
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Clientes</h3>
 
-        <form method="get" action="<?= site_url('clientes') ?>" class="filtros filtros-largos">
-            <input type="text" name="busca" value="<?= html_escape($busca) ?>" placeholder="Nome, documento, cidade, e-mail...">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <a class="botao" href="<?= site_url('clientes/novo') ?>">+ Novo Cliente</a>
+            <a class="botao secundario" href="<?= site_url('clientes/relatorio_alfabetico' . ($qs ? '?' . $qs : '')) ?>" target="_blank" id="btn-relatorio-clientes">Imprimir Clientes - Alfabético</a>
+        </div>
+    </div>
 
-            <select name="ordem">
-                <option value="nome"    <?= $ordem === 'nome' ? 'selected' : '' ?>>Ordenar por nome</option>
-                <option value="cidade"  <?= $ordem === 'cidade' ? 'selected' : '' ?>>Ordenar por cidade</option>
-                <option value="recente" <?= $ordem === 'recente' ? 'selected' : '' ?>>Mais recentes</option>
-            </select>
+    <div class="painel-corpo">
+        <form method="get" action="<?= site_url('clientes') ?>" id="form-filtro-clientes">
+            <div class="filtros" style="flex-wrap:wrap; gap:10px 18px; align-items:flex-end; margin-bottom:10px;">
+                <div class="campo" style="min-width:260px; flex:0 1 420px;">
+                    <label style="display:block; margin-bottom:4px;">Cliente</label>
+                    <input type="text" name="busca" id="filtro_busca" value="<?= html_escape($busca) ?>" placeholder="Nome do cliente...">
+                </div>
 
-            <button type="submit" class="botao">Pesquisar</button>
+                <div class="campo" style="min-width:100px; width:100px;">
+                    <label style="display:block; margin-bottom:4px;">Situação</label>
+                    <select name="situacao" id="filtro_situacao">
+                        <option value="">Todos</option>
+                        <option value="ativos" <?= $situacao === 'ativos' ? 'selected' : '' ?>>Ativos</option>
+                        <option value="inativos" <?= $situacao === 'inativos' ? 'selected' : '' ?>>Inativos</option>
+                    </select>
+                </div>
 
-            <?php if ($busca !== ''): ?>
-                <a class="botao secundario" href="<?= site_url('clientes') ?>">Limpar</a>
-            <?php endif; ?>
+                <div class="campo" style="min-width:220px; margin-left:48px;">
+                    <label style="display:block; margin-bottom:4px;">Tipo</label>
+                    <select name="especial" id="filtro_especial">
+                        <option value="">Todos</option>
+                        <option value="sim" <?= $especial === 'sim' ? 'selected' : '' ?>>Somente Clientes especiais</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filtros" style="flex-wrap:wrap; gap:10px 18px; align-items:flex-end;">
+                <div class="campo" style="min-width:140px; width:150px;">
+                    <label style="display:block; margin-bottom:4px;">Classificação</label>
+                    <select name="classificacao" id="filtro_classificacao">
+                        <option value="">Todos</option>
+                        <option value="fisica" <?= $classificacao === 'fisica' ? 'selected' : '' ?>>Pessoa Física</option>
+                        <option value="juridica" <?= $classificacao === 'juridica' ? 'selected' : '' ?>>Pessoa Jurídica</option>
+                    </select>
+                </div>
+
+                <div class="campo" style="min-width:260px; width:320px; margin-left:28px;">
+                    <label style="display:block; margin-bottom:4px;">Cidade</label>
+                    <input type="text" name="cidade" id="filtro_cidade" value="<?= html_escape($cidade) ?>" placeholder="Cidade">
+                </div>
+
+                <div class="campo" style="min-width:160px;">
+                    <label style="display:block; margin-bottom:4px;">Ordenar</label>
+                    <select name="ordem" id="filtro_ordem">
+                        <option value="nome"    <?= $ordem === 'nome' ? 'selected' : '' ?>>Nome</option>
+                        <option value="cidade"  <?= $ordem === 'cidade' ? 'selected' : '' ?>>Cidade</option>
+                        <option value="recente" <?= $ordem === 'recente' ? 'selected' : '' ?>>Mais recentes</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; gap:8px; align-items:flex-end;">
+                    <button type="submit" class="botao">Pesquisar</button>
+                    <button type="button" class="botao secundario" id="btn-limpar-filtros-clientes">Limpar</button>
+                </div>
+            </div>
         </form>
+        <script>
+        (function(){
+            var btn = document.getElementById('btn-limpar-filtros-clientes');
+            if (btn) {
+                btn.addEventListener('click', function(){
+                    var form = document.getElementById('form-filtro-clientes');
+                    if (!form) return;
+                    ['filtro_busca','filtro_cidade'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+                    ['filtro_situacao','filtro_especial','filtro_classificacao','filtro_ordem'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value = (id==='filtro_ordem'?'nome':''); });
+                    form.submit();
+                });
+            }
 
-        <a class="botao" href="<?= site_url('clientes/novo') ?>">+ Novo Cliente</a>
+            var rel = document.getElementById('btn-relatorio-clientes');
+            if (rel) {
+                rel.addEventListener('click', function(e){
+                    e.preventDefault();
+                    var params = new URLSearchParams();
+                    var map = {busca:'filtro_busca', situacao:'filtro_situacao', especial:'filtro_especial', cidade:'filtro_cidade', classificacao:'filtro_classificacao'};
+                    Object.keys(map).forEach(function(k){
+                        var el = document.getElementById(map[k]);
+                        if (el && el.value) params.set(k, el.value);
+                    });
+                    var url = '<?= site_url('clientes/relatorio_alfabetico') ?>';
+                    var qs = params.toString();
+                    window.open(qs ? (url + '?' + qs) : url, '_blank');
+                });
+            }
+        })();
+        </script>
     </div>
 
     <div class="tabela-wrap">
@@ -77,5 +167,11 @@
         'base'  => site_url('clientes'),
         'busca' => $busca,
         'ordem' => $ordem,
+        'extra' => array_filter(array(
+            'situacao' => $situacao,
+            'especial' => $especial,
+            'cidade' => $cidade,
+            'classificacao' => $classificacao,
+        )),
     )); ?>
 </div>

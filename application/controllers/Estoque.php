@@ -41,7 +41,7 @@ class Estoque extends MY_Controller
         $pagina = (int) $this->input->get('pagina');
 
         $total = $this->estoque_model->total_saldos($filtros);
-        $pag   = $this->paginar($total, 8, $pagina);
+        $pag   = $this->paginar($total, 7, $pagina);
 
         $subgrupos = !empty($filtros['grupo'])
             ? $this->estoque_model->subgrupos($filtros['grupo'])
@@ -64,6 +64,116 @@ class Estoque extends MY_Controller
         );
 
         $this->render('estoque/index', $dados);
+    }
+
+    // ==================================================================
+    // Relatorios
+    // ==================================================================
+
+    public function relatorio_grupo_subgrupo()
+    {
+        $this->_relatorio_saldos('grupo');
+    }
+
+    public function relatorio_alfabetico()
+    {
+        $this->_relatorio_saldos('alfabetico');
+    }
+
+    private function _relatorio_saldos($modo)
+    {
+        $filtros = array(
+            'busca'      => trim((string) $this->input->get('busca')),
+            'grupo'      => trim((string) $this->input->get('grupo')),
+            'subgrupo'   => trim((string) $this->input->get('subgrupo')),
+            'estante'    => trim((string) $this->input->get('estante')),
+            'prateleira' => trim((string) $this->input->get('prateleira')),
+            'situacao'   => trim((string) $this->input->get('situacao')),
+        );
+
+        if ( ! in_array($filtros['situacao'], array('ativos', 'inativos', 'abaixo', 'zerado', 'saldo'), TRUE))
+        {
+            $filtros['situacao'] = '';
+        }
+
+        $registros = $this->estoque_model->listar_saldos($filtros, NULL, NULL, 'produto');
+
+        if ($modo === 'alfabetico')
+        {
+            $normaliza = function ($txt) {
+                $txt = mb_strtolower((string) $txt, 'UTF-8');
+                $mapa = array(
+                    'á'=>'a','à'=>'a','ã'=>'a','â'=>'a','ä'=>'a',
+                    'é'=>'e','ê'=>'e','è'=>'e','ë'=>'e',
+                    'í'=>'i','ì'=>'i','î'=>'i','ï'=>'i',
+                    'ó'=>'o','ô'=>'o','õ'=>'o','ò'=>'o','ö'=>'o',
+                    'ú'=>'u','ù'=>'u','û'=>'u','ü'=>'u',
+                    'ç'=>'c','ñ'=>'n',
+                );
+                return strtr($txt, $mapa);
+            };
+            usort($registros, function ($a, $b) use ($normaliza) {
+                return strcmp($normaliza($a['descricao']), $normaliza($b['descricao']));
+            });
+        }
+
+        $grupo_nome = '';
+        foreach ($this->estoque_model->grupos() as $g)
+        {
+            if ((string) $g['codigo'] === $filtros['grupo']) { $grupo_nome = $g['nome']; break; }
+        }
+
+        $subgrupo_nome = '';
+        if ($filtros['grupo'] !== '')
+        {
+            foreach ($this->estoque_model->subgrupos($filtros['grupo']) as $sg)
+            {
+                if ((string) $sg['codigo'] === $filtros['subgrupo']) { $subgrupo_nome = $sg['nome']; break; }
+            }
+        }
+
+        $estante_nome = '';
+        foreach ($this->estoque_model->estantes() as $e)
+        {
+            if ((string) $e['codigo'] === $filtros['estante']) { $estante_nome = $e['nome']; break; }
+        }
+
+        $prateleira_nome = '';
+        if ($filtros['estante'] !== '')
+        {
+            foreach ($this->estoque_model->prateleiras_por_estante((int) $filtros['estante']) as $pr)
+            {
+                if ((string) $pr['codigo'] === $filtros['prateleira']) { $prateleira_nome = $pr['nome']; break; }
+            }
+        }
+
+        $situacoes = array(
+            'ativos'   => 'Somente ativos',
+            'inativos' => 'Inativos',
+            'abaixo'   => 'Abaixo do mínimo',
+            'zerado'   => 'Saldo zero',
+            'saldo'    => 'Com saldo',
+        );
+
+        $dados = array(
+            'registros'       => $registros,
+            'busca'           => $filtros['busca'],
+            'grupo'           => $filtros['grupo'],
+            'subgrupo'        => $filtros['subgrupo'],
+            'estante'         => $filtros['estante'],
+            'prateleira'      => $filtros['prateleira'],
+            'situacao'        => $filtros['situacao'],
+            'grupo_nome'      => $grupo_nome,
+            'subgrupo_nome'   => $subgrupo_nome,
+            'estante_nome'    => $estante_nome,
+            'prateleira_nome' => $prateleira_nome,
+            'situacao_nome'   => isset($situacoes[$filtros['situacao']]) ? $situacoes[$filtros['situacao']] : '',
+            'titulo'          => $modo === 'alfabetico'
+                ? 'Relatório de Estoque - Ordem Alfabética'
+                : 'Relatório de Estoque - Grupo/Subgrupo',
+        );
+
+        $this->load->view('estoque/relatorio_estoque_' . $modo, $dados);
     }
 
     // ------------------------------------------------------------------
@@ -282,6 +392,58 @@ class Estoque extends MY_Controller
         );
 
         $this->render('estoque/ajuste', $dados);
+    }
+
+    // ==================================================================
+    // Troca de produtos (legado F_TROCA_PRODUTO_01)
+    // ==================================================================
+
+    public function troca_produtos()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        if ($this->eh_post())
+        {
+            $id_fica = (int) $this->input->post('cod_prod_fica');
+            $id_sai  = (int) $this->input->post('cod_prod_sai');
+            $apagar  = $this->input->post('apagar_destino') ? TRUE : FALSE;
+
+            $resultado = $this->estoque_model->trocar_produtos($id_fica, $id_sai, $apagar, $this->usuario);
+
+            if ( ! $resultado['ok'])
+            {
+                $this->flash($resultado['erro'], 'erro');
+                redirect('estoque/troca_produtos?cod_prod_fica=' . $id_fica . '&cod_prod_sai=' . $id_sai);
+            }
+
+            $this->auditoria->registrar('alterar', 'produto_troca', $id_fica, array(
+                'produto_base_id'    => $id_fica,
+                'produto_destino_id' => $id_sai,
+                'apagado_destino'    => $resultado['apagado'] ? 1 : 0,
+                'saldo_final'        => $resultado['saldo_final'],
+            ));
+
+            $msg = 'Troca efetuada com sucesso. Todas as referências do produto ' . $id_sai
+                 . ' foram transferidas para o produto ' . $id_fica . '.';
+            if ($resultado['apagado'])
+            {
+                $msg .= ' O produto ' . $id_sai . ' foi apagado do cadastro.';
+            }
+            $msg .= ' Saldo final do produto base: ' . numero_br($resultado['saldo_final']) . '.';
+
+            $this->flash($msg);
+            redirect('estoque/troca_produtos?cod_prod_fica=' . $id_fica);
+        }
+
+        $id_fica = (int) $this->input->get('cod_prod_fica');
+        $id_sai  = (int) $this->input->get('cod_prod_sai');
+
+        $dados = array(
+            'produto_fica' => $id_fica > 0 ? $this->estoque_model->por_produto($id_fica) : NULL,
+            'produto_sai'  => $id_sai  > 0 ? $this->estoque_model->por_produto($id_sai)  : NULL,
+        );
+
+        $this->render('estoque/troca_produtos', $dados);
     }
 
     // ==================================================================
@@ -590,7 +752,8 @@ class Estoque extends MY_Controller
     public function buscar_produtos()
     {
         $termo = trim((string) $this->input->get('termo'));
-        $lista = $termo === '' ? array() : $this->estoque_model->buscar_produtos($termo, 25);
+        $excluir_id = (int) $this->input->get('excluir_id');
+        $lista = $termo === '' ? array() : $this->estoque_model->buscar_produtos($termo, 25, $excluir_id);
 
         $this->_json($lista);
     }

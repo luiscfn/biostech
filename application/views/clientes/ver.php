@@ -1,16 +1,16 @@
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3><?= html_escape($registro['nome']) ?></h3>
-        <div>
+        <h3>Cliente: <?= html_escape($registro['nome']) ?></h3>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <?php if (bd_bool($registro['ativo'])): ?>
-                <span class="badge ok">Ativo</span>
+                <span class="badge ok" style="font-size:13px; padding:6px 10px;">Ativo</span>
             <?php else: ?>
-                <span class="badge off">Inativo</span>
+                <span class="badge off" style="font-size:13px; padding:6px 10px;">Inativo</span>
             <?php endif; ?>
-            <span class="badge info">codigo <?= (int) $registro['id'] ?></span>
+            <span class="badge info" style="font-size:13px; padding:6px 10px;">codigo <?= (int) $registro['id'] ?></span>
 
             <?php if ( ! empty($especial_qtd)): ?>
-                <span class="badge info">Cliente especial</span>
+                <span class="badge info" style="font-size:13px; padding:6px 10px;">Cliente especial</span>
             <?php endif; ?>
 
             <?php if ( ! empty($registro['fornecedor_codigo'])): ?>
@@ -23,80 +23,104 @@
     <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'dados')); ?>
 
     <div class="painel-corpo">
-        <div class="detalhes">
-            <div class="detalhe">
-                <div class="rotulo">Nome / Razao social</div>
-                <div class="valor"><?= html_escape($registro['nome']) ?></div>
+        <div class="form-grid">
+            <div class="campo">
+                <label>Nome / Razao social</label>
+                <input type="text" value="<?= html_escape($registro['nome']) ?>" readonly tabindex="-1">
             </div>
-            <div class="detalhe">
-                <div class="rotulo">Nome fantasia</div>
-                <div class="valor"><?= html_escape($registro['fantasia'] ? $registro['fantasia'] : '-') ?></div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">CPF / CNPJ</div>
-                <div class="valor"><?= html_escape($registro['cpf_cnpj'] ? $registro['cpf_cnpj'] : '-') ?></div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">Inscricao estadual</div>
-                <div class="valor"><?= html_escape($registro['ie'] ? $registro['ie'] : '-') ?></div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">RG</div>
-                <div class="valor"><?= html_escape($registro['rg'] ? $registro['rg'] : '-') ?></div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">E-mail</div>
-                <div class="valor"><?= html_escape($registro['email'] ? $registro['email'] : '-') ?></div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">Telefone</div>
-                <div class="valor"><?= html_escape($registro['telefone'] ? $registro['telefone'] : '-') ?></div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">Celular</div>
-                <div class="valor"><?= html_escape($registro['celular'] ? $registro['celular'] : '-') ?></div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">Contato</div>
-                <div class="valor"><?= html_escape($registro['contato'] ? $registro['contato'] : '-') ?></div>
-            </div>
-        </div>
 
-        <hr style="border:none;border-top:1px solid #e3e8ef;margin:22px 0">
+            <div class="campo">
+                <label>Nome fantasia</label>
+                <input type="text" value="<?= html_escape($registro['fantasia'] ? $registro['fantasia'] : '') ?>" readonly tabindex="-1">
+            </div>
 
-        <div class="detalhes">
-            <div class="detalhe">
-                <div class="rotulo">Endereco</div>
-                <div class="valor">
-                    <?= html_escape($registro['endereco'] ? $registro['endereco'] : '-') ?>
-                    <?= $registro['numero'] ? ', ' . html_escape($registro['numero']) : '' ?>
-                    <?= $registro['complemento'] ? ' - ' . html_escape($registro['complemento']) : '' ?>
+            <div class="campo quarto">
+                <label>Tipo</label>
+                <input type="text" value="<?= ((string)$registro['tipo'] === '1') ? 'Juridica' : (((string)$registro['tipo'] === '2') ? 'Fisica' : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo quarto">
+                <label>Inscricao estadual</label>
+                <input type="text" value="<?= html_escape($registro['ie'] ? $registro['ie'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo quarto">
+                <label>CPF / CNPJ</label>
+                <input type="text" value="<?= html_escape($registro['cpf_cnpj'] ? $registro['cpf_cnpj'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo quarto">
+                <label>RG</label>
+                <input type="text" value="<?= html_escape($registro['rg'] ? $registro['rg'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo">
+                <label>Endereco</label>
+                <input type="text" value="<?= html_escape($registro['endereco'] ? $registro['endereco'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo curto">
+                <label>Numero</label>
+                <input type="text" value="<?= html_escape($registro['numero'] ? $registro['numero'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo terco">
+                <label>Complemento</label>
+                <input type="text" value="<?= html_escape($registro['complemento'] ? $registro['complemento'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo quarto">
+                <label>Bairro</label>
+                <input type="text" value="<?= html_escape($registro['bairro'] ? $registro['bairro'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo longo">
+                <label>Cidade</label>
+                <input type="text" value="<?= html_escape($registro['cidade'] ? $registro['cidade'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo curto">
+                <label>UF</label>
+                <input type="text" value="<?= html_escape($registro['uf'] ? $registro['uf'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo curto">
+                <label>CEP</label>
+                <input type="text" value="<?= html_escape($registro['cep'] ? $registro['cep'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo quarto">
+                <label>Telefone</label>
+                <input type="text" value="<?= html_escape($registro['telefone'] ? $registro['telefone'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo quarto">
+                <label>Celular</label>
+                <input type="text" value="<?= html_escape($registro['celular'] ? $registro['celular'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo terco">
+                <label>E-mail</label>
+                <input type="text" value="<?= html_escape($registro['email'] ? $registro['email'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo curto">
+                <label>Contato</label>
+                <input type="text" value="<?= html_escape($registro['contato'] ? $registro['contato'] : '') ?>" readonly tabindex="-1">
+            </div>
+
+            <div class="campo full">
+                <label>Observacoes</label>
+                <textarea readonly tabindex="-1"><?= html_escape($registro['observacao'] ? $registro['observacao'] : '') ?></textarea>
+            </div>
+
+            <div class="campo">
+                <div class="check">
+                    <input type="checkbox" disabled <?= bd_bool($registro['ativo']) ? 'checked' : '' ?>>
+                    <label style="margin:0;text-transform:none;letter-spacing:0;font-size:13px">Cliente ativo</label>
                 </div>
             </div>
-            <div class="detalhe">
-                <div class="rotulo">Bairro</div>
-                <div class="valor"><?= html_escape($registro['bairro'] ? $registro['bairro'] : '-') ?></div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">Cidade / UF</div>
-                <div class="valor">
-                    <?= html_escape($registro['cidade'] ? $registro['cidade'] : '-') ?>
-                    <?= $registro['uf'] ? '/' . html_escape($registro['uf']) : '' ?>
-                </div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">CEP</div>
-                <div class="valor"><?= html_escape($registro['cep'] ? $registro['cep'] : '-') ?></div>
-            </div>
         </div>
-
-        <?php if ( ! empty($registro['observacao'])): ?>
-            <hr style="border:none;border-top:1px solid #e3e8ef;margin:22px 0">
-            <div class="detalhe">
-                <div class="rotulo">Observacoes</div>
-                <div class="valor" style="white-space:pre-line"><?= html_escape($registro['observacao']) ?></div>
-            </div>
-        <?php endif; ?>
 
         <div class="form-acoes" style="flex-wrap:wrap;align-items:center">
             <a class="botao" href="<?= site_url('clientes/editar/' . $registro['id']) ?>">Editar Cliente</a>
@@ -120,6 +144,7 @@
                 <?= form_close() ?>
             <?php endif; ?>
 
+            <a class="botao secundario" href="<?= site_url('clientes/relatorio_alfabetico') ?>" target="_blank">Imprimir Clientes - Alfabético</a>
             <a class="botao secundario" href="<?= site_url('clientes') ?>">Voltar</a>
         </div>
     </div>
