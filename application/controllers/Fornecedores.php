@@ -25,7 +25,11 @@ class Fornecedores extends MY_Controller
 
     public function index()
     {
-        $busca  = trim((string) $this->input->get('busca'));
+        $filtros = array(
+            'busca'    => trim((string) $this->input->get('busca')),
+            'situacao' => trim((string) $this->input->get('situacao')),
+            'cidade'   => trim((string) $this->input->get('cidade')),
+        );
         $pagina = (int) $this->input->get('pagina');
         $ordem  = (string) $this->input->get('ordem');
 
@@ -40,14 +44,33 @@ class Fornecedores extends MY_Controller
             $ordem = 'nome';
         }
 
-        $total = $this->fornecedor_model->total($busca);
+        $total = $this->fornecedor_model->total($filtros);
         $pag   = $this->paginar($total, 8, $pagina);
 
         $this->render('fornecedores/index', array(
-            'registros' => $this->fornecedor_model->listar($busca, $pag['por_pagina'], $pag['offset'], $ordens[$ordem]),
-            'busca'     => $busca,
+            'registros' => $this->fornecedor_model->listar($filtros, $pag['por_pagina'], $pag['offset'], $ordens[$ordem]),
+            'busca'     => $filtros['busca'],
+            'filtros'   => $filtros,
             'ordem'     => $ordem,
             'pag'       => $pag,
+        ));
+    }
+
+    // ------------------------------------------------------------------
+
+    public function relatorio_alfabetico()
+    {
+        $filtros = array(
+            'busca'    => trim((string) $this->input->get('busca')),
+            'situacao' => trim((string) $this->input->get('situacao')),
+            'cidade'   => trim((string) $this->input->get('cidade')),
+        );
+
+        $this->load->view('fornecedores/relatorio_alfabetico', array(
+            'registros' => $this->fornecedor_model->listar_relatorio($filtros),
+            'busca'     => $filtros['busca'],
+            'filtros'   => $filtros,
+            'titulo'    => 'Relatorio de Fornecedores - Ordem Alfabetica',
         ));
     }
 
@@ -135,6 +158,12 @@ class Fornecedores extends MY_Controller
 
         $prazo_id = (int) $this->input->get('prazo');
 
+        $aba_edit = (string) $this->input->get('aba');
+        $aba_edit = in_array($aba_edit, array('dados', 'prazos', 'produtos'), TRUE) ? $aba_edit : 'dados';
+
+        $uso = $this->fornecedor_model->uso($codigo);
+        $total_uso = is_array($uso) ? array_sum(array_map('intval', $uso)) : 0;
+
         $this->render('fornecedores/form', array(
             'registro'     => $registro,
             'prazos'       => $this->fornecedor_model->prazos($codigo),
@@ -143,6 +172,9 @@ class Fornecedores extends MY_Controller
             'cliente'      => $this->fornecedor_model->cliente_vinculado($codigo),
             'erro_codigo'  => NULL,
             'editando'     => TRUE,
+            'aba'          => $aba_edit,
+            'uso'          => $uso,
+            'pode_excluir' => ($total_uso === 0),
         ));
     }
 
@@ -298,7 +330,7 @@ class Fornecedores extends MY_Controller
         ));
 
         $this->flash('Prazo salvo.');
-        redirect('fornecedores/editar/' . $codigo);
+        redirect('fornecedores/editar/' . $codigo . '?aba=prazos');
     }
 
     // ------------------------------------------------------------------
@@ -321,7 +353,7 @@ class Fornecedores extends MY_Controller
         ));
 
         $this->flash('Prazo removido.');
-        redirect('fornecedores/editar/' . $codigo);
+        redirect('fornecedores/editar/' . $codigo . '?aba=prazos');
     }
 
     // ------------------------------------------------------------------
@@ -357,7 +389,7 @@ class Fornecedores extends MY_Controller
             $this->flash('Produto vinculado ao fornecedor.');
         }
 
-        redirect('fornecedores/editar/' . $codigo);
+        redirect('fornecedores/editar/' . $codigo . '?aba=produtos');
     }
 
     // ------------------------------------------------------------------
@@ -380,7 +412,118 @@ class Fornecedores extends MY_Controller
         ));
 
         $this->flash('Produto removido do fornecedor.');
-        redirect('fornecedores/editar/' . $codigo);
+        redirect('fornecedores/editar/' . $codigo . '?aba=produtos');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function produto_desvincular_todos()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        if ( ! $this->eh_post())
+        {
+            redirect('fornecedores');
+        }
+
+        $codigo = (int) $this->input->post('fornecedor_codigo');
+        $qtd    = $this->fornecedor_model->desvincular_todos_produtos($codigo);
+
+        if ($qtd > 0)
+        {
+            $this->auditoria->registrar('excluir_todos', 'produto_fornecedor', $codigo, array(
+                'produtos_removidos' => $qtd,
+            ));
+
+            $this->flash($qtd . ' produto(s) removido(s) do fornecimento deste fornecedor.');
+        }
+        else
+        {
+            $this->flash('Este fornecedor nao possui produtos vinculados para excluir.', 'info');
+        }
+
+        redirect('fornecedores/editar/' . $codigo . '?aba=produtos');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function produto_importar_compras()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        if ( ! $this->eh_post())
+        {
+            redirect('fornecedores');
+        }
+
+        $codigo    = (int) $this->input->post('fornecedor_codigo');
+        $resultado = $this->fornecedor_model->importar_produtos_compra($codigo);
+
+        if ( ! $resultado['ok'])
+        {
+            $this->flash($resultado['erro'], 'danger');
+        }
+        elseif ($resultado['total'] === 0)
+        {
+            $this->flash('Nenhuma compra fechada encontrada para este fornecedor.', 'warning');
+        }
+        elseif ($resultado['inseridos'] === 0 && $resultado['atualizados'] === 0)
+        {
+            $this->flash('Os produtos das compras ja estavam vinculados e com os precos atualizados.', 'info');
+        }
+        else
+        {
+            $this->auditoria->registrar('importar', 'produto_fornecedor', $codigo, array(
+                'produtos'    => $resultado['total'],
+                'inseridos'   => $resultado['inseridos'],
+                'atualizados' => $resultado['atualizados'],
+            ));
+
+            $this->flash('Importacao concluida: ' . $resultado['inseridos']
+                . ' produto(s) novo(s) e ' . $resultado['atualizados']
+                . ' preco(s) atualizado(s).');
+        }
+
+        redirect('fornecedores/editar/' . $codigo . '?aba=produtos');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function produto_atualizar_compra()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        if ( ! $this->eh_post())
+        {
+            redirect('fornecedores');
+        }
+
+        $codigo    = (int) $this->input->post('fornecedor_codigo');
+        $resultado = $this->fornecedor_model->atualizar_valores_compra($codigo);
+
+        if ( ! $resultado['ok'])
+        {
+            $this->flash($resultado['erro'], 'danger');
+        }
+        elseif ($resultado['total'] === 0)
+        {
+            $this->flash('Nenhuma compra fechada encontrada para este fornecedor.', 'warning');
+        }
+        elseif ($resultado['atualizados'] === 0)
+        {
+            $this->flash('Os valores de compra dos produtos ja estavam atualizados.', 'info');
+        }
+        else
+        {
+            $this->auditoria->registrar('atualizar', 'produto_fornecedor', $codigo, array(
+                'produtos'    => $resultado['total'],
+                'atualizados' => $resultado['atualizados'],
+            ));
+
+            $this->flash('Valor de compra atualizado em ' . $resultado['atualizados'] . ' produto(s).');
+        }
+
+        redirect('fornecedores/editar/' . $codigo . '?aba=produtos');
     }
 
     // ------------------------------------------------------------------
@@ -393,7 +536,7 @@ class Fornecedores extends MY_Controller
         $this->form_validation->set_rules('razao_social', 'Nome / Razao social', 'trim|required|min_length[2]|max_length[100]');
         $this->form_validation->set_rules('cnpj', 'CNPJ', 'trim|max_length[20]');
         $this->form_validation->set_rules('inscricao_estadual', 'Inscricao estadual', 'trim|max_length[20]');
-        $this->form_validation->set_rules('email', 'E-mail', 'trim|valid_email|max_length[50]');
+        $this->form_validation->set_rules('email', 'E-mail', 'trim|max_length[50]');
         $this->form_validation->set_rules('uf', 'UF', 'trim|max_length[2]');
         $this->form_validation->set_error_delimiters('<div class="campo-erro">', '</div>');
     }

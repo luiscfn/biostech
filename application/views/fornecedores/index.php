@@ -1,24 +1,90 @@
+﻿<?php
+$filtros = isset($filtros) ? $filtros : array();
+$situacao = isset($filtros['situacao']) ? $filtros['situacao'] : '';
+$cidade = isset($filtros['cidade']) ? $filtros['cidade'] : '';
+$tem_filtro = ($busca !== '' || $situacao !== '' || $cidade !== '');
+$qs = http_build_query(array_filter(array(
+    'busca' => $busca,
+    'situacao' => $situacao,
+    'cidade' => $cidade,
+)));
+?>
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Fornecedores</h3>
+    </div>
 
-        <form method="get" action="<?= site_url('fornecedores') ?>" class="filtros filtros-largos">
-            <input type="text" name="busca" value="<?= html_escape($busca) ?>" placeholder="Nome, fantasia, CNPJ ou cidade...">
+    <div class="painel-corpo">
+        <form method="get" action="<?= site_url('fornecedores') ?>" id="form-filtro-fornecedores">
+            <div class="filtros" style="flex-wrap:wrap; gap:10px 22px; align-items:flex-end; margin-bottom:10px;">
+                <div class="campo" style="min-width:300px; flex:0 1 500px;">
+                    <label style="display:block; margin-bottom:4px;">Fornecedor</label>
+                    <input type="text" name="busca" id="filtro_busca" value="<?= html_escape($busca) ?>" placeholder="Nome, fantasia, CNPJ ou cidade...">
+                </div>
 
-            <select name="ordem">
-                <option value="nome"    <?= $ordem === 'nome' ? 'selected' : '' ?>>Ordenar por nome</option>
-                <option value="cidade"  <?= $ordem === 'cidade' ? 'selected' : '' ?>>Ordenar por cidade</option>
-                <option value="recente" <?= $ordem === 'recente' ? 'selected' : '' ?>>Mais recentes</option>
-            </select>
+                <div class="campo" style="min-width:130px; width:150px;">
+                    <label style="display:block; margin-bottom:4px;">Situação</label>
+                    <select name="situacao" id="filtro_situacao" style="min-width:0; width:100%;">
+                        <option value="">Todos</option>
+                        <option value="ativos" <?= $situacao === 'ativos' ? 'selected' : '' ?>>Ativos</option>
+                        <option value="inativos" <?= $situacao === 'inativos' ? 'selected' : '' ?>>Inativos</option>
+                    </select>
+                </div>
 
-            <button type="submit" class="botao">Pesquisar</button>
+                <div class="campo" style="min-width:300px; flex:0 1 360px;">
+                    <label style="display:block; margin-bottom:4px;">Cidade</label>
+                    <input type="text" name="cidade" id="filtro_cidade" value="<?= html_escape($cidade) ?>" placeholder="Cidade">
+                </div>
+            </div>
 
-            <?php if ($busca !== ''): ?>
-                <a class="botao secundario" href="<?= site_url('fornecedores') ?>">Limpar</a>
-            <?php endif; ?>
+            <div class="filtros" style="flex-wrap:wrap; gap:10px 22px; align-items:flex-end;">
+                <div class="campo" style="min-width:130px; width:150px;">
+                    <label style="display:block; margin-bottom:4px;">Ordenar</label>
+                    <select name="ordem" id="filtro_ordem" style="min-width:0; width:100%;">
+                        <option value="nome"    <?= $ordem === 'nome' ? 'selected' : '' ?>>Nome</option>
+                        <option value="cidade"  <?= $ordem === 'cidade' ? 'selected' : '' ?>>Cidade</option>
+                        <option value="recente" <?= $ordem === 'recente' ? 'selected' : '' ?>>Mais recentes</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+                    <button type="submit" class="botao">Pesquisar</button>
+                    <button type="button" class="botao secundario" id="btn-limpar-filtros-fornecedores">Limpar</button>
+                    <a class="botao" href="<?= site_url('fornecedores/novo') ?>">+ Novo Fornecedor</a>
+                    <a class="botao secundario" href="<?= site_url('fornecedores/relatorio_alfabetico' . ($qs ? '?' . $qs : '')) ?>" target="_blank" id="btn-relatorio-fornecedores">Imprimir Fornecedores</a>
+                </div>
+            </div>
         </form>
+        <script>
+        (function(){
+            var btn = document.getElementById('btn-limpar-filtros-fornecedores');
+            if (btn) {
+                btn.addEventListener('click', function(){
+                    var form = document.getElementById('form-filtro-fornecedores');
+                    if (!form) return;
+                    ['filtro_busca','filtro_cidade'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+                    ['filtro_situacao','filtro_ordem'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value = (id==='filtro_ordem'?'nome':''); });
+                    form.submit();
+                });
+            }
 
-        <a class="botao" href="<?= site_url('fornecedores/novo') ?>">+ Novo Fornecedor</a>
+            var rel = document.getElementById('btn-relatorio-fornecedores');
+            if (rel) {
+                rel.addEventListener('click', function(e){
+                    e.preventDefault();
+                    var params = new URLSearchParams();
+                    var map = {busca:'filtro_busca', situacao:'filtro_situacao', cidade:'filtro_cidade'};
+                    Object.keys(map).forEach(function(k){
+                        var el = document.getElementById(map[k]);
+                        if (el && el.value) params.set(k, el.value);
+                    });
+                    var url = '<?= site_url('fornecedores/relatorio_alfabetico') ?>';
+                    var qs = params.toString();
+                    window.open(qs ? (url + '?' + qs) : url, '_blank');
+                });
+            }
+        })();
+        </script>
     </div>
 
     <div class="tabela-wrap">
@@ -77,6 +143,8 @@
         'pag'   => $pag,
         'base'  => site_url('fornecedores'),
         'busca' => $busca,
+        'situacao' => $situacao,
+        'cidade' => $cidade,
         'ordem' => $ordem,
     )); ?>
 </div>

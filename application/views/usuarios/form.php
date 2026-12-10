@@ -11,7 +11,7 @@ $ativo   = $editando ? bd_bool($registro['ativo']) : TRUE;
 
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3><?= $editando ? 'Editar usuario' : 'Novo usuario' ?></h3>
+        <h3><?= $editando ? 'Editar usuário' : 'Novo usuário' ?></h3>
         <?php if ($editando): ?>
             <span class="badge <?= bd_bool($registro['ativo']) ? 'ok' : 'erro' ?>">
                 <?= bd_bool($registro['ativo']) ? 'ativo' : 'inativo' ?>
@@ -37,9 +37,9 @@ $ativo   = $editando ? bd_bool($registro['ativo']) : TRUE;
 
                 <?php if ( ! $editando): ?>
                     <div class="campo">
-                        <label for="senha">Senha provisoria *</label>
+                        <label for="senha">Senha provisória *</label>
                         <input type="password" name="senha" id="senha" maxlength="64" autocomplete="new-password">
-                        <div class="ajuda">Minimo de 6 caracteres. O usuario deve trocar no primeiro acesso.</div>
+                        <div class="ajuda">Mínimo de 6 caracteres. O usuário deve trocar no primeiro acesso.</div>
                         <?= form_error('senha') ?>
                     </div>
                 <?php endif; ?>
@@ -75,14 +75,14 @@ $ativo   = $editando ? bd_bool($registro['ativo']) : TRUE;
 
                     <div class="check" style="margin-top:10px">
                         <input type="checkbox" name="ativo" id="ativo" value="1" <?= $ativo ? 'checked' : '' ?>>
-                        <label for="ativo" style="margin:0;text-transform:none;letter-spacing:0;font-size:13px">Usuario ativo</label>
+                        <label for="ativo" style="margin:0;text-transform:none;letter-spacing:0;font-size:13px">Usuário ativo</label>
                     </div>
                 </div>
             </div>
 
             <div class="form-acoes">
                 <button type="submit" class="botao"><?= $editando ? 'Salvar Alterações' : 'Cadastrar Usuário' ?></button>
-                <a class="botao secundario" href="<?= site_url('usuarios') ?>">Cancelar</a>
+                <a class="botao secundario" href="<?= site_url('usuarios') ?>">Retornar à Pesquisa de Usuários</a>
             </div>
 
         <?= form_close() ?>

@@ -17,17 +17,30 @@ class Usuarios extends MY_Controller
 
     public function index()
     {
-        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $filtros = array(
+            'nome'     => trim((string) $this->input->get('nome')),
+            'login'    => trim((string) $this->input->get('login')),
+            'setor_id' => trim((string) $this->input->get('setor_id')),
+        );
 
-        $busca  = trim((string) $this->input->get('busca'));
+        // Compatibilidade com links antigos ?busca=
+        $busca_legada = trim((string) $this->input->get('busca'));
+        if ($busca_legada !== '' && $filtros['nome'] === '' && $filtros['login'] === '' && $filtros['setor_id'] === '')
+        {
+            $filtros['nome'] = $busca_legada;
+            $filtros['login'] = $busca_legada;
+            $filtros['_legado'] = TRUE;
+        }
+
         $pagina = (int) $this->input->get('pagina');
 
-        $total = $this->usuario_model->total($busca);
-        $pag   = $this->paginar($total, 20, $pagina);
+        $total = $this->usuario_model->total($filtros);
+        $pag   = $this->paginar($total, 10, $pagina);
 
         $dados = array(
-            'registros' => $this->usuario_model->listar($busca, $pag['por_pagina'], $pag['offset']),
-            'busca'     => $busca,
+            'registros' => $this->usuario_model->listar($filtros, $pag['por_pagina'], $pag['offset']),
+            'filtros'   => $filtros,
+            'setores'   => $this->setor_model->opcoes(),
             'pag'       => $pag,
         );
 
@@ -38,8 +51,6 @@ class Usuarios extends MY_Controller
 
     public function novo()
     {
-        $this->exigir_admin();
-
         if ($this->input->server('REQUEST_METHOD') === 'POST')
         {
             $this->_validar(TRUE);
@@ -76,8 +87,6 @@ class Usuarios extends MY_Controller
 
     public function editar($id)
     {
-        $this->exigir_admin();
-
         $registro = $this->usuario_model->por_id((int) $id);
 
         if (empty($registro))
@@ -122,8 +131,6 @@ class Usuarios extends MY_Controller
 
     public function senha($id)
     {
-        $this->exigir_admin();
-
         $registro = $this->usuario_model->por_id((int) $id);
 
         if (empty($registro))
@@ -156,8 +163,6 @@ class Usuarios extends MY_Controller
 
     public function alternar($id)
     {
-        $this->exigir_admin();
-
         if ($this->input->server('REQUEST_METHOD') !== 'POST')
         {
             show_error('Metodo nao permitido.', 405);

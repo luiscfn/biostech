@@ -95,6 +95,17 @@ define('T_BASICO_PARAMETROS', DB_SCHEMA . '.biostech_basico_parametros');
 define('T_BASICO_MODULOS',    DB_SCHEMA . '.biostech_basico_modulos');
 define('T_BASICO_PROGRAMAS',  DB_SCHEMA . '.biostech_basico_programas');
 
+/* Recursos Humanos (Access) */
+define('T_RH_FUNCIONARIOS',          DB_SCHEMA . '.biostech_funcionarios');
+define('T_RH_DEPENDENTES',           DB_SCHEMA . '.biostech_funcionario_dependentes');
+define('T_RH_PARENTESCOS',           DB_SCHEMA . '.biostech_rh_parentescos');
+define('T_RH_FERIAS',                DB_SCHEMA . '.biostech_funcionario_ferias');
+define('T_RH_ATESTADOS',             DB_SCHEMA . '.biostech_funcionario_atestados');
+define('T_RH_BENEFICIOS',            DB_SCHEMA . '.biostech_rh_beneficios');
+define('T_RH_FUNCIONARIO_BENEF',     DB_SCHEMA . '.biostech_funcionario_beneficios');
+define('T_RH_PLANO_SAUDE',           DB_SCHEMA . '.biostech_rh_plano_saude');
+define('T_RH_DEPADM',                DB_SCHEMA . '.biostech_rh_departamentos_adm');
+
 // Nome do sistema
 define('APP_NOME', 'BIOSTECH');
 define('APP_VERSAO', '1.0.0');

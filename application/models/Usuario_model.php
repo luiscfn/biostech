@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 class Usuario_model extends MY_Model
 {
     public function __construct()
@@ -10,18 +10,72 @@ class Usuario_model extends MY_Model
 
     // ------------------------------------------------------------------
 
-    public function listar($busca = '', $limit = NULL, $offset = NULL)
+    private function _normalizar_filtros($filtros)
     {
-        $where  = '';
-        $params = array();
-
-        if ($busca !== '')
+        if (is_array($filtros))
         {
-            $where = "WHERE translate(lower(u.login), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc') LIKE ?
-                         OR translate(lower(u.nome),  'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc') LIKE ?";
-            $params[] = '%' . strtolower($busca) . '%';
-            $params[] = '%' . strtolower($busca) . '%';
+            return array(
+                'nome'     => trim((string) (isset($filtros['nome']) ? $filtros['nome'] : '')),
+                'login'    => trim((string) (isset($filtros['login']) ? $filtros['login'] : '')),
+                'setor_id' => trim((string) (isset($filtros['setor_id']) ? $filtros['setor_id'] : '')),
+            );
         }
+
+        // Compatibilidade: string antiga pesquisa nome/login juntos.
+        $busca = trim((string) $filtros);
+
+        return array(
+            'nome'     => $busca,
+            'login'    => $busca,
+            'setor_id' => '',
+            '_legado'  => ($busca !== ''),
+        );
+    }
+
+    private function _filtro($filtros)
+    {
+        $f = $this->_normalizar_filtros($filtros);
+        $where = array();
+        $params = array();
+        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+
+        // Modo legado (string unica): nome OU login.
+        if ( ! empty($f['_legado']))
+        {
+            $termo = '%' . mb_strtolower($f['nome'], 'UTF-8') . '%';
+            $where[] = '(' . sprintf($sem_acento, 'u.nome') . ' LIKE ? OR ' . sprintf($sem_acento, 'u.login') . ' LIKE ?)';
+            $params[] = $termo;
+            $params[] = $termo;
+
+            return array('WHERE ' . implode(' AND ', $where), $params);
+        }
+
+        if ($f['nome'] !== '')
+        {
+            $where[] = sprintf($sem_acento, 'u.nome') . ' LIKE ?';
+            $params[] = '%' . mb_strtolower($f['nome'], 'UTF-8') . '%';
+        }
+
+        if ($f['login'] !== '')
+        {
+            $where[] = sprintf($sem_acento, 'u.login') . ' LIKE ?';
+            $params[] = '%' . mb_strtolower($f['login'], 'UTF-8') . '%';
+        }
+
+        if ($f['setor_id'] !== '' && (int) $f['setor_id'] > 0)
+        {
+            $where[] = 'u.setor_id = ?';
+            $params[] = (int) $f['setor_id'];
+        }
+
+        return array($where ? 'WHERE ' . implode(' AND ', $where) : '', $params);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function listar($filtros = '', $limit = NULL, $offset = NULL)
+    {
+        list($where, $params) = $this->_filtro($filtros);
 
         $sql = "SELECT u.*, s.nome AS setor_nome
                   FROM {$this->tabela} u
@@ -37,18 +91,15 @@ class Usuario_model extends MY_Model
         return $this->db->query($sql, $params)->result_array();
     }
 
-    public function total($busca = '')
+    public function total($filtros = '')
     {
-        if ($busca === '')
-        {
-            return $this->contar();
-        }
+        list($where, $params) = $this->_filtro($filtros);
 
-        $sql = "SELECT count(*) AS total FROM {$this->tabela} u
-                 WHERE translate(lower(u.login), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc') LIKE ?
-                    OR translate(lower(u.nome),  'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc') LIKE ?";
+        $sql = "SELECT count(*) AS total
+                  FROM {$this->tabela} u
+                  {$where}";
 
-        $row = $this->db->query($sql, array('%' . strtolower($busca) . '%', '%' . strtolower($busca) . '%'))->row_array();
+        $row = $this->db->query($sql, $params)->row_array();
         return (int) $row['total'];
     }
 

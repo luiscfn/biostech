@@ -131,13 +131,13 @@ $emissao = date('d/m/Y H:i');
                         <td class="centro"><?= (int) $r['id'] ?></td>
                         <td class="centro"><?= bd_bool($r['ativo']) ? 'Ativo' : 'Inativo' ?></td>
                         <td class="centro"><?= bd_bool($r['especial']) ? 'Sim' : 'Não' ?></td>
-                        <td><?= html_escape($r['email'] ? $r['email'] : '-') ?></td>
-                        <td><?= html_escape($end !== '' ? $end : '-') ?></td>
-                        <td><?= html_escape($r['bairro'] ? $r['bairro'] : '-') ?></td>
-                        <td><?= html_escape($cidade !== '' ? $cidade : '-') ?></td>
-                        <td class="esq"><?= html_escape($r['telefone'] ? $r['telefone'] : '-') ?></td>
-                        <td class="esq"><?= html_escape($r['celular'] ? $r['celular'] : '-') ?></td>
-                        <td><?= html_escape($r['contato'] ? $r['contato'] : '-') ?></td>
+                        <td><?= html_escape($r['email'] ? $r['email'] : '') ?></td>
+                        <td><?= html_escape($end !== '' ? $end : '') ?></td>
+                        <td><?= html_escape($r['bairro'] ? $r['bairro'] : '') ?></td>
+                        <td><?= html_escape($cidade !== '' ? $cidade : '') ?></td>
+                        <td class="esq"><?= html_escape($r['telefone'] ? $r['telefone'] : '') ?></td>
+                        <td class="esq"><?= html_escape($r['celular'] ? $r['celular'] : '') ?></td>
+                        <td><?= html_escape($r['contato'] ? $r['contato'] : '') ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

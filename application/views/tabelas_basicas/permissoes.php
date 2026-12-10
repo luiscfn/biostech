@@ -11,16 +11,14 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 };
 ?>
 <div class="painel">
-    <div class="painel-cabecalho">
-        <h3>Permissoes de Acesso</h3>
+    <div class=""painel-cabecalho"">
+        <h3>Permissões de Acesso</h3>
 
-        <?php if ( ! $pode_editar): ?>
-            <div class="acoes-ficha">
-                <a class="botao pequeno" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas Básicas</a>
-            </div>
-        <?php endif; ?>
+        <div class=""acoes-ficha"">
+            <a class=""botao pequeno"" href=""<?= site_url('usuarios') ?>"">Cadastrar / Editar Usuários</a>
+            <a class=""botao pequeno"" href=""<?= site_url('tabelas_basicas') ?>"">Retornar às Tabelas Básicas</a>
+        </div>
     </div>
-
     <div class="painel-corpo">
         <p class="ajuda" style="margin-top:0">
             Modulos e programas herdados de <strong>PERMISSOES_MODULO_01</strong> e

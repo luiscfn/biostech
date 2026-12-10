@@ -16,66 +16,63 @@ $qs = http_build_query(array_filter(array(
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Clientes</h3>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <a class="botao" href="<?= site_url('clientes/novo') ?>">+ Novo Cliente</a>
-            <a class="botao secundario" href="<?= site_url('clientes/relatorio_alfabetico' . ($qs ? '?' . $qs : '')) ?>" target="_blank" id="btn-relatorio-clientes">Imprimir Clientes - Alfabético</a>
-        </div>
     </div>
 
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('clientes') ?>" id="form-filtro-clientes">
-            <div class="filtros" style="flex-wrap:wrap; gap:10px 18px; align-items:flex-end; margin-bottom:10px;">
-                <div class="campo" style="min-width:260px; flex:0 1 420px;">
+            <div class="filtros" style="flex-wrap:wrap; gap:10px 22px; align-items:flex-end; margin-bottom:10px;">
+                <div class="campo" style="min-width:300px; flex:0 1 500px;">
                     <label style="display:block; margin-bottom:4px;">Cliente</label>
                     <input type="text" name="busca" id="filtro_busca" value="<?= html_escape($busca) ?>" placeholder="Nome do cliente...">
                 </div>
 
-                <div class="campo" style="min-width:100px; width:100px;">
+                <div class="campo" style="min-width:130px; width:130px;">
                     <label style="display:block; margin-bottom:4px;">Situação</label>
-                    <select name="situacao" id="filtro_situacao">
+                    <select name="situacao" id="filtro_situacao" style="min-width:0; width:100%;">
                         <option value="">Todos</option>
                         <option value="ativos" <?= $situacao === 'ativos' ? 'selected' : '' ?>>Ativos</option>
                         <option value="inativos" <?= $situacao === 'inativos' ? 'selected' : '' ?>>Inativos</option>
                     </select>
                 </div>
 
-                <div class="campo" style="min-width:220px; margin-left:48px;">
+                <div class="campo" style="min-width:210px; width:230px;">
                     <label style="display:block; margin-bottom:4px;">Tipo</label>
-                    <select name="especial" id="filtro_especial">
+                    <select name="especial" id="filtro_especial" style="min-width:0; width:100%;">
                         <option value="">Todos</option>
                         <option value="sim" <?= $especial === 'sim' ? 'selected' : '' ?>>Somente Clientes especiais</option>
                     </select>
                 </div>
-            </div>
 
-            <div class="filtros" style="flex-wrap:wrap; gap:10px 18px; align-items:flex-end;">
-                <div class="campo" style="min-width:140px; width:150px;">
+                <div class="campo" style="min-width:130px; width:150px;">
                     <label style="display:block; margin-bottom:4px;">Classificação</label>
-                    <select name="classificacao" id="filtro_classificacao">
+                    <select name="classificacao" id="filtro_classificacao" style="min-width:0; width:100%;">
                         <option value="">Todos</option>
                         <option value="fisica" <?= $classificacao === 'fisica' ? 'selected' : '' ?>>Pessoa Física</option>
                         <option value="juridica" <?= $classificacao === 'juridica' ? 'selected' : '' ?>>Pessoa Jurídica</option>
                     </select>
                 </div>
+            </div>
 
-                <div class="campo" style="min-width:260px; width:320px; margin-left:28px;">
+            <div class="filtros" style="flex-wrap:wrap; gap:10px 22px; align-items:flex-end;">
+                <div class="campo" style="min-width:300px; flex:0 1 500px;">
                     <label style="display:block; margin-bottom:4px;">Cidade</label>
                     <input type="text" name="cidade" id="filtro_cidade" value="<?= html_escape($cidade) ?>" placeholder="Cidade">
                 </div>
 
-                <div class="campo" style="min-width:160px;">
+                <div class="campo" style="min-width:130px; width:130px;">
                     <label style="display:block; margin-bottom:4px;">Ordenar</label>
-                    <select name="ordem" id="filtro_ordem">
+                    <select name="ordem" id="filtro_ordem" style="min-width:0; width:100%;">
                         <option value="nome"    <?= $ordem === 'nome' ? 'selected' : '' ?>>Nome</option>
                         <option value="cidade"  <?= $ordem === 'cidade' ? 'selected' : '' ?>>Cidade</option>
                         <option value="recente" <?= $ordem === 'recente' ? 'selected' : '' ?>>Mais recentes</option>
                     </select>
                 </div>
 
-                <div style="display:flex; gap:8px; align-items:flex-end;">
+                <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
                     <button type="submit" class="botao">Pesquisar</button>
                     <button type="button" class="botao secundario" id="btn-limpar-filtros-clientes">Limpar</button>
+                    <a class="botao" href="<?= site_url('clientes/novo') ?>">+ Novo Cliente</a>
+                    <a class="botao secundario" href="<?= site_url('clientes/relatorio_alfabetico' . ($qs ? '?' . $qs : '')) ?>" target="_blank" id="btn-relatorio-clientes">Imprimir Clientes</a>
                 </div>
             </div>
         </form>

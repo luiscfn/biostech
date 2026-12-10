@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= html_escape($titulo ? $titulo . ' · ' . APP_NOME : APP_NOME) ?></title>
+    <title><?= html_escape($titulo ? $titulo . ' Ã‚Â· ' . APP_NOME : APP_NOME) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/favicon.svg') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
 </head>
@@ -25,6 +25,7 @@
 
             <?php
                 $tb_aberto = ($menu_ativo === 'tabelas_basicas');
+                $rh_aberto = ($menu_ativo === 'recursos_humanos');
                 $almox_aberto = in_array($menu_ativo, array('produtos', 'compras', 'estoque'), TRUE)
                     || ($menu_ativo === 'compras');
                 $catalogo_tipo = (string) $this->input->get('tipo');
@@ -50,6 +51,7 @@
                 <a class="item sub <?= $menu_sub === 'finalidades' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/finalidades') ?>">Finalidade do Orcamento</a>
                 <a class="item sub <?= $menu_sub === 'naturezas_nota' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/naturezas_nota') ?>">Natureza das Notas Fiscais</a>
                 <a class="item sub <?= $menu_sub === 'funcoes' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/funcoes') ?>">Cargos e Funcoes</a>
+                <a class="item sub <?= $menu_ativo === 'usuarios' ? 'ativo' : '' ?>" href="<?= site_url('usuarios') ?>">Usuarios</a>
                 <a class="item sub <?= $menu_sub === 'permissoes' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/permissoes') ?>">Permissoes de Acesso</a>
                 <a class="item sub <?= $menu_sub === 'tipos_pagamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/tipos_pagamento') ?>">Tipos de Pagamentos</a>
             </div>
@@ -58,9 +60,24 @@
             <a class="item <?= $menu_ativo === 'clientes' ? 'ativo' : '' ?>" href="<?= site_url('clientes') ?>">Clientes</a>
             <a class="item <?= $menu_ativo === 'fornecedores' ? 'ativo' : '' ?>" href="<?= site_url('fornecedores') ?>">Fornecedores</a>
 
-            <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="item <?= $menu_ativo === 'usuarios' ? 'ativo' : '' ?>" href="<?= site_url('usuarios') ?>">Usuarios</a>
-            <?php endif; ?>
+            <button type="button" class="item submenu-toggle <?= $rh_aberto ? 'ativo aberto' : '' ?>"
+                    aria-expanded="<?= $rh_aberto ? 'true' : 'false' ?>"
+                    aria-controls="submenu-recursos-humanos">
+                <span>Recursos Humanos</span>
+                <span class="seta" aria-hidden="true"></span>
+            </button>
+
+            <div class="submenu <?= $rh_aberto ? 'aberto' : '' ?>" id="submenu-recursos-humanos">
+                <a class="item sub <?= ($rh_aberto && $menu_sub === '') ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos') ?>">Visão Geral</a>
+                <a class="item sub <?= $menu_sub === 'funcionarios' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/funcionarios') ?>">Funcionários</a>
+                <a class="item sub <?= $menu_sub === 'dependentes' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/dependentes') ?>">Dependentes</a>
+                <a class="item sub <?= $menu_sub === 'ferias' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/ferias') ?>">Férias</a>
+                <a class="item sub <?= $menu_sub === 'atestados' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/atestados') ?>">Atestados</a>
+                <a class="item sub <?= $menu_sub === 'beneficios' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/beneficios') ?>">Benefícios</a>
+                <a class="item sub <?= $menu_sub === 'plano_saude' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/plano_saude') ?>">Plano de Saúde</a>
+                <a class="item sub <?= $menu_sub === 'relatorios' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/relatorios') ?>">Relatórios</a>
+            </div>
+
 
             <button type="button" class="item submenu-toggle <?= $almox_aberto ? 'ativo aberto' : '' ?>"
                     aria-expanded="<?= $almox_aberto ? 'true' : 'false' ?>"
@@ -100,7 +117,7 @@
 
         <div class="rodape">
             <span class="nome"><?= html_escape($usuario['nome']) ?></span>
-            <span class="perfil"><?= html_escape($usuario['perfil']) ?><?= $usuario['setor'] ? ' · ' . html_escape($usuario['setor']) : '' ?></span>
+            <span class="perfil"><?= html_escape($usuario['perfil']) ?><?= $usuario['setor'] ? ' Ã‚Â· ' . html_escape($usuario['setor']) : '' ?></span>
         </div>
     </aside>
 
@@ -206,7 +223,7 @@
     }
 
     function abrir(mensagem, acao) {
-        msgEl.textContent = mensagem || 'Confirma Exclusão do Registro?';
+        msgEl.textContent = mensagem || 'Confirma ExclusÃƒÂ£o do Registro?';
         pendente = acao;
         modal.classList.add('visivel');
         btnNao.focus();
@@ -252,10 +269,10 @@
             return;
         }
 
-        // Botão submit
+        // BotÃƒÂ£o submit
         if ((el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.form) {
             ev.preventDefault();
-            // Guarda referência para submit manual
+            // Guarda referÃƒÂªncia para submit manual
             // Evita loop: marca form como confirmado
             abrir(mensagem, { tipo: 'button-form', btn: el, form: el.form });
             return;

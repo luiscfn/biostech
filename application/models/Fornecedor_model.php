@@ -19,42 +19,77 @@ class Fornecedor_model extends MY_Model
     // Listagem / pesquisa
     // ------------------------------------------------------------------
 
-    private function _filtro($busca)
+    private function _normalizar_filtros($filtros)
     {
-        $busca = trim((string) $busca);
-
-        if ($busca === '')
+        if (is_array($filtros))
         {
-            return array('', array());
+            return array(
+                'busca'    => trim((string) (isset($filtros['busca']) ? $filtros['busca'] : '')),
+                'situacao' => trim((string) (isset($filtros['situacao']) ? $filtros['situacao'] : '')),
+                'cidade'   => trim((string) (isset($filtros['cidade']) ? $filtros['cidade'] : '')),
+            );
         }
 
-        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
-        $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
-        $digitos    = preg_replace('/\D+/', '', $busca);
-
-        $onde   = array(
-            sprintf($sem_acento, 'f.razao_social') . ' LIKE ?',
-            sprintf($sem_acento, 'f.nome_fantasia') . ' LIKE ?',
-            sprintf($sem_acento, 'f.cidade') . ' LIKE ?',
-            'f.cnpj LIKE ?',
+        return array(
+            'busca'    => trim((string) $filtros),
+            'situacao' => '',
+            'cidade'   => '',
         );
+    }
 
-        $params = array($termo, $termo, $termo, '%' . $busca . '%');
+    private function _filtro($filtros)
+    {
+        $f = $this->_normalizar_filtros($filtros);
+        $where = array();
+        $params = array();
+        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
 
-        if ($digitos !== '')
+        if ($f['busca'] !== '')
         {
-            $onde[]   = "regexp_replace(coalesce(f.cnpj, ''), '[^0-9]', '', 'g') LIKE ?";
-            $params[] = '%' . $digitos . '%';
+            $termo  = '%' . mb_strtolower($f['busca'], 'UTF-8') . '%';
+            $digito = preg_replace('/\D/', '', $f['busca']);
+
+            $cond = array(
+                sprintf($sem_acento, 'f.razao_social') . ' LIKE ?',
+                sprintf($sem_acento, "COALESCE(f.nome_fantasia, '')") . ' LIKE ?',
+                sprintf($sem_acento, "COALESCE(f.cidade, '')") . ' LIKE ?',
+            );
+            $params[] = $termo;
+            $params[] = $termo;
+            $params[] = $termo;
+
+            if ($digito !== '')
+            {
+                $cond[] = "regexp_replace(COALESCE(f.cnpj, ''), '[^0-9]', '', 'g') LIKE ?";
+                $params[] = '%' . $digito . '%';
+            }
+
+            $where[] = '(' . implode(' OR ', $cond) . ')';
         }
 
-        return array('WHERE (' . implode(' OR ', $onde) . ')', $params);
+        if ($f['situacao'] === 'ativos')
+        {
+            $where[] = 'f.ativo IS TRUE';
+        }
+        elseif ($f['situacao'] === 'inativos')
+        {
+            $where[] = 'f.ativo IS NOT TRUE';
+        }
+
+        if ($f['cidade'] !== '')
+        {
+            $where[] = sprintf($sem_acento, "COALESCE(f.cidade, '')") . ' LIKE ?';
+            $params[] = '%' . mb_strtolower($f['cidade'], 'UTF-8') . '%';
+        }
+
+        return array($where ? 'WHERE ' . implode(' AND ', $where) : '', $params);
     }
 
     // ------------------------------------------------------------------
 
-    public function listar($busca = '', $limit = NULL, $offset = NULL, $ordem = 'f.razao_social')
+    public function listar($filtros = '', $limit = NULL, $offset = NULL, $ordem = 'f.razao_social')
     {
-        list($where, $params) = $this->_filtro($busca);
+        list($where, $params) = $this->_filtro($filtros);
 
         $sql = "SELECT f.codigo, f.razao_social, f.nome_fantasia, f.cidade, f.uf,
                        f.fone, f.contato, f.ativo,
@@ -74,9 +109,9 @@ class Fornecedor_model extends MY_Model
 
     // ------------------------------------------------------------------
 
-    public function total($busca = '')
+    public function total($filtros = '')
     {
-        list($where, $params) = $this->_filtro($busca);
+        list($where, $params) = $this->_filtro($filtros);
 
         $row = $this->db->query(
             "SELECT count(*) AS total FROM " . T_FORNECEDORES . " f {$where}",
@@ -96,6 +131,21 @@ class Fornecedor_model extends MY_Model
         )->row_array();
     }
 
+
+    public function listar_relatorio($filtros = '')
+    {
+        list($where, $params) = $this->_filtro($filtros);
+
+        return $this->db->query(
+            "SELECT f.codigo, f.razao_social, f.nome_fantasia, f.cnpj, f.email,
+                    f.endereco, f.numero, f.complemento, f.bairro, f.cidade, f.uf,
+                    f.fone, f.contato, f.ativo
+               FROM " . T_FORNECEDORES . " f
+               $where
+              ORDER BY lower(f.razao_social), f.codigo",
+            $params
+        )->result_array();
+    }
     public function proximo_codigo()
     {
         $row = $this->db->query(
@@ -333,6 +383,142 @@ class Fornecedor_model extends MY_Model
         );
 
         return TRUE;
+    }
+
+    public function desvincular_todos_produtos($codigo)
+    {
+        $codigo = (int) $codigo;
+
+        $this->db->query(
+            "DELETE FROM " . T_PRODUTO_FORNECEDOR . " WHERE fornecedor_codigo = ?",
+            array($codigo)
+        );
+
+        return (int) $this->db->affected_rows();
+    }
+
+    // ------------------------------------------------------------------
+    // Importacao de produtos com base nas compras fechadas do fornecedor
+    // ------------------------------------------------------------------
+
+    /**
+     * Subconsulta com o ultimo preco de compra de cada produto do fornecedor.
+     * Considera apenas pedidos fechados e usa o valor negociado do item
+     * (novo_valor_unitario) quando houver.
+     */
+    private function _compras_ultimo_preco_sql()
+    {
+        return "SELECT DISTINCT ON (i.produto_id)
+                       i.produto_id,
+                       COALESCE(NULLIF(i.novo_valor_unitario, 0), NULLIF(i.valor_unitario, 0)) AS preco
+                  FROM " . T_COMPRAS_ITENS . " i
+                  JOIN " . T_COMPRAS_PEDIDOS . " p ON p.numero = i.pedido_numero
+                  JOIN " . T_PRODUTOS . " pr ON pr.id = i.produto_id
+                 WHERE p.fornecedor_codigo = ?
+                   AND p.situacao = 'fechado'
+                 ORDER BY i.produto_id, p.data DESC NULLS LAST, p.numero DESC, i.id DESC";
+    }
+
+    public function importar_produtos_compra($codigo)
+    {
+        $codigo = (int) $codigo;
+
+        if ($codigo <= 0)
+        {
+            return array('ok' => FALSE, 'erro' => 'Fornecedor invalido.');
+        }
+
+        $sub = $this->_compras_ultimo_preco_sql();
+
+        $this->db->trans_start();
+
+        // Atualiza o preco dos produtos ja vinculados.
+        $this->db->query(
+            "UPDATE " . T_PRODUTO_FORNECEDOR . " pf
+                SET preco_venda = u.preco
+               FROM ({$sub}) u
+              WHERE pf.fornecedor_codigo = ?
+                AND pf.produto_id = u.produto_id
+                AND u.preco IS NOT NULL
+                AND pf.preco_venda IS DISTINCT FROM u.preco",
+            array($codigo, $codigo)
+        );
+
+        $atualizados = (int) $this->db->affected_rows();
+
+        // Insere somente os produtos que ainda nao possuem vinculo.
+        $this->db->query(
+            "INSERT INTO " . T_PRODUTO_FORNECEDOR . "
+                (fornecedor_codigo, produto_id, codigo_fornecedor, nome_fornecedor, preco_venda)
+             SELECT ?, u.produto_id, u.produto_id::text, NULL, u.preco
+               FROM ({$sub}) u
+              WHERE NOT EXISTS (
+                    SELECT 1
+                      FROM " . T_PRODUTO_FORNECEDOR . " pf
+                     WHERE pf.fornecedor_codigo = ?
+                       AND pf.produto_id = u.produto_id
+              )",
+            array($codigo, $codigo, $codigo)
+        );
+
+        $inseridos = (int) $this->db->affected_rows();
+
+        $total = $this->db->query(
+            "SELECT count(*) AS total FROM ({$sub}) u",
+            array($codigo)
+        )->row_array();
+
+        $this->db->trans_complete();
+
+        if ($this->db->trans_status() === FALSE)
+        {
+            return array('ok' => FALSE, 'erro' => 'Nao foi possivel importar os produtos das compras.');
+        }
+
+        return array(
+            'ok'         => TRUE,
+            'erro'       => NULL,
+            'inseridos'  => $inseridos,
+            'atualizados'=> $atualizados,
+            'total'      => (int) $total['total'],
+        );
+    }
+
+    public function atualizar_valores_compra($codigo)
+    {
+        $codigo = (int) $codigo;
+
+        if ($codigo <= 0)
+        {
+            return array('ok' => FALSE, 'erro' => 'Fornecedor invalido.');
+        }
+
+        $sub = $this->_compras_ultimo_preco_sql();
+
+        $this->db->query(
+            "UPDATE " . T_PRODUTO_FORNECEDOR . " pf
+                SET preco_venda = u.preco
+               FROM ({$sub}) u
+              WHERE pf.fornecedor_codigo = ?
+                AND pf.produto_id = u.produto_id
+                AND u.preco IS NOT NULL
+                AND pf.preco_venda IS DISTINCT FROM u.preco",
+            array($codigo, $codigo)
+        );
+
+        $atualizados = (int) $this->db->affected_rows();
+
+        $total = $this->db->query(
+            "SELECT count(*) AS total FROM ({$sub}) u",
+            array($codigo)
+        )->row_array();
+
+        return array(
+            'ok'          => TRUE,
+            'erro'        => NULL,
+            'atualizados' => $atualizados,
+            'total'       => (int) $total['total'],
+        );
     }
 
     // ------------------------------------------------------------------
