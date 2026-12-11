@@ -8,9 +8,11 @@
  *   - o name/id indica um valor financeiro (valor, preco, custo, desconto,
  *     multa, juros, saldo, limite, taxa, acrescimo, fixacao, total, ...).
  *
+ * Campos de percentual usam o atributo data-percentual e a mascara 999,99.
+ *
  * Campos que nao devem ser mascarados podem usar data-sem-moeda.
- * Percentuais, quantidades, medidas, datas e numeros de documento ficam
- * de fora automaticamente.
+ * Quantidades, medidas, datas e numeros de documento ficam de fora
+ * automaticamente.
  */
 (function () {
     'use strict';
@@ -100,8 +102,56 @@
         return inteiro + ',' + decimal;
     }
 
+    /**
+     * Formata a digitacao como percentual: os ultimos dois digitos sao os
+     * centesimos, no formato 999,99.
+     */
+    function formatarPercentualDigitacao(valor) {
+        var digitos = String(valor === undefined || valor === null ? '' : valor).replace(/\D/g, '');
+
+        if (digitos === '') {
+            return '';
+        }
+
+        digitos = digitos.replace(/^0+(?=\d)/, '');
+
+        while (digitos.length < 3) {
+            digitos = '0' + digitos;
+        }
+
+        return digitos.slice(0, -2) + ',' + digitos.slice(-2);
+    }
+
+    function formatarPercentual(valor) {
+        var n = typeof valor === 'number' ? valor : paraNumero(valor);
+
+        if ( ! isFinite(n)) {
+            n = 0;
+        }
+
+        return n.toFixed(2).replace('.', ',');
+    }
+
+    function ehPercentual(campo) {
+        if ( ! campo || campo.tagName !== 'INPUT') {
+            return false;
+        }
+
+        if (campo.getAttribute('data-percentual') === null || campo.getAttribute('data-percentual') === '0') {
+            return false;
+        }
+
+        var tipo = (campo.getAttribute('type') || 'text').toLowerCase();
+
+        return ['text', 'number', 'tel'].indexOf(tipo) !== -1;
+    }
+
     function ehMoeda(campo) {
         if ( ! campo || campo.tagName !== 'INPUT') {
+            return false;
+        }
+
+        if (ehPercentual(campo)) {
             return false;
         }
 
@@ -148,7 +198,31 @@
         campo.value = formatarNumero(valor);
     }
 
+    function normalizarPercentual(campo) {
+        if ( ! ehPercentual(campo)) {
+            return;
+        }
+
+        var valor = campo.value;
+
+        if (String(valor).trim() === '') {
+            return;
+        }
+
+        campo.value = formatarPercentual(valor);
+    }
+
     function preparar(campo) {
+        if (ehPercentual(campo)) {
+            if ((campo.getAttribute('type') || 'text').toLowerCase() === 'text'
+                && ! campo.hasAttribute('inputmode')) {
+                campo.setAttribute('inputmode', 'decimal');
+            }
+
+            normalizarPercentual(campo);
+            return;
+        }
+
         if ( ! ehMoeda(campo)) {
             return;
         }
@@ -175,6 +249,16 @@
     document.addEventListener('input', function (evento) {
         var campo = evento.target;
 
+        if (ehPercentual(campo)) {
+            var percentual = formatarPercentualDigitacao(campo.value);
+
+            if (campo.value !== percentual) {
+                campo.value = percentual;
+            }
+
+            return;
+        }
+
         if ( ! ehMoeda(campo)) {
             return;
         }
@@ -187,6 +271,11 @@
     }, true);
 
     document.addEventListener('focusout', function (evento) {
+        if (ehPercentual(evento.target)) {
+            normalizarPercentual(evento.target);
+            return;
+        }
+
         normalizar(evento.target);
     }, true);
 
@@ -199,6 +288,13 @@
     window.moedaNumero = paraNumero;
     window.moedaEhCampo = ehMoeda;
     window.moedaLigar = ligar;
+
+    window.percentualBR = function (valor) {
+        return formatarPercentual(valor);
+    };
+
+    window.percentualNumero = paraNumero;
+    window.percentualEhCampo = ehPercentual;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () { ligar(document); });

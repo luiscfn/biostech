@@ -1,5 +1,30 @@
 <div class="painel-corpo">
-    <div class="tabela-wrap">
+    <?php if ($pode_editar): ?>
+        <h4 class="secao-titulo" id="titulo-form-servico">Incluir servico a executar</h4>
+
+        <?= form_open('orcamentos/adicionar_servico/' . $registro['numero'], array('id' => 'form-servico-exec')) ?>
+            <input type="hidden" name="servico_id" id="servico_id" value="">
+            <div class="form-grid">
+                <div class="campo" style="grid-column:span 8">
+                    <label for="servico_descricao">Descricao do servico</label>
+                    <input type="text" name="descricao" id="servico_descricao" maxlength="200" required>
+                </div>
+                <div class="campo terco">
+                    <label class="check">
+                        <input type="checkbox" name="concluido" value="S" id="servico_concluido"> Concluido
+                    </label>
+                </div>
+                <div class="campo terco" style="align-self:end; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="submit" class="botao" id="btn-submit-servico">Incluir Serviço</button>
+                    <button type="button" class="botao secundario" id="btn-cancelar-edicao-servico" style="display:none;">Cancelar</button>
+                </div>
+            </div>
+        <?= form_close() ?>
+
+        <hr class="divisor">
+    <?php endif; ?>
+
+    <div class="tabela-wrap tabela-rolagem">
         <table class="tabela">
             <thead>
                 <tr>
@@ -16,36 +41,27 @@
                     <tr><td colspan="<?= $pode_editar ? 4 : 3 ?>" class="vazio">Nenhum servico cadastrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($servicos as $servico): ?>
-                        <?php $form_id = 'servico-' . (int) $servico['id']; ?>
                         <tr>
                             <td class="num"><?= (int) $servico['numero_item'] ?></td>
-                            <td>
-                                <?php if ($pode_editar): ?>
-                                    <input type="text" name="descricao" form="<?= $form_id ?>"
-                                           value="<?= html_escape($servico['descricao']) ?>" maxlength="200"
-                                           style="width:100%">
-                                <?php else: ?>
-                                    <?= html_escape($servico['descricao']) ?>
-                                <?php endif; ?>
-                            </td>
+                            <td><?= html_escape($servico['descricao']) ?></td>
                             <td class="centro">
-                                <?php if ($pode_editar): ?>
-                                    <input type="checkbox" name="concluido" value="S" form="<?= $form_id ?>"
-                                        <?= bd_bool($servico['concluido']) ? 'checked' : '' ?>>
-                                <?php else: ?>
-                                    <?= bd_bool($servico['concluido']) ? '<span class="badge ok">Sim</span>' : '<span class="badge off">Nao</span>' ?>
-                                <?php endif; ?>
+                                <?= bd_bool($servico['concluido']) ? '<span class="badge ok">Sim</span>' : '<span class="badge off">Nao</span>' ?>
                             </td>
                             <?php if ($pode_editar): ?>
                                 <td class="centro">
                                     <div class="acoes-tabela">
-                                        <?= form_open('orcamentos/atualizar_servico/' . $registro['numero'] . '/' . $servico['id'],
-                                            array('id' => $form_id)) ?>
-                                            <button type="submit" class="botao secundario pequeno">Salvar</button>
-                                        <?= form_close() ?>
+                                        <button type="button" class="botao secundario pequeno btn-editar-servico"
+                                            data-id="<?= (int) $servico['id'] ?>"
+                                            data-descricao="<?= html_escape($servico['descricao'], ENT_QUOTES) ?>"
+                                            data-concluido="<?= bd_bool($servico['concluido']) ? '1' : '0' ?>">Editar</button>
 
-                                        <?= form_open('orcamentos/excluir_servico/' . $registro['numero'] . '/' . $servico['id'], array('class' => 'inline')) ?>
-                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Serviço <?= (int) $servico['id'] ?> do Orçamento <?= (int) $registro['numero'] ?>?">Excluir</button>
+                                        <?= form_open('orcamentos/excluir_servico/' . $registro['numero'] . '/' . $servico['id'], array('class' => 'inline form-excluir-servico')) ?>
+                                            <?php if ( ! bd_bool($servico['em_uso'])): ?>
+                                                <button type="submit" class="botao perigo pequeno btn-excluir-servico">Excluir</button>
+                                            <?php else: ?>
+                                                <button type="button" class="botao perigo pequeno" disabled
+                                                    title="Nao e possivel excluir: o servico ja existe no chamado/OS vinculado.">Excluir</button>
+                                            <?php endif; ?>
                                         <?= form_close() ?>
                                     </div>
                                 </td>
@@ -56,26 +72,30 @@
             </tbody>
         </table>
     </div>
-
-    <?php if ($pode_editar): ?>
-        <hr class="divisor">
-        <h4 class="secao-titulo">Incluir servico a executar</h4>
-
-        <?= form_open('orcamentos/adicionar_servico/' . $registro['numero']) ?>
-            <div class="form-grid">
-                <div class="campo" style="grid-column:span 8">
-                    <label for="servico_descricao">Descricao do servico</label>
-                    <input type="text" name="descricao" id="servico_descricao" maxlength="200" required>
-                </div>
-                <div class="campo terco">
-                    <label class="check">
-                        <input type="checkbox" name="concluido" value="S"> Concluido
-                    </label>
-                </div>
-                <div class="campo terco" style="align-self:end">
-                    <button type="submit" class="botao">Incluir Serviço</button>
-                </div>
-            </div>
-        <?= form_close() ?>
-    <?php endif; ?>
 </div>
+
+<script>
+(function () {
+    // Mostra 7 servicos por vez; o restante fica na rolagem vertical.
+    var VISIVEIS = 7;
+    var wrap = document.querySelector('.tabela-rolagem');
+    if ( ! wrap) { return; }
+
+    var linhas = wrap.querySelectorAll('tbody tr');
+    if (linhas.length <= VISIVEIS) { return; }
+
+    function ajustar() {
+        wrap.style.maxHeight = '';
+
+        var topo   = wrap.getBoundingClientRect().top;
+        var fim    = linhas[VISIVEIS - 1].getBoundingClientRect().bottom;
+        var rodape = wrap.querySelector('tfoot');
+        var alturaRodape = rodape ? rodape.getBoundingClientRect().height : 0;
+
+        wrap.style.maxHeight = Math.ceil(fim - topo + alturaRodape + 1) + 'px';
+    }
+
+    ajustar();
+    window.addEventListener('load', ajustar);
+})();
+</script>

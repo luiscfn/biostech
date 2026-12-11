@@ -49,7 +49,7 @@ foreach ($servicos as $s)
                             </td>
                             <td class="centro">
                                 <?php if ($s['tipo'] === 'previsto' && ! $encerrado): ?>
-                                    <?= form_open('chamados/concluir_servico/' . $registro['numero'] . '/' . $s['id'], array('class' => 'inline', 'onsubmit' => "return confirm('Marcar este servico como executado?');")) ?>
+                                    <?= form_open('chamados/concluir_servico/' . $registro['numero'] . '/' . $s['id'], array('class' => 'inline', 'data-confirmar-exclusao' => 'Marcar este serviço como executado?')) ?>
                                         <button type="submit" class="botao secundario pequeno">Concluir</button>
                                     <?= form_close() ?>
                                 <?php else: ?>

@@ -4,7 +4,7 @@
  * Marcacao:
  *   <div class="autocomplete" data-url="..."
  *        [data-preco="alvo"] [data-custo="alvo"]
- *        [data-estoque="alvo"] [data-unidade="alvo"]>
+ *        [data-estoque="alvo"] [data-unidade="alvo"] [data-codigo="alvo"]>
  *       <input type="text" class="autocomplete-busca">
  *       <input type="hidden" name="...">
  *       <div class="autocomplete-lista"></div>
@@ -187,6 +187,11 @@
             var estoque = acharCampo(box, box.getAttribute('data-estoque'));
             if (estoque) {
                 estoque.value = item.saldo !== undefined && item.saldo !== null ? item.saldo : '';
+            }
+
+            var codigo = acharCampo(box, box.getAttribute('data-codigo'));
+            if (codigo) {
+                codigo.value = item.codigo !== undefined && item.codigo !== null ? item.codigo : '';
             }
 
             var unidade = acharCampo(box, box.getAttribute('data-unidade'));

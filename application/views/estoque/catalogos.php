@@ -313,7 +313,7 @@ $singular = $tipo_singular[$tipo];
                                         <input type="hidden" name="estante_codigo" value="<?= html_escape($chave_estante) ?>">
                                     <?php endif; ?>
                                     <button type="submit" class="botao perigo pequeno"
-                                        <?= $bloquear_exclusao ? 'disabled="disabled" title="' . html_escape($motivo_bloqueio) . '"' : 'data-confirmar-exclusao="Confirma ExclusÃ£o do Registro ' . html_escape(ucfirst((string) $singular)) . ' ' . html_escape((string) $codigo) . '?"' ?>>
+                                        <?= $bloquear_exclusao ? 'disabled="disabled" title="' . html_escape($motivo_bloqueio) . '"' : 'data-confirmar-exclusao="Confirma Exclusão do Registro ' . html_escape(ucfirst((string) $singular)) . ' ' . html_escape((string) $codigo) . '?"' ?>>
                                         Excluir
                                     </button>
                                 <?= form_close() ?>

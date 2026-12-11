@@ -290,9 +290,20 @@ class Orcamentos_model extends MY_Model
     public function servicos($numero)
     {
         return $this->db->query(
-            "SELECT * FROM " . T_ORCAMENTO_SERVICOS . "
-              WHERE orcamento_numero = ?
-              ORDER BY numero_item",
+            "SELECT s.*,
+                    EXISTS (
+                        SELECT 1
+                          FROM " . T_CHAMADO_SERVICOS . " cs
+                         WHERE cs.chamado_numero = o.chamado_numero
+                           AND (cs.descricao = s.descricao
+                                OR (cs.numero_item = s.numero_item
+                                    AND cs.valor_unitario = 0
+                                    AND cs.valor_total = 0))
+                    ) AS em_uso
+               FROM " . T_ORCAMENTO_SERVICOS . " s
+               JOIN " . T_ORCAMENTOS . " o ON o.numero = s.orcamento_numero
+              WHERE s.orcamento_numero = ?
+              ORDER BY s.numero_item",
             array((int) $numero)
         )->result_array();
     }
@@ -1147,12 +1158,53 @@ class Orcamentos_model extends MY_Model
         $total = $this->_dec($this->_v($dados, 'valor_total'));
         $total = $total !== NULL ? (float) $total : round($qtde * $unit, 2);
 
+        $descricaoProduto = $this->_texto($this->_v($dados, 'descricao_produto'), 100);
+
         $novo = array(
             'quantidade'     => $qtde,
             'valor_unitario' => $unit,
             'valor_total'    => $total,
-            'descricao'      => $this->_texto($this->_v($dados, 'descricao'), 100),
         );
+
+        // O formulario sempre envia produto_id (mesmo vazio): nesse caso o
+        // vinculo com o produto e recalculado. Quando a chave nao vem no
+        // POST, o vinculo atual e preservado.
+        if (array_key_exists('produto_id', $dados))
+        {
+            $produto = $this->_int($this->_v($dados, 'produto_id'));
+
+            if ($produto !== NULL)
+            {
+                $p = $this->db->query(
+                    "SELECT descricao FROM " . T_PRODUTOS . " WHERE id = ?",
+                    array($produto)
+                )->row_array();
+
+                if ( ! $p)
+                {
+                    $produto = NULL;
+                }
+                elseif ($descricaoProduto === NULL)
+                {
+                    $descricaoProduto = $this->_texto($p['descricao'], 100);
+                }
+            }
+
+            $novo['produto_id']        = $produto;
+            $novo['descricao_produto'] = $descricaoProduto;
+        }
+        elseif ($descricaoProduto !== NULL)
+        {
+            $novo['descricao_produto'] = $descricaoProduto;
+        }
+
+        $descricao = $this->_texto($this->_v($dados, 'descricao'), 100);
+
+        // A descricao manual (itens avulsos) so e alterada quando enviada.
+        if ($descricao !== NULL)
+        {
+            $novo['descricao'] = $descricao;
+        }
 
         // O "original" acompanha o valor digitado: se houver desconto ou
         // acrescimo em massa ativo, o original e recalculado pelo inverso do
@@ -1200,6 +1252,13 @@ class Orcamentos_model extends MY_Model
         if (empty($item))
         {
             return array('ok' => FALSE, 'erro' => 'Item nao encontrado.');
+        }
+
+        $orcamento = $this->por_numero((int) $item['orcamento_numero']);
+
+        if ( ! empty($orcamento['chamado_numero']))
+        {
+            return array('ok' => FALSE, 'erro' => 'Nao e possivel excluir: o orcamento possui chamado/OS vinculado.');
         }
 
         $this->db->trans_start();
@@ -1488,6 +1547,27 @@ class Orcamentos_model extends MY_Model
         if (empty($servico))
         {
             return array('ok' => FALSE, 'erro' => 'Servico nao encontrado.');
+        }
+
+        $orcamento = $this->por_numero((int) $servico['orcamento_numero']);
+
+        if ( ! empty($orcamento['chamado_numero']))
+        {
+            $em_uso = $this->db->query(
+                "SELECT 1 FROM " . T_CHAMADO_SERVICOS . "
+                  WHERE chamado_numero = ?
+                    AND (descricao = ?
+                         OR (numero_item = ?
+                             AND valor_unitario = 0
+                             AND valor_total = 0))
+                  LIMIT 1",
+                array($orcamento['chamado_numero'], $servico['descricao'], (int) $servico['numero_item'])
+            )->row_array();
+
+            if ($em_uso)
+            {
+                return array('ok' => FALSE, 'erro' => 'Nao e possivel excluir: o servico esta vinculado ao chamado ' . $orcamento['chamado_numero'] . '.');
+            }
         }
 
         $this->db->query("DELETE FROM " . T_ORCAMENTO_SERVICOS . " WHERE id = ?", array((int) $id));

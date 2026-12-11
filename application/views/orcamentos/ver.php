@@ -35,14 +35,22 @@ $abas_rotulos = array(
 
         <div class="acoes-ficha">
             <?php if ($pode_editar): ?>
-                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/editar/' . $registro['numero']) ?>">Editar</a>
-                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/status/' . $registro['numero']) ?>">Status</a>
+                <button type="button" class="botao secundario pequeno" id="btn-editar-dados">Editar Dados</button>
 
                 <?php if ( ! $tem_os): ?>
+                    <?php
+                        $pode_gerar_chamado = in_array((int) $registro['situacao'], array(4, 5), true)
+                            && (int) $registro['resultado'] === 1
+                            && ! empty($registro['data_envio'])
+                            && ! empty($registro['data_aprovacao'])
+                            && ! empty($registro['cliente_id']);
+                    ?>
                     <?= form_open('orcamentos/gerar_chamado/' . $registro['numero'], array('id' => 'form-gerar-chamado', 'style' => 'display:inline')) ?>
-                        <button type="submit" class="botao pequeno"
-                                title="Exige situacao Concluido/Encerrado, resultado Aprovado e datas de envio e aprovacao">Gerar Chamado</button>
+                        <button type="submit" class="botao pequeno"<?= $pode_gerar_chamado ? '' : ' disabled' ?>
+                                title="Requisitos: sem OS vinculada, Concluído ou Encerrado e Aprovado, datas de envio, aprovação e cliente preenchidos.">Gerar Chamado</button>
                     <?= form_close() ?>
+                <?php else: ?>
+                    <button type="button" class="botao pequeno" disabled title="Já existe chamado/OS vinculado a este orçamento.">Gerar Chamado</button>
                 <?php endif; ?>
             <?php endif; ?>
 
@@ -157,52 +165,94 @@ $abas_rotulos = array(
             <p>Deseja gerar o chamado a partir deste orcamento?</p>
             <div class="modal-confirmacao-acoes">
                 <button type="button" class="botao" id="confirmar-gerar-chamado">Sim</button>
-                <button type="button" class="botao secundario" id="cancelar-gerar-chamado">N�o</button>
+                <button type="button" class="botao secundario" id="cancelar-gerar-chamado">Não</button>
             </div>
         </div>
     </div>
+<?php endif; ?>
 
-    <script>
-        (function () {
-            var form  = document.getElementById('form-gerar-chamado');
-            var modal = document.getElementById('modal-gerar-chamado');
+<?php if ($pode_editar): ?>
+<?php endif; ?>
 
-            if ( ! form || ! modal) {
-                return;
-            }
-
-            var btnSim = document.getElementById('confirmar-gerar-chamado');
-            var btnNao = document.getElementById('cancelar-gerar-chamado');
-
-            function fechar() {
-                modal.classList.remove('visivel');
-            }
-
-            form.addEventListener('submit', function (evento) {
-                evento.preventDefault();
-                modal.classList.add('visivel');
-            });
-
-            btnNao.addEventListener('click', fechar);
-            modal.addEventListener('click', function (evento) {
-                if (evento.target === modal) {
-                    fechar();
-                }
-            });
-            document.addEventListener('keydown', function (evento) {
-                if (evento.key === 'Escape') {
-                    fechar();
-                }
-            });
-
-            btnSim.addEventListener('click', function () {
-                fechar();
-                form.submit();
-            });
-        })();
-    </script>
+<?php if ($pode_editar): ?>
+    <div class="modal-confirmacao" id="modal-editar-dados" aria-hidden="true" style="padding:16px;">
+        <div class="modal-confirmacao-caixa" style="max-width:1200px; width:min(98vw,1200px); max-height:92vh; overflow-y:auto; text-align:left;">
+            <?php $this->load->view('orcamentos/form', array('registro'=>$registro,'finalidades'=>$finalidades,'condicoes_pagamento'=>$condicoes_pagamento,'no_modal'=>true)); ?>
+        </div>
+    </div>
+    <div class="modal-confirmacao" id="modal-confirmar-dados" aria-hidden="true">
+        <div class="modal-confirmacao-caixa">
+            <h4>Confirmação</h4>
+            <p>Confirma alteração do orçamento?</p>
+            <div class="modal-confirmacao-acoes">
+                <button type="button" class="botao" id="confirmar-dados-sim">Sim</button>
+                <button type="button" class="botao secundario" id="confirmar-dados-nao">Não</button>
+            </div>
+        </div>
+    </div>
 <?php endif; ?>
 
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
 <script src="<?= base_url('assets/js/orcamentos.js') ?>"></script>
 <script src="<?= base_url('assets/js/orcamentos_financeiro.js') ?>"></script>
+<script>
+(function () {
+    // Gerar chamado
+    var formGerar = document.getElementById('form-gerar-chamado');
+    var modalGerar = document.getElementById('modal-gerar-chamado');
+    if (formGerar && modalGerar) {
+        var btnSimG = document.getElementById('confirmar-gerar-chamado');
+        var btnNaoG = document.getElementById('cancelar-gerar-chamado');
+        function fecharG() { modalGerar.classList.remove('visivel'); }
+        formGerar.addEventListener('submit', function (e) { e.preventDefault(); modalGerar.classList.add('visivel'); });
+        if (btnNaoG) btnNaoG.addEventListener('click', fecharG);
+        modalGerar.addEventListener('click', function (e) { if (e.target === modalGerar) fecharG(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharG(); });
+        if (btnSimG) btnSimG.addEventListener('click', function () { fecharG(); formGerar.submit(); });
+    }
+
+
+    // Editar dados modal
+    var btnEditarDados = document.getElementById('btn-editar-dados');
+    var modalEditarDados = document.getElementById('modal-editar-dados');
+    var modalConfirmarDados = document.getElementById('modal-confirmar-dados');
+    var btnConfirmarDadosSim = document.getElementById('confirmar-dados-sim');
+    var btnConfirmarDadosNao = document.getElementById('confirmar-dados-nao');
+    var formEditarDados = document.getElementById('form-editar-dados-orcamento');
+    if (btnEditarDados && modalEditarDados) {
+        btnEditarDados.addEventListener('click', function () { modalEditarDados.classList.add('visivel'); });
+    }
+    var btnCancelarEditarDadosModal = document.getElementById('btn-cancelar-editar-dados-modal');
+    if (btnCancelarEditarDadosModal && modalEditarDados) {
+        btnCancelarEditarDadosModal.addEventListener('click', function () { modalEditarDados.classList.remove('visivel'); });
+    }
+    if (modalEditarDados) {
+        modalEditarDados.addEventListener('click', function (e) { if (e.target === modalEditarDados) modalEditarDados.classList.remove('visivel'); });
+    }
+    if (formEditarDados) {
+        formEditarDados.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (modalConfirmarDados) modalConfirmarDados.classList.add('visivel');
+        });
+    }
+    if (btnConfirmarDadosNao && modalConfirmarDados) {
+        btnConfirmarDadosNao.addEventListener('click', function () { modalConfirmarDados.classList.remove('visivel'); });
+    }
+    if (modalConfirmarDados) {
+        modalConfirmarDados.addEventListener('click', function (e) { if (e.target === modalConfirmarDados) modalConfirmarDados.classList.remove('visivel'); });
+    }
+    if (btnConfirmarDadosSim && formEditarDados) {
+        btnConfirmarDadosSim.addEventListener('click', function () {
+            if (modalConfirmarDados) modalConfirmarDados.classList.remove('visivel');
+            formEditarDados.submit();
+        });
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            if (modalEditarDados) modalEditarDados.classList.remove('visivel');
+            if (modalConfirmarDados) modalConfirmarDados.classList.remove('visivel');
+        }
+    });
+})();
+</script>

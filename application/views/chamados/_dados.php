@@ -59,18 +59,18 @@
 
     <div class="acoes-ficha">
         <?php if (empty($registro['numero_gerado'])): ?>
-            <?= form_open('chamados/gerar/' . $registro['numero'], array('class' => 'inline', 'onsubmit' => "return confirm('Gerar o par Chamado/OS para este registro?');")) ?>
+            <?= form_open('chamados/gerar/' . $registro['numero'], array('class' => 'inline', 'data-confirmar-exclusao' => 'Gerar o par Chamado/OS para este registro?')) ?>
                 <button type="submit" class="botao secundario pequeno">Gerar <?= $registro['categoria'] === 'Chamado' ? 'Ordem de Servico' : 'Chamado' ?></button>
             <?= form_close() ?>
         <?php endif; ?>
 
         <?php if ($encerrado): ?>
-            <?= form_open('chamados/reabrir/' . $registro['numero'], array('class' => 'inline', 'onsubmit' => "return confirm('Reabrir este registro?');")) ?>
+            <?= form_open('chamados/reabrir/' . $registro['numero'], array('class' => 'inline', 'data-confirmar-exclusao' => 'Reabrir este registro?')) ?>
                 <input type="text" name="motivo" placeholder="Motivo da reabertura" maxlength="200" style="min-width:240px">
                 <button type="submit" class="botao secundario pequeno">Reabrir</button>
             <?= form_close() ?>
 
-            <?= form_open('chamados/cancelar_encerramento/' . $registro['numero'], array('class' => 'inline', 'onsubmit' => "return confirm('Cancelar o encerramento e as contas a receber geradas?');")) ?>
+            <?= form_open('chamados/cancelar_encerramento/' . $registro['numero'], array('class' => 'inline', 'data-confirmar-exclusao' => 'Cancelar o encerramento e as contas a receber geradas?')) ?>
                 <button type="submit" class="botao perigo pequeno">Cancelar Encerramento</button>
             <?= form_close() ?>
         <?php endif; ?>

@@ -42,5 +42,6 @@
         </div>
     </div>
 </div>
+<script src="<?= base_url('assets/js/enter_navegacao.js') ?>"></script>
 </body>
 </html>

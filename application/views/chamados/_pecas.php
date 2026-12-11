@@ -95,7 +95,7 @@ foreach ($pecas as $p)
                 <button type="submit" class="botao">Incluir Peça</button>
 
                 <button type="submit" class="botao secundario" formaction="<?= site_url('chamados/baixar_estoque/' . $registro['numero']) ?>" formmethod="post"
-                        onclick="return confirm('Baixar do estoque todas as pecas pendentes?');">
+                        data-confirmar-exclusao="Baixar do estoque todas as peças pendentes?">
                     Baixar Estoque Pendente
                 </button>
             </div>

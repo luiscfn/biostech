@@ -137,7 +137,7 @@
             <?php else: ?>
                 <?= form_open('clientes/especial_alternar/' . $registro['id'], array(
                     'style'    => 'display:inline',
-                    'onsubmit' => "return confirm('Inserir este cliente como cliente especial? Serao criados precos para todos os produtos ativos, com 15% sobre o custo.');",
+                    'data-confirmar-exclusao' => 'Inserir este cliente como cliente especial? Serão criados preços para todos os produtos ativos, com 15% sobre o custo.',
                 )) ?>
                     <input type="hidden" name="acao" value="incluir">
                     <button type="submit" class="botao">Inserir Como Cliente Especial</button>

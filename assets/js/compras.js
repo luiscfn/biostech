@@ -288,7 +288,7 @@
                 var descricao = document.getElementById('item-produto').value.trim();
 
                 if (!id) {
-                    window.alert('Selecione um produto.');
+                    window.avisoSistema('Selecione um produto.');
                     return;
                 }
 

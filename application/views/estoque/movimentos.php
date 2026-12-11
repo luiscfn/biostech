@@ -116,7 +116,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
                                 <?php elseif ($m['origem'] === 'estorno'): ?>
                                     <span class="ajuda">-</span>
                                 <?php else: ?>
-                                    <?= form_open('estoque/estornar/' . $m['id'], array('class' => 'inline', 'onsubmit' => "return confirm('Confirma Estorno do Movimento da " . addslashes($data_mov) . "?');")) ?>
+                                    <?= form_open('estoque/estornar/' . $m['id'], array('class' => 'inline', 'data-confirmar-exclusao' => 'Confirma Estorno do Movimento da ' . $data_mov . '?')) ?>
                                         <input type="hidden" name="voltar" value="estoque/movimentos">
                                         <input type="text" name="motivo" placeholder="motivo" style="width:95px;padding:6px 8px;border:1px solid var(--borda);border-radius:6px;font-size:12px">
                                         <button type="submit" class="botao perigo pequeno">Estornar</button>

@@ -22,6 +22,7 @@ class Recursos_humanos extends MY_Controller
     {
         $this->_render_sub('', 'recursos_humanos/index', array(
             'resumo' => $this->rh->resumo(),
+            'dependentes_por_parentesco' => $this->rh->dependentes_por_parentesco(),
         ));
     }
 
@@ -56,8 +57,6 @@ class Recursos_humanos extends MY_Controller
             $funcao_codigo_raw = trim((string)$this->input->post('funcao_codigo'));
             $funcao_codigo = ($funcao_codigo_raw !== '' && (int)$funcao_codigo_raw > 0) ? (int)$funcao_codigo_raw : null;
             $funcao_nome = $funcao_codigo ? $this->dominio_model->nome('funcao', $funcao_codigo) : null;
-            $plano_saude_codigo_raw = trim((string)$this->input->post('plano_saude_codigo'));
-            $plano_saude_codigo = ($plano_saude_codigo_raw !== '' && (int)$plano_saude_codigo_raw > 0) ? (int)$plano_saude_codigo_raw : null;
             $setor_codigo_raw = trim((string)$this->input->post('setor_codigo'));
             $setor_codigo = ($setor_codigo_raw !== '' && (int)$setor_codigo_raw > 0) ? (int)$setor_codigo_raw : null;
 
@@ -77,13 +76,6 @@ class Recursos_humanos extends MY_Controller
                 'salario_total' => $this->_num_ou_null($this->input->post('salario_total')),
                 'qtde_passagem' => $this->_num_ou_null($this->input->post('qtde_passagem')),
                 'passcard' => $this->_num_ou_null($this->input->post('passcard')),
-                'plano_saude' => $plano_saude_codigo ? 'true' : 'false',
-                'plano_saude_codigo' => $plano_saude_codigo,
-                'valor_plano' => $this->_num_ou_null($this->input->post('valor_plano')),
-                'cota_funcionario' => $this->_num_ou_null($this->input->post('cota_funcionario')),
-                'cota_empresa' => $this->_num_ou_null($this->input->post('cota_empresa')),
-                'data_adesao_plano' => $this->_data_ou_null($this->input->post('data_adesao_plano')),
-                'cancelamento_plano' => $this->_data_ou_null($this->input->post('cancelamento_plano')),
                 'cpf' => trim((string)$this->input->post('cpf')),
                 'rg' => trim((string)$this->input->post('rg')),
                 'pis' => trim((string)$this->input->post('pis')),
@@ -131,6 +123,7 @@ class Recursos_humanos extends MY_Controller
             'dependentes' => $this->rh->listar_dependentes(array('funcionario_codigo'=>$codigo), 100, 0),
             'ferias' => $this->rh->listar_ferias(array('funcionario_codigo'=>$codigo), 100, 0),
             'atestados' => $this->rh->listar_atestados(array('funcionario_codigo'=>$codigo), 100, 0),
+            'planos_funcionario' => $this->rh->listar_planos_funcionario($codigo),
         ));
     }
 
@@ -411,7 +404,255 @@ class Recursos_humanos extends MY_Controller
     {
         $this->_render_sub('plano_saude','recursos_humanos/plano_saude',array(
             'planos'=>$this->rh->listar_planos_saude(),
-            'funcionarios'=>$this->rh->listar_funcionarios(array('situacao'=>'ativo'), 500, 0),
+            'funcionarios_com_plano'=>$this->rh->listar_funcionarios_com_plano(),
+        ));
+    }
+
+    public function plano_saude_salvar()
+    {
+        if ($this->input->server('REQUEST_METHOD') !== 'POST')
+        {
+            show_error('Método não permitido.', 405);
+        }
+
+        $codigo = (int)$this->input->post('codigo');
+        $dados = array(
+            'empresa'          => trim((string)$this->input->post('empresa')),
+            'nome'             => trim((string)$this->input->post('nome')),
+            'valor'            => $this->_num_ou_null($this->input->post('valor')),
+            'vencimento'       => $this->_data_ou_null($this->input->post('vencimento')),
+            'cota_funcionario' => $this->_num_ou_null($this->input->post('cota_funcionario')),
+            'cota_empresa'     => $this->_num_ou_null($this->input->post('cota_empresa')),
+        );
+
+        if ($dados['nome'] === '')
+        {
+            $this->flash('Informe o nome do plano de saúde.', 'danger');
+            redirect('recursos_humanos/plano_saude'); return;
+        }
+
+        if ($codigo > 0)
+        {
+            if (empty($this->rh->obter_plano_saude($codigo)))
+            {
+                $this->flash('Plano de saúde não encontrado.', 'danger');
+                redirect('recursos_humanos/plano_saude'); return;
+            }
+
+            $this->rh->atualizar_plano_saude($codigo, $dados);
+            $this->flash('Plano de saúde alterado com sucesso.', 'success');
+        }
+        else
+        {
+            $this->rh->criar_plano_saude($dados);
+            $this->flash('Plano de saúde gravado com sucesso.', 'success');
+        }
+
+        redirect('recursos_humanos/plano_saude');
+    }
+
+    public function plano_saude_excluir()
+    {
+        if ($this->input->server('REQUEST_METHOD') !== 'POST')
+        {
+            show_error('Método não permitido.', 405);
+        }
+
+        $codigo = (int)$this->input->post('codigo');
+
+        if ($codigo <= 0 || empty($this->rh->obter_plano_saude($codigo)))
+        {
+            $this->flash('Plano de saúde não encontrado.', 'danger');
+            redirect('recursos_humanos/plano_saude'); return;
+        }
+
+        if ($this->rh->plano_saude_em_uso($codigo))
+        {
+            $this->flash('Não é possível excluir: existem funcionários vinculados a este plano de saúde.', 'danger');
+            redirect('recursos_humanos/plano_saude'); return;
+        }
+
+        $this->rh->excluir_plano_saude($codigo);
+        $this->flash('Plano de saúde excluído com sucesso.', 'success');
+        redirect('recursos_humanos/plano_saude');
+    }
+
+    public function plano_funcionario_salvar()
+    {
+        if ($this->input->server('REQUEST_METHOD') !== 'POST')
+        {
+            show_error('Método não permitido.', 405);
+        }
+
+        $funcionario_codigo = (int)$this->input->post('funcionario_codigo');
+        $id = (int)$this->input->post('id');
+        $retorno = $funcionario_codigo > 0
+            ? 'recursos_humanos/funcionario/'.$funcionario_codigo.'#aba-rh-plano-saude'
+            : 'recursos_humanos/funcionarios';
+
+        if ($funcionario_codigo <= 0 || empty($this->rh->obter_funcionario($funcionario_codigo)))
+        {
+            $this->flash('Funcionário não encontrado.', 'danger');
+            redirect('recursos_humanos/funcionarios'); return;
+        }
+
+        $plano_codigo = (int)$this->input->post('plano_saude_codigo');
+        if ($plano_codigo <= 0 || empty($this->rh->obter_plano_saude($plano_codigo)))
+        {
+            $this->flash('Selecione um plano de saúde válido.', 'danger');
+            redirect($retorno); return;
+        }
+
+        $dados = array(
+            'funcionario_codigo' => $funcionario_codigo,
+            'plano_saude_codigo' => $plano_codigo,
+            'valor_plano'        => $this->_num_ou_null($this->input->post('valor_plano')),
+            'cota_funcionario'   => $this->_num_ou_null($this->input->post('cota_funcionario')),
+            'cota_empresa'       => $this->_num_ou_null($this->input->post('cota_empresa')),
+            'data_adesao'        => $this->_data_ou_null($this->input->post('data_adesao')),
+            'data_cancelamento'  => $this->_data_ou_null($this->input->post('data_cancelamento')),
+        );
+
+        if ($dados['data_adesao'] !== null && $dados['data_cancelamento'] !== null
+            && $dados['data_cancelamento'] < $dados['data_adesao'])
+        {
+            $this->flash('A data de cancelamento não pode ser anterior à data de adesão.', 'danger');
+            redirect($retorno); return;
+        }
+
+        if ($id > 0)
+        {
+            $atual = $this->rh->obter_plano_funcionario($id);
+            if (empty($atual) || (int)$atual['funcionario_codigo'] !== $funcionario_codigo)
+            {
+                $this->flash('Plano de saúde do funcionário não encontrado.', 'danger');
+                redirect($retorno); return;
+            }
+
+            if ($dados['data_cancelamento'] === null && $this->rh->plano_funcionario_ativo($funcionario_codigo, $id))
+            {
+                $this->flash('Já existe outro plano ativo para este funcionário. Cancele o plano atual antes de reativar este registro.', 'danger');
+                redirect($retorno); return;
+            }
+
+            $this->rh->atualizar_plano_funcionario($id, $dados);
+            $this->flash('Plano de saúde alterado com sucesso.', 'success');
+        }
+        else
+        {
+            if ($dados['data_cancelamento'] === null && $this->rh->plano_funcionario_ativo($funcionario_codigo))
+            {
+                $this->flash('É necessário cancelar o plano de saúde atual antes de aderir a um novo plano.', 'danger');
+                redirect($retorno); return;
+            }
+
+            $this->rh->criar_plano_funcionario($dados);
+            $this->flash('Plano de saúde aderido com sucesso.', 'success');
+        }
+
+        $this->rh->sincronizar_plano_legado($funcionario_codigo);
+        redirect($retorno);
+    }
+
+    public function plano_funcionario_cancelar()
+    {
+        if ($this->input->server('REQUEST_METHOD') !== 'POST')
+        {
+            show_error('Método não permitido.', 405);
+        }
+
+        $id = (int)$this->input->post('id');
+        $funcionario_codigo = (int)$this->input->post('funcionario_codigo');
+        $atual = $id > 0 ? $this->rh->obter_plano_funcionario($id) : null;
+
+        if ($funcionario_codigo === 0 && $atual)
+        {
+            $funcionario_codigo = (int)$atual['funcionario_codigo'];
+        }
+
+        $retorno = $funcionario_codigo > 0
+            ? 'recursos_humanos/funcionario/'.$funcionario_codigo.'#aba-rh-plano-saude'
+            : 'recursos_humanos/plano_saude';
+
+        if (empty($atual))
+        {
+            $this->flash('Plano de saúde do funcionário não encontrado.', 'danger');
+            redirect($retorno); return;
+        }
+
+        if (empty($atual['data_cancelamento']))
+        {
+            $data = $this->_data_ou_null($this->input->post('data_cancelamento'));
+            $data_cancelamento = $data !== null ? $data : date('Y-m-d');
+
+            if ( ! empty($atual['data_adesao']) && $data_cancelamento < substr((string)$atual['data_adesao'], 0, 10))
+            {
+                $this->flash('A data de cancelamento não pode ser anterior à data de adesão.', 'danger');
+                redirect($retorno); return;
+            }
+
+            $this->rh->cancelar_plano_funcionario($id, $data_cancelamento);
+            $this->rh->sincronizar_plano_legado($funcionario_codigo);
+            $this->flash('Plano de saúde cancelado com sucesso.', 'success');
+        }
+        else
+        {
+            $this->flash('Este plano de saúde já está cancelado.', 'info');
+        }
+
+        redirect($retorno);
+    }
+
+    public function plano_funcionario_excluir()
+    {
+        if ($this->input->server('REQUEST_METHOD') !== 'POST')
+        {
+            show_error('Método não permitido.', 405);
+        }
+
+        $id = (int)$this->input->post('id');
+        $funcionario_codigo = (int)$this->input->post('funcionario_codigo');
+        $atual = $id > 0 ? $this->rh->obter_plano_funcionario($id) : null;
+
+        if ($funcionario_codigo === 0 && $atual)
+        {
+            $funcionario_codigo = (int)$atual['funcionario_codigo'];
+        }
+
+        $retorno = $funcionario_codigo > 0
+            ? 'recursos_humanos/funcionario/'.$funcionario_codigo.'#aba-rh-plano-saude'
+            : 'recursos_humanos/plano_saude';
+
+        if (empty($atual))
+        {
+            $this->flash('Plano de saúde do funcionário não encontrado.', 'danger');
+            redirect($retorno); return;
+        }
+
+        if (empty($atual['data_cancelamento']))
+        {
+            $this->flash('Cancele o plano de saúde antes de excluí-lo. Assim o histórico é preservado.', 'danger');
+            redirect($retorno); return;
+        }
+
+        $this->rh->excluir_plano_funcionario($id);
+        $this->rh->sincronizar_plano_legado($funcionario_codigo);
+        $this->flash('Registro de plano de saúde excluído com sucesso.', 'success');
+        redirect($retorno);
+    }
+
+    public function ficha_funcional($codigo = null)
+    {
+        $codigo = (int)$codigo;
+        $registro = $this->rh->obter_funcionario($codigo);
+        if (empty($registro)) { show_404(); return; }
+
+        $this->load->view('recursos_humanos/ficha_funcional', array(
+            'registro'            => $registro,
+            'dependentes'         => $this->rh->listar_dependentes(array('funcionario_codigo' => $codigo), 500, 0),
+            'ferias'              => $this->rh->listar_ferias(array('funcionario_codigo' => $codigo), 500, 0),
+            'atestados'           => $this->rh->listar_atestados(array('funcionario_codigo' => $codigo), 500, 0),
+            'planos_funcionario'  => $this->rh->listar_planos_funcionario($codigo),
         ));
     }
 
@@ -424,9 +665,16 @@ class Recursos_humanos extends MY_Controller
 
     private function _num_ou_null($v)
     {
-        $v = trim((string)$v);
+        $v = preg_replace('/[^\d,.\-]/', '', trim((string)$v));
         if ($v === '') return null;
-        $v = str_replace(',', '.', $v);
+
+        // Formato brasileiro: pontos como milhar e virgula decimal.
+        if (strpos($v, ',') !== false)
+        {
+            $v = str_replace('.', '', $v);
+            $v = str_replace(',', '.', $v);
+        }
+
         return (float)$v;
     }
 

@@ -350,7 +350,8 @@ a:hover { text-decoration: underline; }
     font-size: 11.5px;
     text-transform: uppercase;
     letter-spacing: .7px;
-    color: var(--muted);
+    color: #2a3a55;
+    font-weight: 600;
     margin-bottom: 8px;
 }
 
@@ -788,7 +789,8 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 
 /* Campo OS mais proximo do campo Data */
 @media (min-width: 901px) {
-    .campo.chamado-os { margin-left: -8px; }
+    .campo.chamado-os { grid-column: span 2; margin-left: -12px; }
+    .validade-dias-pecas { margin-left: -12px; }
 }
 
 /* Campo Data do orcamento com destaque */
@@ -796,6 +798,7 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
     padding: 11px 12px;
     font-size: 15px;
 }
+.campo input[type=date].data-orcamento { width: 100%; }
 
 /* Campos de valores e percentuais mais compactos */
 .form-grid-valores input[type=text] {
@@ -820,11 +823,13 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
     display: block;
     font-size: 12px;
     font-weight: 600;
-    color: var(--muted);
+    color: #2a3a55;
     margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: .4px;
 }
+
+.validade-dias label { text-align: center; }
 
 .campo input[type=text],
 .campo input[type=password],
@@ -911,7 +916,7 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 }
 
 .campos-data .campo-data { flex: 1 1 0; min-width: 0; }
-.campos-data input[type=date] { width: 100%; }
+.campos-data input[type=date] { width: 100%; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 8px; font-size: 13.5px; font-family: inherit; background: #fff; color: var(--texto); height: 40px; box-sizing: border-box; }
 
 /* Data e hora dentro do mesmo campo (ex.: proximo contato) */
 .campos-data > input[type=date] { flex: 1 1 0; min-width: 0; }
@@ -989,7 +994,8 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: .6px;
-    color: var(--muted);
+    color: #2a3a55;
+    font-weight: 600;
     margin-bottom: 3px;
 }
 
@@ -1568,7 +1574,8 @@ table.tabela.tabela-parcelas tbody td { padding: 5px 6px; }
 
 .ficha-grade .rotulo {
     font-size: 11px;
-    color: var(--muted);
+    color: #2a3a55;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: .3px;
 }

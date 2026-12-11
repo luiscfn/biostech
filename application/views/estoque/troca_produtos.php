@@ -222,12 +222,12 @@
             var sai = document.getElementById('cod_prod_sai').value;
             if (!fica || !sai) {
                 e.preventDefault();
-                alert('Selecione o produto a ser trocado e o produto destino.');
+                window.avisoSistema('Selecione o produto a ser trocado e o produto destino.');
                 return;
             }
             if (fica === sai) {
                 e.preventDefault();
-                alert('O produto a ser trocado e o produto destino devem ser diferentes.');
+                window.avisoSistema('O produto a ser trocado e o produto destino devem ser diferentes.');
                 return;
             }
             e.preventDefault();

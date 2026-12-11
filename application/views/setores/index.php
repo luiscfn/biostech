@@ -48,7 +48,7 @@
                                 <?php endif; ?>
 
                                 <?php if ($usuario['perfil'] === PERFIL_ADMIN): ?>
-                                    <?= form_open('setores/excluir/' . $r['id'], array('style' => 'display:inline', 'onsubmit' => "return confirm('Excluir o setor " . html_escape($r['nome']) . "?');")) ?>
+                                    <?= form_open('setores/excluir/' . $r['id'], array('style' => 'display:inline', 'data-confirmar-exclusao' => 'Excluir o setor ' . $r['nome'] . '?')) ?>
                                         <button type="submit" class="botao perigo pequeno">Excluir</button>
                                     <?= form_close() ?>
                                 <?php endif; ?>

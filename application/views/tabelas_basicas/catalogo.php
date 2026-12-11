@@ -174,7 +174,7 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
                                                 title="Nao e possivel excluir: existem <?= numero_br($uso) ?> registro(s) vinculados.">Excluir</button>
                                         <?php else: ?>
                                             <button type="submit" class="botao perigo pequeno"
-                                                onclick="return confirm('Excluir este item?')">Excluir</button>
+                                                data-confirmar-exclusao="Excluir este item?">Excluir</button>
                                         <?php endif; ?>
                                     <?= form_close() ?>
                                 </td>

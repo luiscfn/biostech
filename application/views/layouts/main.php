@@ -31,6 +31,8 @@
                 $catalogo_tipo = (string) $this->input->get('tipo');
             ?>
 
+            <div class="grupo">Cadastros</div>
+
             <button type="button" class="item submenu-toggle <?= $tb_aberto ? 'ativo aberto' : '' ?>"
                     aria-expanded="<?= $tb_aberto ? 'true' : 'false' ?>"
                     aria-controls="submenu-tabelas-basicas">
@@ -56,7 +58,6 @@
                 <a class="item sub <?= $menu_sub === 'tipos_pagamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/tipos_pagamento') ?>">Tipos de Pagamentos</a>
             </div>
 
-            <div class="grupo">Cadastros</div>
             <a class="item <?= $menu_ativo === 'clientes' ? 'ativo' : '' ?>" href="<?= site_url('clientes') ?>">Clientes</a>
             <a class="item <?= $menu_ativo === 'fornecedores' ? 'ativo' : '' ?>" href="<?= site_url('fornecedores') ?>">Fornecedores</a>
 
@@ -73,9 +74,7 @@
                 <a class="item sub <?= $menu_sub === 'dependentes' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/dependentes') ?>">Dependentes</a>
                 <a class="item sub <?= $menu_sub === 'ferias' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/ferias') ?>">Férias</a>
                 <a class="item sub <?= $menu_sub === 'atestados' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/atestados') ?>">Atestados</a>
-                <a class="item sub <?= $menu_sub === 'beneficios' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/beneficios') ?>">Benefícios</a>
                 <a class="item sub <?= $menu_sub === 'plano_saude' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/plano_saude') ?>">Plano de Saúde</a>
-                <a class="item sub <?= $menu_sub === 'relatorios' ? 'ativo' : '' ?>" href="<?= site_url('recursos_humanos/relatorios') ?>">Relatórios</a>
             </div>
 
 
@@ -216,18 +215,61 @@
     if (!modal || !msgEl || !btnSim || !btnNao) { return; }
 
     var pendente = null; // { tipo: 'form'|'link'|'button', el: element }
+    var aoConfirmar = null;
 
     function fechar() {
         modal.classList.remove('visivel');
         pendente = null;
+        aoConfirmar = null;
     }
 
-    function abrir(mensagem, acao) {
+    function abrir(mensagem, acao, callback) {
         msgEl.textContent = mensagem || 'Confirma ExclusÃƒÂ£o do Registro?';
-        pendente = acao;
+        pendente = acao || null;
+        aoConfirmar = typeof callback === 'function' ? callback : null;
         modal.classList.add('visivel');
         btnNao.focus();
     }
+
+    // API global: confirmacao personalizada com callback (Sim/Nao).
+    window.confirmarSistema = function (mensagem, callback) {
+        abrir(mensagem, null, callback);
+    };
+
+    // API global: aviso simples com botao Ok.
+    window.avisoSistema = function (mensagem) {
+        var antigo = document.getElementById('modal-aviso-sistema');
+        if (antigo && antigo.parentNode) { antigo.parentNode.removeChild(antigo); }
+
+        var aviso = document.createElement('div');
+        aviso.className = 'modal-confirmacao visivel';
+        aviso.id = 'modal-aviso-sistema';
+        aviso.setAttribute('role', 'dialog');
+        aviso.setAttribute('aria-modal', 'true');
+        aviso.innerHTML = '<div class="modal-confirmacao-caixa">'
+            + '<h4>Atenção</h4>'
+            + '<div class="alert alert-warning"></div>'
+            + '<div class="modal-confirmacao-acoes"><button type="button" class="botao pequeno">Ok</button></div>'
+            + '</div>';
+        aviso.querySelector('.alert').textContent = mensagem || '';
+        document.body.appendChild(aviso);
+
+        var ok = aviso.querySelector('button');
+
+        function fecharAviso() {
+            document.removeEventListener('keydown', esc);
+            if (aviso.parentNode) { aviso.parentNode.removeChild(aviso); }
+        }
+
+        function esc(ev) {
+            if (ev.key === 'Escape') { fecharAviso(); }
+        }
+
+        ok.addEventListener('click', fecharAviso);
+        aviso.addEventListener('click', function (ev) { if (ev.target === aviso) { fecharAviso(); } });
+        document.addEventListener('keydown', esc);
+        ok.focus();
+    };
 
     btnNao.addEventListener('click', fechar);
     modal.addEventListener('click', function (ev) { if (ev.target === modal) { fechar(); } });
@@ -236,8 +278,16 @@
     });
 
     btnSim.addEventListener('click', function () {
-        if (!pendente) { fechar(); return; }
+        var callback = aoConfirmar;
         var acao = pendente;
+
+        if (callback) {
+            fechar();
+            callback();
+            return;
+        }
+
+        if (!acao) { fechar(); return; }
         fechar();
         if (acao.tipo === 'form') {
             acao.el.submit();
@@ -292,5 +342,6 @@
 })();
 </script>
 <script src="<?= base_url('assets/js/moeda.js') ?>"></script>
+<script src="<?= base_url('assets/js/enter_navegacao.js') ?>"></script>
 </body>
 </html>

@@ -1,0 +1,137 @@
+<div class="modal-confirmacao" id="modal-confirmar-exclusao" role="dialog" aria-modal="true" aria-labelledby="modal-confirmar-exclusao-titulo">
+    <div class="modal-confirmacao-caixa">
+        <h4 id="modal-confirmar-exclusao-titulo">Confirma&ccedil;&atilde;o</h4>
+        <p id="modal-confirmar-exclusao-msg" style="margin:10px 0 24px; font-size:14px; color:#2a3a55;"></p>
+        <div class="modal-confirmacao-acoes" style="justify-content:center;">
+            <button type="button" class="botao perigo pequeno" id="modal-confirmar-exclusao-sim">Sim</button>
+            <button type="button" class="botao secundario pequeno" id="modal-confirmar-exclusao-nao">N&atilde;o</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var modal = document.getElementById('modal-confirmar-exclusao');
+    var msgEl = document.getElementById('modal-confirmar-exclusao-msg');
+    var btnSim = document.getElementById('modal-confirmar-exclusao-sim');
+    var btnNao = document.getElementById('modal-confirmar-exclusao-nao');
+    if (!modal || !msgEl || !btnSim || !btnNao) { return; }
+
+    var pendente = null;
+    var aoConfirmar = null;
+
+    function fechar() {
+        modal.classList.remove('visivel');
+        pendente = null;
+        aoConfirmar = null;
+    }
+
+    function abrir(mensagem, acao, callback) {
+        msgEl.textContent = mensagem || 'Confirma a operação?';
+        pendente = acao || null;
+        aoConfirmar = typeof callback === 'function' ? callback : null;
+        modal.classList.add('visivel');
+        btnNao.focus();
+    }
+
+    window.confirmarSistema = function (mensagem, callback) {
+        abrir(mensagem, null, callback);
+    };
+
+    window.avisoSistema = function (mensagem) {
+        var antigo = document.getElementById('modal-aviso-sistema');
+        if (antigo && antigo.parentNode) { antigo.parentNode.removeChild(antigo); }
+
+        var aviso = document.createElement('div');
+        aviso.className = 'modal-confirmacao visivel';
+        aviso.id = 'modal-aviso-sistema';
+        aviso.setAttribute('role', 'dialog');
+        aviso.setAttribute('aria-modal', 'true');
+        aviso.innerHTML = '<div class="modal-confirmacao-caixa">'
+            + '<h4>Atenção</h4>'
+            + '<div class="alert alert-warning"></div>'
+            + '<div class="modal-confirmacao-acoes"><button type="button" class="botao pequeno">Ok</button></div>'
+            + '</div>';
+        aviso.querySelector('.alert').textContent = mensagem || '';
+        document.body.appendChild(aviso);
+
+        var ok = aviso.querySelector('button');
+
+        function fecharAviso() {
+            document.removeEventListener('keydown', esc);
+            if (aviso.parentNode) { aviso.parentNode.removeChild(aviso); }
+        }
+
+        function esc(ev) {
+            if (ev.key === 'Escape') { fecharAviso(); }
+        }
+
+        ok.addEventListener('click', fecharAviso);
+        aviso.addEventListener('click', function (ev) { if (ev.target === aviso) { fecharAviso(); } });
+        document.addEventListener('keydown', esc);
+        ok.focus();
+    };
+
+    btnNao.addEventListener('click', fechar);
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) { fechar(); } });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
+    });
+
+    btnSim.addEventListener('click', function () {
+        var callback = aoConfirmar;
+        var acao = pendente;
+
+        if (callback) {
+            fechar();
+            callback();
+            return;
+        }
+
+        if (!acao) { fechar(); return; }
+        fechar();
+        if (acao.tipo === 'form') {
+            acao.el.submit();
+        } else if (acao.tipo === 'link') {
+            window.location.href = acao.href;
+        } else if (acao.tipo === 'button-form') {
+            var btn = acao.btn;
+            var form = acao.form;
+            if (btn.getAttribute('formaction')) {
+                form.setAttribute('action', btn.getAttribute('formaction'));
+            }
+            form.submit();
+        }
+    });
+
+    document.addEventListener('click', function (ev) {
+        var el = ev.target.closest('[data-confirmar-exclusao]');
+        if (!el) { return; }
+
+        var mensagem = el.getAttribute('data-confirmar-exclusao');
+        if (!mensagem) { return; }
+
+        if (el.tagName === 'A' && el.href) {
+            ev.preventDefault();
+            abrir(mensagem, { tipo: 'link', href: el.href });
+            return;
+        }
+
+        if ((el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.form) {
+            ev.preventDefault();
+            abrir(mensagem, { tipo: 'button-form', btn: el, form: el.form });
+            return;
+        }
+    });
+
+    document.addEventListener('submit', function (ev) {
+        var form = ev.target;
+        if (!form || !form.getAttribute) { return; }
+        var mensagem = form.getAttribute('data-confirmar-exclusao');
+        if (!mensagem) { return; }
+        if (form.__confirmadoExclusao) { form.__confirmadoExclusao = false; return; }
+        ev.preventDefault();
+        abrir(mensagem, { tipo: 'form', el: form });
+    });
+})();
+</script>

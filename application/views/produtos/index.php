@@ -122,7 +122,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
                                 <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $r['id']) ?>">Ver</a>
                                 <?= form_open('produtos/alternar_ativo/' . (int) $r['id'], array(
                                     'class'    => 'inline',
-                                    'onsubmit' => "return confirm('" . $acao . " o produto " . (int) $r['id'] . "?');",
+                                    'data-confirmar-exclusao' => $acao . ' o produto ' . (int) $r['id'] . '?',
                                 )) ?>
                                     <input type="hidden" name="busca" value="<?= html_escape($busca) ?>">
                                     <input type="hidden" name="grupo" value="<?= html_escape($grupo) ?>">

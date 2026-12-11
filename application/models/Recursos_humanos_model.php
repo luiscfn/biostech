@@ -16,12 +16,26 @@ class Recursos_humanos_model extends MY_Model
         return array(
             'funcionarios' => $q("SELECT count(*) AS total FROM ".T_RH_FUNCIONARIOS),
             'ativos'       => $q("SELECT count(*) AS total FROM ".T_RH_FUNCIONARIOS." WHERE ativo = true"),
+            'inativos'     => $q("SELECT count(*) AS total FROM ".T_RH_FUNCIONARIOS." WHERE ativo = false"),
             'dependentes'  => $q("SELECT count(*) AS total FROM ".T_RH_DEPENDENTES),
             'ferias'       => $q("SELECT count(*) AS total FROM ".T_RH_FERIAS),
             'atestados'    => $q("SELECT count(*) AS total FROM ".T_RH_ATESTADOS),
             'beneficios'   => $q("SELECT count(*) AS total FROM ".T_RH_BENEFICIOS),
             'planos'       => $q("SELECT count(*) AS total FROM ".T_RH_PLANO_SAUDE),
         );
+    }
+
+    public function dependentes_por_parentesco()
+    {
+        return $this->db->query(
+            "SELECT COALESCE(p.descricao, 'Não informado') AS parentesco,
+                    count(*) AS total
+               FROM ".T_RH_DEPENDENTES." d
+          LEFT JOIN ".T_RH_PARENTESCOS." p
+                 ON p.codigo = CASE WHEN trim(d.grau_parentesco) ~ '^[0-9]+$' THEN trim(d.grau_parentesco)::int ELSE NULL END
+           GROUP BY COALESCE(p.descricao, 'Não informado')
+           ORDER BY total DESC, parentesco"
+        )->result_array();
     }
 
     public function listar_funcionarios($filtros = array(), $limit = null, $offset = null)
@@ -90,7 +104,7 @@ class Recursos_humanos_model extends MY_Model
         if($nome!==''){ $where[]="translate(lower(d.nome), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc') LIKE ?"; $p[]='%'.mb_strtolower($nome,'UTF-8').'%'; }
         if($func>0){ $where[]='d.funcionario_codigo = ?'; $p[]=$func; }
         $w=$where?'WHERE '.implode(' AND ',$where):'';
-        $sql="SELECT d.*, f.nome AS funcionario_nome, COALESCE(p.descricao, NULLIF(trim(d.grau_parentesco),''), '-') AS grau_parentesco_descricao FROM ".T_RH_DEPENDENTES." d JOIN ".T_RH_FUNCIONARIOS." f ON f.codigo=d.funcionario_codigo LEFT JOIN ".T_RH_PARENTESCOS." p ON p.codigo = CASE WHEN trim(d.grau_parentesco) ~ '^[0-9]+$' THEN trim(d.grau_parentesco)::int ELSE NULL END $w ORDER BY f.nome, d.nome";
+        $sql="SELECT d.*, f.nome AS funcionario_nome, to_char(d.data_nascimento, 'DD/MM/YYYY') AS data_nascimento_br, COALESCE(p.descricao, CASE WHEN trim(d.grau_parentesco) ~ '^[0-9]+$' THEN NULL ELSE NULLIF(trim(d.grau_parentesco),'') END, '') AS grau_parentesco_descricao FROM ".T_RH_DEPENDENTES." d JOIN ".T_RH_FUNCIONARIOS." f ON f.codigo=d.funcionario_codigo LEFT JOIN ".T_RH_PARENTESCOS." p ON p.codigo = CASE WHEN trim(d.grau_parentesco) ~ '^[0-9]+$' THEN trim(d.grau_parentesco)::int ELSE NULL END $w ORDER BY f.nome, d.nome";
         if($limit!==null) $sql .= " LIMIT ".(int)$limit." OFFSET ".(int)$offset;
         return $this->db->query($sql,$p)->result_array();
     }
@@ -186,7 +200,241 @@ class Recursos_humanos_model extends MY_Model
     public function total_atestados($filtros=array()){ $func=(int)(isset($filtros['funcionario_codigo'])?$filtros['funcionario_codigo']:0); $where=array();$p=array(); if($func>0){$where[]='funcionario_codigo=?';$p[]=$func;} $w=$where?'WHERE '.implode(' AND ',$where):''; $r=$this->db->query("SELECT count(*) total FROM ".T_RH_ATESTADOS." $w",$p)->row_array(); return (int)$r['total']; }
 
     public function listar_beneficios(){ return $this->db->query("SELECT * FROM ".T_RH_BENEFICIOS." ORDER BY nome")->result_array(); }
-    public function listar_planos_saude(){ return $this->db->query("SELECT * FROM ".T_RH_PLANO_SAUDE." ORDER BY nome")->result_array(); }
+
+    public function listar_planos_saude()
+    {
+        return $this->db->query(
+            "SELECT p.*,
+                    (SELECT count(*) FROM ".T_RH_FUNCIONARIO_PLANOS." pf WHERE pf.plano_saude_codigo = p.codigo) AS funcionarios_vinculados
+               FROM ".T_RH_PLANO_SAUDE." p
+           ORDER BY p.nome, p.codigo"
+        )->result_array();
+    }
+
+    public function listar_funcionarios_com_plano()
+    {
+        return $this->db->query(
+            "SELECT f.codigo, f.nome, pf.data_adesao AS data_adesao_plano, pf.data_cancelamento AS cancelamento_plano,
+                    p.nome AS plano_nome, p.empresa AS plano_empresa
+               FROM ".T_RH_FUNCIONARIO_PLANOS." pf
+               JOIN ".T_RH_FUNCIONARIOS." f ON f.codigo = pf.funcionario_codigo
+               JOIN ".T_RH_PLANO_SAUDE." p ON p.codigo = pf.plano_saude_codigo
+           ORDER BY (pf.data_cancelamento IS NULL) DESC, f.nome, pf.data_adesao DESC NULLS LAST"
+        )->result_array();
+    }
+
+    public function obter_plano_saude($codigo)
+    {
+        return $this->db->query(
+            "SELECT * FROM ".T_RH_PLANO_SAUDE." WHERE codigo = ? LIMIT 1",
+            array((int)$codigo)
+        )->row_array();
+    }
+
+    public function proximo_codigo_plano_saude()
+    {
+        $r = $this->db->query("SELECT COALESCE(MAX(codigo),0) + 1 AS proximo FROM ".T_RH_PLANO_SAUDE)->row_array();
+        return (int)$r['proximo'];
+    }
+
+    public function criar_plano_saude($dados)
+    {
+        $sql = "INSERT INTO ".T_RH_PLANO_SAUDE."
+                    (codigo, empresa, nome, valor, vencimento, cota_funcionario, cota_empresa)
+                VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $this->db->query($sql, array(
+            $this->proximo_codigo_plano_saude(),
+            $dados['empresa'],
+            $dados['nome'],
+            $dados['valor'],
+            $dados['vencimento'],
+            $dados['cota_funcionario'],
+            $dados['cota_empresa'],
+        ));
+    }
+
+    public function atualizar_plano_saude($codigo, $dados)
+    {
+        $sql = "UPDATE ".T_RH_PLANO_SAUDE."
+                   SET empresa = ?, nome = ?, valor = ?, vencimento = ?, cota_funcionario = ?, cota_empresa = ?
+                 WHERE codigo = ?";
+        $this->db->query($sql, array(
+            $dados['empresa'],
+            $dados['nome'],
+            $dados['valor'],
+            $dados['vencimento'],
+            $dados['cota_funcionario'],
+            $dados['cota_empresa'],
+            (int)$codigo,
+        ));
+    }
+
+    public function excluir_plano_saude($codigo)
+    {
+        $this->db->query("DELETE FROM ".T_RH_PLANO_SAUDE." WHERE codigo = ?", array((int)$codigo));
+    }
+
+    public function plano_saude_em_uso($codigo)
+    {
+        $r = $this->db->query(
+            "SELECT count(*) AS total FROM ".T_RH_FUNCIONARIO_PLANOS." WHERE plano_saude_codigo = ?",
+            array((int)$codigo)
+        )->row_array();
+        return (int)$r['total'] > 0;
+    }
+
+    public function listar_planos_funcionario($funcionario_codigo)
+    {
+        return $this->db->query(
+            "SELECT pf.*, p.nome AS plano_nome, p.empresa AS plano_empresa
+               FROM ".T_RH_FUNCIONARIO_PLANOS." pf
+          LEFT JOIN ".T_RH_PLANO_SAUDE." p ON p.codigo = pf.plano_saude_codigo
+              WHERE pf.funcionario_codigo = ?
+           ORDER BY (pf.data_cancelamento IS NULL) DESC, pf.data_adesao DESC NULLS LAST, pf.id DESC",
+            array((int)$funcionario_codigo)
+        )->result_array();
+    }
+
+    public function obter_plano_funcionario($id)
+    {
+        return $this->db->query(
+            "SELECT * FROM ".T_RH_FUNCIONARIO_PLANOS." WHERE id = ? LIMIT 1",
+            array((int)$id)
+        )->row_array();
+    }
+
+    public function plano_funcionario_ativo($funcionario_codigo, $ignorar_id = 0)
+    {
+        $sql = "SELECT * FROM ".T_RH_FUNCIONARIO_PLANOS."
+                 WHERE funcionario_codigo = ? AND data_cancelamento IS NULL";
+        $p = array((int)$funcionario_codigo);
+
+        if ((int)$ignorar_id > 0)
+        {
+            $sql .= " AND id <> ?";
+            $p[] = (int)$ignorar_id;
+        }
+
+        $sql .= " ORDER BY data_adesao DESC NULLS LAST, id DESC LIMIT 1";
+
+        return $this->db->query($sql, $p)->row_array();
+    }
+
+    public function obter_plano_atual_funcionario($funcionario_codigo)
+    {
+        return $this->plano_funcionario_ativo($funcionario_codigo);
+    }
+
+    public function criar_plano_funcionario($dados)
+    {
+        $sql = "INSERT INTO ".T_RH_FUNCIONARIO_PLANOS."
+                    (funcionario_codigo, plano_saude_codigo, valor_plano, cota_funcionario, cota_empresa, data_adesao, data_cancelamento)
+                VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $this->db->query($sql, array(
+            (int)$dados['funcionario_codigo'],
+            (int)$dados['plano_saude_codigo'],
+            $dados['valor_plano'],
+            $dados['cota_funcionario'],
+            $dados['cota_empresa'],
+            $dados['data_adesao'],
+            $dados['data_cancelamento'],
+        ));
+    }
+
+    public function atualizar_plano_funcionario($id, $dados)
+    {
+        $sql = "UPDATE ".T_RH_FUNCIONARIO_PLANOS."
+                   SET plano_saude_codigo = ?, valor_plano = ?, cota_funcionario = ?, cota_empresa = ?,
+                       data_adesao = ?, data_cancelamento = ?
+                 WHERE id = ?";
+        $this->db->query($sql, array(
+            (int)$dados['plano_saude_codigo'],
+            $dados['valor_plano'],
+            $dados['cota_funcionario'],
+            $dados['cota_empresa'],
+            $dados['data_adesao'],
+            $dados['data_cancelamento'],
+            (int)$id,
+        ));
+    }
+
+    public function cancelar_plano_funcionario($id, $data_cancelamento)
+    {
+        $this->db->query(
+            "UPDATE ".T_RH_FUNCIONARIO_PLANOS." SET data_cancelamento = ? WHERE id = ?",
+            array($data_cancelamento, (int)$id)
+        );
+    }
+
+    public function excluir_plano_funcionario($id)
+    {
+        $this->db->query("DELETE FROM ".T_RH_FUNCIONARIO_PLANOS." WHERE id = ?", array((int)$id));
+    }
+
+    /**
+     * Mantem as colunas antigas do cadastro do funcionario alinhadas ao plano atual.
+     * Elas continuam existindo para compatibilidade com dados/consultas legadas.
+     */
+    public function sincronizar_plano_legado($funcionario_codigo)
+    {
+        $atual = $this->obter_plano_atual_funcionario($funcionario_codigo);
+
+        if ( ! empty($atual))
+        {
+            $this->db->query(
+                "UPDATE ".T_RH_FUNCIONARIOS."
+                    SET plano_saude = true, plano_saude_codigo = ?, valor_plano = ?, cota_funcionario = ?,
+                        cota_empresa = ?, data_adesao_plano = ?, cancelamento_plano = NULL, updated_at = now()
+                  WHERE codigo = ?",
+                array(
+                    (int)$atual['plano_saude_codigo'],
+                    $atual['valor_plano'],
+                    $atual['cota_funcionario'],
+                    $atual['cota_empresa'],
+                    $atual['data_adesao'],
+                    (int)$funcionario_codigo,
+                )
+            );
+            return;
+        }
+
+        // Sem plano ativo: mantem no cadastro antigo o ultimo plano cancelado (compatibilidade).
+        $cancelado = $this->db->query(
+            "SELECT * FROM ".T_RH_FUNCIONARIO_PLANOS."
+              WHERE funcionario_codigo = ? AND data_cancelamento IS NOT NULL
+           ORDER BY data_cancelamento DESC, id DESC
+              LIMIT 1",
+            array((int)$funcionario_codigo)
+        )->row_array();
+
+        if ( ! empty($cancelado))
+        {
+            $this->db->query(
+                "UPDATE ".T_RH_FUNCIONARIOS."
+                    SET plano_saude = false, plano_saude_codigo = ?, valor_plano = ?, cota_funcionario = ?,
+                        cota_empresa = ?, data_adesao_plano = ?, cancelamento_plano = ?, updated_at = now()
+                  WHERE codigo = ?",
+                array(
+                    (int)$cancelado['plano_saude_codigo'],
+                    $cancelado['valor_plano'],
+                    $cancelado['cota_funcionario'],
+                    $cancelado['cota_empresa'],
+                    $cancelado['data_adesao'],
+                    $cancelado['data_cancelamento'],
+                    (int)$funcionario_codigo,
+                )
+            );
+            return;
+        }
+
+        $this->db->query(
+            "UPDATE ".T_RH_FUNCIONARIOS."
+                SET plano_saude = false, plano_saude_codigo = NULL, valor_plano = NULL, cota_funcionario = NULL,
+                    cota_empresa = NULL, data_adesao_plano = NULL, cancelamento_plano = NULL, updated_at = now()
+              WHERE codigo = ?",
+            array((int)$funcionario_codigo)
+        );
+    }
 
     public function listar_funcionario_beneficios($filtros=array(),$limit=null,$offset=null){
         $func=(int)(isset($filtros['funcionario_codigo'])?$filtros['funcionario_codigo']:0); $where=array();$p=array(); if($func>0){$where[]='fb.funcionario_codigo=?';$p[]=$func;} $w=$where?'WHERE '.implode(' AND ',$where):'';

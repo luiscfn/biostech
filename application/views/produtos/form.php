@@ -240,12 +240,12 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                     <div class="pf-dados-acoes">
                         <button type="submit" class="botao secundario pequeno"
                                 formaction="<?= site_url('produtos/atualizar_precos') ?>"
-                                onclick="return confirm('Atualiza todo Percentual de Lucro e Preco de venda pelo do produto acima. Confirma?');">Atualizar Pre�o De Venda - Geral</button>
+                                data-confirmar-exclusao="Atualiza todo Percentual de Lucro e Preço de venda pelo do produto acima. Confirma?">Atualizar Preço De Venda - Geral</button>
 
                         <?php if ($editando): ?>
                             <button type="submit" class="botao secundario pequeno"
                                     formaction="<?= site_url('produtos/migrar_especiais/' . $id) ?>"
-                                    onclick="return confirm('Este procedimento ira acoplar o cliente a precos especiais de venda. Confirma?');">Migrar Os Clientes Especiais</button>
+                                    data-confirmar-exclusao="Este procedimento irá acoplar o cliente a preços especiais de venda. Confirma?">Migrar Os Clientes Especiais</button>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -340,7 +340,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                                         <td class="acoes-tabela">
                                             <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id . '?editar_esp=' . (int) $e['cliente_id']) ?>">Editar</a>
                                             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                                                <?= form_open('produtos/especial_excluir/' . $id . '/' . (int) $e['cliente_id'], array('onsubmit' => "return confirm('Excluir o preco especial deste cliente?');")) ?>
+                                                <?= form_open('produtos/especial_excluir/' . $id . '/' . (int) $e['cliente_id'], array('data-confirmar-exclusao' => 'Excluir o preço especial deste cliente?')) ?>
                                                     <button type="submit" class="botao pequeno perigo">Excluir</button>
                                                 <?= form_close() ?>
                                             <?php endif; ?>
@@ -353,7 +353,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                 </div>
 
                 <?php if ($usuario['perfil'] === PERFIL_ADMIN): ?>
-                    <?= form_open('produtos/excluir/' . $id, array('onsubmit' => "return confirm('Excluir definitivamente o produto " . $id . "?');")) ?>
+                    <?= form_open('produtos/excluir/' . $id, array('data-confirmar-exclusao' => 'Excluir definitivamente o produto ' . $id . '?')) ?>
                         <button type="submit" class="botao pequeno perigo">Apaga</button>
                     <?= form_close() ?>
                 <?php endif; ?>

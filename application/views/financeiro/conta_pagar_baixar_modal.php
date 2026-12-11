@@ -176,32 +176,30 @@ $conta_texto = trim((string) $registro['conta']
                 return;
             }
 
-            if (!confirm('Confirma o cancelamento da baixa desta conta a pagar?')) {
-                return;
-            }
+            window.confirmarSistema('Confirma o cancelamento da baixa desta conta a pagar?', function () {
+                var fd = new FormData();
+                fd.append('motivo', motivo ? motivo.value : '');
 
-            var fd = new FormData();
-            fd.append('motivo', motivo ? motivo.value : '');
+                var csrf = document.querySelector('input[name="biostech_csrf"]');
+                if (csrf) { fd.append(csrf.name, csrf.value); }
 
-            var csrf = document.querySelector('input[name="biostech_csrf"]');
-            if (csrf) { fd.append(csrf.name, csrf.value); }
-
-            fetch('<?= site_url('financeiro/conta_pagar_estornar/' . $registro['id']) ?>', {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                body: fd
-            })
-            .then(function (resposta) {
-                if (!resposta.ok) { throw new Error('erro'); }
-                return resposta.text();
-            })
-            .then(function () {
-                modal.classList.remove('visivel');
-                window.location.reload();
-            })
-            .catch(function () {
-                alert('Nao foi possivel cancelar a baixa.');
+                fetch('<?= site_url('financeiro/conta_pagar_estornar/' . $registro['id']) ?>', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: fd
+                })
+                .then(function (resposta) {
+                    if (!resposta.ok) { throw new Error('erro'); }
+                    return resposta.text();
+                })
+                .then(function () {
+                    modal.classList.remove('visivel');
+                    window.location.reload();
+                })
+                .catch(function () {
+                    window.avisoSistema('Não foi possível cancelar a baixa.');
+                });
             });
         }
     });

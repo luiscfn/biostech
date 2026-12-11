@@ -203,6 +203,10 @@ class Orcamentos extends MY_Controller
             'funcionarios'   => $this->orcamentos_model->funcionarios(),
             'aba'            => $aba,
             'abas'           => $abas,
+            'situacoes'      => $this->orcamentos_model->situacoes(),
+            'resultados'     => $this->orcamentos_model->resultados(),
+            'finalidades'    => $this->orcamentos_model->finalidades(),
+            'condicoes_pagamento' => $this->orcamentos_model->condicoes_pagamento(),
         ));
     }
 
@@ -248,9 +252,22 @@ class Orcamentos extends MY_Controller
 
         if ($this->eh_post())
         {
+            $data_envio = $this->input->post('data_envio');
+            $data_aprovacao = $this->input->post('data_aprovacao');
+
+            // Regras de bloqueio: não permitir alterar datas já preenchidas em estados travados
+            if ((int)$orcamento['situacao'] === 2 && !empty($orcamento['data_envio']))
+            {
+                $data_envio = $orcamento['data_envio'];
+            }
+            if ((int)$orcamento['resultado'] === 1 && !empty($orcamento['data_aprovacao']))
+            {
+                $data_aprovacao = $orcamento['data_aprovacao'];
+            }
+
             $dados = array(
-                'data_envio'          => $this->input->post('data_envio'),
-                'data_aprovacao'      => $this->input->post('data_aprovacao'),
+                'data_envio'          => $data_envio,
+                'data_aprovacao'      => $data_aprovacao,
                 'motivo_cancelamento' => $this->input->post('motivo_cancelamento'),
             );
 
@@ -265,7 +282,7 @@ class Orcamentos extends MY_Controller
             if ( ! $resultado['ok'])
             {
                 $this->flash($resultado['erro'], 'erro');
-                redirect('orcamentos/status/' . $numero);
+                redirect('orcamentos/ver/' . $numero);
             }
 
             $this->auditoria->registrar('alterar', 'orcamento_status', $numero, array(
@@ -380,12 +397,20 @@ class Orcamentos extends MY_Controller
             redirect('orcamentos/ver/' . (int) $numero . '?aba=itens');
         }
 
-        $resultado = $this->orcamentos_model->atualizar_item((int) $id, array(
-            'descricao'      => $this->input->post('descricao'),
-            'quantidade'     => $this->input->post('quantidade'),
-            'valor_unitario' => $this->input->post('valor_unitario'),
-            'valor_total'    => $this->input->post('valor_total'),
-        ), $this->usuario);
+        $dados = array(
+            'descricao_produto' => $this->input->post('descricao_produto'),
+            'descricao'         => $this->input->post('descricao'),
+            'quantidade'        => $this->input->post('quantidade'),
+            'valor_unitario'    => $this->input->post('valor_unitario'),
+            'valor_total'       => $this->input->post('valor_total'),
+        );
+
+        if ($this->input->post('produto_id') !== NULL)
+        {
+            $dados['produto_id'] = $this->input->post('produto_id');
+        }
+
+        $resultado = $this->orcamentos_model->atualizar_item((int) $id, $dados, $this->usuario);
 
         if ( ! $resultado['ok'])
         {

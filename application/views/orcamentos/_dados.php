@@ -50,25 +50,6 @@ $tem_os = ! empty($registro['chamado_numero']);
                 <div class="ajuda">resultado em <?= data_br($registro['data_resultado']) ?></div>
             <?php endif; ?>
         </div>
-        <div class="dado">
-            <div class="rotulo">Cadastro</div>
-            <?= html_escape($registro['usuario_cadastro'] ? $registro['usuario_cadastro'] : '-') ?>
-            <div class="ajuda"><?= data_hora_br($registro['data_cadastro']) ?></div>
-        </div>
-        <div class="dado">
-            <div class="rotulo">Ultima alteracao</div>
-            <?= html_escape($registro['usuario_alteracao'] ? $registro['usuario_alteracao'] : '-') ?>
-            <?php if ( ! empty($registro['data_alteracao'])): ?>
-                <div class="ajuda"><?= data_hora_br($registro['data_alteracao']) ?></div>
-            <?php endif; ?>
-        </div>
-        <div class="dado">
-            <div class="rotulo">Fechamento</div>
-            <?= html_escape($registro['usuario_fechamento'] ? $registro['usuario_fechamento'] : '-') ?>
-            <?php if ( ! empty($registro['data_fechamento'])): ?>
-                <div class="ajuda"><?= data_hora_br($registro['data_fechamento']) ?></div>
-            <?php endif; ?>
-        </div>
     </div>
 
     <hr class="divisor">
@@ -183,8 +164,8 @@ $tem_os = ! empty($registro['chamado_numero']);
             <div class="campo" style="grid-column:span 6">
                 <label style="font-weight:700">Gerar chamado</label>
                 <div class="ajuda">
-                    Requisitos: sem OS vinculada, situacao Concluido ou Encerrado, resultado Aprovado,
-                    data de envio e data de aprovacao preenchidas e cliente definido.
+                    Requisitos: sem OS vinculada, Concluído ou Encerrado e Aprovado,
+                    datas de envio, aprovação e cliente preenchidos.
                 </div>
                 <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
                     <a class="botao secundario pequeno" href="<?= site_url('orcamentos/status/' . $registro['numero']) ?>">Alterar Status / Datas</a>

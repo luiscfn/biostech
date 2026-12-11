@@ -587,7 +587,7 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
 
             function abrirAviso(mensagem) {
                 if (!aviso || !avisoMsg || !avisoOk) {
-                    window.alert(mensagem);
+                    window.avisoSistema(mensagem);
                     return;
                 }
 

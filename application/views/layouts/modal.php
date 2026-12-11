@@ -65,6 +65,8 @@
     }
 })();
 </script>
+<?php $this->load->view('layouts/confirmacao'); ?>
 <script src="<?= base_url('assets/js/moeda.js') ?>"></script>
+<script src="<?= base_url('assets/js/enter_navegacao.js') ?>"></script>
 </body>
 </html>

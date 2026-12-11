@@ -134,7 +134,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                                                 title="Nao e possivel excluir: existem <?= numero_br($uso) ?> registro(s) vinculados.">Excluir</button>
                                         <?php else: ?>
                                             <button type="submit" class="botao perigo pequeno"
-                                                onclick="return confirm('Excluir este programa?')">Excluir</button>
+                                                data-confirmar-exclusao="Excluir este programa?">Excluir</button>
                                         <?php endif; ?>
                                     <?= form_close() ?>
                                 </td>

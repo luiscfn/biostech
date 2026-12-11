@@ -145,3 +145,31 @@ CREATE TABLE IF NOT EXISTS {schema}.biostech_rh_parentescos (
     descricao varchar(80) NOT NULL,
     ativo    boolean NOT NULL DEFAULT true
 );
+
+-- Historico de planos de saude dos funcionarios (varias adesoes por funcionario)
+CREATE TABLE IF NOT EXISTS {schema}.biostech_funcionario_planos_saude (
+    id                 bigserial PRIMARY KEY,
+    funcionario_codigo integer NOT NULL REFERENCES {schema}.biostech_funcionarios(codigo) ON DELETE CASCADE,
+    plano_saude_codigo integer NOT NULL,
+    valor_plano        numeric(12,2),
+    cota_funcionario   numeric(12,2),
+    cota_empresa       numeric(12,2),
+    data_adesao        date,
+    data_cancelamento  date,
+    created_at         timestamp without time zone DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_rh_func_planos_func ON {schema}.biostech_funcionario_planos_saude(funcionario_codigo);
+CREATE INDEX IF NOT EXISTS idx_rh_func_planos_plano ON {schema}.biostech_funcionario_planos_saude(plano_saude_codigo);
+
+-- Migra o plano unico que estava gravado no cadastro do funcionario para o historico.
+INSERT INTO {schema}.biostech_funcionario_planos_saude
+    (funcionario_codigo, plano_saude_codigo, valor_plano, cota_funcionario, cota_empresa, data_adesao, data_cancelamento)
+SELECT f.codigo, f.plano_saude_codigo, f.valor_plano, f.cota_funcionario, f.cota_empresa,
+       f.data_adesao_plano, f.cancelamento_plano
+  FROM {schema}.biostech_funcionarios f
+ WHERE COALESCE(f.plano_saude_codigo, 0) > 0
+   AND NOT EXISTS (
+       SELECT 1
+         FROM {schema}.biostech_funcionario_planos_saude pf
+        WHERE pf.funcionario_codigo = f.codigo
+   );

@@ -18,5 +18,6 @@
     </div>
 <?php endif; ?>
 <?= $conteudo ?>
+<script src="<?= base_url('assets/js/enter_navegacao.js') ?>"></script>
 </body>
 </html>

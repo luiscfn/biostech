@@ -674,12 +674,12 @@ window.BIOSTECH_ITENS = <?= json_encode(array_map(function ($i) {
         var destino = destinoNum ? destinoNum.value : '';
 
         if (!destino) {
-            window.alert('Selecione a compra de destino.');
+            window.avisoSistema('Selecione a compra de destino.');
             return;
         }
 
         if (!produto || !produto.value) {
-            window.alert('Selecione o produto.');
+            window.avisoSistema('Selecione o produto.');
             return;
         }
 

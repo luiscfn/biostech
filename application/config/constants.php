@@ -104,6 +104,7 @@ define('T_RH_ATESTADOS',             DB_SCHEMA . '.biostech_funcionario_atestado
 define('T_RH_BENEFICIOS',            DB_SCHEMA . '.biostech_rh_beneficios');
 define('T_RH_FUNCIONARIO_BENEF',     DB_SCHEMA . '.biostech_funcionario_beneficios');
 define('T_RH_PLANO_SAUDE',           DB_SCHEMA . '.biostech_rh_plano_saude');
+define('T_RH_FUNCIONARIO_PLANOS',    DB_SCHEMA . '.biostech_funcionario_planos_saude');
 define('T_RH_DEPADM',                DB_SCHEMA . '.biostech_rh_departamentos_adm');
 
 // Nome do sistema

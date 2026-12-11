@@ -757,7 +757,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 window.location.reload();
             })
             .catch(function () {
-                alert('Não foi possível cancelar o título.');
+                window.avisoSistema('Não foi possível cancelar o título.');
             });
         });
 

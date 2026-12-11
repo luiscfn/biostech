@@ -5,30 +5,31 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
 <div class="painel-corpo">
     <?php if ($pode_editar): ?>
         <div class="bloco-inclusao">
-            <h4 class="secao-titulo destaque">Incluir item</h4>
+            <h4 class="secao-titulo destaque" id="titulo-form-item">Incluir item</h4>
 
             <?= form_open('orcamentos/adicionar_item/' . $registro['numero'], array('id' => 'form-item-novo')) ?>
+                <input type="hidden" name="item_id_edicao" id="item_id_edicao" value="">
 
                 <div class="form-grid">
-                    <div class="campo terco">
+                    <div class="campo" style="grid-column:span 8" id="bloco-item-produto">
                         <label for="item_produto_busca">Produto</label>
                         <div class="autocomplete" data-url="<?= site_url('orcamentos/buscar_produtos' . ( ! empty($registro['cliente_id']) ? '?cliente=' . (int) $registro['cliente_id'] : '')) ?>"
                              data-preco="#item_valor_unitario" data-descricao="descricao_produto"
-                             data-unidade="#item_unidade">
+                             data-unidade="#item_unidade" data-codigo="#item_produto_codigo">
                             <input type="text" id="item_produto_busca" class="autocomplete-busca"
                                    placeholder="Digite o codigo ou a descricao..." autocomplete="off">
                             <input type="hidden" name="produto_id" id="item_produto_id">
                             <div class="autocomplete-lista"></div>
                         </div>
-                        <div class="ajuda">Deixe em branco para incluir um item avulso (informe a descricao).</div>
+                        <div class="ajuda" id="ajuda-produto-item">Selecione o produto pelo codigo ou pela descricao.</div>
                     </div>
 
-                    <div class="campo" style="grid-column:span 8">
-                        <label for="descricao_produto">Descricao do item</label>
-                        <input type="text" name="descricao_produto" id="descricao_produto" maxlength="100">
+                    <div class="campo" style="grid-column:span 1">
+                        <label for="item_produto_codigo">Codigo</label>
+                        <input type="text" id="item_produto_codigo" readonly tabindex="-1" value="">
                     </div>
 
-                    <div class="campo" style="grid-column:span 2">
+                    <div class="campo" style="grid-column:span 3">
                         <label for="item_unidade">Unidade</label>
                         <input type="text" id="item_unidade" readonly tabindex="-1" value="">
                     </div>
@@ -38,21 +39,21 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                         <input type="number" name="quantidade" id="item_quantidade" min="1" step="1" value="1">
                     </div>
 
-                    <div class="campo" style="grid-column:span 3">
+                    <div class="campo" style="grid-column:span 2">
                         <label for="item_valor_unitario">Valor unitario</label>
                         <input type="text" name="valor_unitario" id="item_valor_unitario" inputmode="decimal" placeholder="0,00">
                     </div>
 
-                    <div class="campo" style="grid-column:span 3">
-                        <label for="item_valor_total">Total</label>
-                        <input type="text" name="valor_total" id="item_valor_total" inputmode="decimal" placeholder="calculado">
-                        <div class="ajuda">Em branco: quantidade x valor unitario.</div>
+                    <div class="campo" style="grid-column:span 8; align-self:end; display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;">
+                        <div style="flex:0 1 150px; min-width:110px;">
+                            <label for="item_valor_total">Total</label>
+                            <input type="text" name="valor_total" id="item_valor_total" inputmode="decimal" placeholder="calculado">
+                        </div>
+                        <button type="submit" class="botao" id="btn-submit-item">Incluir Item</button>
+                        <button type="button" class="botao secundario" id="btn-cancelar-edicao-item" style="display:none;">Cancelar</button>
                     </div>
 
-                    <div class="campo" style="grid-column:span 2">
-                        <label>&nbsp;</label>
-                        <button type="submit" class="botao" style="width:100%">Incluir Item</button>
-                    </div>
+                    <input type="hidden" name="descricao_produto" id="descricao_produto" value="">
                 </div>
 
             <?= form_close() ?>
@@ -66,6 +67,7 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                     <th class="num" style="width:55px">Item</th>
                     <th style="width:90px">Codigo</th>
                     <th>Descricao do produto</th>
+                    <th class="centro" style="width:70px">Unidade</th>
                     <th class="num" style="width:90px">Qtde</th>
                     <th class="num" style="width:110px">Valor unit.</th>
                     <th class="num" style="width:115px">Valor total</th>
@@ -76,10 +78,9 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
             </thead>
             <tbody>
                 <?php if (empty($itens)): ?>
-                    <tr><td colspan="<?= $pode_editar ? 7 : 6 ?>" class="vazio">Nenhum item no orcamento.</td></tr>
+                    <tr><td colspan="<?= $pode_editar ? 8 : 7 ?>" class="vazio">Nenhum item no orcamento.</td></tr>
                 <?php else: ?>
                     <?php foreach ($itens as $item): ?>
-                        <?php $form_id = 'item-' . (int) $item['id']; ?>
                         <tr class="linha-item">
                             <td class="num"><?= (int) $item['numero_item'] ?></td>
                             <td>
@@ -89,50 +90,31 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                                     -
                                 <?php endif; ?>
                             </td>
-                            <td>
-                                <?php if ($pode_editar): ?>
-                                    <input type="text" name="descricao" form="<?= $form_id ?>" maxlength="100"
-                                           value="<?= html_escape($item['descricao'] ? $item['descricao'] : $item['descricao_produto']) ?>" style="width:100%">
-                                <?php else: ?>
-                                    <?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : ($item['descricao'] ? $item['descricao'] : '-')) ?>
-                                <?php endif; ?>
-                            </td>
-                            <td class="num">
-                                <?php if ($pode_editar): ?>
-                                    <input type="number" name="quantidade" form="<?= $form_id ?>" min="1" step="1"
-                                           value="<?= (int) $item['quantidade'] ?>" style="width:70px;text-align:right">
-                                <?php else: ?>
-                                    <?= numero_br($item['quantidade']) ?>
-                                <?php endif; ?>
-                            </td>
-                            <td class="num">
-                                <?php if ($pode_editar): ?>
-                                    <input type="text" name="valor_unitario" form="<?= $form_id ?>" inputmode="decimal"
-                                           class="valor-unit" value="<?= number_format((float) $item['valor_unitario'], 2, ',', '.') ?>"
-                                           style="width:100px;text-align:right">
-                                <?php else: ?>
-                                    <?= moeda_br($item['valor_unitario']) ?>
-                                <?php endif; ?>
-                            </td>
-                            <td class="num">
-                                <?php if ($pode_editar): ?>
-                                    <input type="text" name="valor_total" form="<?= $form_id ?>" inputmode="decimal"
-                                           class="valor-total" value="<?= number_format((float) $item['valor_total'], 2, ',', '.') ?>"
-                                           style="width:100px;text-align:right">
-                                <?php else: ?>
-                                    <strong><?= moeda_br($item['valor_total']) ?></strong>
-                                <?php endif; ?>
-                            </td>
+                            <td><?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : ($item['descricao'] ? $item['descricao'] : '-')) ?></td>
+                            <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?></td>
+                            <td class="num"><?= numero_br($item['quantidade']) ?></td>
+                            <td class="num"><?= moeda_br($item['valor_unitario']) ?></td>
+                            <td class="num"><strong><?= moeda_br($item['valor_total']) ?></strong></td>
                             <?php if ($pode_editar): ?>
                                 <td class="centro">
                                     <div class="acoes-tabela">
-                                        <?= form_open('orcamentos/atualizar_item/' . $registro['numero'] . '/' . $item['id'],
-                                            array('id' => $form_id)) ?>
-                                            <button type="submit" class="botao secundario pequeno">Salvar</button>
-                                        <?= form_close() ?>
+                                        <button type="button" class="botao secundario pequeno btn-editar-item"
+                                            data-id="<?= (int) $item['id'] ?>"
+                                            data-produto-id="<?= (int) $item['produto_id'] ?>"
+                                            data-descricao="<?= html_escape($item['produto_id'] && $item['produto_descricao'] ? $item['produto_descricao'] : ($item['descricao'] ? $item['descricao'] : ($item['descricao_produto'] ? $item['descricao_produto'] : '')), ENT_QUOTES) ?>"
+                                            data-codigo="<?= html_escape($item['produto_codigo'] ? $item['produto_codigo'] : '', ENT_QUOTES) ?>"
+                                            data-quantidade="<?= (int) $item['quantidade'] ?>"
+                                            data-valor-unit="<?= html_escape(number_format((float) $item['valor_unitario'], 2, ',', '.'), ENT_QUOTES) ?>"
+                                            data-valor-total="<?= html_escape(number_format((float) $item['valor_total'], 2, ',', '.'), ENT_QUOTES) ?>"
+                                            data-unidade="<?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '', ENT_QUOTES) ?>">Editar</button>
 
-                                        <?= form_open('orcamentos/excluir_item/' . $registro['numero'] . '/' . $item['id'], array('class' => 'inline')) ?>
-                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Item <?= (int) $item['numero_item'] ?> do Orçamento <?= (int) $registro['numero'] ?>?">Excluir</button>
+                                        <?= form_open('orcamentos/excluir_item/' . $registro['numero'] . '/' . $item['id'], array('class' => 'inline form-excluir-item')) ?>
+                                            <?php if (empty($registro['chamado_numero'])): ?>
+                                                <button type="submit" class="botao perigo pequeno btn-excluir-item">Excluir</button>
+                                            <?php else: ?>
+                                                <button type="button" class="botao perigo pequeno" disabled
+                                                    title="Nao e possivel excluir: o orcamento possui chamado/OS vinculado.">Excluir</button>
+                                            <?php endif; ?>
                                         <?= form_close() ?>
                                     </div>
                                 </td>
@@ -143,7 +125,7 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="5" class="num"><strong>Total do material</strong></td>
+                    <td colspan="6" class="num"><strong>Total do material</strong></td>
                     <td class="num"><strong><?= moeda_br($material) ?></strong></td>
                     <?php if ($pode_editar): ?><td></td><?php endif; ?>
                 </tr>
@@ -153,7 +135,6 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
 
     <?php if ($pode_editar): ?>
         <hr class="divisor">
-        <h4 class="secao-titulo">Percentual em massa</h4>
 
         <div class="percentual-massa">
             <div class="campo">
@@ -203,8 +184,8 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
 
 <script>
 (function () {
-    // Mostra 6 itens por vez, com o rodape "Total do material" sempre visivel.
-    var VISIVEIS = 6;
+    // Mostra 4 itens por vez, com o rodape "Total do material" sempre visivel.
+    var VISIVEIS = 4;
     var wrap = document.querySelector('.tabela-rolagem');
     if ( ! wrap) { return; }
 

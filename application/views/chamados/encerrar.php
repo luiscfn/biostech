@@ -53,7 +53,7 @@ $solucao_hora = ! empty($at['solucao_hora']) ? substr((string) $at['solucao_hora
 
         <hr class="divisor">
 
-        <?= form_open('chamados/encerrar/' . $registro['numero'], array('onsubmit' => "return confirm('Confirmar o encerramento deste registro?');")) ?>
+        <?= form_open('chamados/encerrar/' . $registro['numero'], array('data-confirmar-exclusao' => 'Confirmar o encerramento deste registro?')) ?>
             <div class="form-grid">
                 <div class="campo">
                     <label for="valor_mao_obra">Mao de obra</label>
