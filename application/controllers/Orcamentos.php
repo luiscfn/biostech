@@ -788,6 +788,41 @@ class Orcamentos extends MY_Controller
 
     // ------------------------------------------------------------------
 
+    public function atualizar_contato($numero, $id)
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        if ( ! $this->eh_post())
+        {
+            redirect('orcamentos/ver/' . (int) $numero . '?aba=contatos');
+        }
+
+        $resultado = $this->orcamentos_model->atualizar_contato((int) $numero, (int) $id, array(
+            'data_mov'             => $this->input->post('data_mov'),
+            'hora_mov'             => $this->input->post('hora_mov'),
+            'assunto'              => $this->input->post('assunto'),
+            'funcionario_id'       => $this->input->post('funcionario_id'),
+            'contato'              => $this->input->post('contato'),
+            'descricao'            => $this->input->post('descricao'),
+            'data_proximo_contato' => $this->input->post('data_proximo_contato'),
+            'hora_proximo_contato' => $this->input->post('hora_proximo_contato'),
+        ), $this->usuario);
+
+        if ( ! $resultado['ok'])
+        {
+            $this->flash($resultado['erro'], 'erro');
+        }
+        else
+        {
+            $this->auditoria->registrar('alterar', 'orcamento_contato', (int) $numero, array('contato_id' => (int) $id));
+            $this->flash('Contato atualizado.');
+        }
+
+        redirect('orcamentos/ver/' . (int) $numero . '?aba=contatos');
+    }
+
+    // ------------------------------------------------------------------
+
     public function excluir_contato($numero, $id)
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));

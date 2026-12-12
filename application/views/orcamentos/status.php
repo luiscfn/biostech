@@ -1,4 +1,5 @@
 <?php
+$no_modal = ! empty($no_modal);
 $pode_gerar = array();
 
 if (empty($registro['chamado_numero'])) { $pode_gerar[] = 'Sem chamado vinculado: OK'; }
@@ -19,17 +20,21 @@ else { $pode_gerar[] = 'ERRO: informe a data de aprovacao'; }
 if ( ! empty($registro['cliente_id'])) { $pode_gerar[] = 'Cliente: OK'; }
 else { $pode_gerar[] = 'ERRO: o orcamento nao possui cliente'; }
 ?>
-<div class="painel">
+<div class="painel orcamento">
     <div class="painel-cabecalho">
         <h3>Status do orcamento <?= (int) $registro['numero'] ?></h3>
 
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('orcamentos/ver/' . $registro['numero']) ?>">Voltar</a>
+            <?php if ($no_modal): ?>
+                <button type="button" class="botao secundario pequeno" id="btn-cancelar-status-modal">Fechar Tela</button>
+            <?php else: ?>
+                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/ver/' . $registro['numero']) ?>">Voltar</a>
+            <?php endif; ?>
         </div>
     </div>
 
     <div class="painel-corpo">
-        <?= form_open('orcamentos/status/' . $registro['numero']) ?>
+        <?= form_open('orcamentos/status/' . $registro['numero'], array('id' => 'form-status-dados')) ?>
 
             <div class="form-grid">
                 <div class="campo" style="grid-column:span 3">
@@ -82,7 +87,11 @@ else { $pode_gerar[] = 'ERRO: o orcamento nao possui cliente'; }
 
             <div class="form-acoes">
                 <button type="submit" class="botao">Salvar Status</button>
-                <a class="botao secundario" href="<?= site_url('orcamentos/ver/' . $registro['numero']) ?>">Cancelar</a>
+                <?php if ($no_modal): ?>
+                    <button type="button" class="botao secundario" id="btn-cancelar-status-modal-form">Cancelar</button>
+                <?php else: ?>
+                    <a class="botao secundario" href="<?= site_url('orcamentos/ver/' . $registro['numero']) ?>">Cancelar</a>
+                <?php endif; ?>
             </div>
         <?= form_close() ?>
 

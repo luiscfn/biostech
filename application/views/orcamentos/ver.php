@@ -1,6 +1,20 @@
 <?php
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
 $tem_os      = ! empty($registro['chamado_numero']);
+$impedimentos_exclusao = $pode_editar
+    ? $this->orcamentos_model->impedimentos_exclusao((int) $registro['numero'])
+    : array();
+$impedimentos_exclusao_servicos_valores = array();
+
+if ($pode_editar && ! empty($servicos_valores))
+{
+    foreach ($servicos_valores as $servico_valor)
+    {
+        $servico_id = (int) $servico_valor['id'];
+        $impedimentos_exclusao_servicos_valores[$servico_id] =
+            $this->orcamentos_model->impedimentos_exclusao_servico_valor($servico_id);
+    }
+}
 
 $abas_rotulos = array(
     'dados'            => 'Dados',
@@ -12,7 +26,7 @@ $abas_rotulos = array(
     'log'              => 'Historico',
 );
 ?>
-<div class="painel">
+<div class="painel orcamento">
     <div class="painel-cabecalho">
         <h3>
             Orcamento <?= (int) $registro['numero'] ?>
@@ -35,6 +49,7 @@ $abas_rotulos = array(
 
         <div class="acoes-ficha">
             <?php if ($pode_editar): ?>
+                <button type="button" class="botao secundario pequeno" id="btn-status-dados">Alterar Status / Datas</button>
                 <button type="button" class="botao secundario pequeno" id="btn-editar-dados">Editar Dados</button>
 
                 <?php if ( ! $tem_os): ?>
@@ -109,30 +124,6 @@ $abas_rotulos = array(
                 </div>
             </div>
 
-            <div class="detalhe">
-                <div class="rotulo">Material</div>
-                <div class="valor"><?= moeda_br($registro['valor_material']) ?></div>
-            </div>
-
-            <div class="detalhe">
-                <div class="rotulo">Mao de obra</div>
-                <div class="valor"><?= moeda_br($registro['valor_mao_obra']) ?></div>
-            </div>
-
-            <div class="detalhe">
-                <div class="rotulo">Servicos</div>
-                <div class="valor"><?= moeda_br($registro['valor_servico']) ?></div>
-            </div>
-
-            <div class="detalhe">
-                <div class="rotulo">Desconto</div>
-                <div class="valor"><?= moeda_br($registro['valor_desconto']) ?></div>
-            </div>
-
-            <div class="detalhe">
-                <div class="rotulo">Total</div>
-                <div class="valor"><strong><?= moeda_br($registro['valor_total']) ?></strong></div>
-            </div>
         </div>
     </div>
 
@@ -154,6 +145,8 @@ $abas_rotulos = array(
             'log'              => $log,
             'funcionarios'     => $funcionarios,
             'pode_editar'      => $pode_editar,
+            'impedimentos_exclusao' => $impedimentos_exclusao,
+            'impedimentos_exclusao_servicos_valores' => $impedimentos_exclusao_servicos_valores,
         )); ?>
     </div>
 </div>
@@ -175,6 +168,16 @@ $abas_rotulos = array(
 <?php endif; ?>
 
 <?php if ($pode_editar): ?>
+    <div class="modal-confirmacao" id="modal-status-dados" aria-hidden="true" style="padding:16px;">
+        <div class="modal-confirmacao-caixa" style="max-width:1200px; width:min(98vw,1200px); max-height:92vh; overflow-y:auto; text-align:left;">
+            <?php $this->load->view('orcamentos/status', array(
+                'registro'  => $registro,
+                'situacoes' => $situacoes,
+                'resultados'=> $resultados,
+                'no_modal'  => true,
+            )); ?>
+        </div>
+    </div>
     <div class="modal-confirmacao" id="modal-editar-dados" aria-hidden="true" style="padding:16px;">
         <div class="modal-confirmacao-caixa" style="max-width:1200px; width:min(98vw,1200px); max-height:92vh; overflow-y:auto; text-align:left;">
             <?php $this->load->view('orcamentos/form', array('registro'=>$registro,'finalidades'=>$finalidades,'condicoes_pagamento'=>$condicoes_pagamento,'no_modal'=>true)); ?>
@@ -211,6 +214,21 @@ $abas_rotulos = array(
         if (btnSimG) btnSimG.addEventListener('click', function () { fecharG(); formGerar.submit(); });
     }
 
+
+    // Alterar status / datas modal
+    var btnStatusDados = document.getElementById('btn-status-dados');
+    var modalStatusDados = document.getElementById('modal-status-dados');
+    function fecharStatusDados() { if (modalStatusDados) modalStatusDados.classList.remove('visivel'); }
+    if (btnStatusDados && modalStatusDados) {
+        btnStatusDados.addEventListener('click', function () { modalStatusDados.classList.add('visivel'); });
+    }
+    var btnCancelarStatusModal = document.getElementById('btn-cancelar-status-modal');
+    if (btnCancelarStatusModal && modalStatusDados) btnCancelarStatusModal.addEventListener('click', fecharStatusDados);
+    var btnCancelarStatusModalForm = document.getElementById('btn-cancelar-status-modal-form');
+    if (btnCancelarStatusModalForm && modalStatusDados) btnCancelarStatusModalForm.addEventListener('click', fecharStatusDados);
+    if (modalStatusDados) {
+        modalStatusDados.addEventListener('click', function (e) { if (e.target === modalStatusDados) fecharStatusDados(); });
+    }
 
     // Editar dados modal
     var btnEditarDados = document.getElementById('btn-editar-dados');
@@ -250,6 +268,7 @@ $abas_rotulos = array(
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
+            if (modalStatusDados) modalStatusDados.classList.remove('visivel');
             if (modalEditarDados) modalEditarDados.classList.remove('visivel');
             if (modalConfirmarDados) modalConfirmarDados.classList.remove('visivel');
         }

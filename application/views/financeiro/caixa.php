@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filtros['fechado'] !== '';
 ?>
 <div class="cartoes">
@@ -76,7 +76,7 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa_dia/' . $r['data']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('financeiro/caixa_dia/' . $r['data']) ?>">Abrir</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

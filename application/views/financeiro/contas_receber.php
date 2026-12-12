@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
 
 $tem_filtro = $filtros['busca'] !== '' || $filtros['situacao'] !== ''
@@ -52,9 +52,9 @@ function cr_situacao_badge($situacao)
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cr') ?>">Relatório</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cr') ?>">RelatÃ³rio</a>
             <?php if ($pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Novo Título</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Novo TÃ­tulo</a>
             <?php endif; ?>
         </div>
     </div>
@@ -145,7 +145,7 @@ function cr_situacao_badge($situacao)
                             <td class="num"><strong><?= moeda_br($r['vliq']) ?></strong></td>
                             <td class="centro"><?= cr_situacao_badge($r['situacao']) ?></td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_receber_ver/' . $r['codigo']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('financeiro/conta_receber_ver/' . $r['codigo']) ?>">Abrir</a>
                                 <?php if ($r['situacao'] === 'aberta'): ?>
                                     <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_baixar/' . $r['codigo']) ?>">Receber</a>
                                 <?php endif; ?>

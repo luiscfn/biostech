@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
 
 $tem_filtro = $filtros['fornecedor_nome'] !== '' || $filtros['situacao'] !== ''
@@ -116,9 +116,9 @@ $pagamento_extra = array(
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cp') ?>">Relatório</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cp') ?>">RelatÃ³rio</a>
             <?php if ($pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Novo Título</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Novo TÃ­tulo</a>
             <?php endif; ?>
         </div>
     </div>
@@ -131,7 +131,7 @@ $pagamento_extra = array(
             </label>
 
             <label class="filtro-item">
-                <span class="filtro-titulo">Situação</span>
+                <span class="filtro-titulo">SituaÃ§Ã£o</span>
                 <select name="situacao">
                     <option value="">Todas</option>
                     <option value="aberta"    <?= $filtros['situacao'] === 'aberta' ? 'selected' : '' ?>>Aberta</option>
@@ -202,7 +202,7 @@ $pagamento_extra = array(
             </label>
 
             <label class="filtro-item">
-                <span class="filtro-titulo">Agência</span>
+                <span class="filtro-titulo">AgÃªncia</span>
                 <select name="agencia">
                     <option value="">Todas</option>
                     <?php foreach ($agencias as $a): ?>
@@ -230,7 +230,7 @@ $pagamento_extra = array(
                 <select name="ret_caixa">
                     <option value="">Todas</option>
                     <option value="1" <?= $filtros['ret_caixa'] === '1' ? 'selected' : '' ?>>Sim</option>
-                    <option value="0" <?= $filtros['ret_caixa'] === '0' ? 'selected' : '' ?>>Não</option>
+                    <option value="0" <?= $filtros['ret_caixa'] === '0' ? 'selected' : '' ?>>NÃ£o</option>
                 </select>
             </label>
 
@@ -240,7 +240,7 @@ $pagamento_extra = array(
             </label>
 
             <label class="filtro-item">
-                <span class="filtro-titulo">Pagamento até</span>
+                <span class="filtro-titulo">Pagamento atÃ©</span>
                 <input type="date" name="pagamento_ate" value="<?= html_escape($filtros['pagamento_ate']) ?>">
             </label>
 
@@ -250,7 +250,7 @@ $pagamento_extra = array(
             </label>
 
             <label class="filtro-item">
-                <span class="filtro-titulo">Vencimento até</span>
+                <span class="filtro-titulo">Vencimento atÃ©</span>
                 <input type="date" name="venc_ate" value="<?= html_escape($filtros['venc_ate']) ?>">
             </label>
 
@@ -273,8 +273,8 @@ $pagamento_extra = array(
                     <th class="num" style="width:80px">Parcelas</th>
                     <th class="num" style="width:95px">Valor</th>
                     <th class="num" style="width:100px">Valor pago</th>
-                    <th class="centro" style="width:90px">Situação</th>
-                    <th class="centro" style="width:130px">Ações</th>
+                    <th class="centro" style="width:90px">SituaÃ§Ã£o</th>
+                    <th class="centro" style="width:130px">AÃ§Ãµes</th>
                 </tr>
             </thead>
             <tbody>
@@ -290,7 +290,7 @@ $pagamento_extra = array(
                             </td>
                             <td class="descricao">
                                 <?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : 'Sem fornecedor') ?>
-                                <div class="ajuda"><strong>Descrição:</strong> <?= html_escape(mb_substr($r['historico'] ? $r['historico'] : '', 0, 80)) ?></div>
+                                <div class="ajuda"><strong>DescriÃ§Ã£o:</strong> <?= html_escape(mb_substr($r['historico'] ? $r['historico'] : '', 0, 80)) ?></div>
                             </td>
                             <td>
                                 <?= data_br($r['vencimento']) ?>
@@ -305,7 +305,7 @@ $pagamento_extra = array(
                             <td class="num"><?= ! empty($r['valor_pago']) ? moeda_br($r['valor_pago']) : '' ?></td>
                             <td class="centro"><?= cp_situacao_badge($r['situacao']) ?></td>
                             <td class="cp-acoes">
-                                <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_pagar_editar/' . (! empty($r['id_primeira']) ? $r['id_primeira'] : $r['id'])) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('financeiro/conta_pagar_editar/' . (! empty($r['id_primeira']) ? $r['id_primeira'] : $r['id'])) ?>">Abrir</a>
                                 <?php if ((int) $r['situacao'] === 1): ?>
                                     <button type="button" class="botao pequeno btn-baixar-cp-lista" data-id="<?= (int) $r['id'] ?>">Baixar</button>
                                 <?php endif; ?>

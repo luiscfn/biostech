@@ -930,8 +930,110 @@ class Orcamentos_model extends MY_Model
     // Exclusao / status
     // ==================================================================
 
+    public function impedimentos_exclusao($numero)
+    {
+        $numero = (int) $numero;
+        $impedimentos = array();
+
+        if ($numero <= 0)
+        {
+            return array('Orcamento invalido.');
+        }
+
+        $reg = $this->por_numero($numero);
+
+        if (empty($reg))
+        {
+            return array('Orcamento nao encontrado.');
+        }
+
+        $numeros_chamados = array();
+        $chamado_numero = isset($reg['chamado_numero']) ? trim((string) $reg['chamado_numero']) : '';
+
+        if ($chamado_numero !== '')
+        {
+            $numeros_chamados[$chamado_numero] = TRUE;
+        }
+
+        $chamados_vinculados = $this->db->query(
+            "SELECT numero
+               FROM " . T_CHAMADOS . "
+              WHERE orcamento_numero = ?
+              ORDER BY numero",
+            array($numero)
+        )->result_array();
+
+        foreach ($chamados_vinculados as $chamado)
+        {
+            if ( ! empty($chamado['numero']))
+            {
+                $numeros_chamados[(string) $chamado['numero']] = TRUE;
+            }
+        }
+
+        if ( ! empty($numeros_chamados))
+        {
+            $impedimentos[] = 'Chamado(s) vinculado(s): ' . implode(', ', array_keys($numeros_chamados)) . '.';
+        }
+
+        $tem_contas_receber = FALSE;
+
+        if ($chamado_numero !== '')
+        {
+            $tem_contas_receber = (bool) $this->db->query(
+                "SELECT 1 FROM " . T_CONTAS_RECEBER . "
+                  WHERE chamado_numero = ?
+                  LIMIT 1",
+                array($chamado_numero)
+            )->row_array();
+        }
+
+        if ( ! $tem_contas_receber)
+        {
+            $tem_contas_receber = (bool) $this->db->query(
+                "SELECT 1
+                   FROM " . T_CONTAS_RECEBER . " cr
+                   JOIN " . T_CHAMADOS . " ch ON ch.numero = cr.chamado_numero
+                  WHERE ch.orcamento_numero = ?
+                  LIMIT 1",
+                array($numero)
+            )->row_array();
+        }
+
+        if ($tem_contas_receber)
+        {
+            $impedimentos[] = 'Contas a receber vinculadas.';
+        }
+
+        $tem_contas_pagar_orcamento = (bool) $this->db->query(
+            "SELECT 1 FROM " . T_CONTAS_PAGAR . "
+              WHERE LOWER(origem) = 'orcamento'
+                AND origem_id = ?
+              LIMIT 1",
+            array((string) $numero)
+        )->row_array();
+
+        $tem_contas_pagar_chamado = (bool) $this->db->query(
+            "SELECT 1
+               FROM " . T_CONTAS_PAGAR . " cp
+               JOIN " . T_CHAMADOS . " ch ON ch.numero = cp.origem_id
+              WHERE LOWER(cp.origem) = 'chamado'
+                AND ch.orcamento_numero = ?
+              LIMIT 1",
+            array($numero)
+        )->row_array();
+
+        if ($tem_contas_pagar_orcamento || $tem_contas_pagar_chamado)
+        {
+            $impedimentos[] = 'Contas a pagar vinculadas.';
+        }
+
+        return $impedimentos;
+    }
+
     public function excluir_orcamento($numero, $usuario)
     {
+        $numero = (int) $numero;
         $reg = $this->por_numero($numero);
 
         if (empty($reg))
@@ -939,10 +1041,12 @@ class Orcamentos_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
         }
 
-        if ( ! empty($reg['chamado_numero']))
+        $impedimentos = $this->impedimentos_exclusao($numero);
+
+        if ( ! empty($impedimentos))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento vinculado ao chamado '
-                . $reg['chamado_numero'] . '; exclua o vinculo antes.');
+            return array('ok' => FALSE, 'erro' => 'Orcamento nao pode ser excluido. '
+                . implode(' ', $impedimentos));
         }
 
         $this->db->trans_start();
@@ -1682,11 +1786,87 @@ class Orcamentos_model extends MY_Model
 
     // ------------------------------------------------------------------
 
+    public function impedimentos_exclusao_servico_valor($id)
+    {
+        $id = (int) $id;
+        $impedimentos = array();
+
+        if ($id <= 0)
+        {
+            return array('Servico invalido.');
+        }
+
+        $servico = $this->db->query(
+            "SELECT id FROM " . T_ORCAMENTO_SERVICOS_VALORES . " WHERE id = ?",
+            array($id)
+        )->row_array();
+
+        if (empty($servico))
+        {
+            return array('Servico nao encontrado.');
+        }
+
+        $referencias = $this->db->query(
+            "SELECT
+                src_ns.nspname AS source_schema,
+                src.relname AS source_table,
+                src_att.attname AS source_column,
+                tgt_att.attname AS target_column
+             FROM pg_constraint con
+             JOIN pg_class src ON src.oid = con.conrelid
+             JOIN pg_namespace src_ns ON src_ns.oid = src.relnamespace
+             JOIN pg_class tgt ON tgt.oid = con.confrelid
+             JOIN pg_namespace tgt_ns ON tgt_ns.oid = tgt.relnamespace
+             JOIN unnest(con.conkey) WITH ORDINALITY AS src_cols(attnum, ord) ON true
+             JOIN unnest(con.confkey) WITH ORDINALITY AS tgt_cols(attnum, ord) ON tgt_cols.ord = src_cols.ord
+             JOIN pg_attribute src_att ON src_att.attrelid = src.oid AND src_att.attnum = src_cols.attnum
+             JOIN pg_attribute tgt_att ON tgt_att.attrelid = tgt.oid AND tgt_att.attnum = tgt_cols.attnum
+             WHERE con.contype = 'f'
+               AND tgt_ns.nspname = ?
+               AND tgt.relname = 'biostech_orcamento_servicos_valores'
+             ORDER BY src.relname, src_att.attname",
+            array(DB_SCHEMA)
+        )->result_array();
+
+        if ( ! empty($referencias))
+        {
+            $q = function ($nome) {
+                return '"' . str_replace('"', '""', (string) $nome) . '"';
+            };
+
+            foreach ($referencias as $referencia)
+            {
+                $tabela = $q($referencia['source_schema']) . '.' . $q($referencia['source_table']);
+                $coluna = $q($referencia['source_column']);
+                $colunaDestino = $q($referencia['target_column']);
+                $vinculado = (bool) $this->db->query(
+                    "SELECT 1
+                       FROM {$tabela}
+                      WHERE {$coluna} = (
+                          SELECT {$colunaDestino}
+                            FROM " . T_ORCAMENTO_SERVICOS_VALORES . "
+                           WHERE id = ?
+                      )
+                      LIMIT 1",
+                    array($id)
+                )->row_array();
+
+                if ($vinculado)
+                {
+                    $impedimentos[] = 'Vinculos em ' . $referencia['source_table'] . '.';
+                }
+            }
+        }
+
+        return $impedimentos;
+    }
+
     public function excluir_servico_valor($id, $usuario)
     {
+        $id = (int) $id;
         $servico = $this->db->query(
             "SELECT * FROM " . T_ORCAMENTO_SERVICOS_VALORES . " WHERE id = ?",
-            array((int) $id)
+            array($id)
         )->row_array();
 
         if (empty($servico))
@@ -1694,10 +1874,18 @@ class Orcamentos_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Servico nao encontrado.');
         }
 
+        $impedimentos = $this->impedimentos_exclusao_servico_valor($id);
+
+        if ( ! empty($impedimentos))
+        {
+            return array('ok' => FALSE, 'erro' => 'Servico nao pode ser excluido. '
+                . implode(' ', $impedimentos));
+        }
+
         $this->db->trans_start();
 
         $this->db->query("DELETE FROM " . T_ORCAMENTO_SERVICOS_VALORES . " WHERE id = ?",
-            array((int) $id));
+            array($id));
 
         $this->recalcular((int) $servico['orcamento_numero'], array(), FALSE);
 
@@ -1736,6 +1924,43 @@ class Orcamentos_model extends MY_Model
 
         $this->_log($numero, 'A', 'contato_incluido', NULL,
             $this->_texto($this->_v($dados, 'assunto'), 80), NULL, $usuario['login']);
+
+        return array('ok' => TRUE);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function atualizar_contato($numero, $id, $dados, $usuario)
+    {
+        $numero = (int) $numero;
+        $id     = (int) $id;
+
+        $contato = $this->db->query(
+            "SELECT * FROM " . T_ORCAMENTO_CONTATOS . "
+              WHERE id = ? AND orcamento_numero = ?",
+            array($id, $numero)
+        )->row_array();
+
+        if (empty($contato))
+        {
+            return array('ok' => FALSE, 'erro' => 'Contato nao encontrado.');
+        }
+
+        $assunto = $this->_texto($this->_v($dados, 'assunto'), 80);
+
+        $this->_atualizar(T_ORCAMENTO_CONTATOS, $id, array(
+            'data_mov'             => $this->_data($this->_v($dados, 'data_mov')) ?: $contato['data_mov'],
+            'hora_mov'             => $this->_hora($this->_v($dados, 'hora_mov')) ?: $contato['hora_mov'],
+            'assunto'              => $assunto,
+            'funcionario_id'       => $this->_int($this->_v($dados, 'funcionario_id')),
+            'contato'              => $this->_texto($this->_v($dados, 'contato'), 50),
+            'descricao'            => $this->_texto($this->_v($dados, 'descricao')),
+            'data_proximo_contato' => $this->_data($this->_v($dados, 'data_proximo_contato')),
+            'hora_proximo_contato' => $this->_hora($this->_v($dados, 'hora_proximo_contato')),
+        ), 'id');
+
+        $this->_log($numero, 'A', 'contato_alterado',
+            $contato['assunto'], $assunto, NULL, $usuario['login']);
 
         return array('ok' => TRUE);
     }

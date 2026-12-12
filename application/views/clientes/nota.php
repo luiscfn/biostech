@@ -155,7 +155,7 @@ else
                         <td class="num"><?= moeda_br($p['vliq']) ?></td>
                         <td class="centro"><span class="badge <?= $classe ?>"><?= $rotulo ?></span></td>
                         <td class="centro">
-                            <a class="botao secundario pequeno"
+                            <a class="botao sucesso pequeno"
                                href="<?= site_url('financeiro/conta_receber_ver/' . (int) $p['codigo']) ?>">Abrir</a>
                         </td>
                     </tr>

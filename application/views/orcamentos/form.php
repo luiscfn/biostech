@@ -11,7 +11,7 @@ $dinheiro = function ($campo) use ($v) {
     return $valor === NULL ? '' : number_format((float) $valor, 2, ',', '.');
 };
 ?>
-<div class="painel">
+<div class="painel orcamento">
     <div class="painel-cabecalho">
         <h3>
             <?= $edicao ? 'Editar orcamento ' . (int) $registro['numero'] : 'Novo orcamento' ?>
@@ -90,13 +90,13 @@ $dinheiro = function ($campo) use ($v) {
                            value="<?= html_escape($v('assinatura')) ?>">
                 </div>
 
-                <div class="campo terco">
+                <div class="campo curto">
                     <label for="data">Data *</label>
                     <input type="date" name="data" id="data" class="data-orcamento"
                            value="<?= html_escape($data) ?>" required>
                 </div>
 
-                <div class="campo micro chamado-os" style="max-width: 145px;">
+                <div class="campo micro chamado-os" style="max-width: 170px;">
                     <label for="chamado_numero">Chamado / OS</label>
                     <input type="text" name="chamado_numero" id="chamado_numero" maxlength="16"
                            value="<?= html_escape($v('chamado_numero')) ?>"
@@ -108,7 +108,7 @@ $dinheiro = function ($campo) use ($v) {
                     <input type="hidden" name="nota_fiscal_chegada" value="<?= html_escape($v('nota_fiscal_chegada')) ?>">
                 <?php endif; ?>
 
-                <div class="campo micro" style="grid-column: span 2; max-width: 110px;">
+                <div class="campo micro entrega-alinhada" style="max-width: 110px;">
                     <label for="entrega">Entrega (dias)</label>
                     <input type="number" name="entrega" id="entrega" step="1" min="0"
                            value="<?= $v('entrega') !== '' ? (int) $v('entrega') : '' ?>">
@@ -134,7 +134,7 @@ $dinheiro = function ($campo) use ($v) {
                            value="<?= $v('validade_pecas') !== '' ? (int) $v('validade_pecas') : '' ?>">
                 </div>
 
-                <div class="campo full">
+                <div class="campo observacoes-alinhada">
                     <label for="observacao">Observacoes</label>
                     <textarea name="observacao" id="observacao" rows="4"><?= html_escape($v('observacao')) ?></textarea>
                 </div>

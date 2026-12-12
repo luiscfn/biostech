@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== '' || $filtros['data_ate'] !== '';
 ?>
 <div class="painel">
@@ -7,9 +7,9 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== '' || $filtros
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('compras') ?>">Pedidos</a>
-            <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Solicita��es</a>
+            <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Solicitaï¿½ï¿½es</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('compras/cotacao') ?>">+ Nova Cota��o</a>
+                <a class="botao pequeno" href="<?= site_url('compras/cotacao') ?>">+ Nova Cotaï¿½ï¿½o</a>
             <?php endif; ?>
         </div>
     </div>
@@ -53,7 +53,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== '' || $filtros
                             <td class="num"><?= numero_br($r['qtd_itens']) ?></td>
                             <td><?= html_escape($r['observacao'] ? $r['observacao'] : '-') ?></td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('compras/cotacao/' . $r['codigo']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('compras/cotacao/' . $r['codigo']) ?>">Abrir</a>
                                 <a class="botao secundario pequeno" href="<?= site_url('compras/imprimir_cotacao/' . $r['codigo']) ?>" target="_blank">Imprimir</a>
                             </td>
                         </tr>

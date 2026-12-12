@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $consulta = ! empty($consulta);
 $na_ficha = ( ! $consulta && ! empty($registro));
 
@@ -103,7 +103,7 @@ $limpar = $na_ficha
                                 <td class="compacta"><?= html_escape($r['situacao_nome'] ? $r['situacao_nome'] : '-') ?></td>
                                 <td class="num"><?= moeda_br($total) ?></td>
                                 <td class="centro">
-                                    <a class="botao pequeno" href="<?= site_url('chamados/ver/' . $r['numero']) ?>">Abrir</a>
+                                    <a class="botao sucesso pequeno" href="<?= site_url('chamados/ver/' . $r['numero']) ?>">Abrir</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

@@ -27,18 +27,22 @@ class Chamados extends MY_Controller
     public function index()
     {
         $filtros = array(
-            'busca'      => trim((string) $this->input->get('busca')),
-            'categoria'  => (string) $this->input->get('categoria'),
-            'status'     => (string) $this->input->get('status'),
-            'situacao'   => (string) $this->input->get('situacao'),
-            'de'         => (string) $this->input->get('de'),
-            'ate'        => (string) $this->input->get('ate'),
-            'encerrado'  => $this->input->get('encerrado'),
+            'cliente'     => trim((string) $this->input->get('cliente')),
+            'equipamento' => trim((string) $this->input->get('equipamento')),
+            'numero'      => trim((string) $this->input->get('numero')),
+            'help_desk'   => trim((string) $this->input->get('help_desk')),
+            'categoria'   => (string) $this->input->get('categoria'),
+            'orcamento'   => trim((string) $this->input->get('orcamento')),
+            'status'      => (string) $this->input->get('status'),
+            'situacao'    => (string) $this->input->get('situacao'),
+            'nota_fiscal' => trim((string) $this->input->get('nota_fiscal')),
+            'de'          => (string) $this->input->get('de'),
+            'ate'         => (string) $this->input->get('ate'),
         );
 
         $pagina = (int) $this->input->get('pagina');
         $total  = $this->chamado_model->total($filtros);
-        $pag    = $this->paginar($total, 25, $pagina);
+        $pag    = $this->paginar($total, 8, $pagina);
 
         $dados = array(
             'registros'  => $this->chamado_model->listar($filtros, $pag['por_pagina'], $pag['offset']),
@@ -658,6 +662,20 @@ class Chamados extends MY_Controller
         $dados['titulo'] = 'OS ' . $numero;
 
         $this->load->view('chamados/imprimir', $dados);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function dados_modal($numero)
+    {
+        $registro = $this->chamado_model->por_numero($numero);
+
+        if (empty($registro))
+        {
+            show_404();
+        }
+
+        $this->load->view('chamados/_dados', array('registro' => $registro));
     }
 
     // ==================================================================

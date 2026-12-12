@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== ''
            || $filtros['data_ate'] !== '' || $filtros['com_orcamento'] !== ''
            || $filtros['com_os'] !== '';
@@ -28,7 +28,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== ''
         <h3>Dimensionamentos</h3>
 
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('orcamentos') ?>">Orçamentos</a>
+            <a class="botao secundario pequeno" href="<?= site_url('orcamentos') ?>">OrÃ§amentos</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
                 <a class="botao pequeno" href="<?= site_url('orcamentos/dimensionamento_novo') ?>">+ Novo Dimensionamento</a>
             <?php endif; ?>
@@ -107,7 +107,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== ''
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento/' . $r['numero']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('orcamentos/dimensionamento/' . $r['numero']) ?>">Abrir</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

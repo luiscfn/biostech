@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $consulta = ! empty($consulta);
 $na_ficha = ( ! $consulta && ! empty($registro));
 
@@ -133,7 +133,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                                     <?php endif; ?>
                                 </td>
                                 <td class="centro">
-                                    <a class="botao pequeno" href="<?= site_url('orcamentos/ver/' . $r['numero']) ?>">Abrir</a>
+                                    <a class="botao sucesso pequeno" href="<?= site_url('orcamentos/ver/' . $r['numero']) ?>">Abrir</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

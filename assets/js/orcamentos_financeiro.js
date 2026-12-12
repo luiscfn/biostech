@@ -7,7 +7,7 @@
  *   - a base de calculo e sempre o acumulado da linha anterior, comecando
  *     pelo total das pecas (itens);
  *   - o desconto usa o total geral sem desconto como base;
- *   - "valor a diluir" = pecas - valor aceito - custos indiretos.
+ *   - "valor a diluir" = valor aceito - pecas - custos indiretos.
  *
  * O calculo definitivo e gravado no servidor (Orcamentos_model::salvar_financeiro);
  * este arquivo apenas antecipa o resultado na tela.
@@ -145,10 +145,15 @@
 
         var valorAceito = numero(aceito.value);
         var valorIndireto = numero(indiretos.value);
-        var diluir = arredondar(material - valorAceito - valorIndireto, 2);
+        var diluir = arredondar(valorAceito - material - valorIndireto, 2);
 
-        texto('fin-diluir', dinheiro(diluir));
-        texto('fin-perc-diluir', percentual(material > 0 ? arredondar(diluir / material * 100, 2) : 0) + ' %');
+        if (valorAceito > 0) {
+            texto('fin-diluir', dinheiro(diluir));
+            texto('fin-perc-diluir', percentual(material > 0 ? arredondar(diluir / material * 100, 2) : 0) + ' %');
+        } else {
+            texto('fin-diluir', '');
+            texto('fin-perc-diluir', '');
+        }
     }
 
     function ligar(campo, modo, tipo) {

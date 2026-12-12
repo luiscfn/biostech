@@ -125,7 +125,7 @@ $limpar = $na_ficha
                                 <td class="num"><?= moeda_br($r['valor_baixado']) ?></td>
                                 <td class="centro"><span class="badge <?= $classe_nf ?>"><?= $rotulo_nf ?></span></td>
                                 <td class="centro">
-                                    <a class="botao pequeno"
+                                    <a class="botao sucesso pequeno"
                                        href="<?= site_url('clientes/nota/' . (int) $registro['id']) ?>?numero=<?= rawurlencode($r['numero']) ?>">Abrir</a>
                                 </td>
                             </tr>

@@ -34,6 +34,11 @@ $abas = array(
             <?php if ( ! $encerrado): ?>
                 <a class="botao secundario pequeno" href="<?= site_url('chamados/editar/' . $registro['numero']) ?>">Editar</a>
                 <a class="botao secundario pequeno" href="<?= site_url('chamados/status/' . $registro['numero']) ?>">Mudar Status</a>
+                <?php if (empty($registro['numero_gerado'])): ?>
+                    <?= form_open('chamados/gerar/' . $registro['numero'], array('class' => 'inline', 'data-confirmar-exclusao' => 'Gerar o par Chamado/OS para este registro?')) ?>
+                        <button type="submit" class="botao secundario pequeno">Gerar <?= $registro['categoria'] === 'Chamado' ? 'Ordem de Servico' : 'Chamado' ?></button>
+                    <?= form_close() ?>
+                <?php endif; ?>
                 <a class="botao pequeno" href="<?= site_url('chamados/encerrar/' . $registro['numero']) ?>">Encerrar</a>
             <?php endif; ?>
 
@@ -43,14 +48,14 @@ $abas = array(
     </div>
 
     <div class="painel-corpo">
-        <div class="detalhes">
+        <div class="detalhes" style="grid-template-columns: minmax(320px, 2fr) minmax(180px, 1fr) minmax(180px, 1fr);">
             <div class="detalhe">
                 <div class="rotulo">Cliente</div>
                 <div class="valor">
                     <?php if ( ! empty($registro['cliente_id'])): ?>
                         <a href="<?= site_url('clientes/ver/' . $registro['cliente_id']) ?>"><?= html_escape($registro['cliente_nome']) ?></a>
                     <?php else: ?>
-                        -
+                        &nbsp;
                     <?php endif; ?>
                 </div>
             </div>
@@ -62,28 +67,14 @@ $abas = array(
                 </div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Equipamento / Serie</div>
+                <div class="rotulo">Orcamento</div>
                 <div class="valor">
-                    <?= html_escape( ! empty($equipamento['equipamento_serie']) ? $equipamento['equipamento_serie'] : '-') ?>
-                </div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">Numero par</div>
-                <div class="valor"><?= html_escape($registro['numero_par'] ? $registro['numero_par'] : '-') ?></div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">Registro gerado</div>
-                <div class="valor">
-                    <?php if ( ! empty($registro['numero_gerado'])): ?>
-                        <a href="<?= site_url('chamados/ver/' . $registro['numero_gerado']) ?>"><?= html_escape($registro['numero_gerado']) ?></a>
+                    <?php if ( ! empty($registro['orcamento_numero'])): ?>
+                        <a href="<?= site_url('orcamentos/ver/' . (int) $registro['orcamento_numero']) ?>"><?= (int) $registro['orcamento_numero'] ?></a>
                     <?php else: ?>
-                        -
+                        &nbsp;
                     <?php endif; ?>
                 </div>
-            </div>
-            <div class="detalhe">
-                <div class="rotulo">Total atual</div>
-                <div class="valor"><strong><?= moeda_br($total) ?></strong></div>
             </div>
         </div>
     </div>

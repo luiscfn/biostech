@@ -1,6 +1,3 @@
-<?php
-$tem_os = ! empty($registro['chamado_numero']);
-?>
 <div class="painel-corpo">
     <div class="ficha-grade">
         <div class="dado">
@@ -54,6 +51,13 @@ $tem_os = ! empty($registro['chamado_numero']);
 
     <hr class="divisor">
 
+    <h4 class="secao-titulo destaque">Observacoes</h4>
+    <div class="dado">
+        <div class="texto-longo"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '-')) ?></div>
+    </div>
+
+    <hr class="divisor">
+
     <h4 class="secao-titulo destaque">Composicao de valores</h4>
 
     <div class="ficha-grade">
@@ -63,41 +67,26 @@ $tem_os = ! empty($registro['chamado_numero']);
         </div>
         <div class="dado">
             <div class="rotulo">Mao de obra</div>
-            <?= moeda_br($registro['valor_mao_obra']) ?>
-            <?php if ($registro['percentual_mao_obra'] !== NULL): ?>
-                <div class="ajuda"><?= numero_br($registro['percentual_mao_obra'], 2) ?>%</div>
-            <?php endif; ?>
+            <?= moeda_br($registro['valor_mao_obra']) ?><?php if ($registro['percentual_mao_obra'] !== NULL): ?> (<?= numero_br($registro['percentual_mao_obra'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
             <div class="rotulo">Material de fixacao</div>
-            <?= moeda_br($registro['material_fixacao']) ?>
-            <?php if ($registro['percentual_mat_fixacao'] !== NULL): ?>
-                <div class="ajuda"><?= numero_br($registro['percentual_mat_fixacao'], 2) ?>%</div>
-            <?php endif; ?>
+            <?= moeda_br($registro['material_fixacao']) ?><?php if ($registro['percentual_mat_fixacao'] !== NULL): ?> (<?= numero_br($registro['percentual_mat_fixacao'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
             <div class="rotulo">Acrescimo de custos</div>
-            <?= moeda_br($registro['acrescimo_custo']) ?>
-            <?php if ($registro['percentual_acrescimo_custo'] !== NULL): ?>
-                <div class="ajuda"><?= numero_br($registro['percentual_acrescimo_custo'], 2) ?>%</div>
-            <?php endif; ?>
+            <?= moeda_br($registro['acrescimo_custo']) ?><?php if ($registro['percentual_acrescimo_custo'] !== NULL): ?> (<?= numero_br($registro['percentual_acrescimo_custo'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
             <div class="rotulo">Imposto / nota fiscal</div>
-            <?= moeda_br($registro['valor_imposto']) ?>
-            <?php if ($registro['percentual_nota_fiscal'] !== NULL): ?>
-                <div class="ajuda"><?= numero_br($registro['percentual_nota_fiscal'], 2) ?>%</div>
-            <?php endif; ?>
+            <?= moeda_br($registro['valor_imposto']) ?><?php if ($registro['percentual_nota_fiscal'] !== NULL): ?> (<?= numero_br($registro['percentual_nota_fiscal'], 2) ?> %)<?php endif; ?>
         </div>
 
         <div class="quebra-grade"></div>
 
         <div class="dado">
             <div class="rotulo">Servicos com valor</div>
-            <?= moeda_br($registro['valor_servico']) ?>
-            <?php if ($registro['percentual_servico'] !== NULL): ?>
-                <div class="ajuda"><?= numero_br($registro['percentual_servico'], 2) ?>%</div>
-            <?php endif; ?>
+            <?= moeda_br($registro['valor_servico']) ?><?php if ($registro['percentual_servico'] !== NULL): ?> (<?= numero_br($registro['percentual_servico'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
             <div class="rotulo">Custos indiretos</div>
@@ -105,10 +94,7 @@ $tem_os = ! empty($registro['chamado_numero']);
         </div>
         <div class="dado">
             <div class="rotulo">Desconto</div>
-            <?= moeda_br($registro['valor_desconto']) ?>
-            <?php if ($registro['percentual_desconto'] !== NULL): ?>
-                <div class="ajuda"><?= numero_br($registro['percentual_desconto'], 2) ?>%</div>
-            <?php endif; ?>
+            <?= moeda_br($registro['valor_desconto']) ?><?php if ($registro['percentual_desconto'] !== NULL): ?> (<?= numero_br($registro['percentual_desconto'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
             <div class="rotulo">Valor maximo do cliente</div>
@@ -120,14 +106,8 @@ $tem_os = ! empty($registro['chamado_numero']);
         </div>
     </div>
 
-    <hr class="divisor">
-
-    <h4 class="secao-titulo destaque">Observacoes</h4>
-    <div class="dado">
-        <div class="texto-longo"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '-')) ?></div>
-    </div>
-
     <?php if ( ! empty($registro['motivo_cancelamento'])): ?>
+        <hr class="divisor">
         <div class="alert alert-warning" style="margin-top:16px">
             Motivo do cancelamento: <?= html_escape($registro['motivo_cancelamento']) ?>
         </div>
@@ -141,24 +121,27 @@ $tem_os = ! empty($registro['chamado_numero']);
             <div class="campo" style="grid-column:span 6">
                 <label>Excluir o orcamento</label>
                 <div class="ajuda">
-                    <?php if ($tem_os): ?>
-                        O orcamento esta vinculado ao chamado <?= html_escape($registro['chamado_numero']) ?>.
-                        Remova o vinculo antes de excluir.
+                    <?php if ( ! empty($impedimentos_exclusao)): ?>
+                        <div>A exclusao nao pode ser realizada enquanto houver impedimentos:</div>
+                        <ul>
+                            <?php foreach ($impedimentos_exclusao as $impedimento): ?>
+                                <li><?= html_escape($impedimento) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
                     <?php else: ?>
                         A exclusao remove itens, servicos, contatos e o log do orcamento. A operacao nao pode ser desfeita.
                     <?php endif; ?>
                 </div>
 
-                <?php if ( ! $tem_os): ?>
-                    <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                        <?= form_open('orcamentos/excluir/' . $registro['numero']) ?>
-                            <button type="submit" class="botao perigo pequeno"
-                                    data-confirmar-exclusao="Confirma Exclusão do Registro Orçamento <?= (int) $registro['numero'] ?>?">
-                                Excluir Definitivamente
-                            </button>
-                        <?= form_close() ?>
-                    </div>
-                <?php endif; ?>
+                <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
+                    <?= form_open('orcamentos/excluir/' . $registro['numero']) ?>
+                        <button type="submit" class="botao perigo pequeno"
+                                <?= empty($impedimentos_exclusao) ? '' : 'disabled' ?>
+                                data-confirmar-exclusao="Confirma Exclusão do Registro Orçamento <?= (int) $registro['numero'] ?>?">
+                            Excluir Orçamento
+                        </button>
+                    <?= form_close() ?>
+                </div>
             </div>
 
             <div class="campo" style="grid-column:span 6">
@@ -166,9 +149,6 @@ $tem_os = ! empty($registro['chamado_numero']);
                 <div class="ajuda">
                     Requisitos: sem OS vinculada, Concluído ou Encerrado e Aprovado,
                     datas de envio, aprovação e cliente preenchidos.
-                </div>
-                <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
-                    <a class="botao secundario pequeno" href="<?= site_url('orcamentos/status/' . $registro['numero']) ?>">Alterar Status / Datas</a>
                 </div>
             </div>
         </div>

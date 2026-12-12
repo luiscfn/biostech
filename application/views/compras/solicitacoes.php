@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $tem_filtro = $filtros['busca'] !== '' || $filtros['situacao'] !== ''
            || (int) $filtros['setor'] > 0
            || $filtros['data_de'] !== '' || $filtros['data_ate'] !== '';
@@ -16,7 +16,7 @@ $rotulos = array(
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('compras') ?>">Pedidos</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('compras/solicitacao') ?>">+ Nova Solicita��o</a>
+                <a class="botao pequeno" href="<?= site_url('compras/solicitacao') ?>">+ Nova Solicitaï¿½ï¿½o</a>
             <?php endif; ?>
         </div>
     </div>
@@ -97,7 +97,7 @@ $rotulos = array(
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacao/' . $r['numero']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('compras/solicitacao/' . $r['numero']) ?>">Abrir</a>
                                 <a class="botao secundario pequeno" href="<?= site_url('compras/imprimir_solicitacao/' . $r['numero']) ?>" target="_blank">Imprimir</a>
                             </td>
                         </tr>

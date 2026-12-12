@@ -1,9 +1,9 @@
-<div class="painel">
+﻿<div class="painel">
     <div class="painel-cabecalho">
         <h3>Fornecedores</h3>
 
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">← Saldos</a>
+            <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">â† Saldos</a>
             <a class="botao pequeno" href="<?= site_url('estoque/fornecedor') ?>">+ Novo Fornecedor</a>
         </div>
     </div>
@@ -57,7 +57,7 @@
                             <td><?= html_escape($r['contato'] ? $r['contato'] : '-') ?></td>
                             <td class="num"><?= numero_br($r['produtos']) ?></td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('estoque/fornecedor/' . $r['codigo']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('estoque/fornecedor/' . $r['codigo']) ?>">Abrir</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

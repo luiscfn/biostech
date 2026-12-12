@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $tem_filtro = $filtros['busca'] !== '' || $filtros['cliente'] > 0
            || $filtros['situacao'] !== '' || $filtros['resultado'] !== ''
            || $filtros['data_de'] !== '' || $filtros['data_ate'] !== ''
@@ -42,7 +42,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamentos') ?>">Dimensionamentos</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('orcamentos/novo') ?>">+ Novo Orçamento</a>
+                <a class="botao pequeno" href="<?= site_url('orcamentos/novo') ?>">+ Novo OrÃ§amento</a>
             <?php endif; ?>
         </div>
     </div>
@@ -174,7 +174,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/ver/' . $r['numero']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('orcamentos/ver/' . $r['numero']) ?>">Abrir</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

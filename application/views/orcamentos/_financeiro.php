@@ -156,12 +156,12 @@ $modo = function ($percentual) {
 
                 <div class="campo quarto">
                     <label>Valor a diluir (no material)</label>
-                    <div class="fin-caixa" id="fin-diluir"><?= moeda_br($diluir) ?></div>
+                    <div class="fin-caixa" id="fin-diluir"><?= $aceito > 0 ? moeda_br($diluir) : '' ?></div>
                 </div>
 
                 <div class="campo quarto">
                     <label>% sugerido para diluir</label>
-                    <div class="fin-caixa" id="fin-perc-diluir"><?= numero_br($perc_diluir, 2) ?> %</div>
+                    <div class="fin-caixa" id="fin-perc-diluir"><?= $aceito > 0 ? numero_br($perc_diluir, 2) . ' %' : '' ?></div>
                 </div>
             </div>
 

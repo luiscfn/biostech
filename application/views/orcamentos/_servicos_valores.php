@@ -5,35 +5,39 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
 <div class="painel-corpo">
     <?php if ($pode_editar): ?>
         <div class="bloco-inclusao">
-            <h4 class="secao-titulo destaque">Incluir servico com valor</h4>
+            <h4 class="secao-titulo destaque" id="titulo-servico-valor">Incluir servico com valor</h4>
 
-            <?= form_open('orcamentos/adicionar_servico_valor/' . $registro['numero']) ?>
+            <?= form_open('orcamentos/adicionar_servico_valor/' . $registro['numero'], array('id' => 'form-servico-valor')) ?>
+                <input type="hidden" id="sv_id_edicao" value="">
                 <div class="form-grid">
                     <div class="campo" style="grid-column:span 12">
                         <label for="sv_descricao">Descricao</label>
                         <input type="text" name="descricao" id="sv_descricao" maxlength="200" required>
-                        <div class="ajuda">Estes servicos entram em VALSERV e sao somados ao total do orcamento.</div>
                     </div>
 
-                    <div class="campo" style="grid-column:span 2">
+                    <div class="campo" style="grid-column:span 1">
                         <label for="sv_quantidade">Quantidade</label>
                         <input type="number" name="quantidade" id="sv_quantidade" min="1" step="1" value="1">
                     </div>
 
-                    <div class="campo" style="grid-column:span 4">
-                        <label for="sv_unitario">Valor unitario</label>
+                    <div class="campo" style="grid-column:span 2">
+                        <label for="sv_unitario" style="white-space: nowrap;">Valor unitário</label>
                         <input type="text" name="valor_unitario" id="sv_unitario" inputmode="decimal" placeholder="0,00">
                     </div>
 
-                    <div class="campo" style="grid-column:span 4">
+                    <div class="campo" style="grid-column:span 2">
                         <label for="sv_total">Total</label>
                         <input type="text" name="valor_total" id="sv_total" inputmode="decimal" placeholder="calculado">
-                        <div class="ajuda">Em branco: quantidade x valor unitario.</div>
                     </div>
 
-                    <div class="campo" style="grid-column:span 2">
+                    <div class="campo" style="grid-column:span 1">
                         <label>&nbsp;</label>
-                        <button type="submit" class="botao" style="width:100%">Incluir Serviço</button>
+                        <button type="submit" class="botao" id="btn-servico-valor-submit"
+                                style="width:100%; padding-left:8px; padding-right:8px; font-size:12px;">Incluir Serviço</button>
+                    </div>
+
+                    <div class="ajuda" style="grid-column:span 12;">
+                        Estes servicos entram em VALSERV e sao somados ao total do orcamento.
                     </div>
                 </div>
             <?= form_close() ?>
@@ -59,53 +63,34 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
                     <tr><td colspan="<?= $pode_editar ? 6 : 5 ?>" class="vazio">Nenhum servico com valor cadastrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($servicos_valores as $servico): ?>
-                        <?php $form_id = 'servico-valor-' . (int) $servico['id']; ?>
+                        <?php
+                        $servico_id = (int) $servico['id'];
+                        $impedimentos = isset($impedimentos_exclusao_servicos_valores[$servico_id])
+                            ? $impedimentos_exclusao_servicos_valores[$servico_id]
+                            : array();
+                        ?>
                         <tr class="linha-item">
                             <td class="num"><?= (int) $servico['numero_item'] ?></td>
-                            <td>
-                                <?php if ($pode_editar): ?>
-                                    <input type="text" name="descricao" form="<?= $form_id ?>"
-                                           value="<?= html_escape($servico['descricao']) ?>" maxlength="200">
-                                <?php else: ?>
-                                    <?= html_escape($servico['descricao']) ?>
-                                <?php endif; ?>
-                            </td>
-                            <td class="num">
-                                <?php if ($pode_editar): ?>
-                                    <input type="number" name="quantidade" form="<?= $form_id ?>" min="1" step="1"
-                                           value="<?= (int) $servico['quantidade'] ?>" style="width:70px;text-align:right">
-                                <?php else: ?>
-                                    <?= numero_br($servico['quantidade']) ?>
-                                <?php endif; ?>
-                            </td>
-                            <td class="num">
-                                <?php if ($pode_editar): ?>
-                                    <input type="text" name="valor_unitario" form="<?= $form_id ?>" inputmode="decimal"
-                                           class="valor-unit" value="<?= number_format((float) $servico['valor_unitario'], 2, ',', '.') ?>"
-                                           style="width:100px;text-align:right">
-                                <?php else: ?>
-                                    <?= moeda_br($servico['valor_unitario']) ?>
-                                <?php endif; ?>
-                            </td>
-                            <td class="num">
-                                <?php if ($pode_editar): ?>
-                                    <input type="text" name="valor_total" form="<?= $form_id ?>" inputmode="decimal"
-                                           class="valor-total" value="<?= number_format((float) $servico['valor_total'], 2, ',', '.') ?>"
-                                           style="width:100px;text-align:right">
-                                <?php else: ?>
-                                    <strong><?= moeda_br($servico['valor_total']) ?></strong>
-                                <?php endif; ?>
-                            </td>
+                            <td><?= html_escape($servico['descricao']) ?></td>
+                            <td class="num"><?= numero_br($servico['quantidade']) ?></td>
+                            <td class="num"><?= moeda_br($servico['valor_unitario']) ?></td>
+                            <td class="num"><strong><?= moeda_br($servico['valor_total']) ?></strong></td>
                             <?php if ($pode_editar): ?>
                                 <td class="centro">
                                     <div class="acoes-tabela">
-                                        <?= form_open('orcamentos/atualizar_servico_valor/' . $registro['numero'] . '/' . $servico['id'],
-                                            array('id' => $form_id)) ?>
-                                            <button type="submit" class="botao secundario pequeno">Salvar</button>
-                                        <?= form_close() ?>
+                                        <button type="button" class="botao secundario pequeno js-editar-servico-valor"
+                                            data-id="<?= $servico_id ?>"
+                                            data-action="<?= html_escape(site_url('orcamentos/atualizar_servico_valor/' . $registro['numero'] . '/' . $servico_id)) ?>"
+                                            data-descricao="<?= html_escape($servico['descricao']) ?>"
+                                            data-quantidade="<?= (int) $servico['quantidade'] ?>"
+                                            data-valor-unitario="<?= number_format((float) $servico['valor_unitario'], 2, ',', '.') ?>"
+                                            data-valor-total="<?= number_format((float) $servico['valor_total'], 2, ',', '.') ?>">Editar</button>
 
-                                        <?= form_open('orcamentos/excluir_servico_valor/' . $registro['numero'] . '/' . $servico['id'], array('class' => 'inline')) ?>
-                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Serviço <?= (int) $servico['id'] ?> do Orçamento <?= (int) $registro['numero'] ?>?">Excluir</button>
+                                        <?= form_open('orcamentos/excluir_servico_valor/' . $registro['numero'] . '/' . $servico_id, array('class' => 'inline')) ?>
+                                            <button type="submit" class="botao perigo pequeno"
+                                                <?= empty($impedimentos) ? '' : 'disabled' ?>
+                                                <?= empty($impedimentos) ? '' : 'title="' . html_escape(implode(' ', $impedimentos)) . '"' ?>
+                                                data-confirmar-exclusao="Confirma Exclusão do Serviço?">Excluir</button>
                                         <?= form_close() ?>
                                     </div>
                                 </td>
@@ -157,5 +142,61 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
 
     ajustar();
     window.addEventListener('load', ajustar);
+})();
+</script>
+
+<script>
+(function () {
+    'use strict';
+
+    var form = document.getElementById('form-servico-valor');
+    if ( ! form) { return; }
+
+    var titulo = document.getElementById('titulo-servico-valor');
+    var inputId = document.getElementById('sv_id_edicao');
+    var inputDescricao = document.getElementById('sv_descricao');
+    var inputQuantidade = document.getElementById('sv_quantidade');
+    var inputUnitario = document.getElementById('sv_unitario');
+    var inputTotal = document.getElementById('sv_total');
+    var btnSubmit = document.getElementById('btn-servico-valor-submit');
+    var acaoInclusao = form.action;
+
+    function confirmar(msg, callback) {
+        if (typeof window.confirmarSistema === 'function') {
+            window.confirmarSistema(msg, callback);
+            return;
+        }
+
+        if (window.confirm(msg)) {
+            callback();
+        }
+    }
+
+    var btnsEditar = document.querySelectorAll('.js-editar-servico-valor');
+    for (var i = 0; i < btnsEditar.length; i++) {
+        (function (btn) {
+            btn.addEventListener('click', function () {
+                if (inputId) inputId.value = btn.getAttribute('data-id') || '';
+                if (inputDescricao) inputDescricao.value = btn.getAttribute('data-descricao') || '';
+                if (inputQuantidade) inputQuantidade.value = btn.getAttribute('data-quantidade') || '1';
+                if (inputUnitario) inputUnitario.value = btn.getAttribute('data-valor-unitario') || '';
+                if (inputTotal) inputTotal.value = btn.getAttribute('data-valor-total') || '';
+                form.action = btn.getAttribute('data-action') || acaoInclusao;
+                if (titulo) titulo.textContent = 'Alterar servico com valor';
+                if (btnSubmit) btnSubmit.textContent = 'Alterar Serviço';
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (inputDescricao) inputDescricao.focus();
+            });
+        })(btnsEditar[i]);
+    }
+
+    form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+
+        var isEdit = inputId && inputId.value && inputId.value !== '';
+        var msg = isEdit ? 'Confirma alteração do Serviço?' : 'Confirma inclusão do Serviço?';
+
+        confirmar(msg, function () { form.submit(); });
+    });
 })();
 </script>

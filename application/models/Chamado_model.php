@@ -78,10 +78,43 @@ class Chamado_model extends MY_Model
             $params[] = $termo;
         }
 
+        if ( ! empty($f['cliente']))
+        {
+            $onde[]   = 'cl.nome ILIKE ?';
+            $params[] = '%' . $f['cliente'] . '%';
+        }
+
+        if ( ! empty($f['equipamento']))
+        {
+            $termo    = '%' . $f['equipamento'] . '%';
+            $onde[]   = '(e.descricao ILIKE ? OR eq.equipamento_serie ILIKE ? OR eq.lista_equipamento ILIKE ?)';
+            $params[] = $termo;
+            $params[] = $termo;
+            $params[] = $termo;
+        }
+
+        if ( ! empty($f['numero']))
+        {
+            $onde[]   = 'c.numero ILIKE ?';
+            $params[] = '%' . $f['numero'] . '%';
+        }
+
+        if ( ! empty($f['help_desk']))
+        {
+            $onde[]   = 'CAST(c.help_desk AS TEXT) ILIKE ?';
+            $params[] = '%' . $f['help_desk'] . '%';
+        }
+
         if ( ! empty($f['categoria']))
         {
             $onde[]   = 'c.categoria = ?';
             $params[] = $f['categoria'];
+        }
+
+        if ( ! empty($f['orcamento']))
+        {
+            $onde[]   = 'CAST(c.orcamento_numero AS TEXT) ILIKE ?';
+            $params[] = '%' . $f['orcamento'] . '%';
         }
 
         if ( ! empty($f['status']))
@@ -94,6 +127,12 @@ class Chamado_model extends MY_Model
         {
             $onde[]   = 'c.situacao_codigo = ?';
             $params[] = (int) $f['situacao'];
+        }
+
+        if ( ! empty($f['nota_fiscal']))
+        {
+            $onde[]   = 'eq.nota_fiscal_chegada ILIKE ?';
+            $params[] = '%' . $f['nota_fiscal'] . '%';
         }
 
         if ( ! empty($f['cliente_id']))
@@ -129,6 +168,7 @@ class Chamado_model extends MY_Model
         return "FROM " . T_CHAMADOS . " c
                 LEFT JOIN " . T_CLIENTES . " cl ON cl.id = c.cliente_id
                 LEFT JOIN " . T_CHAMADO_EQUIPAMENTO . " eq ON eq.chamado_numero = c.numero
+                LEFT JOIN " . T_EQUIPAMENTOS . " e ON e.numero_serie = eq.equipamento_serie
                 LEFT JOIN " . T_CHAMADO_ATENDIMENTO . " at ON at.chamado_numero = c.numero";
     }
 
@@ -144,6 +184,12 @@ class Chamado_model extends MY_Model
                        COALESCE(c.data_encerramento, c.data_fechamento, at.devolucao_data) AS data_fechamento,
                        cl.nome AS cliente_nome,
                        eq.equipamento_serie,
+                       eq.lista_equipamento,
+                       e.descricao AS equipamento_descricao,
+                       CASE
+                           WHEN eq.equipamento_serie IS NOT NULL AND eq.equipamento_serie <> '' THEN COALESCE(NULLIF(e.descricao, ''), eq.equipamento_serie)
+                           ELSE eq.lista_equipamento
+                       END AS equipamento_exibicao,
                        at.atendimento_data,
                        ds.nome AS status_nome,
                        di.nome AS situacao_nome

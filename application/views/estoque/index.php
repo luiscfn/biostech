@@ -150,7 +150,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
                             </td>
                             <td class="centro">
                                 <div style="display:flex; gap:6px; justify-content:center;">
-                                    <a class="botao secundario pequeno" href="<?= site_url('estoque/ver/' . $r['id']) ?>">Abrir</a>
+                                    <a class="botao sucesso pequeno" href="<?= site_url('estoque/ver/' . $r['id']) ?>">Abrir</a>
                                     <?php if ($tem_mov): ?>
                                         <button type="button" class="botao secundario pequeno btn-mov-produto" data-url="<?= site_url('estoque/movimentos_produto/' . $r['id'] . '?modal=1') ?>">Movimentos</button>
                                     <?php else: ?>

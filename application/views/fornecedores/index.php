@@ -130,7 +130,7 @@ $qs = http_build_query(array_filter(array(
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao pequeno" href="<?= site_url('fornecedores/editar/' . (int) $r['codigo']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('fornecedores/editar/' . (int) $r['codigo']) ?>">Abrir</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

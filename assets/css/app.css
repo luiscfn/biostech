@@ -414,6 +414,8 @@ a:hover { text-decoration: underline; }
 .botao.secundario:hover { background: var(--azul-2); color: #fff; }
 .botao.perigo { background: var(--vermelho); }
 .botao.perigo:hover { background: #921d13; }
+.botao.sucesso { background: #16a34a; color: #fff; border-color: transparent; }
+.botao.sucesso:hover { background: #15803d; color: #fff; }
 .botao.pequeno { padding: 6px 10px; font-size: 12px; }
 .botao:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -687,6 +689,21 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 .fin-diluicao { margin-top: 16px; }
 .fin-diluicao .form-grid { margin-top: 12px; }
 
+/* Mantem os campos calculados com a mesma altura dos campos editaveis */
+.fin-diluicao .campo input,
+.fin-diluicao .fin-caixa {
+    height: 40px;
+    box-sizing: border-box;
+}
+
+.fin-diluicao .fin-caixa {
+    display: flex;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1.2;
+}
+
 .fin-caixa {
     padding: 10px 12px;
     border: 1px solid var(--borda);
@@ -696,6 +713,10 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
     font-weight: 600;
     font-size: 13.5px;
 }
+
+/* Historico: duas tabelas com 4 linhas visiveis e cabecalho fixo */
+/* A altura de .log-rolagem e ajustada via JS para exatamente 4 linhas. */
+.log-bloco + .log-bloco { margin-top: 22px; }
 
 /* --------------------------------------------------------------- badges */
 
@@ -741,6 +762,7 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 }
 
 .filtros input[type=text],
+.filtros input[type=date],
 .filtros select {
     padding: 9px 12px;
     border: 1px solid var(--borda);
@@ -750,7 +772,27 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
     background: #fff;
 }
 
+.filtros input[type=date] {
+    min-width: 160px;
+}
+
+.filtros .campo {
+    gap: 4px;
+}
+
+.filtros .campo label {
+    font-size: 12px;
+}
+
+.filtros .campo input[type=text],
+.filtros .campo input[type=date],
+.filtros .campo select {
+    min-width: 0;
+    width: 100%;
+}
+
 .filtros input[type=text]:focus,
+.filtros input[type=date]:focus,
 .filtros select:focus {
     outline: none;
     border-color: var(--azul-2);
@@ -787,10 +829,12 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 .campo.micro { grid-column: span 1; }
 .campo.oitavo { grid-column: span 8; }
 
-/* Campo OS mais proximo do campo Data */
+/* Campo OS com espaco adicional ao lado do campo Data */
 @media (min-width: 901px) {
-    .campo.chamado-os { grid-column: span 2; margin-left: -12px; }
+    .campo.chamado-os { grid-column: span 2; margin-left: 8px; }
     .validade-dias-pecas { margin-left: -12px; }
+    .campo.entrega-alinhada { grid-column: 6 / span 2; }
+    .observacoes-alinhada { grid-column: 6 / span 6; }
 }
 
 /* Campo Data do orcamento com destaque */
@@ -798,7 +842,18 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
     padding: 11px 12px;
     font-size: 15px;
 }
-.campo input[type=date].data-orcamento { width: 100%; }
+.campo input[type=date].data-orcamento {
+    width: 100%;
+    height: 40px;
+    padding: 10px 12px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--texto);
+    font-family: inherit;
+    font-size: 13.5px;
+    box-sizing: border-box;
+}
 
 /* Campos de valores e percentuais mais compactos */
 .form-grid-valores input[type=text] {
@@ -828,6 +883,13 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
     text-transform: uppercase;
     letter-spacing: .4px;
 }
+
+.orcamento .campo label,
+.orcamento .campo-data label,
+.orcamento .rotulo,
+#modal-editar-dados .campo label,
+#modal-status-dados .campo label,
+#modal-status-dados .campo-data label { color: var(--azul); }
 
 .validade-dias label { text-align: center; }
 
@@ -1000,6 +1062,14 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 }
 
 .detalhe .valor { font-size: 14px; color: var(--texto); word-break: break-word; }
+
+.detalhes-borda .detalhe {
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    min-height: 52px;
+}
 
 /* Topo do dimensionamento: cliente maior e campos mais proximos */
 @media (min-width: 901px) {
@@ -1643,7 +1713,7 @@ table.tabela.tabela-parcelas tbody td { padding: 5px 6px; }
     .campo.nome, .campo.nome.com-ordem, .campo.nome.com-ordem.com-valor,
     .campo.ativo { grid-column: span 12; }
     .campo.ativo { justify-content: flex-start; }
-    .filtros input[type=text], .filtros select { min-width: 0; width: 100%; }
+    .filtros input[type=text], .filtros input[type=date], .filtros select { min-width: 0; width: 100%; }
     .filtros-largos input[type=text] { max-width: none; }
 }
 
@@ -1659,3 +1729,13 @@ table.tabela.resumo-geral-tabela tbody td { padding: 8px 8px; }
 @media (max-width: 1200px) {
     .tabela-dimen-itens tfoot td:first-child { padding-left: 12px; }
 }
+
+/* --------------------------------------------------------------- modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;}
+.modal-overlay.aberto{display:flex;}
+.modal-box{background:#fff;border-radius:10px;max-width:1100px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25);}
+.modal-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--borda);position:sticky;top:0;background:#fff;z-index:1;}
+.modal-topo h4{margin:0;font-size:16px;color:var(--texto);}
+.modal-fechar{background:none;border:0;font-size:24px;cursor:pointer;line-height:1;color:#475569;padding:0 4px;}
+.modal-conteudo{padding:0;}
+.modal-conteudo .painel-corpo{padding:16px 18px;}
