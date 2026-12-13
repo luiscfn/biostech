@@ -33,6 +33,13 @@ switch (ENVIRONMENT)
 }
 
 date_default_timezone_set('America/Fortaleza');
+ini_set('default_charset', 'UTF-8');
+if (function_exists('mb_internal_encoding')) {
+    mb_internal_encoding('UTF-8');
+}
+if (PHP_SAPI !== 'cli') {
+    header('Content-Type: text/html; charset=UTF-8');
+}
 
 $system_path = 'system';
 $application_folder = 'application';

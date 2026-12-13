@@ -860,6 +860,14 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
     padding: 8px 10px;
     font-size: 13px;
 }
+
+/* Campos compactos no formulario do dimensionamento */
+.campo.compacto input[type=text],
+.campo.compacto input[type=number],
+.campo.compacto select {
+    padding: 7px 9px;
+    font-size: 12.5px;
+}
 .campo.codigo,
 .campo.ordem,
 .campo.valor { grid-column: span 2; }
@@ -897,6 +905,8 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 .campo input[type=password],
 .campo input[type=email],
 .campo input[type=number],
+.campo input[type=date],
+.campo input[type=time],
 .campo select,
 .campo textarea {
     width: 100%;

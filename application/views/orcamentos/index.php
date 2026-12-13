@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $tem_filtro = $filtros['busca'] !== '' || $filtros['cliente'] > 0
            || $filtros['situacao'] !== '' || $filtros['resultado'] !== ''
            || $filtros['data_de'] !== '' || $filtros['data_ate'] !== ''

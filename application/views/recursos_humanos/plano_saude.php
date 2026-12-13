@@ -1,4 +1,4 @@
-﻿<style>
+<style>
     #form-plano-saude .campo input[type=date] {
         height: 38px;
         padding: 10px 12px;

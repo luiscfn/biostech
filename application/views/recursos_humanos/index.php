@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $totalFunc = (int)$resumo['funcionarios'];
 $ativos = (int)$resumo['ativos'];
 $inativos = (int)$resumo['inativos'];

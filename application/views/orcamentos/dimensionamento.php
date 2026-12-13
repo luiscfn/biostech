@@ -36,7 +36,7 @@ $partial = isset($classificacoes[$aba])
 
         <div class="acoes-ficha">
             <?php if ($pode_editar): ?>
-                <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>">Editar</a>
+                <a class="botao sucesso pequeno" href="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>">Editar</a>
 
                 <?php if ( ! $tem_orcamento): ?>
                     <?= form_open('orcamentos/dimensionamento_gerar_orcamento/' . $registro['numero'], array('style' => 'display:inline')) ?>

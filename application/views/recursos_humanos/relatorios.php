@@ -1,4 +1,4 @@
-﻿<div class="painel">
+<div class="painel">
   <div class="painel-cabecalho"><h3>Relatórios - Recursos Humanos</h3></div>
   <div class="painel-corpo">
     <p class="ajuda" style="margin-top:0">Resumo do módulo de RH importado do Access. Relatórios detalhados podem ser expandidos conforme necessidade.</p>

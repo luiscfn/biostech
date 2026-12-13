@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $modal = ! empty($modal);
 
 if ( ! function_exists('_estoque_tipo_badge'))

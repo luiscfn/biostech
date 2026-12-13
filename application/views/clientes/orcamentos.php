@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $consulta = ! empty($consulta);
 $na_ficha = ( ! $consulta && ! empty($registro));
 

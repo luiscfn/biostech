@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $edita_produto = ! empty($produto);
 $data_padrao   = date('Y-m-d');
 $modal         = ! empty($modal);

@@ -147,7 +147,7 @@ foreach ($itens_classificacao as $item)
                                 <td class="centro acoes-cell">
                                     <div class="acoes-linha">
                                         <button type="button"
-                                                class="botao secundario pequeno js-editar-dim-item"
+                                                class="botao sucesso pequeno js-editar-dim-item"
                                                 data-id="<?= (int) $item['id'] ?>"
                                                 data-produto-id="<?= (int) $item['produto_id'] ?>"
                                                 data-produto="<?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : $item['descricao']) ?>"
@@ -297,3 +297,4 @@ foreach ($itens_classificacao as $item)
     }
 })();
 </script>
+

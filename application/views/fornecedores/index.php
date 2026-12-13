@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $filtros = isset($filtros) ? $filtros : array();
 $situacao = isset($filtros['situacao']) ? $filtros['situacao'] : '';
 $cidade = isset($filtros['cidade']) ? $filtros['cidade'] : '';

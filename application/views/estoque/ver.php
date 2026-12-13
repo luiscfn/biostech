@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $saldo  = (int) $produto['saldo'];
 $minimo = (int) $produto['estoque_minimo'];
 $abaixo = bd_bool($produto['ativo']) && $saldo <= $minimo;

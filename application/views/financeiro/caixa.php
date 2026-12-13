@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filtros['fechado'] !== '';
 ?>
 <div class="cartoes">

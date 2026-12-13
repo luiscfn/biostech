@@ -923,6 +923,8 @@ class Orcamentos extends MY_Controller
             show_404();
         }
 
+        $modal = $this->input->get('modal') === '1' || $this->input->post('modal') === '1';
+
         if ($this->eh_post())
         {
             $dados = $this->_post_dimensionamento();
@@ -933,21 +935,35 @@ class Orcamentos extends MY_Controller
             if ( ! $resultado['ok'])
             {
                 $this->flash($resultado['erro'], 'erro');
-                redirect('orcamentos/dimensionamento_editar/' . $numero);
+                $url = 'orcamentos/dimensionamento_editar/' . $numero . ($modal ? '?modal=1' : '');
+                redirect($url);
             }
 
             $this->auditoria->registrar('alterar', 'dimensionamento', $numero, NULL);
 
             $this->flash('Dimensionamento ' . $numero . ' atualizado.');
+            if ($modal)
+            {
+                redirect('orcamentos/dimensionamento_editar/' . $numero . '?modal=1&salvo=1');
+            }
             redirect('orcamentos/dimensionamento/' . $numero);
         }
 
         $this->titulo = 'Editar dimensionamento ' . $numero;
-
-        $this->render('orcamentos/dimensionamento_form', array(
+        $dados_view = array(
             'registro'     => $registro,
             'funcionarios' => $this->orcamentos_model->funcionarios(),
-        ));
+            'modal'        => $modal,
+            'salvo'        => $this->input->get('salvo') === '1',
+        );
+
+        if ($modal)
+        {
+            $this->load->view('orcamentos/dimensionamento_form_modal', $dados_view);
+            return;
+        }
+
+        $this->render('orcamentos/dimensionamento_form', $dados_view);
     }
 
     // ------------------------------------------------------------------
@@ -1650,9 +1666,23 @@ class Orcamentos extends MY_Controller
     {
         $dados = array();
 
+        // Campos marcaveis (checkbox) continuam indo como FALSE quando desmarcados;
+        // os demais campos ausentes do formulario nao sobrescrevem o valor gravado.
+        $marcaveis = array(
+            'rebocado', 'cerca_arame', 'telhado', 'arvore', 'cinta_cimento', 'pega_ladrao',
+            'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo',
+        );
+
         foreach (self::$campos_dim_post as $campo)
         {
-            $dados[$campo] = $this->input->post($campo);
+            $valor = $this->input->post($campo);
+
+            if ($valor === NULL && ! in_array($campo, $marcaveis, TRUE))
+            {
+                continue;
+            }
+
+            $dados[$campo] = $valor;
         }
 
         return $dados;

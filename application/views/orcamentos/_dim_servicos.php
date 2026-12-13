@@ -1,4 +1,4 @@
-﻿<div class="painel-corpo">
+<div class="painel-corpo">
     <?php if ($pode_editar): ?>
         <div class="bloco-inclusao">
             <h4 class="secao-titulo" id="dim-servico-titulo">Incluir serviço</h4>
@@ -52,7 +52,7 @@
                                 <td class="centro">
                                     <div class="acoes-linha">
                                         <button type="button"
-                                                class="botao secundario pequeno js-editar-dim-servico"
+                                                class="botao sucesso pequeno js-editar-dim-servico"
                                                 data-id="<?= (int) $servico['id'] ?>"
                                                 data-descricao="<?= html_escape($servico['descricao']) ?>"
                                                 data-concluido="<?= bd_bool($servico['concluido']) ? 'S' : 'N' ?>"
@@ -120,3 +120,4 @@
 })();
 </script>
 <?php endif; ?>
+

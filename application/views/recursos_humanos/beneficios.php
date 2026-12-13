@@ -1,4 +1,4 @@
-﻿<?php $func=isset($filtros['funcionario_codigo'])?$filtros['funcionario_codigo']:''; ?>
+<?php $func=isset($filtros['funcionario_codigo'])?$filtros['funcionario_codigo']:''; ?>
 <div class="painel">
   <div class="painel-cabecalho"><h3>Benefícios</h3></div>
   <div class="painel-corpo">

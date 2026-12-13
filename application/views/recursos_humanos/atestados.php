@@ -1,4 +1,4 @@
-﻿<?php $func=isset($filtros['funcionario_codigo'])?$filtros['funcionario_codigo']:''; ?>
+<?php $func=isset($filtros['funcionario_codigo'])?$filtros['funcionario_codigo']:''; ?>
 <style>
     #form-rh-atest .campo label {
         color:#1f2a37;

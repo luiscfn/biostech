@@ -107,18 +107,17 @@
             <?php
                 $dimensionamento_ativo = $menu_ativo === 'orcamentos'
                     && strpos((string) $this->uri->segment(2), 'dimensionamento') === 0;
-                $administrativo_aberto = in_array($menu_ativo, array('compras', 'orcamentos', 'chamados'), TRUE);
+                $administrativo_aberto = in_array($menu_ativo, array('orcamentos', 'chamados'), TRUE);
             ?>
 
             <button type="button" class="item submenu-toggle <?= $administrativo_aberto ? 'ativo aberto' : '' ?>"
                     aria-expanded="<?= $administrativo_aberto ? 'true' : 'false' ?>"
                     aria-controls="submenu-administrativo">
-                <span>Chamado Administrativo</span>
+                <span>Administrativo</span>
                 <span class="seta" aria-hidden="true"></span>
             </button>
 
             <div class="submenu <?= $administrativo_aberto ? 'aberto' : '' ?>" id="submenu-administrativo">
-                <a class="item sub <?= $menu_ativo === 'compras' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras</a>
                 <a class="item sub <?= $dimensionamento_ativo ? 'ativo' : '' ?>" href="<?= site_url('orcamentos/dimensionamentos') ?>">Dimensionamento</a>
                 <a class="item sub <?= ($menu_ativo === 'orcamentos' && ! $dimensionamento_ativo) ? 'ativo' : '' ?>" href="<?= site_url('orcamentos') ?>">Orçamentos</a>
                 <a class="item sub <?= $menu_ativo === 'chamados' ? 'ativo' : '' ?>" href="<?= site_url('chamados') ?>">Chamados e O.S</a>

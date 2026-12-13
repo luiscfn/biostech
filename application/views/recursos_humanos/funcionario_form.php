@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $r = $registro;
 $val = function($k, $default='') use ($r) { return isset($r[$k]) && $r[$k] !== null ? $r[$k] : $default; };
 $ativo_marcado = (!empty($r['ativo']) && $r['ativo']!=='f' && $r['ativo']!=='0' && $r['ativo']!==0);

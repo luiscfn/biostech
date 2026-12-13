@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
 
 $tem_filtro = $filtros['fornecedor_nome'] !== '' || $filtros['situacao'] !== ''

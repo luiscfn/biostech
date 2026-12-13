@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== '' || $filtros['data_ate'] !== '';
 ?>
 <div class="painel">

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $filtro_txt = array();
 if ($busca !== '') $filtro_txt[] = 'Busca: ' . $busca;
 if ($grupo !== '') $filtro_txt[] = 'Grupo: ' . ($grupo_nome !== '' ? $grupo_nome : $grupo);

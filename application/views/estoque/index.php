@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['subgrupo'] !== ''
            || $filtros['estante'] !== '' || $filtros['prateleira'] !== '' || $filtros['situacao'] !== '';
 ?>

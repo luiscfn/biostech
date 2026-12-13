@@ -1,4 +1,4 @@
-﻿<div class="painel">
+<div class="painel">
     <div class="painel-cabecalho">
         <h3>Fornecedores</h3>
 

@@ -191,41 +191,45 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
         </table>
     </div>
 
-    <div class="resumo-total-bloco">
+    <div class="resumo-total-bloco" style="min-width: 520px; flex: 1 1 520px;">
         <h4 class="secao-titulo destaque titulo-grande">Resumo do Total Geral</h4>
 
         <table class="tabela resumo-total-tabela">
             <thead>
                 <tr>
-                    <th>Descrição</th>
-                    <th class="num">Valor</th>
-                    <th class="num">Perc.</th>
+                    <th>Descricao</th>
+                    <th class="num" style="width:140px;">Valor</th>
+                    <th class="num" style="width:90px;">Perc.</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>Lucro Preço Atual:</td>
+                    <td>Valor das pecas (itens)</td>
+                    <td class="num"><strong><?= moeda_br($total_venda) ?></strong></td>
+                    <td class="num"></td>
+                </tr>
+                <tr>
+                    <td>Lucro Preco Atual:</td>
                     <td class="num"><strong><?= moeda_br($lucro_preco_atual) ?></strong></td>
                     <td class="num percentual"><?= numero_br($percentual_atual, 2) ?>%</td>
-                </tr>
-                <tr>
-                    <td>Lucro Líquido (MO + Lucro Preço Atual)</td>
-                    <td class="num" id="resumo-lucro-liquido"><strong><?= moeda_br($lucro_liquido) ?></strong></td>
-                    <td class="num percentual" id="resumo-lucro-liquido-perc"><?= numero_br($percentual_lucro_liquido, 2) ?>%</td>
-                </tr>
-                <tr>
-                    <td>Lucro Preço U.C.:</td>
-                    <td class="num"><strong><?= moeda_br($lucro_preco_uc) ?></strong></td>
-                    <td class="num percentual"><?= numero_br($percentual_desconto, 2) ?>%</td>
                 </tr>
                 <tr>
                     <td>Total Compra com Desconto:</td>
                     <td class="num"><strong><?= moeda_br($total_compra_desconto) ?></strong></td>
                     <td class="num"></td>
                 </tr>
+                <tr>
+                    <td>Lucro Preco U.C.:</td>
+                    <td class="num"><strong><?= moeda_br($lucro_preco_uc) ?></strong></td>
+                    <td class="num percentual"><?= numero_br($percentual_desconto, 2) ?>%</td>
+                </tr>
+                <tr>
+                    <td>Lucro Liquido (MO + Lucro Preco Atual)</td>
+                    <td class="num" id="resumo-lucro-liquido"><strong><?= moeda_br($lucro_liquido) ?></strong></td>
+                    <td class="num percentual" id="resumo-lucro-liquido-perc"><?= numero_br($percentual_lucro_liquido, 2) ?>%</td>
+                </tr>
             </tbody>
         </table>
-    </div>
     </div>
     </div>
 

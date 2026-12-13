@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $encerrado = bd_bool($registro['encerrado']);
 $total_atual = (float) $registro['valor_material'] + (float) $registro['valor_servico']
     + (float) $registro['valor_mao_obra'] + (float) $registro['material_fixacao']
