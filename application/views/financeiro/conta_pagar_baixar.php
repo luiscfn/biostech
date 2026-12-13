@@ -30,7 +30,7 @@ $conta_texto = trim((string) $registro['conta']
                 <div class="valor"><?= data_br($registro['vencimento']) ?></div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Valor do titulo</div>
+                <div class="rotulo">Valor do título</div>
                 <div class="valor"><strong><?= moeda_br($valor) ?></strong></div>
             </div>
             <div class="detalhe">
@@ -105,14 +105,14 @@ $conta_texto = trim((string) $registro['conta']
                     <label class="check">
                         <input type="checkbox" name="gerar_movimento" value="1"
                             <?= ! empty($registro['banco']) && ! empty($registro['conta']) ? 'checked' : '' ?>>
-                        Gerar movimento bancario (debito)
+                        Gerar movimento bancario (débito)
                     </label>
                 </div>
 
                 <div class="campo terco">
                     <label class="check">
                         <input type="checkbox" name="gerar_caixa" value="1" <?= bd_bool($registro['ret_caixa']) ? 'checked' : '' ?>>
-                        Lancar saida no caixa
+                        Lancar saída no caixa
                     </label>
                 </div>
             </div>

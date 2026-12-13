@@ -342,7 +342,7 @@ class Fornecedor_model extends MY_Model
 
         if (empty($existe))
         {
-            return array('ok' => FALSE, 'erro' => 'Produto nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Produto não encontrado.');
         }
 
         $codigo_fornecedor = $this->_texto($dados, 'codigo_fornecedor', 25);
@@ -425,7 +425,7 @@ class Fornecedor_model extends MY_Model
 
         if ($codigo <= 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Fornecedor invalido.');
+            return array('ok' => FALSE, 'erro' => 'Fornecedor inválido.');
         }
 
         $sub = $this->_compras_ultimo_preco_sql();
@@ -472,7 +472,7 @@ class Fornecedor_model extends MY_Model
 
         if ($this->db->trans_status() === FALSE)
         {
-            return array('ok' => FALSE, 'erro' => 'Nao foi possivel importar os produtos das compras.');
+            return array('ok' => FALSE, 'erro' => 'Não foi possível importar os produtos das compras.');
         }
 
         return array(
@@ -490,7 +490,7 @@ class Fornecedor_model extends MY_Model
 
         if ($codigo <= 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Fornecedor invalido.');
+            return array('ok' => FALSE, 'erro' => 'Fornecedor inválido.');
         }
 
         $sub = $this->_compras_ultimo_preco_sql();

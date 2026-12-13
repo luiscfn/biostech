@@ -21,9 +21,9 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
     </div>
     <div class="painel-corpo">
         <p class="ajuda" style="margin-top:0">
-            Modulos e programas herdados de <strong>PERMISSOES_MODULO_01</strong> e
+            Módulos e programas herdados de <strong>PERMISSOES_MODULO_01</strong> e
             <strong>PERMISSOES_MODULO_02</strong>. O controle efetivo de acesso do
-            sistema web continua sendo feito pelos perfis de usuario
+            sistema web continua sendo feito pelos perfis de usuário
             (admin, gestor e operador).
         </p>
 
@@ -33,14 +33,14 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 
                 <div class="form-grid">
                     <div class="campo terco">
-                        <label for="codigo">Codigo *</label>
+                        <label for="codigo">Código *</label>
                         <input type="number" name="codigo" id="codigo" min="1" step="1" required
                                value="<?= html_escape($edicao ? $registro['codigo'] : $proximo_codigo) ?>"
                                <?= $edicao ? 'readonly' : '' ?>>
                     </div>
 
                     <div class="campo terco">
-                        <label for="nome">Modulo *</label>
+                        <label for="nome">Módulo *</label>
                         <input type="text" name="nome" id="nome" maxlength="80" required
                                value="<?= html_escape($campo('nome')) ?>">
                     </div>
@@ -70,17 +70,17 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                 </div>
             <?= form_close() ?>
         <?php else: ?>
-            <div class="alert alert-warning">Consulta somente leitura. Inclusao e alteracao exigem perfil admin ou gestor.</div>
+            <div class="alert alert-warning">Consulta somente leitura. Inclusão e alteração exigem perfil admin ou gestor.</div>
         <?php endif; ?>
     </div>
 </div>
 
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Modulos cadastrados (<?= numero_br($pag['total']) ?>)</h3>
+        <h3>Módulos cadastrados (<?= numero_br($pag['total']) ?>)</h3>
 
         <form method="get" action="<?= site_url('tabelas_basicas/permissoes') ?>" class="acoes-ficha">
-            <input type="text" name="busca" placeholder="Informe o Nome ou Codigo a Pesquisar"
+            <input type="text" name="busca" placeholder="Informe o Nome ou Código a Pesquisar"
                    value="<?= html_escape($busca) ?>" style="width:360px;max-width:100%;padding:6px 10px;border:1px solid var(--borda);border-radius:8px">
             <button type="submit" class="botao pequeno">Pesquisar</button>
             <?php if ($busca !== ''): ?>
@@ -93,16 +93,16 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:90px">Codigo</th>
-                    <th>Modulo</th>
+                    <th style="width:90px">Código</th>
+                    <th>Módulo</th>
                     <th class="num" style="width:110px">Programas</th>
-                    <th style="width:100px">Situacao</th>
-                    <th class="centro" style="width:250px">Acoes</th>
+                    <th style="width:100px">Situação</th>
+                    <th class="centro" style="width:250px">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($modulos)): ?>
-                    <tr><td colspan="5" class="vazio">Nenhum modulo encontrado.</td></tr>
+                    <tr><td colspan="5" class="vazio">Nenhum módulo encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($modulos as $m): ?>
                         <?php $qtd_programas = (int) $m['qtd_programas']; ?>
@@ -128,7 +128,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                                     <?= form_open('tabelas_basicas/modulo_excluir/' . (int) $m['codigo'], array('style' => 'display:inline')) ?>
                                         <?php if ($qtd_programas > 0): ?>
                                             <button type="submit" class="botao perigo pequeno" disabled
-                                                title="Nao e possivel excluir: existem <?= numero_br($qtd_programas) ?> programa(s) vinculados.">Excluir</button>
+                                                title="Não é possível excluir: existem <?= numero_br($qtd_programas) ?> programa(s) vinculados.">Excluir</button>
                                         <?php else: ?>
                                             <button type="submit" class="botao perigo pequeno"
                                                 data-confirmar-exclusao="Excluir este módulo?">Excluir</button>

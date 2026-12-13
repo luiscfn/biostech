@@ -24,7 +24,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
 
             <div class="form-grid">
                 <div class="campo terco">
-                    <label for="numero">Numero</label>
+                    <label for="numero">Número</label>
                     <input type="text" name="numero" id="numero" maxlength="20"
                            value="<?= html_escape($valor('numero', '')) ?>">
                 </div>
@@ -36,7 +36,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                 </div>
 
                 <div class="campo terco">
-                    <label for="situacao">Situacao</label>
+                    <label for="situacao">Situação</label>
                     <select name="situacao" id="situacao">
                         <option value="1" <?= $edicao && (int) $registro['situacao'] === 1 ? 'selected' : '' ?>>Emitido</option>
                         <option value="2" <?= $edicao && (int) $registro['situacao'] === 2 ? 'selected' : '' ?>>Compensado</option>
@@ -64,7 +64,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                 </div>
 
                 <div class="campo terco">
-                    <label for="agencia">Agencia</label>
+                    <label for="agencia">Agência</label>
                     <input type="text" name="agencia" id="agencia" maxlength="25"
                            value="<?= html_escape($valor('agencia', '')) ?>">
                 </div>
@@ -76,7 +76,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                 </div>
 
                 <div class="campo terco">
-                    <label for="data_emissao">Emissao</label>
+                    <label for="data_emissao">Emissão</label>
                     <input type="date" name="data_emissao" id="data_emissao"
                            value="<?= html_escape($valor('data_emissao', date('Y-m-d'))) ?>">
                 </div>
@@ -94,7 +94,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                 </div>
 
                 <div class="campo full">
-                    <label for="observacao">Observacao</label>
+                    <label for="observacao">Observação</label>
                     <textarea name="observacao" id="observacao" rows="3"><?= html_escape($valor('observacao', '')) ?></textarea>
                 </div>
             </div>

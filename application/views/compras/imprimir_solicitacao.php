@@ -10,7 +10,7 @@ foreach ($itens as $i)
 <html lang="pt-br">
 <head>
     <meta charset="utf-8">
-    <title>Solicitacao interna <?= (int) $registro['numero'] ?></title>
+    <title>Solicitação interna <?= (int) $registro['numero'] ?></title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #222; margin: 24px; }
@@ -49,17 +49,17 @@ foreach ($itens as $i)
 <div class="cabecalho">
     <div>
         <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistencia tecnica e comercio de equipamentos</div>
+        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
     </div>
     <div class="direita">
-        <div class="numero">Solicitacao interna <?= (int) $registro['numero'] ?></div>
+        <div class="numero">Solicitação interna <?= (int) $registro['numero'] ?></div>
         <div>Data: <?= data_br($registro['data']) ?><?= $registro['hora'] ? ' as ' . html_escape(substr((string) $registro['hora'], 0, 5)) : '' ?></div>
-        <div>Situacao: <?= html_escape($registro['situacao']) ?></div>
+        <div>Situação: <?= html_escape($registro['situacao']) ?></div>
         <?php if ( ! empty($registro['pedido_numero'])): ?>
             <div>Pedido gerado: <?= (int) $registro['pedido_numero'] ?></div>
         <?php endif; ?>
         <?php if ( ! empty($registro['cotacao_codigo'])): ?>
-            <div>Cotacao: <?= (int) $registro['cotacao_codigo'] ?></div>
+            <div>Cotação: <?= (int) $registro['cotacao_codigo'] ?></div>
         <?php endif; ?>
     </div>
 </div>
@@ -71,7 +71,7 @@ foreach ($itens as $i)
         <?= html_escape($registro['setor_nome'] ? $registro['setor_nome'] : '-') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
-        <div class="rotulo">Funcionario</div>
+        <div class="rotulo">Funcionário</div>
         <?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '-') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
@@ -79,7 +79,7 @@ foreach ($itens as $i)
         <?= html_escape($registro['local_entrega'] ? $registro['local_entrega'] : '-') ?>
     </div>
     <div class="campo">
-        <div class="rotulo">Responsavel pelo recebimento</div>
+        <div class="rotulo">Responsável pelo recebimento</div>
         <?= html_escape($registro['responsavel_recebimento'] ? $registro['responsavel_recebimento'] : '-') ?>
     </div>
     <div class="campo">
@@ -93,7 +93,7 @@ foreach ($itens as $i)
     <thead>
         <tr>
             <th style="width:35px">#</th>
-            <th style="width:70px">Codigo</th>
+            <th style="width:70px">Código</th>
             <th style="min-width:420px">Produto</th>
             <th style="width:70px">Unid.</th>
             <th style="width:65px">Qtd</th>
@@ -111,7 +111,7 @@ foreach ($itens as $i)
                     <td><?= html_escape($i['descricao']) ?></td>
                     <td><?= html_escape($i['unidade']) ?></td>
                     <td class="direita"><?= numero_br($i['quantidade'], 3) ?></td>
-                    <td class="centro"><?= bd_bool($i['repor_estoque']) ? 'Sim' : 'Nao' ?></td>
+                    <td class="centro"><?= bd_bool($i['repor_estoque']) ? 'Sim' : 'Não' ?></td>
                 </tr>
             <?php endforeach; ?>
         <?php endif; ?>
@@ -119,13 +119,13 @@ foreach ($itens as $i)
 </table>
 
 <?php if ( ! empty($registro['observacao'])): ?>
-    <h2>Observacoes</h2>
+    <h2>Observações</h2>
     <div class="texto"><?= html_escape($registro['observacao']) ?></div>
 <?php endif; ?>
 
 <div class="assinaturas">
     <div>Solicitante</div>
-    <div>Aprovacao</div>
+    <div>Aprovação</div>
     <div>Recebedor</div>
 </div>
 

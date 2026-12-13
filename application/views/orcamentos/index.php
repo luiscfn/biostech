@@ -11,9 +11,9 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
 ?>
 <div class="cartoes cartoes-estoque">
     <div class="cartao">
-        <div class="rotulo">Orcamentos abertos</div>
+        <div class="rotulo">Orçamentos abertos</div>
         <div class="valor"><?= numero_br($stats['abertos']) ?></div>
-        <div class="detalhe"><?= numero_br($stats['total']) ?> orcamento(s) no total</div>
+        <div class="detalhe"><?= numero_br($stats['total']) ?> orçamento(s) no total</div>
     </div>
 
     <div class="cartao verde">
@@ -37,12 +37,12 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
 
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Orcamentos</h3>
+        <h3>Orçamentos</h3>
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamentos') ?>">Dimensionamentos</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('orcamentos/novo') ?>">+ Novo OrÃ§amento</a>
+                <a class="botao pequeno" href="<?= site_url('orcamentos/novo') ?>">+ Novo Orçamento</a>
             <?php endif; ?>
         </div>
     </div>
@@ -50,7 +50,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('orcamentos') ?>" class="filtros">
             <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>"
-                   placeholder="Numero, atencao, cliente ou OS...">
+                   placeholder="Número, atenção, cliente ou OS...">
 
             <div class="autocomplete" data-url="<?= site_url('orcamentos/buscar_clientes') ?>" style="min-width:490px">
                 <input type="text" class="autocomplete-busca" placeholder="Cliente..."
@@ -72,7 +72,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
             <span class="quebra-filtros"></span>
 
             <select name="situacao">
-                <option value="">Situacao</option>
+                <option value="">Situação</option>
                 <?php foreach ($situacoes as $s): ?>
                     <option value="<?= (int) $s['codigo'] ?>" <?= $filtros['situacao'] === (string) $s['codigo'] ? 'selected' : '' ?>>
                         <?= html_escape($s['nome']) ?>
@@ -107,20 +107,20 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:75px">Numero</th>
+                    <th style="width:75px">Número</th>
                     <th style="width:95px">Data</th>
-                    <th>Cliente / atencao</th>
+                    <th>Cliente / atenção</th>
                     <th class="centro" style="width:95px">OS</th>
                     <th class="centro" style="width:85px">Orc dim</th>
                     <th class="num" style="width:110px">Total</th>
-                    <th class="centro" style="width:105px">Situacao</th>
+                    <th class="centro" style="width:105px">Situação</th>
                     <th class="centro" style="width:150px">Resultado</th>
-                    <th class="centro" style="width:105px">Acoes</th>
+                    <th class="centro" style="width:105px">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="9" class="vazio">Nenhum orcamento encontrado.</td></tr>
+                    <tr><td colspan="9" class="vazio">Nenhum orçamento encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
@@ -138,7 +138,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                                 <?php if ( ! empty($r['chamado_numero'])): ?>
                                     <a href="<?= site_url('chamados/ver/' . $r['chamado_numero']) ?>"><?= html_escape($r['chamado_numero']) ?></a>
                                 <?php elseif ( ! empty($r['chamado_numero_legado'])): ?>
-                                    <span title="OS nao existente na base de chamados"><?= html_escape($r['chamado_numero_legado']) ?></span>
+                                    <span title="OS não existente na base de chamados"><?= html_escape($r['chamado_numero_legado']) ?></span>
                                 <?php else: ?>
                                     -
                                 <?php endif; ?>

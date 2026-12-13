@@ -16,9 +16,9 @@ class Tabelas_basicas_model extends MY_Model
         'setores' => array(
             'letra'      => 'A',
             'rotulo'     => 'Setores e Filiais',
-            'descricao'  => 'Setores usados nos chamados, usuarios e demais modulos.',
+            'descricao'  => 'Setores usados nos chamados, usuários e demais módulos.',
             'fonte'      => 'setores',
-            'rotulo_uso' => 'Usuarios',
+            'rotulo_uso' => 'Usuários',
             'uso'        => array(
                 array(T_USUARIOS, 'setor_id', 'usuario', FALSE),
             ),
@@ -26,7 +26,7 @@ class Tabelas_basicas_model extends MY_Model
         'tipos_equipamento' => array(
             'letra'      => 'B',
             'rotulo'     => 'Tipos de Equipamentos',
-            'descricao'  => 'Classificacao dos equipamentos atendidos.',
+            'descricao'  => 'Classificação dos equipamentos atendidos.',
             'fonte'      => 'dominio',
             'dominio'    => 'tipo_equipamento',
             'rotulo_uso' => 'Qtd. equip.',
@@ -36,8 +36,8 @@ class Tabelas_basicas_model extends MY_Model
         ),
         'status_os' => array(
             'letra'      => 'C',
-            'rotulo'     => 'Status da Ordem de Servico',
-            'descricao'  => 'Situacao operacional do chamado/ordem de servico.',
+            'rotulo'     => 'Status da Ordem de Serviço',
+            'descricao'  => 'Situação operacional do chamado/ordem de serviço.',
             'fonte'      => 'dominio',
             'dominio'    => 'status_os',
             'rotulo_uso' => 'Chamados',
@@ -48,15 +48,15 @@ class Tabelas_basicas_model extends MY_Model
         'status_equipamento' => array(
             'letra'      => 'D',
             'rotulo'     => 'Status do Equipamento',
-            'descricao'  => 'Situacao do equipamento durante o atendimento.',
+            'descricao'  => 'Situação do equipamento durante o atendimento.',
             'fonte'      => 'dominio',
             'dominio'    => 'status_equipamento',
             'uso'        => array(),
         ),
         'condicoes_pagamento' => array(
             'letra'      => 'E',
-            'rotulo'     => 'Condicoes de Pagamento',
-            'descricao'  => 'Prazos e condicoes usados em orcamentos e pedidos.',
+            'rotulo'     => 'Condições de Pagamento',
+            'descricao'  => 'Prazos e condições usados em orçamentos e pedidos.',
             'fonte'      => 'dominio',
             'dominio'    => 'condicao_pagamento',
             'rotulo_valor' => 'Desconto (%)',
@@ -69,11 +69,11 @@ class Tabelas_basicas_model extends MY_Model
         ),
         'situacoes_orcamento' => array(
             'letra'      => '',
-            'rotulo'     => 'Status do Orcamento',
-            'descricao'  => 'Andamento do orcamento (aberto, enviado, concluido...).',
+            'rotulo'     => 'Status do Orçamento',
+            'descricao'  => 'Andamento do orçamento (aberto, enviado, concluído...).',
             'fonte'      => 'dominio',
             'dominio'    => 'situacao_orcamento',
-            'rotulo_uso' => 'Orcamentos',
+            'rotulo_uso' => 'Orçamentos',
             'uso'        => array(
                 array(T_ORCAMENTOS, 'situacao', 'orcamento', FALSE),
             ),
@@ -92,17 +92,17 @@ class Tabelas_basicas_model extends MY_Model
         ),
         'valor_orcamento_nao_aprovado' => array(
             'letra'     => '',
-            'rotulo'    => 'Valor Orcamento Nao Aprovado',
-            'descricao' => 'Valor cobrado, prazos e texto de rodape do orcamento.',
+            'rotulo'    => 'Valor Orçamento Não Aprovado',
+            'descricao' => 'Valor cobrado, prazos e texto de rodapé do orçamento.',
             'fonte'     => 'parametros',
         ),
         'finalidades' => array(
             'letra'      => 'F',
-            'rotulo'     => 'Finalidade do Orcamento',
-            'descricao'  => 'Finalidade do servico (manutencao, instalacao, venda...).',
+            'rotulo'     => 'Finalidade do Orçamento',
+            'descricao'  => 'Finalidade do serviço (manutenção, instalação, venda...).',
             'fonte'      => 'dominio',
             'dominio'    => 'finalidade',
-            'rotulo_uso' => 'Orcamentos',
+            'rotulo_uso' => 'Orçamentos',
             'uso'        => array(
                 array(T_ORCAMENTOS, 'finalidade', 'orcamento', FALSE),
             ),
@@ -110,7 +110,7 @@ class Tabelas_basicas_model extends MY_Model
         'naturezas_nota' => array(
             'letra'      => 'G',
             'rotulo'     => 'Natureza das Notas Fiscais',
-            'descricao'  => 'Natureza de operacao usada nas notas fiscais.',
+            'descricao'  => 'Natureza de operação usada nas notas fiscais.',
             'fonte'      => 'dominio',
             'dominio'    => 'natureza_operacao',
             'rotulo_uso' => 'Despesas',
@@ -120,8 +120,8 @@ class Tabelas_basicas_model extends MY_Model
         ),
         'funcoes' => array(
             'letra'        => 'H',
-            'rotulo'       => 'Cargos e Funcoes',
-            'descricao'    => 'Cargos/funcoes dos funcionarios.',
+            'rotulo'       => 'Cargos e Funções',
+            'descricao'    => 'Cargos/funções dos funcionários.',
             'fonte'        => 'dominio',
             'dominio'      => 'funcao',
             'rotulo_valor' => 'Valor',
@@ -129,14 +129,14 @@ class Tabelas_basicas_model extends MY_Model
         ),
         'permissoes' => array(
             'letra'     => 'I',
-            'rotulo'    => 'Permissoes de Acesso',
-            'descricao' => 'Modulos e programas do sistema legado.',
+            'rotulo'    => 'Permissões de Acesso',
+            'descricao' => 'Módulos e programas do sistema legado.',
             'fonte'     => 'permissoes',
         ),
         'tipos_pagamento' => array(
             'letra'      => 'K',
             'rotulo'     => 'Tipos de Pagamentos',
-            'descricao'  => 'Formas de pagamento aceitas nos titulos.',
+            'descricao'  => 'Formas de pagamento aceitas nos títulos.',
             'fonte'      => 'dominio',
             'dominio'    => 'tipo_pagamento',
             'rotulo_uso' => 'Planos',
@@ -368,7 +368,7 @@ class Tabelas_basicas_model extends MY_Model
 
         if ($cfg === NULL)
         {
-            return $this->_erro('Item invalido.');
+            return $this->_erro('Item inválido.');
         }
 
         $nome = $this->_nome($dados);
@@ -385,14 +385,14 @@ class Tabelas_basicas_model extends MY_Model
 
         if ($cfg['fonte'] !== 'dominio')
         {
-            return $this->_erro('Este item nao usa cadastro simples.');
+            return $this->_erro('Este item não usa cadastro simples.');
         }
 
         $codigo_novo = isset($dados['codigo']) ? (int) $dados['codigo'] : 0;
 
         if ($codigo_novo <= 0)
         {
-            return $this->_erro('Informe um codigo maior que zero.');
+            return $this->_erro('Informe um código maior que zero.');
         }
 
         $valor = $this->_dec(isset($dados['valor']) ? $dados['valor'] : NULL);
@@ -410,7 +410,7 @@ class Tabelas_basicas_model extends MY_Model
 
             if ( ! empty($ja))
             {
-                return $this->_erro('Ja existe um item com o codigo ' . $codigo_novo . '.');
+                return $this->_erro('Já existe um item com o código ' . $codigo_novo . '.');
             }
 
             $this->db->query(
@@ -445,12 +445,12 @@ class Tabelas_basicas_model extends MY_Model
 
             if ($novo <= 0)
             {
-                return $this->_erro('Informe um codigo maior que zero.');
+                return $this->_erro('Informe um código maior que zero.');
             }
 
             if ( ! empty($this->registro('setores', $novo)))
             {
-                return $this->_erro('Ja existe um setor com o codigo ' . $novo . '.');
+                return $this->_erro('Já existe um setor com o código ' . $novo . '.');
             }
 
             $this->db->query(
@@ -475,7 +475,7 @@ class Tabelas_basicas_model extends MY_Model
 
         if ($cfg === NULL)
         {
-            return $this->_erro('Item invalido.');
+            return $this->_erro('Item inválido.');
         }
 
         $codigo = (int) $codigo;
@@ -483,14 +483,14 @@ class Tabelas_basicas_model extends MY_Model
 
         if (empty($row))
         {
-            return $this->_erro('Registro nao encontrado.');
+            return $this->_erro('Registro não encontrado.');
         }
 
         $uso = $this->uso_item($cfg, $row);
 
         if ($uso['total'] > 0)
         {
-            return $this->_erro('Nao e possivel excluir: existem ' . $uso['total']
+            return $this->_erro('Não é possível excluir: existem ' . $uso['total']
                 . ' registro(s) vinculados (' . $uso['rotulo'] . ').');
         }
 
@@ -506,7 +506,7 @@ class Tabelas_basicas_model extends MY_Model
             );
         }
 
-        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Registro excluido.');
+        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Registro excluído.');
     }
 
     // ==================================================================
@@ -609,7 +609,7 @@ class Tabelas_basicas_model extends MY_Model
             )
         );
 
-        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Parametros gravados.');
+        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Parâmetros gravados.');
     }
 
     // ==================================================================
@@ -677,7 +677,7 @@ class Tabelas_basicas_model extends MY_Model
 
         if ($nome === NULL)
         {
-            return $this->_erro('Informe o nome do modulo.');
+            return $this->_erro('Informe o nome do módulo.');
         }
 
         $ordem = $this->_int(isset($dados['ordem']) ? $dados['ordem'] : NULL);
@@ -689,12 +689,12 @@ class Tabelas_basicas_model extends MY_Model
 
             if ($novo <= 0)
             {
-                return $this->_erro('Informe um codigo maior que zero.');
+                return $this->_erro('Informe um código maior que zero.');
             }
 
             if ( ! empty($this->modulo($novo)))
             {
-                return $this->_erro('Ja existe um modulo com o codigo ' . $novo . '.');
+                return $this->_erro('Já existe um módulo com o código ' . $novo . '.');
             }
 
             if ($ordem === NULL) { $ordem = $novo; }
@@ -717,7 +717,7 @@ class Tabelas_basicas_model extends MY_Model
             );
         }
 
-        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Modulo gravado.',
+        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Módulo gravado.',
                      'codigo' => (int) $codigo);
     }
 
@@ -728,7 +728,7 @@ class Tabelas_basicas_model extends MY_Model
 
         if (empty($modulo))
         {
-            return $this->_erro('Modulo nao encontrado.');
+            return $this->_erro('Módulo não encontrado.');
         }
 
         $programas = (int) $this->_valor(
@@ -738,13 +738,13 @@ class Tabelas_basicas_model extends MY_Model
 
         if ($programas > 0)
         {
-            return $this->_erro('Nao e possivel excluir: existem ' . $programas
-                . ' programa(s) vinculados a este modulo.');
+            return $this->_erro('Não é possível excluir: existem ' . $programas
+                . ' programa(s) vinculados a este módulo.');
         }
 
         $this->db->query("DELETE FROM " . T_BASICO_MODULOS . " WHERE codigo = ?", array($codigo));
 
-        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Modulo excluido.');
+        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Módulo excluído.');
     }
 
     public function programas($modulo, $limit = NULL, $offset = NULL)
@@ -801,7 +801,7 @@ class Tabelas_basicas_model extends MY_Model
 
         if (empty($this->modulo($modulo)))
         {
-            return $this->_erro('Modulo nao encontrado.');
+            return $this->_erro('Módulo não encontrado.');
         }
 
         $ordem      = $this->_int(isset($dados['ordem']) ? $dados['ordem'] : NULL);
@@ -814,12 +814,12 @@ class Tabelas_basicas_model extends MY_Model
 
             if ($novo <= 0)
             {
-                return $this->_erro('Informe um codigo maior que zero.');
+                return $this->_erro('Informe um código maior que zero.');
             }
 
             if ( ! empty($this->programa($modulo, $novo)))
             {
-                return $this->_erro('Ja existe um programa com o codigo ' . $novo . ' neste modulo.');
+                return $this->_erro('Já existe um programa com o código ' . $novo . ' neste módulo.');
             }
 
             if ($ordem === NULL) { $ordem = $novo; }
@@ -851,7 +851,7 @@ class Tabelas_basicas_model extends MY_Model
 
         if (empty($this->programa($modulo, $codigo)))
         {
-            return $this->_erro('Programa nao encontrado.');
+            return $this->_erro('Programa não encontrado.');
         }
 
         $this->db->query(
@@ -859,7 +859,7 @@ class Tabelas_basicas_model extends MY_Model
             array($modulo, $codigo)
         );
 
-        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Programa excluido.');
+        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Programa excluído.');
     }
 
     // ==================================================================

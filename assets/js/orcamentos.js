@@ -232,7 +232,7 @@
             if (numeroOrc) {
                 form.action = '/orcamentos/adicionar_servico/' + numeroOrc;
             }
-            if (titulo) titulo.textContent = 'Incluir servico a executar';
+            if (titulo) titulo.textContent = 'Incluir serviço a executar';
             if (btnSubmit) btnSubmit.textContent = 'Incluir Serviço';
             if (btnCancelar) btnCancelar.style.display = 'none';
             if (inputDesc) inputDesc.value = '';
@@ -251,7 +251,7 @@
                 if (numeroOrc) {
                     form.action = '/orcamentos/atualizar_servico/' + numeroOrc + '/' + id;
                 }
-                if (titulo) titulo.textContent = 'Alterar servico a executar';
+                if (titulo) titulo.textContent = 'Alterar serviço a executar';
                 if (btnSubmit) btnSubmit.textContent = 'Alterar Serviço';
                 if (btnCancelar) btnCancelar.style.display = 'inline-block';
                 if (titulo) titulo.scrollIntoView({ behavior: 'smooth', block: 'start' });

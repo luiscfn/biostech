@@ -1,6 +1,6 @@
 ﻿<div class="painel">
     <div class="painel-cabecalho" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
-        <h3 style="margin:0;">Chamados e Ordens de Servico</h3>
+        <h3 style="margin:0;">Chamados e Ordens de Serviço</h3>
         <a class="botao" href="<?= site_url('chamados/novo') ?>">+ Novo Chamado / OS</a>
     </div>
 
@@ -13,12 +13,12 @@
 
             <div class="campo" style="min-width:200px; flex:1 1 220px;">
                 <label>Equipamento</label>
-                <input type="text" name="equipamento" value="<?= html_escape($filtros['equipamento']) ?>" placeholder="Descricao ou serie">
+                <input type="text" name="equipamento" value="<?= html_escape($filtros['equipamento']) ?>" placeholder="Descrição ou série">
             </div>
 
             <div class="campo" style="min-width:140px; flex:0 1 150px;">
                 <label>Nº Chamado/OS</label>
-                <input type="text" name="numero" value="<?= html_escape($filtros['numero']) ?>" placeholder="Numero">
+                <input type="text" name="numero" value="<?= html_escape($filtros['numero']) ?>" placeholder="Número">
             </div>
 
             <div class="campo" style="min-width:130px; flex:0 1 140px;">
@@ -28,7 +28,7 @@
 
             <div class="campo" style="min-width:130px; flex:0 1 140px;">
                 <label>Nº Orçamento</label>
-                <input type="text" name="orcamento" value="<?= html_escape($filtros['orcamento']) ?>" placeholder="Orcamento">
+                <input type="text" name="orcamento" value="<?= html_escape($filtros['orcamento']) ?>" placeholder="Orçamento">
             </div>
 
             <div class="campo" style="min-width:150px; flex:0 1 160px;">
@@ -43,7 +43,7 @@
                 <select name="categoria">
                     <option value="">Todas</option>
                     <option value="Chamado" <?= $filtros['categoria'] === 'Chamado' ? 'selected' : '' ?>>Chamado</option>
-                    <option value="Ordem Servi��o" <?= $filtros['categoria'] === 'Ordem Servi��o' ? 'selected' : '' ?>>Ordem de Servico</option>
+                    <option value="Ordem Serviço" <?= $filtros['categoria'] === 'Ordem Serviço' ? 'selected' : '' ?>>Ordem de Serviço</option>
                 </select>
             </div>
 
@@ -95,15 +95,15 @@
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:110px">Numero</th>
+                    <th style="width:110px">Número</th>
                     <th style="width:90px">Abertura</th>
                     <th>Cliente</th>
                     <th style="width:110px">Categoria</th>
                     <th>Equipamento</th>
                     <th>Status</th>
-                    <th>Situacao atual</th>
+                    <th>Situação atual</th>
                     <th class="num" style="width:110px">Total</th>
-                    <th class="centro" style="width:90px">Acoes</th>
+                    <th class="centro" style="width:90px">Ações</th>
                 </tr>
             </thead>
             <tbody>

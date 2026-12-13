@@ -11,7 +11,7 @@ $flags = array(
 <div class="painel-corpo">
     <div class="ficha-grade">
         <div class="dado dado-local">
-            <div class="rotulo">Local de instalacao</div>
+            <div class="rotulo">Local de instalação</div>
             <?= html_escape($registro['local_instalacao'] ? $registro['local_instalacao'] : '-') ?>
         </div>
         <div class="dado">
@@ -27,18 +27,18 @@ $flags = array(
             <?= html_escape($registro['solicitante'] ? $registro['solicitante'] : '-') ?>
         </div>
         <div class="dado">
-            <div class="rotulo">Tecnico</div>
+            <div class="rotulo">Técnico</div>
             <?= html_escape($registro['tecnico_nome'] ? $registro['tecnico_nome'] : '-') ?>
         </div>
         <div class="dado">
-            <div class="rotulo rotulo-qtd-tecnicos">QTDE DE TECNICOS<br>PARA O SERVI�O</div>
+            <div class="rotulo rotulo-qtd-tecnicos">QTDE DE TÉCNICOS<br>PARA O SERVIÇO</div>
             <?= $registro['qtd_tecnicos'] !== NULL ? (int) $registro['qtd_tecnicos'] : '-' ?>
         </div>
         <div class="dado dado-dias-necessarios">
-            <div class="rotulo">DIAS NECESS�RIOS PARA O SERVI�O</div>
+            <div class="rotulo">DIAS NECESSÁRIOS PARA O SERVIÇO</div>
             <div class="sub-rotulos-dias">
                 <div class="sub-rotulo">COMERCIAIS</div>
-                <div class="sub-rotulo">N�O COMERCIAIS</div>
+                <div class="sub-rotulo">NÃO COMERCIAIS</div>
             </div>
             <div class="valores-dias">
                 <div><?= $registro['qtd_comerciais'] !== NULL ? (int) $registro['qtd_comerciais'] : '-' ?></div>
@@ -51,7 +51,7 @@ $flags = array(
             <div class="ajuda"><?= data_hora_br($registro['data_cadastro']) ?></div>
         </div>
         <div class="dado">
-            <div class="rotulo">Ultima alteracao</div>
+            <div class="rotulo">Última alteração</div>
             <?= html_escape($registro['usuario_alteracao'] ? $registro['usuario_alteracao'] : '-') ?>
             <?php if ( ! empty($registro['data_alteracao'])): ?>
                 <div class="ajuda"><?= data_hora_br($registro['data_alteracao']) ?></div>
@@ -76,7 +76,7 @@ $flags = array(
             <div class="texto-longo"><?= nl2br(html_escape($registro['que_funciona'] ? $registro['que_funciona'] : '-')) ?></div>
         </div>
         <div class="dado" style="grid-column:span 2">
-            <div class="rotulo">Dificuldades para argumenta��o do or�amento</div>
+            <div class="rotulo">Dificuldades para argumentação do orçamento</div>
             <div class="texto-longo"><?= nl2br(html_escape($registro['dificuldades'] ? $registro['dificuldades'] : '-')) ?></div>
         </div>
         <div class="separador-grade"></div>
@@ -85,7 +85,7 @@ $flags = array(
             <div class="texto-longo"><?= nl2br(html_escape($registro['providenciar'] ? $registro['providenciar'] : '-')) ?></div>
         </div>
         <div class="dado" style="grid-column:span 2">
-            <div class="rotulo">Observacoes</div>
+            <div class="rotulo">Observações</div>
             <div class="texto-longo"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '-')) ?></div>
         </div>
     </div>
@@ -98,7 +98,7 @@ $flags = array(
 
     <hr class="divisor">
 
-    <h4 class="secao-titulo destaque titulo-grande">Medidas e caracteristicas</h4>
+    <h4 class="secao-titulo destaque titulo-grande">Medidas e características</h4>
 
     <div class="ficha-grade ficha-medidas">
         <div class="dado">
@@ -131,15 +131,15 @@ $flags = array(
 
     <?php if ($pode_editar): ?>
         <hr class="divisor">
-        <h4 class="secao-titulo destaque titulo-grande">Acoes</h4>
+        <h4 class="secao-titulo destaque titulo-grande">Ações</h4>
 
         <div class="campo">
             <label>Excluir o dimensionamento</label>
             <div class="ajuda">
                 <?php if ( ! empty($registro['orcamento_numero'])): ?>
-                    O dimensionamento ja gerou o orcamento <?= (int) $registro['orcamento_numero'] ?> e nao pode ser excluido.
+                    O dimensionamento já gerou o orçamento <?= (int) $registro['orcamento_numero'] ?> e não pode ser excluído.
                 <?php else: ?>
-                    Remove itens, servicos, materiais, cotacoes e o historico. A operacao nao pode ser desfeita.
+                    Remove itens, serviços, materiais, cotações e o histórico. A operação não pode ser desfeita.
                 <?php endif; ?>
             </div>
 

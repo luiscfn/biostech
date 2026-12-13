@@ -11,12 +11,12 @@ $rotulos = array(
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Solicitacoes internas de compra</h3>
+        <h3>Solicitações internas de compra</h3>
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('compras') ?>">Pedidos</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('compras/solicitacao') ?>">+ Nova Solicitaï¿½ï¿½o</a>
+                <a class="botao pequeno" href="<?= site_url('compras/solicitacao') ?>">+ Nova Solicitação</a>
             <?php endif; ?>
         </div>
     </div>
@@ -25,10 +25,10 @@ $rotulos = array(
         <form method="get" action="<?= site_url('compras/solicitacoes') ?>" class="filtros">
             <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>"
                    style="width:330px;min-width:330px"
-                   placeholder="Numero, solicitante ou local de entrega...">
+                   placeholder="Número, solicitante ou local de entrega...">
 
             <select name="situacao">
-                <option value="">Situacao</option>
+                <option value="">Situação</option>
                 <option value="aberta"    <?= $filtros['situacao'] === 'aberta' ? 'selected' : '' ?>>Aberta</option>
                 <option value="fechada"   <?= $filtros['situacao'] === 'fechada' ? 'selected' : '' ?>>Fechada</option>
                 <option value="cancelada" <?= $filtros['situacao'] === 'cancelada' ? 'selected' : '' ?>>Cancelada</option>
@@ -58,20 +58,20 @@ $rotulos = array(
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:80px">Numero</th>
+                    <th style="width:80px">Número</th>
                     <th style="width:95px">Data</th>
                     <th>Setor</th>
                     <th>Solicitante</th>
                     <th>Local de entrega</th>
-                    <th class="centro" style="width:100px">Situacao</th>
+                    <th class="centro" style="width:100px">Situação</th>
                     <th class="num" style="width:60px">Itens</th>
                     <th class="centro" style="width:90px">Pedido</th>
-                    <th class="centro" style="width:160px">Acoes</th>
+                    <th class="centro" style="width:160px">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="9" class="vazio">Nenhuma solicitacao encontrada.</td></tr>
+                    <tr><td colspan="9" class="vazio">Nenhuma solicitação encontrada.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <?php

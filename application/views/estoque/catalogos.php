@@ -2,7 +2,7 @@
 $rotulos = array(
     'grupos'      => 'Grupos',
     'subgrupos'   => 'Subgrupos',
-    'posicoes'    => 'Posicoes',
+    'posicoes'    => 'Posições',
     'estantes'    => 'Estantes',
     'prateleiras' => 'Prateleiras',
     'finalidades' => 'Finalidades',
@@ -22,7 +22,7 @@ $singular = $tipo_singular[$tipo];
 
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Catalogos do estoque</h3>
+        <h3>Catálogos do estoque</h3>
     </div>
 
     <div class="abas abas-catalogo">
@@ -115,7 +115,7 @@ $singular = $tipo_singular[$tipo];
             <?php else: ?>
                 <div class="form-grid">
                     <div class="campo">
-                        <label for="cat_codigo">Codigo <?= in_array($tipo, array('posicoes', 'estantes', 'prateleiras', 'finalidades'), TRUE) ? '(vazio = proximo)' : '*' ?></label>
+                        <label for="cat_codigo">Código <?= in_array($tipo, array('posicoes', 'estantes', 'prateleiras', 'finalidades'), TRUE) ? '(vazio = próximo)' : '*' ?></label>
                         <input type="text" name="codigo" id="cat_codigo" maxlength="3">
                     </div>
 
@@ -428,7 +428,7 @@ $singular = $tipo_singular[$tipo];
             if (campoEstante) { campoEstante.value = this.getAttribute('data-estante') || ''; }
 
             if (titulo) { titulo.textContent = 'Editar ' + singular; }
-            if (botaoSalvar) { botaoSalvar.textContent = 'Salvar alteracoes'; }
+            if (botaoSalvar) { botaoSalvar.textContent = 'Salvar alterações'; }
             if (campoNome) { campoNome.focus(); }
 
             if (form) { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }

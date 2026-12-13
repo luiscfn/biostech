@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= html_escape($titulo ? $titulo . ' Ã‚Â· ' . APP_NOME : APP_NOME) ?></title>
+    <title><?= html_escape($titulo ? $titulo . ' · ' . APP_NOME : APP_NOME) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/favicon.svg') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
 </head>
@@ -15,7 +15,7 @@
             <div class="logo">BS</div>
             <div>
                 <strong><?= APP_NOME ?></strong>
-                <span>SISTEMA DE GESTAO</span>
+                <span>SISTEMA DE GESTÃO</span>
             </div>
         </div>
 
@@ -36,25 +36,25 @@
             <button type="button" class="item submenu-toggle <?= $tb_aberto ? 'ativo aberto' : '' ?>"
                     aria-expanded="<?= $tb_aberto ? 'true' : 'false' ?>"
                     aria-controls="submenu-tabelas-basicas">
-                <span>Tabelas Basicas</span>
+                <span>Tabelas Básicas</span>
                 <span class="seta" aria-hidden="true"></span>
             </button>
 
             <div class="submenu <?= $tb_aberto ? 'aberto' : '' ?>" id="submenu-tabelas-basicas">
-                <a class="item sub <?= ($tb_aberto && $menu_sub === '') ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas') ?>">Visao Geral</a>
+                <a class="item sub <?= ($tb_aberto && $menu_sub === '') ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas') ?>">Visão Geral</a>
                 <a class="item sub <?= $menu_sub === 'setores' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/setores') ?>">Setores e Filiais</a>
                 <a class="item sub <?= $menu_sub === 'tipos_equipamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/tipos_equipamento') ?>">Tipos de Equipamentos</a>
                 <a class="item sub <?= $menu_sub === 'status_os' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/status_os') ?>">Status da OS</a>
                 <a class="item sub <?= $menu_sub === 'status_equipamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/status_equipamento') ?>">Status do Equipamento</a>
-                <a class="item sub <?= $menu_sub === 'condicoes_pagamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/condicoes_pagamento') ?>">Condicoes de Pagamento</a>
-                <a class="item sub <?= $menu_sub === 'situacoes_orcamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/situacoes_orcamento') ?>">Status do Orcamento</a>
+                <a class="item sub <?= $menu_sub === 'condicoes_pagamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/condicoes_pagamento') ?>">Condições de Pagamento</a>
+                <a class="item sub <?= $menu_sub === 'situacoes_orcamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/situacoes_orcamento') ?>">Status do Orçamento</a>
                 <a class="item sub <?= $menu_sub === 'locais_atendimento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/locais_atendimento') ?>">Locais de Atendimento</a>
-                <a class="item sub <?= $menu_sub === 'valor_orcamento_nao_aprovado' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/parametros') ?>">Valor Orc. Nao Aprovado</a>
-                <a class="item sub <?= $menu_sub === 'finalidades' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/finalidades') ?>">Finalidade do Orcamento</a>
+                <a class="item sub <?= $menu_sub === 'valor_orcamento_nao_aprovado' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/parametros') ?>">Valor Orç. Não Aprovado</a>
+                <a class="item sub <?= $menu_sub === 'finalidades' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/finalidades') ?>">Finalidade do Orçamento</a>
                 <a class="item sub <?= $menu_sub === 'naturezas_nota' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/naturezas_nota') ?>">Natureza das Notas Fiscais</a>
-                <a class="item sub <?= $menu_sub === 'funcoes' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/funcoes') ?>">Cargos e Funcoes</a>
-                <a class="item sub <?= $menu_ativo === 'usuarios' ? 'ativo' : '' ?>" href="<?= site_url('usuarios') ?>">Usuarios</a>
-                <a class="item sub <?= $menu_sub === 'permissoes' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/permissoes') ?>">Permissoes de Acesso</a>
+                <a class="item sub <?= $menu_sub === 'funcoes' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/funcoes') ?>">Cargos e Funções</a>
+                <a class="item sub <?= $menu_ativo === 'usuarios' ? 'ativo' : '' ?>" href="<?= site_url('usuarios') ?>">Usuários</a>
+                <a class="item sub <?= $menu_sub === 'permissoes' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/permissoes') ?>">Permissões de Acesso</a>
                 <a class="item sub <?= $menu_sub === 'tipos_pagamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/tipos_pagamento') ?>">Tipos de Pagamentos</a>
             </div>
 
@@ -102,21 +102,39 @@
             </div>
 
 
-            <div class="grupo">Operacao</div>
-            <a class="item <?= $menu_ativo === 'chamados' ? 'ativo' : '' ?>" href="<?= site_url('chamados') ?>">Chamados / OS</a>
-            <a class="item <?= $menu_ativo === 'orcamentos' ? 'ativo' : '' ?>" href="<?= site_url('orcamentos') ?>">Orcamentos</a>
-            <a class="item <?= $menu_ativo === 'compras' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras</a>
+            <div class="grupo">Operação</div>
+
+            <?php
+                $dimensionamento_ativo = $menu_ativo === 'orcamentos'
+                    && strpos((string) $this->uri->segment(2), 'dimensionamento') === 0;
+                $administrativo_aberto = in_array($menu_ativo, array('compras', 'orcamentos', 'chamados'), TRUE);
+            ?>
+
+            <button type="button" class="item submenu-toggle <?= $administrativo_aberto ? 'ativo aberto' : '' ?>"
+                    aria-expanded="<?= $administrativo_aberto ? 'true' : 'false' ?>"
+                    aria-controls="submenu-administrativo">
+                <span>Chamado Administrativo</span>
+                <span class="seta" aria-hidden="true"></span>
+            </button>
+
+            <div class="submenu <?= $administrativo_aberto ? 'aberto' : '' ?>" id="submenu-administrativo">
+                <a class="item sub <?= $menu_ativo === 'compras' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras</a>
+                <a class="item sub <?= $dimensionamento_ativo ? 'ativo' : '' ?>" href="<?= site_url('orcamentos/dimensionamentos') ?>">Dimensionamento</a>
+                <a class="item sub <?= ($menu_ativo === 'orcamentos' && ! $dimensionamento_ativo) ? 'ativo' : '' ?>" href="<?= site_url('orcamentos') ?>">Orçamentos</a>
+                <a class="item sub <?= $menu_ativo === 'chamados' ? 'ativo' : '' ?>" href="<?= site_url('chamados') ?>">Chamados e O.S</a>
+            </div>
+
             <a class="item <?= $menu_ativo === 'financeiro' ? 'ativo' : '' ?>" href="<?= site_url('financeiro') ?>">Financeiro</a>
 
             <div class="grupo">Consultas</div>
             <a class="item <?= $menu_ativo === 'consulta_os' ? 'ativo' : '' ?>" href="<?= site_url('clientes/ordens') ?>">OS do Cliente</a>
-            <a class="item <?= $menu_ativo === 'consulta_orcamentos' ? 'ativo' : '' ?>" href="<?= site_url('clientes/orcamentos') ?>">Orcamentos do Cliente</a>
+            <a class="item <?= $menu_ativo === 'consulta_orcamentos' ? 'ativo' : '' ?>" href="<?= site_url('clientes/orcamentos') ?>">Orçamentos do Cliente</a>
             <a class="item <?= $menu_ativo === 'consulta_notas' ? 'ativo' : '' ?>" href="<?= site_url('clientes/notas') ?>">Notas Fiscais do Cliente</a>
         </nav>
 
         <div class="rodape">
             <span class="nome"><?= html_escape($usuario['nome']) ?></span>
-            <span class="perfil"><?= html_escape($usuario['perfil']) ?><?= $usuario['setor'] ? ' Ã‚Â· ' . html_escape($usuario['setor']) : '' ?></span>
+            <span class="perfil"><?= html_escape($usuario['perfil']) ?><?= $usuario['setor'] ? ' · ' . html_escape($usuario['setor']) : '' ?></span>
         </div>
     </aside>
 
@@ -224,7 +242,7 @@
     }
 
     function abrir(mensagem, acao, callback) {
-        msgEl.textContent = mensagem || 'Confirma ExclusÃƒÂ£o do Registro?';
+        msgEl.textContent = mensagem || 'Confirma Exclusão do Registro?';
         pendente = acao || null;
         aoConfirmar = typeof callback === 'function' ? callback : null;
         modal.classList.add('visivel');
@@ -319,10 +337,10 @@
             return;
         }
 
-        // BotÃƒÂ£o submit
+        // Botão submit
         if ((el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.form) {
             ev.preventDefault();
-            // Guarda referÃƒÂªncia para submit manual
+            // Guarda referência para submit manual
             // Evita loop: marca form como confirmado
             abrir(mensagem, { tipo: 'button-form', btn: el, form: el.form });
             return;

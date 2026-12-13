@@ -93,7 +93,7 @@ class Clientes extends MY_Controller
         $total = $this->cliente_especial_model->total((int) $id, $busca);
         $pag   = $this->paginar($total, 7, $pagina);
 
-        $this->titulo = 'Precos especiais - ' . $registro['nome'];
+        $this->titulo = 'Preços especiais - ' . $registro['nome'];
 
         $this->render('clientes/especiais', array(
             'registro'   => $registro,
@@ -134,7 +134,7 @@ class Clientes extends MY_Controller
             $removidos = $this->cliente_especial_model->excluir_todos((int) $id);
 
             $this->auditoria->registrar('excluir', 'cliente_especial', (int) $id, array('registros' => $removidos));
-            $this->flash('Cliente excluido dos precos especiais (' . $removidos . ' produto(s)).');
+            $this->flash('Cliente excluído dos preços especiais (' . $removidos . ' produto(s)).');
         }
         else
         {
@@ -158,7 +158,7 @@ class Clientes extends MY_Controller
             }
             else
             {
-                $this->flash('O cliente ja possui precos especiais cadastrados.', 'info');
+                $this->flash('O cliente já possui preços especiais cadastrados.', 'info');
             }
         }
 
@@ -225,7 +225,7 @@ class Clientes extends MY_Controller
 
         if (empty($produto))
         {
-            $this->flash('Produto nao encontrado.', 'erro');
+            $this->flash('Produto não encontrado.', 'erro');
             redirect('clientes/especiais/' . (int) $id);
         }
 
@@ -247,7 +247,7 @@ class Clientes extends MY_Controller
             'valor_venda'=> $valor,
         ));
 
-        $this->flash('Preco especial de ' . $produto['descricao'] . ' salvo.');
+        $this->flash('Preço especial de ' . $produto['descricao'] . ' salvo.');
 
         redirect('clientes/especiais/' . (int) $id);
     }
@@ -274,7 +274,7 @@ class Clientes extends MY_Controller
         $this->cliente_especial_model->excluir_produto((int) $id, (int) $produto_id);
 
         $this->auditoria->registrar('excluir', 'cliente_especial', (int) $id, array('produto_id' => (int) $produto_id));
-        $this->flash('Produto removido dos precos especiais.');
+        $this->flash('Produto removido dos preços especiais.');
 
         redirect('clientes/especiais/' . (int) $id);
     }
@@ -306,7 +306,7 @@ class Clientes extends MY_Controller
 
         if (empty($registro))
         {
-            $this->titulo = 'Ordens de servico do cliente';
+            $this->titulo = 'Ordens de serviço do cliente';
 
             $this->render('clientes/ordens', array(
                 'consulta'  => TRUE,
@@ -327,7 +327,7 @@ class Clientes extends MY_Controller
         $total = $this->chamado_model->total($filtros);
         $pag   = $this->paginar($total, 10, $pagina);
 
-        $this->titulo = 'Ordens de servico - ' . $registro['nome'];
+        $this->titulo = 'Ordens de serviço - ' . $registro['nome'];
 
         $this->render('clientes/ordens', array(
             'consulta'  => $consulta,
@@ -363,7 +363,7 @@ class Clientes extends MY_Controller
 
         if (empty($registro))
         {
-            $this->titulo = 'Orcamentos do cliente';
+            $this->titulo = 'Orçamentos do cliente';
 
             $this->render('clientes/orcamentos', array(
                 'consulta'   => TRUE,
@@ -386,7 +386,7 @@ class Clientes extends MY_Controller
         $total = $this->orcamentos_model->total($filtros);
         $pag   = $this->paginar($total, 10, $pagina);
 
-        $this->titulo = 'Orcamentos - ' . $registro['nome'];
+        $this->titulo = 'Orçamentos - ' . $registro['nome'];
 
         $this->render('clientes/orcamentos', array(
             'consulta'   => $consulta,

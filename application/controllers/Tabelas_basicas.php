@@ -19,7 +19,7 @@ class Tabelas_basicas extends MY_Controller
         $this->load->library('auditoria');
 
         $this->menu_ativo = 'tabelas_basicas';
-        $this->titulo     = 'Tabelas Basicas';
+        $this->titulo     = 'Tabelas Básicas';
         $this->pode_editar = in_array(
             $this->usuario['perfil'],
             array(PERFIL_ADMIN, PERFIL_GESTOR),
@@ -64,7 +64,7 @@ class Tabelas_basicas extends MY_Controller
         }
 
         $this->menu_sub = $chave;
-        $this->titulo   = 'Tabelas Basicas - ' . $cfg['rotulo'];
+        $this->titulo   = 'Tabelas Básicas - ' . $cfg['rotulo'];
 
         $busca  = trim((string) $this->input->get('busca'));
         $pagina = (int) $this->input->get('pagina');
@@ -169,7 +169,7 @@ class Tabelas_basicas extends MY_Controller
     public function parametros()
     {
         $this->menu_sub = 'valor_orcamento_nao_aprovado';
-        $this->titulo   = 'Tabelas Basicas - Valor Orcamento Nao Aprovado';
+        $this->titulo   = 'Tabelas Básicas - Valor Orçamento Não Aprovado';
 
         $this->render('tabelas_basicas/parametros', array(
             'registro'    => $this->tabelas_basicas_model->parametros(),
@@ -207,7 +207,7 @@ class Tabelas_basicas extends MY_Controller
     public function permissoes()
     {
         $this->menu_sub = 'permissoes';
-        $this->titulo   = 'Tabelas Basicas - Permissoes de Acesso';
+        $this->titulo   = 'Tabelas Básicas - Permissões de Acesso';
 
         $busca  = trim((string) $this->input->get('busca'));
         $pagina = (int) $this->input->get('pagina');
@@ -287,7 +287,7 @@ class Tabelas_basicas extends MY_Controller
         }
 
         $this->menu_sub = 'permissoes';
-        $this->titulo   = 'Tabelas Basicas - Programas de ' . $registro_modulo['nome'];
+        $this->titulo   = 'Tabelas Básicas - Programas de ' . $registro_modulo['nome'];
 
         $editar = (int) $this->input->get('editar');
         $pagina = (int) $this->input->get('pagina');

@@ -60,7 +60,7 @@ $ate = min($pag['offset'] + $pag['por_pagina'], $pag['total']);
             ?>
 
             <a class="<?= $pag['pagina'] >= $pag['paginas'] ? 'desabilitado' : '' ?>"
-               href="<?= _url_pagina($base, min($pag['paginas'], $pag['pagina'] + 1), $busca, $ordem, $extra) ?>">Proxima &raquo;</a>
+               href="<?= _url_pagina($base, min($pag['paginas'], $pag['pagina'] + 1), $busca, $ordem, $extra) ?>">Próxima &raquo;</a>
         </div>
     <?php endif; ?>
 </div>

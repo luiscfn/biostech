@@ -39,7 +39,7 @@ class Login extends CI_Controller
         if ($login === '' || $senha === '')
         {
             $this->load->view('login/index', array(
-                'erro'  => 'Informe o usuario e a senha.',
+                'erro'  => 'Informe o usuário e a senha.',
                 'login' => $login,
             ));
             return;
@@ -51,7 +51,7 @@ class Login extends CI_Controller
         }
 
         $this->load->view('login/index', array(
-            'erro'  => $this->auth->motivo() !== '' ? $this->auth->motivo() : 'Usuario ou senha invalidos.',
+            'erro'  => $this->auth->motivo() !== '' ? $this->auth->motivo() : 'Usuário ou senha inválidos.',
             'login' => $login,
         ));
     }

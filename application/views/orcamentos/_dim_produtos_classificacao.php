@@ -15,10 +15,12 @@ $produtos_map = array();
 foreach ($produtos as $p)
 {
     $produtos_map[(string) $p['id']] = array(
-        'unidade' => $p['unidade'] ? $p['unidade'] : '-',
-        'marca'   => $p['marca'] ? $p['marca'] : '-',
-        'codigo'  => $p['codigo'] ? $p['codigo'] : (string) $p['id'],
-        'saldo'   => numero_br($p['saldo'], 2),
+        'unidade'    => $p['unidade'] ? $p['unidade'] : '-',
+        'marca'      => $p['marca'] ? $p['marca'] : '-',
+        'cor'        => isset($p['cor']) && $p['cor'] ? $p['cor'] : '',
+        'referencia' => isset($p['referencia']) && $p['referencia'] ? $p['referencia'] : ($p['codigo'] ? $p['codigo'] : (string) $p['id']),
+        'codigo'     => $p['codigo'] ? $p['codigo'] : (string) $p['id'],
+        'saldo'      => numero_br($p['saldo'], 2),
     );
 }
 
@@ -34,15 +36,17 @@ foreach ($itens_classificacao as $item)
 
     <?php if ($pode_editar): ?>
         <div class="bloco-inclusao">
-            <h4 class="secao-titulo">Incluir produto</h4>
+            <h4 class="secao-titulo" id="dim-class-titulo">Incluir produto</h4>
 
             <?= form_open('orcamentos/dim_adicionar_item_classificacao/' . $registro['numero'], array('id' => 'form-class-produto')) ?>
                 <input type="hidden" name="aba" value="<?= html_escape($aba) ?>">
                 <input type="hidden" name="grupo" value="<?= html_escape($grupo) ?>">
                 <input type="hidden" name="subgrupo" value="<?= html_escape($subgrupo) ?>">
+                <input type="hidden" name="valor_compra" id="class-valor-compra" value="">
+                <input type="hidden" name="valor_venda" id="class-valor-venda" value="">
 
                 <div class="form-grid">
-                    <div class="campo quarto">
+                    <div class="campo quarto" id="wrap-class-subgrupo">
                         <label for="class-subgrupo">Subgrupo</label>
                         <select name="subgrupo_select" id="class-subgrupo">
                             <option value="">Selecione o subgrupo</option>
@@ -55,7 +59,7 @@ foreach ($itens_classificacao as $item)
                         </select>
                     </div>
 
-                    <div class="campo oitavo">
+                    <div class="campo oitavo" id="wrap-class-produto">
                         <label for="class-produto">Produto</label>
                         <select name="produto_id" id="class-produto" <?= $subgrupo === '' ? 'disabled' : '' ?>>
                             <option value=""><?= $subgrupo === '' ? 'Selecione o subgrupo' : 'Selecione o produto' ?></option>
@@ -63,6 +67,11 @@ foreach ($itens_classificacao as $item)
                                 <option value="<?= (int) $p['id'] ?>"><?= html_escape($p['descricao']) ?></option>
                             <?php endforeach; ?>
                         </select>
+                    </div>
+
+                    <div class="campo oitavo" id="wrap-class-produto-edit" style="display:none;">
+                        <label>Produto</label>
+                        <input type="text" id="class-produto-edit-nome" value="" readonly>
                     </div>
 
                     <div class="campo curto">
@@ -78,7 +87,7 @@ foreach ($itens_classificacao as $item)
                         <input type="text" id="class-marca" value="-" readonly>
                     </div>
                     <div class="campo curto">
-                        <label>Refer�ncia</label>
+                        <label>Referencia</label>
                         <input type="text" id="class-referencia" value="-" readonly>
                     </div>
                     <div class="campo micro">
@@ -90,7 +99,10 @@ foreach ($itens_classificacao as $item)
                         <input type="number" name="quantidade" id="class-quantidade" min="1" step="1" value="1" required>
                     </div>
                     <div class="campo quarto" style="align-self:end">
-                        <button type="submit" class="botao" <?= $subgrupo === '' ? 'disabled' : '' ?>>Incluir Produto</button>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <button type="submit" class="botao" id="class-submit" <?= $subgrupo === '' ? 'disabled' : '' ?>>Incluir Produto</button>
+                            <button type="button" class="botao secundario" id="class-cancelar" style="display:none;">Cancelar</button>
+                        </div>
                     </div>
                 </div>
             <?= form_close() ?>
@@ -109,13 +121,13 @@ foreach ($itens_classificacao as $item)
                     <th class="num" style="width:70px">QTDE</th>
                     <th class="num" style="width:90px">TOTAL</th>
                     <?php if ($pode_editar): ?>
-                        <th class="centro" style="width:140px">A��es</th>
+                        <th class="centro" style="width:140px">Ações</th>
                     <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($itens_classificacao)): ?>
-                    <tr><td colspan="<?= $pode_editar ? 8 : 7 ?>" class="vazio">Nenhum produto inclu�do nesta classifica��o.</td></tr>
+                    <tr><td colspan="<?= $pode_editar ? 8 : 7 ?>" class="vazio">Nenhum produto incluído nesta classificação.</td></tr>
                 <?php else: ?>
                     <?php foreach ($itens_classificacao as $item): ?>
                         <?php
@@ -129,33 +141,30 @@ foreach ($itens_classificacao as $item)
                             <td><?= html_escape($item['produto_marca'] ? $item['produto_marca'] : '-') ?></td>
                             <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?></td>
                             <td class="num"><?= moeda_br($item['valor_venda']) ?></td>
-                            <td class="num">
-                                <?php if ($pode_editar): ?>
-                                    <input type="number" name="quantidade" form="<?= $form_id ?>" min="1" step="1"
-                                           class="qtd-orcamento" value="<?= (int) $item['quantidade'] ?>">
-                                <?php else: ?>
-                                    <?= numero_br($item['quantidade']) ?>
-                                <?php endif; ?>
-                            </td>
+                            <td class="num"><?= numero_br($item['quantidade']) ?></td>
                             <td class="num"><strong><?= moeda_br($item['total_venda']) ?></strong></td>
                             <?php if ($pode_editar): ?>
                                 <td class="centro acoes-cell">
                                     <div class="acoes-linha">
-                                        <?= form_open('orcamentos/dim_atualizar_item/' . $registro['numero'] . '/' . $item['id'],
-                                            array('id' => $form_id)) ?>
-                                            <input type="hidden" name="aba" value="<?= html_escape($aba) ?>">
-                                            <input type="hidden" name="grupo" value="<?= html_escape($grupo) ?>">
-                                            <input type="hidden" name="subgrupo" value="<?= html_escape($subgrupo) ?>">
-                                            <input type="hidden" name="valor_compra" value="<?= number_format((float) $item['valor_compra'], 2, ',', '.') ?>">
-                                            <input type="hidden" name="valor_venda" value="<?= number_format((float) $item['valor_venda'], 2, ',', '.') ?>">
-                                            <button type="submit" class="botao secundario pequeno">Salvar</button>
-                                        <?= form_close() ?>
+                                        <button type="button"
+                                                class="botao secundario pequeno js-editar-dim-item"
+                                                data-id="<?= (int) $item['id'] ?>"
+                                                data-produto-id="<?= (int) $item['produto_id'] ?>"
+                                                data-produto="<?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : $item['descricao']) ?>"
+                                                data-unidade="<?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?>"
+                                                data-marca="<?= html_escape($item['produto_marca'] ? $item['produto_marca'] : '-') ?>"
+                                                data-quantidade="<?= (int) $item['quantidade'] ?>"
+                                                data-valor-compra="<?= number_format((float) $item['valor_compra'], 2, ',', '.') ?>"
+                                                data-valor-venda="<?= number_format((float) $item['valor_venda'], 2, ',', '.') ?>"
+                                                data-action="<?= site_url('orcamentos/dim_atualizar_item/' . $registro['numero'] . '/' . $item['id']) ?>">
+                                            Editar
+                                        </button>
 
                                         <?= form_open('orcamentos/dim_excluir_item/' . $registro['numero'] . '/' . $item['id'], array('class' => 'inline')) ?>
                                             <input type="hidden" name="aba" value="<?= html_escape($aba) ?>">
                                             <input type="hidden" name="grupo" value="<?= html_escape($grupo) ?>">
                                             <input type="hidden" name="subgrupo" value="<?= html_escape($subgrupo) ?>">
-                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Produto <?= (int) $item['id'] ?> do Dimensionamento <?= (int) $registro['numero'] ?>?">Excluir</button>
+                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma exclusao do item <?= (int) $item['id'] ?> do Dimensionamento <?= (int) $registro['numero'] ?>?">Excluir</button>
                                         <?= form_close() ?>
                                     </div>
                                 </td>
@@ -177,38 +186,114 @@ foreach ($itens_classificacao as $item)
 
 <script>
 (function () {
+    var form = document.getElementById('form-class-produto');
     var selSubgrupo = document.getElementById('class-subgrupo');
     var selProduto  = document.getElementById('class-produto');
     var produtos    = <?= json_encode($produtos_map, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
-
-    if (selSubgrupo) {
-        selSubgrupo.addEventListener('change', function () {
-            var url = '<?= $url_base ?>?aba=<?= rawurlencode($aba) ?>';
-
-            <?php if ($aba === 'outros'): ?>
-                url += '&grupo=<?= rawurlencode($grupo) ?>';
-            <?php endif; ?>
-
-            if (this.value) {
-                url += '&subgrupo=' + encodeURIComponent(this.value);
-            }
-
-            window.location.href = url;
-        });
-    }
+    var titulo = document.getElementById('dim-class-titulo');
+    var submit = document.getElementById('class-submit');
+    var cancelar = document.getElementById('class-cancelar');
+    var wrapSubgrupo = document.getElementById('wrap-class-subgrupo');
+    var wrapProduto = document.getElementById('wrap-class-produto');
+    var wrapProdutoEdit = document.getElementById('wrap-class-produto-edit');
+    var produtoEditNome = document.getElementById('class-produto-edit-nome');
+    var quantidade = document.getElementById('class-quantidade');
+    var valorCompra = document.getElementById('class-valor-compra');
+    var valorVenda = document.getElementById('class-valor-venda');
+    var unidade = document.getElementById('class-unidade');
+    var marca = document.getElementById('class-marca');
+    var referencia = document.getElementById('class-referencia');
+    var estoque = document.getElementById('class-estoque');
+    var cor = document.getElementById('class-cor');
+    var acaoIncluir = form ? form.getAttribute('action') : '';
 
     function preencherDetalhes() {
         var produto = produtos[selProduto.value];
+        unidade.value = produto ? produto.unidade : '-';
+        marca.value = produto ? produto.marca : '-';
+        referencia.value = produto ? (produto.referencia || produto.codigo || '-') : '-';
+        estoque.value = produto ? produto.saldo : '0,00';
+        if (cor) cor.value = produto ? (produto.cor || '') : '';
+    }
 
-        document.getElementById('class-unidade').value    = produto ? produto.unidade : '-';
-        document.getElementById('class-marca').value      = produto ? produto.marca : '-';
-        document.getElementById('class-referencia').value = produto ? produto.codigo : '-';
-        document.getElementById('class-estoque').value    = produto ? produto.saldo : '0,00';
+    function modoIncluir() {
+        if (!form) return;
+        form.setAttribute('action', acaoIncluir);
+        titulo.textContent = 'Incluir produto';
+        submit.textContent = 'Incluir Produto';
+        submit.disabled = (selSubgrupo && !selSubgrupo.value);
+        cancelar.style.display = 'none';
+        wrapSubgrupo.style.display = '';
+        wrapProduto.style.display = '';
+        wrapProdutoEdit.style.display = 'none';
+        produtoEditNome.value = '';
+        quantidade.value = '1';
+        valorCompra.value = '';
+        valorVenda.value = '';
+        cor.value = '';
+        if (selProduto) { selProduto.disabled = !selSubgrupo.value; }
+        preencherDetalhes();
+    }
+
+    if (selSubgrupo) {
+        selSubgrupo.addEventListener('change', function () {
+            if (form.getAttribute('action') !== acaoIncluir) return;
+            var url = '<?= $url_base ?>?aba=<?= rawurlencode($aba) ?>';
+            <?php if ($aba === 'outros'): ?>
+                url += '&grupo=<?= rawurlencode($grupo) ?>';
+            <?php endif; ?>
+            if (this.value) {
+                url += '&subgrupo=' + encodeURIComponent(this.value);
+            }
+            window.location.href = url;
+        });
     }
 
     if (selProduto) {
         selProduto.addEventListener('change', preencherDetalhes);
         preencherDetalhes();
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.js-editar-dim-item');
+        if (!btn || !form) return;
+
+        form.setAttribute('action', btn.getAttribute('data-action'));
+        titulo.textContent = 'Editar produto';
+        submit.textContent = 'Salvar Alterações';
+        submit.disabled = false;
+        cancelar.style.display = '';
+
+        wrapSubgrupo.style.display = 'none';
+        wrapProduto.style.display = 'none';
+        wrapProdutoEdit.style.display = '';
+        produtoEditNome.value = btn.getAttribute('data-produto') || '';
+
+        var produtoId = btn.getAttribute('data-produto-id') || '';
+        var produto = produtos[produtoId];
+        unidade.value = btn.getAttribute('data-unidade') || (produto ? produto.unidade : '-');
+        marca.value = btn.getAttribute('data-marca') || (produto ? produto.marca : '-');
+        referencia.value = produto ? (produto.referencia || produto.codigo || '-') : '-';
+        estoque.value = produto ? produto.saldo : '0,00';
+        quantidade.value = btn.getAttribute('data-quantidade') || '1';
+        valorCompra.value = btn.getAttribute('data-valor-compra') || '';
+        valorVenda.value = btn.getAttribute('data-valor-venda') || '';
+        if (cor) cor.value = produto ? (produto.cor || '') : '';
+
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        quantidade.focus();
+    });
+
+    if (cancelar) cancelar.addEventListener('click', modoIncluir);
+
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            var editando = form.getAttribute('action') !== acaoIncluir;
+            var msg = editando ? 'Confirma alteração?' : 'Confirma inclusão?';
+            if (!window.confirm(msg)) {
+                e.preventDefault();
+            }
+        });
     }
 })();
 </script>

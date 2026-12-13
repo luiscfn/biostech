@@ -5,7 +5,7 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>
-            <?= $edicao ? 'Cotacao ' . (int) $registro['codigo'] : 'Nova cotacao de precos' ?>
+            <?= $edicao ? 'Cotação ' . (int) $registro['codigo'] : 'Nova cotação de preços' ?>
         </h3>
 
         <div class="acoes-ficha">
@@ -22,19 +22,19 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
             <?php if ($edicao && ! empty($registro['solicitacao_numero'])): ?>
                 <input type="hidden" name="solicitacao_numero" value="<?= (int) $registro['solicitacao_numero'] ?>">
                 <div class="alert alert-success">
-                    Importada da solicitacao interna
+                    Importada da solicitação interna
                     <a href="<?= site_url('compras/solicitacao/' . $registro['solicitacao_numero']) ?>"><?= (int) $registro['solicitacao_numero'] ?></a>.
                 </div>
             <?php endif; ?>
 
             <div class="form-grid">
                 <div class="campo terco">
-                    <label for="data_cotacao">Data da cotacao *</label>
+                    <label for="data_cotacao">Data da cotação *</label>
                     <input type="date" name="data_cotacao" id="data_cotacao" value="<?= html_escape($data) ?>" required>
                 </div>
 
                 <div class="campo terco">
-                    <label for="num_os">Numero da OS</label>
+                    <label for="num_os">Número da OS</label>
                     <input type="text" name="num_os" id="num_os" maxlength="16"
                            value="<?= $edicao ? html_escape($registro['num_os']) : '' ?>">
                 </div>
@@ -53,7 +53,7 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
                 </div>
 
                 <div class="campo terco">
-                    <label for="funcionario_id">Responsavel pela cotacao *</label>
+                    <label for="funcionario_id">Responsável pela cotação *</label>
                     <select name="funcionario_id" id="funcionario_id" required>
                         <option value="">-</option>
                         <?php foreach ($funcionarios as $f): ?>
@@ -66,14 +66,14 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
                 </div>
 
                 <div class="campo full">
-                    <label for="observacao">Observacoes</label>
+                    <label for="observacao">Observações</label>
                     <textarea name="observacao" id="observacao"><?= $edicao ? html_escape($registro['observacao']) : '' ?></textarea>
                 </div>
             </div>
 
             <hr class="divisor">
 
-            <h4 class="secao-titulo">Itens e propostas (ate 3 fornecedores por item)</h4>
+            <h4 class="secao-titulo">Itens e propostas (até 3 fornecedores por item)</h4>
 
             <div class="tabela-wrap">
                 <table class="tabela tabela-itens" data-cotacao data-template="linha-cotacao" data-grupo="cotacao">
@@ -83,11 +83,11 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
                             <th style="min-width:220px">Produto</th>
                             <th class="num" style="width:80px">Qtd</th>
                             <th style="min-width:190px">Fornecedor 1</th>
-                            <th class="num" style="width:95px">Preco 1</th>
+                            <th class="num" style="width:95px">Preço 1</th>
                             <th style="min-width:190px">Fornecedor 2</th>
-                            <th class="num" style="width:95px">Preco 2</th>
+                            <th class="num" style="width:95px">Preço 2</th>
                             <th style="min-width:190px">Fornecedor 3</th>
-                            <th class="num" style="width:95px">Preco 3</th>
+                            <th class="num" style="width:95px">Preço 3</th>
                             <th style="width:170px">Escolhido</th>
                             <th class="centro" style="width:44px"></th>
                         </tr>
@@ -98,7 +98,7 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
 
             <div class="form-acoes">
                 <button type="button" class="botao secundario" data-adicionar-item="cotacao">+ Adicionar Item</button>
-                <button type="submit" class="botao">Salvar Cota��o</button>
+                <button type="submit" class="botao">Salvar Cotação</button>
                 <a class="botao secundario" href="<?= site_url('compras/cotacoes') ?>">Cancelar</a>
             </div>
 
@@ -112,7 +112,7 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
             <td class="num numero-item">1</td>
             <td>
                 <div class="autocomplete" data-url="<?= site_url('compras/buscar_produtos') ?>">
-                    <input type="text" class="autocomplete-busca" placeholder="Codigo ou descricao..." autocomplete="off">
+                    <input type="text" class="autocomplete-busca" placeholder="Código ou descrição..." autocomplete="off">
                     <input type="hidden" name="produto_id[]">
                     <div class="autocomplete-lista"></div>
                 </div>
@@ -148,7 +148,7 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
 
             <td><select name="fornecedor_escolhido[]" class="fornecedor-escolhido"><option value="">-</option></select></td>
 
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">�</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
         </tr>
     </tbody></table>
 </template>

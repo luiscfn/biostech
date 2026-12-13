@@ -1,27 +1,27 @@
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Alteracoes do produto</h3>
+        <h3>Alterações do produto</h3>
         <div>
             <span class="badge info"><?= html_escape($registro['descricao']) ?></span>
             <?php if ($ultima): ?>
-                <a class="badge info" style="text-decoration:none" href="<?= site_url('produtos/alteracoes/' . (int) $registro['id']) ?>">Historico completo</a>
+                <a class="badge info" style="text-decoration:none" href="<?= site_url('produtos/alteracoes/' . (int) $registro['id']) ?>">Histórico completo</a>
             <?php else: ?>
-                <a class="badge info" style="text-decoration:none" href="<?= site_url('produtos/alteracoes/' . (int) $registro['id'] . '?ultima=1') ?>">Somente a ultima alteracao</a>
+                <a class="badge info" style="text-decoration:none" href="<?= site_url('produtos/alteracoes/' . (int) $registro['id'] . '?ultima=1') ?>">Somente a última alteração</a>
             <?php endif; ?>
         </div>
     </div>
 
     <div class="painel-corpo">
         <?php if (empty($eventos)): ?>
-            <p class="vazio">Nao existe alteracao para mostrar.</p>
+            <p class="vazio">Não existe alteração para mostrar.</p>
         <?php else: ?>
             <div class="tabela-wrap">
                 <table class="tabela compacta">
                     <thead>
                         <tr>
                             <th style="width:150px">Data</th>
-                            <th style="width:100px">Acao</th>
-                            <th style="width:140px">Usuario</th>
+                            <th style="width:100px">Ação</th>
+                            <th style="width:140px">Usuário</th>
                             <th>Detalhes</th>
                         </tr>
                     </thead>

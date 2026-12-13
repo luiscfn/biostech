@@ -1,6 +1,6 @@
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Tabelas Basicas</h3>
+        <h3>Tabelas Básicas</h3>
 
         <div class="acoes-ficha">
             <a class="botao pequeno" href="<?= site_url('dashboard') ?>">Retornar Ao Menu</a>
@@ -9,8 +9,8 @@
 
     <div class="painel-corpo">
         <p class="ajuda" style="margin-top:0">
-            Itens de apoio usados por Chamados, Orcamentos, Estoque e Financeiro.
-            Os codigos herdados do Access sao preservados.
+            Itens de apoio usados por Chamados, Orçamentos, Estoque e Financeiro.
+            Os códigos herdados do Access são preservados.
             <?php if ( ! $pode_editar): ?>
                 <br>Seu perfil permite apenas consulta.
             <?php endif; ?>

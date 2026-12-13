@@ -41,7 +41,7 @@ $limpar = $na_ficha
             <?php endif; ?>
 
             <input type="text" name="busca" value="<?= html_escape($busca) ?>"
-                   placeholder="Numero da nota fiscal..."
+                   placeholder="Número da nota fiscal..."
                    <?php if (empty($registro)): ?>style="flex:1 1 180px; max-width:260px; min-width:140px"<?php endif; ?>>
 
             <button type="submit" class="botao">Pesquisar</button>
@@ -66,13 +66,13 @@ $limpar = $na_ficha
                 <thead>
                     <tr>
                         <th style="width:130px">Nota fiscal</th>
-                        <th style="width:95px">Emissao</th>
+                        <th style="width:95px">Emissão</th>
                         <th style="width:210px">Vencimentos</th>
                         <th class="centro" style="width:95px">Parcelas</th>
                         <th class="num" style="width:120px">Valor total</th>
                         <th class="num" style="width:120px">Baixado</th>
-                        <th class="centro" style="width:110px">Situacao</th>
-                        <th class="centro" style="width:90px">Acoes</th>
+                        <th class="centro" style="width:110px">Situação</th>
+                        <th class="centro" style="width:90px">Ações</th>
                     </tr>
                 </thead>
                 <tbody>

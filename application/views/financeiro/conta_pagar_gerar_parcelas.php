@@ -59,7 +59,7 @@ if (count($parcelas) > 1)
                 </div>
 
                 <div class="campo quarto">
-                    <label for="cp-emissao">Data de emiss�o</label>
+                    <label for="cp-emissao">Data de emissão</label>
                     <input type="date" id="cp-emissao" value="<?= html_escape($emissao) ?>" readonly>
                 </div>
             </div>
@@ -97,8 +97,8 @@ if (count($parcelas) > 1)
             </div>
 
             <div class="ajuda" style="margin-top:12px">
-                As datas de vencimento ser�o calculadas com base na data de emiss�o e no prazo informado.
-                A sobra do arredondamento fica na �ltima parcela.
+                As datas de vencimento serão calculadas com base na data de emissão e no prazo informado.
+                A sobra do arredondamento fica na última parcela.
             </div>
 
         <?= form_close() ?>

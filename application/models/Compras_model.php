@@ -330,7 +330,7 @@ class Compras_model extends MY_Model
 
         if ($origem <= 0 || $destino <= 0 || $origem === $destino || $produto <= 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Pedidos ou produto invalidos.');
+            return array('ok' => FALSE, 'erro' => 'Pedidos ou produto inválidos.');
         }
 
         $pedido_origem  = $this->pedido($origem);
@@ -338,7 +338,7 @@ class Compras_model extends MY_Model
 
         if (empty($pedido_origem) || empty($pedido_destino))
         {
-            return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.');
         }
 
         if ($pedido_origem['situacao'] !== 'aberto' || $pedido_destino['situacao'] !== 'aberto')
@@ -356,7 +356,7 @@ class Compras_model extends MY_Model
 
         if ($item === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Produto nao esta no pedido de origem.');
+            return array('ok' => FALSE, 'erro' => 'Produto não está no pedido de origem.');
         }
 
         $itens_destino = $this->itens_pedido($destino);
@@ -365,7 +365,7 @@ class Compras_model extends MY_Model
         {
             if ((int) $i['produto_id'] === $produto)
             {
-                return array('ok' => FALSE, 'erro' => 'Este produto ja esta no pedido de destino.');
+                return array('ok' => FALSE, 'erro' => 'Este produto já está no pedido de destino.');
             }
         }
 
@@ -468,7 +468,7 @@ class Compras_model extends MY_Model
 
             if (empty($existe_forn))
             {
-                return array('ok' => FALSE, 'erro' => 'Fornecedor nao encontrado.', 'numero' => $numero);
+                return array('ok' => FALSE, 'erro' => 'Fornecedor não encontrado.', 'numero' => $numero);
             }
         }
 
@@ -492,7 +492,7 @@ class Compras_model extends MY_Model
 
         if ( ! $this->_produtos_existem($itens))
         {
-            return array('ok' => FALSE, 'erro' => 'Um ou mais produtos informados nao existem.', 'numero' => $numero);
+            return array('ok' => FALSE, 'erro' => 'Um ou mais produtos informados não existem.', 'numero' => $numero);
         }
 
         $anterior = NULL;
@@ -506,7 +506,7 @@ class Compras_model extends MY_Model
 
             if (empty($anterior))
             {
-                return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.', 'numero' => $numero);
+                return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.', 'numero' => $numero);
             }
 
             if ($anterior['situacao'] !== 'aberto')
@@ -712,12 +712,12 @@ class Compras_model extends MY_Model
 
         if (empty($p))
         {
-            return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.');
         }
 
         if ($p['situacao'] !== 'aberto')
         {
-            return array('ok' => FALSE, 'erro' => 'Somente pedidos abertos podem ser excluidos. Cancele o fechamento primeiro.');
+            return array('ok' => FALSE, 'erro' => 'Somente pedidos abertos podem ser excluídos. Cancele o fechamento primeiro.');
         }
 
         $this->db->trans_start();
@@ -753,7 +753,7 @@ class Compras_model extends MY_Model
 
         if (empty($p))
         {
-            return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.');
         }
 
         if ($p['situacao'] !== 'aberto')
@@ -797,7 +797,7 @@ class Compras_model extends MY_Model
 
         if (empty($p))
         {
-            return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.');
         }
 
         if ($p['situacao'] !== 'cancelado')
@@ -843,7 +843,7 @@ class Compras_model extends MY_Model
 
         if (empty($p))
         {
-            return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.');
         }
 
         if ($p['situacao'] !== 'aberto')
@@ -1045,7 +1045,7 @@ class Compras_model extends MY_Model
 
         if (empty($p))
         {
-            return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.');
         }
 
         if ($p['situacao'] !== 'fechado')
@@ -1133,7 +1133,7 @@ class Compras_model extends MY_Model
 
         if (empty($p))
         {
-            return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.');
         }
 
         $dados = array(
@@ -1192,7 +1192,7 @@ class Compras_model extends MY_Model
 
         if ($origem === $destino)
         {
-            return array('ok' => FALSE, 'erro' => 'Os pedidos de origem e destino sao iguais.');
+            return array('ok' => FALSE, 'erro' => 'Os pedidos de origem e destino são iguais.');
         }
 
         foreach (array($origem, $destino) as $n)
@@ -1204,12 +1204,12 @@ class Compras_model extends MY_Model
 
             if (empty($p))
             {
-                return array('ok' => FALSE, 'erro' => 'Pedido ' . $n . ' nao encontrado.');
+                return array('ok' => FALSE, 'erro' => 'Pedido ' . $n . ' não encontrado.');
             }
 
             if ($p['situacao'] !== 'aberto')
             {
-                return array('ok' => FALSE, 'erro' => 'O pedido ' . $n . ' nao esta aberto.');
+                return array('ok' => FALSE, 'erro' => 'O pedido ' . $n . ' não está aberto.');
             }
         }
 
@@ -1220,7 +1220,7 @@ class Compras_model extends MY_Model
 
         if (empty($item))
         {
-            return array('ok' => FALSE, 'erro' => 'Item nao encontrado no pedido de origem.');
+            return array('ok' => FALSE, 'erro' => 'Item não encontrado no pedido de origem.');
         }
 
         $existe = $this->db->query(
@@ -1230,7 +1230,7 @@ class Compras_model extends MY_Model
 
         if ( ! empty($existe))
         {
-            return array('ok' => FALSE, 'erro' => 'O produto ja existe no pedido de destino.');
+            return array('ok' => FALSE, 'erro' => 'O produto já existe no pedido de destino.');
         }
 
         $this->db->trans_start();
@@ -1274,12 +1274,12 @@ class Compras_model extends MY_Model
 
         if (empty($p))
         {
-            return array('ok' => FALSE, 'erro' => 'Pedido nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.');
         }
 
         if ($p['situacao'] !== 'aberto')
         {
-            return array('ok' => FALSE, 'erro' => 'Somente pedidos abertos podem ter itens excluidos.');
+            return array('ok' => FALSE, 'erro' => 'Somente pedidos abertos podem ter itens excluídos.');
         }
 
         $item = $this->db->query(
@@ -1289,7 +1289,7 @@ class Compras_model extends MY_Model
 
         if (empty($item))
         {
-            return array('ok' => FALSE, 'erro' => 'Item nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Item não encontrado.');
         }
 
         $this->db->trans_start();
@@ -1444,14 +1444,14 @@ class Compras_model extends MY_Model
 
         if ($data === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a data da cotacao.', 'codigo' => $codigo);
+            return array('ok' => FALSE, 'erro' => 'Informe a data da cotação.', 'codigo' => $codigo);
         }
 
         $funcionario = $this->_int($this->_v($dados, 'funcionario_id'));
 
         if ($funcionario === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Informe o funcionario que fez a cotacao.', 'codigo' => $codigo);
+            return array('ok' => FALSE, 'erro' => 'Informe o funcionário que fez a cotação.', 'codigo' => $codigo);
         }
 
         $itens = $this->_normalizar_itens_cotacao($itens);
@@ -1462,7 +1462,7 @@ class Compras_model extends MY_Model
         {
             if (isset($vistos[$item['produto_id']]))
             {
-                return array('ok' => FALSE, 'erro' => 'Produto repetido na cotacao.', 'codigo' => $codigo);
+                return array('ok' => FALSE, 'erro' => 'Produto repetido na cotação.', 'codigo' => $codigo);
             }
 
             $vistos[$item['produto_id']] = TRUE;
@@ -1470,7 +1470,7 @@ class Compras_model extends MY_Model
 
         if ( ! $this->_produtos_existem($itens))
         {
-            return array('ok' => FALSE, 'erro' => 'Um ou mais produtos informados nao existem.', 'codigo' => $codigo);
+            return array('ok' => FALSE, 'erro' => 'Um ou mais produtos informados não existem.', 'codigo' => $codigo);
         }
 
         $this->db->trans_start();
@@ -1551,7 +1551,7 @@ class Compras_model extends MY_Model
 
         if ($this->db->trans_status() === FALSE)
         {
-            return array('ok' => FALSE, 'erro' => 'Falha ao gravar a cotacao.', 'codigo' => $codigo);
+            return array('ok' => FALSE, 'erro' => 'Falha ao gravar a cotação.', 'codigo' => $codigo);
         }
 
         return array('ok' => TRUE, 'erro' => NULL, 'codigo' => $codigo, 'itens' => count($itens));
@@ -1570,7 +1570,7 @@ class Compras_model extends MY_Model
 
         if (empty($c))
         {
-            return array('ok' => FALSE, 'erro' => 'Cotacao nao encontrada.');
+            return array('ok' => FALSE, 'erro' => 'Cotação não encontrada.');
         }
 
         $this->db->query("DELETE FROM " . T_COMPRAS_COTACOES . " WHERE codigo = ?", array($codigo));
@@ -1591,7 +1591,7 @@ class Compras_model extends MY_Model
 
         if (empty($s))
         {
-            return array('ok' => FALSE, 'erro' => 'Solicitacao nao encontrada.');
+            return array('ok' => FALSE, 'erro' => 'Solicitação não encontrada.');
         }
 
         if ( ! empty($s['cotacao_codigo']))
@@ -1603,7 +1603,7 @@ class Compras_model extends MY_Model
 
         if (empty($itens))
         {
-            return array('ok' => FALSE, 'erro' => 'A solicitacao nao possui itens.');
+            return array('ok' => FALSE, 'erro' => 'A solicitação não possui itens.');
         }
 
         $this->db->trans_start();
@@ -1619,7 +1619,7 @@ class Compras_model extends MY_Model
                 $codigo,
                 $s['funcionario_id'],
                 $s['funcionario_id'],
-                'Importado da solicitacao interna de compra no ' . $solicitacao,
+                'Importado da solicitação interna de compra no ' . $solicitacao,
                 $solicitacao,
                 $usuario['login'],
             )
@@ -1648,7 +1648,7 @@ class Compras_model extends MY_Model
 
         if ($this->db->trans_status() === FALSE)
         {
-            return array('ok' => FALSE, 'erro' => 'Falha ao importar a solicitacao.');
+            return array('ok' => FALSE, 'erro' => 'Falha ao importar a solicitação.');
         }
 
         return array('ok' => TRUE, 'erro' => NULL, 'codigo' => $codigo, 'existente' => FALSE);
@@ -1800,14 +1800,14 @@ class Compras_model extends MY_Model
 
         if ($data === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a data da solicitacao.', 'numero' => $numero);
+            return array('ok' => FALSE, 'erro' => 'Informe a data da solicitação.', 'numero' => $numero);
         }
 
         $itens = $this->_normalizar_itens_solicitacao($itens);
 
         if (empty($itens))
         {
-            return array('ok' => FALSE, 'erro' => 'Inclua pelo menos um produto na solicitacao.', 'numero' => $numero);
+            return array('ok' => FALSE, 'erro' => 'Inclua pelo menos um produto na solicitação.', 'numero' => $numero);
         }
 
         $vistos = array();
@@ -1816,7 +1816,7 @@ class Compras_model extends MY_Model
         {
             if (isset($vistos[$item['produto_id']]))
             {
-                return array('ok' => FALSE, 'erro' => 'Produto repetido na solicitacao.', 'numero' => $numero);
+                return array('ok' => FALSE, 'erro' => 'Produto repetido na solicitação.', 'numero' => $numero);
             }
 
             $vistos[$item['produto_id']] = TRUE;
@@ -1824,7 +1824,7 @@ class Compras_model extends MY_Model
 
         if ( ! $this->_produtos_existem($itens))
         {
-            return array('ok' => FALSE, 'erro' => 'Um ou mais produtos informados nao existem.', 'numero' => $numero);
+            return array('ok' => FALSE, 'erro' => 'Um ou mais produtos informados não existem.', 'numero' => $numero);
         }
 
         if ($numero > 0)
@@ -1836,12 +1836,12 @@ class Compras_model extends MY_Model
 
             if (empty($s))
             {
-                return array('ok' => FALSE, 'erro' => 'Solicitacao nao encontrada.', 'numero' => $numero);
+                return array('ok' => FALSE, 'erro' => 'Solicitação não encontrada.', 'numero' => $numero);
             }
 
             if ($s['situacao'] !== 'aberta')
             {
-                return array('ok' => FALSE, 'erro' => 'Somente solicitacoes abertas podem ser alteradas.', 'numero' => $numero);
+                return array('ok' => FALSE, 'erro' => 'Somente solicitações abertas podem ser alteradas.', 'numero' => $numero);
             }
         }
 
@@ -1932,7 +1932,7 @@ class Compras_model extends MY_Model
 
         if ($this->db->trans_status() === FALSE)
         {
-            return array('ok' => FALSE, 'erro' => 'Falha ao gravar a solicitacao.', 'numero' => $numero);
+            return array('ok' => FALSE, 'erro' => 'Falha ao gravar a solicitação.', 'numero' => $numero);
         }
 
         return array('ok' => TRUE, 'erro' => NULL, 'numero' => $numero, 'itens' => count($itens));
@@ -1951,12 +1951,12 @@ class Compras_model extends MY_Model
 
         if (empty($s))
         {
-            return array('ok' => FALSE, 'erro' => 'Solicitacao nao encontrada.');
+            return array('ok' => FALSE, 'erro' => 'Solicitação não encontrada.');
         }
 
         if ($s['situacao'] !== 'aberta' || ! empty($s['pedido_numero']))
         {
-            return array('ok' => FALSE, 'erro' => 'Solicitacao ja gerou pedido ou nao esta aberta.');
+            return array('ok' => FALSE, 'erro' => 'Solicitação já gerou pedido ou não está aberta.');
         }
 
         $this->db->trans_start();
@@ -1969,7 +1969,7 @@ class Compras_model extends MY_Model
 
         if ($this->db->trans_status() === FALSE)
         {
-            return array('ok' => FALSE, 'erro' => 'Falha ao excluir a solicitacao.');
+            return array('ok' => FALSE, 'erro' => 'Falha ao excluir a solicitação.');
         }
 
         return array('ok' => TRUE, 'erro' => NULL);
@@ -1988,12 +1988,12 @@ class Compras_model extends MY_Model
 
         if (empty($s))
         {
-            return array('ok' => FALSE, 'erro' => 'Solicitacao nao encontrada.');
+            return array('ok' => FALSE, 'erro' => 'Solicitação não encontrada.');
         }
 
         if ($s['situacao'] !== 'aberta')
         {
-            return array('ok' => FALSE, 'erro' => 'A solicitacao nao esta aberta.');
+            return array('ok' => FALSE, 'erro' => 'A solicitação não está aberta.');
         }
 
         $this->db->trans_start();
@@ -2012,7 +2012,7 @@ class Compras_model extends MY_Model
 
         if ($this->db->trans_status() === FALSE)
         {
-            return array('ok' => FALSE, 'erro' => 'Falha ao fechar a solicitacao.');
+            return array('ok' => FALSE, 'erro' => 'Falha ao fechar a solicitação.');
         }
 
         return array('ok' => TRUE, 'erro' => NULL);
@@ -2031,12 +2031,12 @@ class Compras_model extends MY_Model
 
         if (empty($s))
         {
-            return array('ok' => FALSE, 'erro' => 'Solicitacao nao encontrada.');
+            return array('ok' => FALSE, 'erro' => 'Solicitação não encontrada.');
         }
 
         if ($s['situacao'] !== 'aberta' || ! empty($s['pedido_numero']))
         {
-            return array('ok' => FALSE, 'erro' => 'A solicitacao ja foi atendida ou nao esta aberta.');
+            return array('ok' => FALSE, 'erro' => 'A solicitação já foi atendida ou não está aberta.');
         }
 
         $itens = $this->itens_solicitacao($numero);
@@ -2080,7 +2080,7 @@ class Compras_model extends MY_Model
             'fornecedor_codigo'       => NULL,
             'tipo'                    => NULL,
             'solicitacao_numero'      => $numero,
-            'observacao'              => 'Gerado da solicitacao interna ' . $numero . '. ' . (string) $s['observacao'],
+            'observacao'              => 'Gerado da solicitação interna ' . $numero . '. ' . (string) $s['observacao'],
             'local_entrega'           => $s['local_entrega'],
             'responsavel_recebimento' => $s['responsavel_recebimento'],
             'fone_responsavel'        => $s['fone_responsavel'],
@@ -2633,7 +2633,7 @@ class Compras_model extends MY_Model
 
         if ($total <= 0)
         {
-            return array('erro' => 'O pedido nao possui valor para gerar parcelas.');
+            return array('erro' => 'O pedido não possui valor para gerar parcelas.');
         }
 
         $base = $this->_data($this->_v($dados, 'data_vencimento'))
@@ -2696,7 +2696,7 @@ class Compras_model extends MY_Model
 
         if ($valores[$n - 1] <= 0)
         {
-            return array('erro' => 'O valor das parcelas ficou invalido. Verifique o total do pedido.');
+            return array('erro' => 'O valor das parcelas ficou inválido. Verifique o total do pedido.');
         }
 
         $saida = array();
@@ -2794,13 +2794,13 @@ class Compras_model extends MY_Model
     {
         $texto = $parcela['numero_par'] . 'a parcela no valor de R$ '
             . number_format((float) $parcela['valor'], 2, ',', '.')
-            . ' da conta a pagar referente ao pedido de compra numero ' . $pedido['numero']
+            . ' da conta a pagar referente ao pedido de compra número ' . $pedido['numero']
             . ' datado de ' . data_br($pedido['data'])
             . ' no valor total de R$ ' . number_format((float) $pedido['total'], 2, ',', '.');
 
         if ($num_nf)
         {
-            $texto .= ' conforme nota fiscal numero ' . $num_nf;
+            $texto .= ' conforme nota fiscal número ' . $num_nf;
 
             if ($data_nf)
             {

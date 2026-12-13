@@ -17,7 +17,7 @@ $total = 0.0;
                 <tr>
                     <th>Dia</th>
                     <th class="centro" style="width:100px">Trabalha</th>
-                    <th class="num" style="width:130px">Inicio (h)</th>
+                    <th class="num" style="width:130px">Início (h)</th>
                     <th class="num" style="width:130px">Fim (h)</th>
                     <th class="num" style="width:130px">Horas</th>
                 </tr>
@@ -52,7 +52,7 @@ $total = 0.0;
 
     <div class="ajuda" style="margin-top:8px">
         Dias previstos: <?= $registro['qtd_dias'] !== NULL ? (int) $registro['qtd_dias'] : '-' ?>.
-        Os horarios sao informados em horas decimais (ex.: 8,5 = 8h30).
+        Os horários são informados em horas decimais (ex.: 8,5 = 8h30).
     </div>
 
     <?php if ($pode_editar): ?>

@@ -318,7 +318,7 @@ class Estoque extends MY_Controller
                 'setor'     => $cabecalho['setor_id'] ? $cabecalho['setor_id'] : NULL,
             ));
 
-            $this->flash('Saida registrada (lote ' . $resultado['lote'] . ', ' . $resultado['itens'] . ' item(ns)).');
+            $this->flash('Saída registrada (lote ' . $resultado['lote'] . ', ' . $resultado['itens'] . ' item(ns)).');
             redirect('estoque/saida' . $suf);
         }
 
@@ -371,7 +371,7 @@ class Estoque extends MY_Controller
 
             if ($resultado['diferenca'] === 0)
             {
-                $this->flash('Contagem registrada sem diferenca de saldo.');
+                $this->flash('Contagem registrada sem diferença de saldo.');
             }
             else
             {
@@ -594,7 +594,7 @@ class Estoque extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'estoque_catalogo', $tipo, $chaves);
-            $this->flash('Cadastro excluido.');
+            $this->flash('Cadastro excluído.');
         }
 
         redirect('estoque/catalogos?tipo=' . urlencode($this->_tipo_plural($tipo)) . $this->_query_grupo($chaves));

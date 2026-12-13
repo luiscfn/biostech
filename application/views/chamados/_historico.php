@@ -18,14 +18,14 @@
 
     <hr class="divisor">
 
-    <h4 class="secao-titulo">Alteracoes campo a campo</h4>
+    <h4 class="secao-titulo">Alterações campo a campo</h4>
 
     <div class="tabela-wrap">
         <table class="tabela">
             <thead>
                 <tr>
                     <th style="width:150px">Data</th>
-                    <th style="width:110px">Usuario</th>
+                    <th style="width:110px">Usuário</th>
                     <th style="width:180px">Campo</th>
                     <th>Valor anterior</th>
                     <th>Valor novo</th>
@@ -33,7 +33,7 @@
             </thead>
             <tbody>
                 <?php if (empty($log)): ?>
-                    <tr><td colspan="5" class="vazio">Nenhuma alteracao registrada.</td></tr>
+                    <tr><td colspan="5" class="vazio">Nenhuma alteração registrada.</td></tr>
                 <?php else: ?>
                     <?php foreach ($log as $l): ?>
                         <tr>

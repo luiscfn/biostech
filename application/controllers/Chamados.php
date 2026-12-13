@@ -137,7 +137,7 @@ class Chamados extends MY_Controller
                     redirect('chamados/ver/' . $numero);
                 }
 
-                $this->flash('Nao foi possivel criar o registro. Verifique os dados.', 'danger');
+                $this->flash('Não foi possível criar o registro. Verifique os dados.', 'danger');
             }
         }
 
@@ -199,7 +199,7 @@ class Chamados extends MY_Controller
                     redirect('chamados/ver/' . $numero);
                 }
 
-                $this->flash('Registro encerrado nao pode ser alterado.', 'danger');
+                $this->flash('Registro encerrado não pode ser alterado.', 'danger');
             }
         }
 
@@ -258,7 +258,7 @@ class Chamados extends MY_Controller
 
         $ok = $this->chamado_model->salvar_equipamento($numero, $dados, $this->usuario);
 
-        $this->flash($ok ? 'Equipamento atualizado.' : 'Nao foi possivel salvar o equipamento.', $ok ? 'success' : 'danger');
+        $this->flash($ok ? 'Equipamento atualizado.' : 'Não foi possível salvar o equipamento.', $ok ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=equipamento');
     }
 
@@ -311,7 +311,7 @@ class Chamados extends MY_Controller
 
         $ok = $this->chamado_model->salvar_atendimento($numero, $dados, $this->usuario);
 
-        $this->flash($ok ? 'Atendimento atualizado.' : 'Nao foi possivel salvar o atendimento.', $ok ? 'success' : 'danger');
+        $this->flash($ok ? 'Atendimento atualizado.' : 'Não foi possível salvar o atendimento.', $ok ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=atendimento');
     }
 
@@ -377,7 +377,7 @@ class Chamados extends MY_Controller
 
                 if ( ! empty($r['baixa']['ignoradas']))
                 {
-                    $msg .= ' ' . $r['baixa']['ignoradas'] . ' peca(s) sem saldo nao baixada(s).';
+                    $msg .= ' ' . $r['baixa']['ignoradas'] . ' peça(s) sem saldo não baixada(s).';
                 }
 
                 $this->flash($msg);
@@ -480,7 +480,7 @@ class Chamados extends MY_Controller
             'resolveu'       => $this->input->post('resolveu'),
         ), $this->usuario);
 
-        $this->flash($r['ok'] ? 'Intervencao registrada.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        $this->flash($r['ok'] ? 'Intervenção registrada.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=intervencoes');
     }
 
@@ -503,7 +503,7 @@ class Chamados extends MY_Controller
             'valor_unitario' => $this->input->post('valor_unitario'),
         ), $this->usuario);
 
-        $this->flash($r['ok'] ? 'Peca incluida.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        $this->flash($r['ok'] ? 'Peça incluída.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=pecas');
     }
 
@@ -520,7 +520,7 @@ class Chamados extends MY_Controller
 
         $r = $this->chamado_model->excluir_peca($numero, (int) $id, $this->usuario);
 
-        $this->flash($r['ok'] ? 'Peca excluida.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        $this->flash($r['ok'] ? 'Peça excluída.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=pecas');
     }
 
@@ -537,7 +537,7 @@ class Chamados extends MY_Controller
 
         $r = $this->chamado_model->baixar_estoque($numero, $this->usuario, TRUE);
 
-        $msg = $r['baixadas'] . ' peca(s) baixada(s) do estoque.';
+        $msg = $r['baixadas'] . ' peça(s) baixada(s) do estoque.';
 
         if ( ! empty($r['ignoradas']))
         {
@@ -568,7 +568,7 @@ class Chamados extends MY_Controller
             'valor_unitario' => $this->input->post('valor_unitario'),
         ), $this->usuario);
 
-        $this->flash($r['ok'] ? 'Servico incluido.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        $this->flash($r['ok'] ? 'Serviço incluído.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=servicos');
     }
 
@@ -585,7 +585,7 @@ class Chamados extends MY_Controller
 
         $r = $this->chamado_model->concluir_servico($numero, (int) $id, $this->usuario);
 
-        $this->flash($r['ok'] ? 'Servico concluido.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        $this->flash($r['ok'] ? 'Serviço concluído.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=servicos');
     }
 

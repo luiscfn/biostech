@@ -7,14 +7,14 @@
             <?php else: ?>
                 <span class="badge off">Inativo</span>
             <?php endif; ?>
-            <span class="badge info">codigo <?= (int) $registro['id'] ?></span>
+            <span class="badge info">código <?= (int) $registro['id'] ?></span>
         </div>
     </div>
 
     <div class="painel-corpo">
         <div class="detalhes">
             <div class="detalhe">
-                <div class="rotulo">Codigo completo</div>
+                <div class="rotulo">Código completo</div>
                 <div class="valor"><?= html_escape($registro['codigo'] ? $registro['codigo'] : '-') ?></div>
             </div>
             <div class="detalhe">
@@ -41,7 +41,7 @@
                 </div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Estoque minimo</div>
+                <div class="rotulo">Estoque mínimo</div>
                 <div class="valor"><?= numero_br($registro['estoque_minimo']) ?></div>
             </div>
             <div class="detalhe">
@@ -57,7 +57,7 @@
         <?php if ( ! empty($registro['aplicacao'])): ?>
             <hr style="border:none;border-top:1px solid #e3e8ef;margin:22px 0">
             <div class="detalhe">
-                <div class="rotulo">Aplicacao</div>
+                <div class="rotulo">Aplicação</div>
                 <div class="valor" style="white-space:pre-line"><?= html_escape($registro['aplicacao']) ?></div>
             </div>
         <?php endif; ?>

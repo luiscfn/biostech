@@ -9,11 +9,11 @@
                 <tr>
                     <th style="width:95px">Data</th>
                     <th style="width:70px">Hora</th>
-                    <th>Descricao</th>
+                    <th>Descrição</th>
                     <th style="width:140px">Contato</th>
-                    <th style="width:130px">Responsavel</th>
-                    <th style="width:150px">Proximo contato</th>
-                    <th class="centro" style="width:90px">Concluido</th>
+                    <th style="width:130px">Responsável</th>
+                    <th style="width:150px">Próximo contato</th>
+                    <th class="centro" style="width:90px">Concluído</th>
                 </tr>
             </thead>
             <tbody>
@@ -65,19 +65,19 @@
                     <input type="text" name="contato" id="contato" maxlength="50">
                 </div>
                 <div class="campo">
-                    <label for="proximo_contato_data">Proximo contato - data</label>
+                    <label for="proximo_contato_data">Próximo contato - data</label>
                     <input type="date" name="proximo_contato_data" id="proximo_contato_data">
                 </div>
                 <div class="campo">
-                    <label for="proximo_contato_hora">Proximo contato - hora</label>
+                    <label for="proximo_contato_hora">Próximo contato - hora</label>
                     <input type="time" name="proximo_contato_hora" id="proximo_contato_hora">
                 </div>
                 <div class="campo full">
-                    <label for="descricao">Descricao *</label>
+                    <label for="descricao">Descrição *</label>
                     <textarea name="descricao" id="descricao" required></textarea>
                 </div>
                 <div class="campo full">
-                    <label class="check"><input type="checkbox" name="concluido" value="1"> Contato concluido</label>
+                    <label class="check"><input type="checkbox" name="concluido" value="1"> Contato concluído</label>
                 </div>
             </div>
 

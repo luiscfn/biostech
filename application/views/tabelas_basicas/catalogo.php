@@ -45,7 +45,7 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
 
                 <div class="form-grid">
                     <div class="campo codigo">
-                        <label for="codigo">Codigo *</label>
+                        <label for="codigo">Código *</label>
                         <input type="number" name="codigo" id="codigo" min="1" step="1" required
                                value="<?= html_escape($edicao ? $registro['codigo'] : $proximo_codigo) ?>"
                                <?= $edicao ? 'readonly' : '' ?>>
@@ -94,7 +94,7 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
                 </div>
             <?= form_close() ?>
         <?php else: ?>
-            <div class="alert alert-warning">Consulta somente leitura. Inclusao e alteracao exigem perfil admin ou gestor.</div>
+            <div class="alert alert-warning">Consulta somente leitura. Inclusão e alteração exigem perfil admin ou gestor.</div>
         <?php endif; ?>
     </div>
 </div>
@@ -104,7 +104,7 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
         <h3>Itens cadastrados (<?= numero_br($pag['total']) ?>)</h3>
 
         <form method="get" action="<?= site_url('tabelas_basicas/categoria/' . $chave) ?>" class="acoes-ficha">
-            <input type="text" name="busca" placeholder="Informe o Nome ou Codigo a Pesquisar"
+            <input type="text" name="busca" placeholder="Informe o Nome ou Código a Pesquisar"
                    value="<?= html_escape($busca) ?>" style="width:360px;max-width:100%;padding:6px 10px;border:1px solid var(--borda);border-radius:8px">
             <button type="submit" class="botao pequeno">Pesquisar</button>
             <?php if ($busca !== ''): ?>
@@ -117,7 +117,7 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:90px">Codigo</th>
+                    <th style="width:90px">Código</th>
                     <th>Nome</th>
                     <?php if ($mostra_valor): ?>
                         <th class="num" style="width:120px"><?= html_escape($cfg['rotulo_valor']) ?></th>
@@ -125,9 +125,9 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
                     <?php if ($mostra_uso): ?>
                         <th class="centro" style="width:110px"><?= html_escape($cfg['rotulo_uso']) ?></th>
                     <?php endif; ?>
-                    <th style="width:100px">Situacao</th>
+                    <th style="width:100px">Situação</th>
                     <?php if ($pode_editar): ?>
-                        <th class="centro" style="width:170px">Acoes</th>
+                        <th class="centro" style="width:170px">Ações</th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -171,7 +171,7 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
                                     <?= form_open('tabelas_basicas/excluir/' . $chave . '/' . rawurlencode($r['codigo']), array('style' => 'display:inline')) ?>
                                         <?php if ($uso > 0): ?>
                                             <button type="submit" class="botao perigo pequeno" disabled
-                                                title="Nao e possivel excluir: existem <?= numero_br($uso) ?> registro(s) vinculados.">Excluir</button>
+                                                title="Não é possível excluir: existem <?= numero_br($uso) ?> registro(s) vinculados.">Excluir</button>
                                         <?php else: ?>
                                             <button type="submit" class="botao perigo pequeno"
                                                 data-confirmar-exclusao="Excluir este item?">Excluir</button>

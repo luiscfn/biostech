@@ -92,7 +92,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                 </div>
 
                 <div class="campo quarto">
-                    <label for="<?= $pf ?>condicao_pagamento">Condicao de pagamento</label>
+                    <label for="<?= $pf ?>condicao_pagamento">Condição de pagamento</label>
                     <select name="condicao_pagamento" id="<?= $pf ?>condicao_pagamento"<?= $ro ?>>
                         <option value="">-</option>
                         <?php foreach ($dominios['condicao_pagamento'] as $d): ?>
@@ -105,7 +105,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                 </div>
 
                 <div class="campo quarto">
-                    <label for="<?= $pf ?>num_nf">Numero da nota fiscal</label>
+                    <label for="<?= $pf ?>num_nf">Número da nota fiscal</label>
                     <input type="text" name="num_nf" id="<?= $pf ?>num_nf" maxlength="30"
                            value="<?= html_escape($registro['num_nf']) ?>"<?= $ro ?>>
                 </div>
@@ -135,7 +135,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                             <label for="<?= $pf ?>quantidade_parcelas">Quantidade de parcelas</label>
                             <input type="number" id="<?= $pf ?>quantidade_parcelas" data-quantidade-parcelas
                                    min="1" step="1" placeholder="Informe a quantidade"<?= $ro ?>>
-                            <div class="ajuda">Ao informar, as parcelas e os valores sao gerados automaticamente.</div>
+                            <div class="ajuda">Ao informar, as parcelas e os valores são gerados automaticamente.</div>
                         </div>
 
                         <div class="campo full">
@@ -174,7 +174,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                                                            value="<?= (int) $p['dias'] ?>" disabled></td>
                                                 <td><input type="date" name="parcela_vencimento[]"
                                                            value="<?= html_escape($p['vencimento']) ?>" disabled></td>
-                                                <td class="centro"><button type="button" class="botao perigo pequeno remover-item" disabled>�</button></td>
+                                                <td class="centro"><button type="button" class="botao perigo pequeno remover-item" disabled>×</button></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
@@ -209,7 +209,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                 <div class="tabela-wrap">
                     <table class="tabela">
                         <thead>
-                            <tr><th style="width:70px">Codigo</th><th>Forma de pagamento</th><th>Prazo</th></tr>
+                            <tr><th style="width:70px">Código</th><th>Forma de pagamento</th><th>Prazo</th></tr>
                         </thead>
                         <tbody>
                             <?php foreach ($prazos as $p): ?>
@@ -231,7 +231,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                         <p data-confirma-mensagem></p>
                         <div class="modal-confirmacao-acoes">
                             <button type="button" class="botao" data-confirma-sim>Sim</button>
-                            <button type="button" class="botao secundario" data-confirma-nao>N�o</button>
+                            <button type="button" class="botao secundario" data-confirma-nao>Não</button>
                         </div>
                     </div>
                 </div>
@@ -258,7 +258,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
             <td class="num valor-parcela">0,00</td>
             <td><input type="number" name="parcela_dias[]" class="dias" value="0" min="0" step="1" style="width:78px"></td>
             <td><input type="date" name="parcela_vencimento[]" style="width:150px"></td>
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover parcela">�</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover parcela">×</button></td>
         </tr>
     </tbody></table>
 </template>

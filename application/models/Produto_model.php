@@ -144,7 +144,7 @@ class Produto_model extends MY_Model
     {
         list($where, $params) = $this->_filtro_grupos($grupos, $subgrupo, $busca);
 
-        $sql = "SELECT p.id, p.codigo, p.descricao, p.unidade, p.marca,
+        $sql = "SELECT p.id, p.codigo, p.descricao, p.unidade, p.marca, p.cor, p.referencia,
                         p.grupo, p.subgrupo, p.valor_compra, p.valor_venda, p.ativo,
                         COALESCE(s.quantidade, 0) AS saldo
                    FROM {$this->tabela} p

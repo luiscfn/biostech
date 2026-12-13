@@ -7,7 +7,7 @@
                 <input type="hidden" id="contato_id_edicao" value="">
                 <div class="form-grid">
                     <div class="campo quarto">
-                        <label for="contato_funcionario">Funcionario</label>
+                        <label for="contato_funcionario">Funcionário</label>
                         <select name="funcionario_id" id="contato_funcionario">
                             <option value="">-</option>
                             <?php foreach ($funcionarios as $f): ?>
@@ -28,7 +28,7 @@
                         <input type="text" name="assunto" id="contato_assunto" maxlength="80">
                     </div>
                     <div class="campo quarto">
-                        <label for="contato_proximo">Proximo contato (Data e Hora)</label>
+                        <label for="contato_proximo">Próximo contato (Data e Hora)</label>
                         <div class="campos-data">
                             <input type="date" name="data_proximo_contato" id="contato_proximo">
                             <input type="time" name="hora_proximo_contato" id="contato_proximo_hora">
@@ -40,7 +40,7 @@
                         <input type="text" name="contato" id="contato_nome" maxlength="50">
                     </div>
                     <div class="campo" style="grid-column: span 9">
-                        <label for="contato_descricao">Descricao</label>
+                        <label for="contato_descricao">Descrição</label>
                         <textarea name="descricao" id="contato_descricao" class="contato-descricao" rows="1"></textarea>
                     </div>
                 </div>
@@ -59,10 +59,10 @@
                     <th class="destaque" style="width:95px">Data</th>
                     <th class="destaque" style="width:70px">Hora</th>
                     <th class="destaque" style="width:170px">Assunto</th>
-                    <th class="destaque" style="width:160px">Funcionario</th>
+                    <th class="destaque" style="width:160px">Funcionário</th>
                     <th class="destaque" style="width:140px">Contato</th>
-                    <th class="destaque">Descricao</th>
-                    <th class="destaque" style="width:150px">Proximo contato (Data e Hora)</th>
+                    <th class="destaque">Descrição</th>
+                    <th class="destaque" style="width:150px">Próximo contato (Data e Hora)</th>
                     <?php if ($pode_editar): ?>
                         <th class="centro" style="width:130px"></th>
                     <?php endif; ?>

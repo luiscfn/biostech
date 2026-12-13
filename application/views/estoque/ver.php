@@ -54,7 +54,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
                     <?php if ($saldo <= 0): ?>
                         <span class="badge erro">sem saldo</span>
                     <?php elseif ($abaixo): ?>
-                        <span class="badge alerta">abaixo do minimo (<?= numero_br($minimo) ?>)</span>
+                        <span class="badge alerta">abaixo do mínimo (<?= numero_br($minimo) ?>)</span>
                     <?php else: ?>
                         <span class="badge ok">normal</span>
                     <?php endif; ?>
@@ -88,7 +88,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
     <div class="painel">
         <div class="painel-cabecalho">
             <h3>Movimentos do produto</h3>
-            <span class="badge info">ultimos 100</span>
+            <span class="badge info">últimos 100</span>
         </div>
 
         <div class="tabela-wrap" style="max-height:260px; overflow-y:auto;">
@@ -156,7 +156,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
 
     <div class="painel">
         <div class="painel-cabecalho">
-            <h3>Ultimas contagens</h3>
+            <h3>Últimas contagens</h3>
         </div>
 
         <div class="tabela-wrap" style="max-height:260px; overflow-y:auto;">
@@ -255,7 +255,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
     }
 
     if (btnEntrada) btnEntrada.addEventListener('click', function () { abrirModal(btnEntrada.getAttribute('data-url'), 'Entrada de Estoque'); });
-    if (btnSaida) btnSaida.addEventListener('click', function () { abrirModal(btnSaida.getAttribute('data-url'), 'Saida de Estoque'); });
+    if (btnSaida) btnSaida.addEventListener('click', function () { abrirModal(btnSaida.getAttribute('data-url'), 'Saída de Estoque'); });
     if (btnAjuste) btnAjuste.addEventListener('click', function () { abrirModal(btnAjuste.getAttribute('data-url'), 'Ajuste de Saldo', '58vh'); });
     if (btnMovimentos) btnMovimentos.addEventListener('click', function () { abrirModal(btnMovimentos.getAttribute('data-url'), 'Movimentos do Produto', '75vh'); });
     if (btnFechar) btnFechar.addEventListener('click', function () { fecharModal(true); });

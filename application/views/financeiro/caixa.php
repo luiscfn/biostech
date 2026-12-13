@@ -5,19 +5,19 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
     <div class="cartao">
         <div class="rotulo">Saldo atual do caixa</div>
         <div class="valor"><?= moeda_br($saldo) ?></div>
-        <div class="detalhe">Ultimo fechamento registrado</div>
+        <div class="detalhe">Último fechamento registrado</div>
     </div>
 
     <div class="cartao">
         <div class="rotulo">Dias listados</div>
         <div class="valor"><?= numero_br($pag['total']) ?></div>
-        <div class="detalhe">Historico de caixa (Access)</div>
+        <div class="detalhe">Histórico de caixa (Access)</div>
     </div>
 </div>
 
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Caixa diario</h3>
+        <h3>Caixa diário</h3>
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
@@ -28,10 +28,10 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('financeiro/caixa') ?>" class="filtros">
             <input type="date" name="data_de" value="<?= html_escape($filtros['data_de']) ?>" title="De">
-            <input type="date" name="data_ate" value="<?= html_escape($filtros['data_ate']) ?>" title="Ate">
+            <input type="date" name="data_ate" value="<?= html_escape($filtros['data_ate']) ?>" title="Até">
 
             <select name="fechado">
-                <option value="">Situacao</option>
+                <option value="">Situação</option>
                 <option value="S" <?= $filtros['fechado'] === 'S' ? 'selected' : '' ?>>Fechado</option>
                 <option value="N" <?= $filtros['fechado'] === 'N' ? 'selected' : '' ?>>Aberto</option>
             </select>
@@ -51,10 +51,10 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
                     <th>Data</th>
                     <th class="num">Abertura</th>
                     <th class="num">Entradas</th>
-                    <th class="num">Saidas</th>
+                    <th class="num">Saídas</th>
                     <th class="num">Fechamento</th>
-                    <th class="centro">Situacao</th>
-                    <th class="centro" style="width:100px">Acoes</th>
+                    <th class="centro">Situação</th>
+                    <th class="centro" style="width:100px">Ações</th>
                 </tr>
             </thead>
             <tbody>

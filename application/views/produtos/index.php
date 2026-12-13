@@ -12,7 +12,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
 </style>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Catalogo de produtos</h3>
+        <h3>Catálogo de produtos</h3>
         <div>
             <a class="botao pequeno" href="<?= site_url('produtos/novo') ?>">+ Novo Produto</a>
         </div>
@@ -23,8 +23,8 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
 
         <form method="get" action="<?= site_url('produtos') ?>" class="filtros filtros-produtos" id="filtro-produtos">
             <div class="filtro-campo filtro-busca">
-                <label for="filtro-busca">Produto (nome ou c�digo):</label>
-                <input type="text" id="filtro-busca" name="busca" value="<?= html_escape($busca) ?>" placeholder="Nome ou c�digo do produto...">
+                <label for="filtro-busca">Produto (nome ou código):</label>
+                <input type="text" id="filtro-busca" name="busca" value="<?= html_escape($busca) ?>" placeholder="Nome ou código do produto...">
             </div>
 
             <div class="filtro-campo">
@@ -52,7 +52,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
             </div>
 
             <div class="filtro-campo filtro-situacao">
-                <label for="filtro-situacao">Situa��o:</label>
+                <label for="filtro-situacao">Situação:</label>
                 <select name="situacao" id="filtro-situacao">
                     <option value="ativos" <?= $situacao === 'ativos' ? 'selected' : '' ?>>Ativos</option>
                     <option value="inativos" <?= $situacao === 'inativos' ? 'selected' : '' ?>>Inativos</option>
@@ -74,16 +74,16 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:80px">Codigo</th>
-                    <th style="min-width:420px">Descricao</th>
+                    <th style="width:80px">Código</th>
+                    <th style="min-width:420px">Descrição</th>
                     <th style="width:130px">Grupo</th>
                     <th style="width:130px">Subgrupo</th>
                     <th class="num" style="width:100px">Compra</th>
                     <th class="num" style="width:90px">% Lucro</th>
                     <th class="num" style="width:100px">Venda</th>
                     <th class="num" style="width:60px">Estoque</th>
-                    <th style="width:90px">Situacao</th>
-                    <th class="centro" style="width:180px">Acoes</th>
+                    <th style="width:90px">Situação</th>
+                    <th class="centro" style="width:180px">Ações</th>
                 </tr>
             </thead>
             <tbody>

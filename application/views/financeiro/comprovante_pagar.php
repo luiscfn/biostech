@@ -49,11 +49,11 @@ foreach ($baixas as $b)
 <div class="cabecalho">
     <div>
         <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistencia tecnica e comercio de equipamentos</div>
+        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
     </div>
     <div class="direita">
         <div class="numero">Conta a pagar <?= (int) $registro['numero'] ?>/<?= (int) $registro['parcela'] ?></div>
-        <div>Emissao: <?= data_br($registro['emissao']) ?></div>
+        <div>Emissão: <?= data_br($registro['emissao']) ?></div>
         <div>Vencimento: <?= data_br($registro['vencimento']) ?></div>
         <div>
             <?php if ((int) $registro['situacao'] === 2): ?>
@@ -70,7 +70,7 @@ foreach ($baixas as $b)
 <h2>Fornecedor</h2>
 <div class="grade">
     <div class="campo" style="grid-column: span 2;">
-        <div class="rotulo">Razao social</div>
+        <div class="rotulo">Razão social</div>
         <?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '-') ?>
     </div>
     <div class="campo">
@@ -86,7 +86,7 @@ foreach ($baixas as $b)
         <?= html_escape($registro['centro_custo_nome'] ? $registro['centro_custo_nome'] : '-') ?>
     </div>
     <div class="campo">
-        <div class="rotulo">Banco / Agencia / Conta</div>
+        <div class="rotulo">Banco / Agência / Conta</div>
         <?= html_escape($registro['banco'] ? $registro['banco'] : '-') ?>
         <?= $registro['agencia'] ? ' / ' . html_escape($registro['agencia']) : '' ?>
         <?= $registro['conta'] ? ' / ' . html_escape($registro['conta']) : '' ?>
@@ -97,7 +97,7 @@ foreach ($baixas as $b)
     </div>
 </div>
 
-<h2>Historico</h2>
+<h2>Histórico</h2>
 <div class="texto"><?= html_escape($registro['historico'] ? $registro['historico'] : '-') ?></div>
 
 <h2>Pagamentos</h2>
@@ -132,7 +132,7 @@ foreach ($baixas as $b)
 
 <table style="margin-top:12px;width:auto;margin-left:auto">
     <tr>
-        <th>Valor do titulo</th>
+        <th>Valor do título</th>
         <td class="direita"><?= moeda_br($registro['valor']) ?></td>
     </tr>
     <tr>
@@ -142,7 +142,7 @@ foreach ($baixas as $b)
 </table>
 
 <div class="assinaturas">
-    <div>Responsavel pelo pagamento</div>
+    <div>Responsável pelo pagamento</div>
     <div>Fornecedor / Recebedor</div>
 </div>
 

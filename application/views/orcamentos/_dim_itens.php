@@ -27,8 +27,8 @@ foreach ($itens as $item)
                     <?php foreach ($itens as $item): ?>
                         <tr class="linha-item">
                             <td class="num"><?= (int) $item['numero_item'] ?></td>
-                            <td class="centro"><?= html_escape($item['grupo_descricao'] ? $item['grupo_descricao'] : ($item['grupo_exibicao'] ? $item['grupo_exibicao'] : '-')) ?></td>
-                            <td class="centro"><?= html_escape($item['subgrupo_descricao'] ? $item['subgrupo_descricao'] : ($item['subgrupo_exibicao'] ? $item['subgrupo_exibicao'] : '-')) ?></td>
+                            <td class="centro" style="font-size:12px;"><?= html_escape($item['grupo_descricao'] ? $item['grupo_descricao'] : ($item['grupo_exibicao'] ? $item['grupo_exibicao'] : '-')) ?></td>
+                            <td class="centro" style="font-size:12px;"><?= html_escape($item['subgrupo_descricao'] ? $item['subgrupo_descricao'] : ($item['subgrupo_exibicao'] ? $item['subgrupo_exibicao'] : '-')) ?></td>
                             <td class="produto">
                                 <?php if ( ! empty($item['produto_id'])): ?>
                                     <a href="<?= site_url('produtos/ver/' . $item['produto_id']) ?>"><strong><?= html_escape($item['descricao_produto']) ?></strong></a>

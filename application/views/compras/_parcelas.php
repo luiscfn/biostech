@@ -20,7 +20,7 @@ foreach ($parcelas as $p)
             </thead>
             <tbody>
                 <?php if (empty($parcelas)): ?>
-                    <tr><td colspan="4" class="vazio">Nenhuma parcela gerada. As parcelas sao criadas no fechamento do pedido.</td></tr>
+                    <tr><td colspan="4" class="vazio">Nenhuma parcela gerada. As parcelas são criadas no fechamento do pedido.</td></tr>
                 <?php else: ?>
                     <?php foreach ($parcelas as $p): ?>
                         <tr>
@@ -49,7 +49,7 @@ foreach ($parcelas as $p)
 
         <div class="alert alert-warning">
             O cancelamento estorna os movimentos de estoque gerados pelo fechamento e cancela as contas a pagar.
-            O pedido volta para a situacao aberto.
+            O pedido volta para a situação aberto.
         </div>
 
         <?= form_open('compras/cancelar_fechamento/' . $registro['numero']) ?>

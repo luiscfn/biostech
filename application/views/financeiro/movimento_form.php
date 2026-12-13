@@ -18,7 +18,7 @@ $edicao = ! empty($registro['id']);
             <div class="form-grid">
                 <?php if ($edicao): ?>
                     <div class="campo terco">
-                        <label>Numero</label>
+                        <label>Número</label>
                         <input type="text" value="<?= (int) $registro['numero'] ?>" disabled>
                     </div>
                 <?php endif; ?>
@@ -31,8 +31,8 @@ $edicao = ! empty($registro['id']);
                 <div class="campo terco">
                     <label for="tipo">Tipo *</label>
                     <select name="tipo" id="tipo" required>
-                        <option value="C" <?= $edicao && $registro['tipo'] === 'C' ? 'selected' : '' ?>>Credito (entrada)</option>
-                        <option value="D" <?= $edicao && $registro['tipo'] === 'D' ? 'selected' : '' ?>>Debito (saida)</option>
+                        <option value="C" <?= $edicao && $registro['tipo'] === 'C' ? 'selected' : '' ?>>Crédito (entrada)</option>
+                        <option value="D" <?= $edicao && $registro['tipo'] === 'D' ? 'selected' : '' ?>>Débito (saída)</option>
                     </select>
                 </div>
 
@@ -56,7 +56,7 @@ $edicao = ! empty($registro['id']);
                 </div>
 
                 <div class="campo terco">
-                    <label for="agencia">Agencia</label>
+                    <label for="agencia">Agência</label>
                     <input type="text" name="agencia" id="agencia" maxlength="25"
                            value="<?= $edicao ? html_escape($registro['agencia']) : '' ?>">
                 </div>
@@ -68,12 +68,12 @@ $edicao = ! empty($registro['id']);
                 </div>
 
                 <div class="campo full">
-                    <label for="historico">Historico</label>
+                    <label for="historico">Histórico</label>
                     <textarea name="historico" id="historico" rows="3"><?= $edicao ? html_escape($registro['historico']) : '' ?></textarea>
                 </div>
 
                 <div class="campo terco">
-                    <label for="conta_pagar_numero">Conta a pagar - numero</label>
+                    <label for="conta_pagar_numero">Conta a pagar - número</label>
                     <input type="number" name="conta_pagar_numero" id="conta_pagar_numero" min="0" step="1"
                            value="<?= $edicao && $registro['conta_pagar_numero'] !== NULL ? (int) $registro['conta_pagar_numero'] : '' ?>">
                 </div>
@@ -87,7 +87,7 @@ $edicao = ! empty($registro['id']);
                 <div class="campo terco"></div>
 
                 <div class="campo terco">
-                    <label for="conta_receber_codigo">Conta a receber - codigo</label>
+                    <label for="conta_receber_codigo">Conta a receber - código</label>
                     <input type="number" name="conta_receber_codigo" id="conta_receber_codigo" min="0" step="1"
                            value="<?= $edicao && $registro['conta_receber_codigo'] !== NULL ? (int) $registro['conta_receber_codigo'] : '' ?>">
                 </div>
@@ -118,7 +118,7 @@ $edicao = ! empty($registro['id']);
             <h4 class="secao-titulo">Excluir movimento</h4>
 
             <?= form_open('financeiro/movimento_excluir/' . $registro['id']) ?>
-                <div class="ajuda">A exclusao e definitiva e nao recalcula os saldos seguintes.</div>
+                <div class="ajuda">A exclusão e definitiva e não recalcula os saldos seguintes.</div>
                 <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
                     <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Movimento <?= (int) $registro['id'] ?>?">Excluir Movimento</button>
                 </div>

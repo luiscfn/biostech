@@ -10,12 +10,12 @@ $rotulos = array(
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:80px">Titulo</th>
+                    <th style="width:80px">Título</th>
                     <th class="num" style="width:70px">Parcela</th>
                     <th style="width:150px">Vencimento</th>
                     <th class="num" style="width:130px">Valor</th>
-                    <th class="centro" style="width:110px">Situacao</th>
-                    <th>Historico</th>
+                    <th class="centro" style="width:110px">Situação</th>
+                    <th>Histórico</th>
                 </tr>
             </thead>
             <tbody>

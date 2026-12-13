@@ -1,16 +1,16 @@
 <?php
 $grupos = array(
     'Bancos e contas' => array(
-        'bancos'  => array('Bancos', 'Codigo e nome dos bancos usados nos titulos e movimentos.'),
-        'agencias'=> array('Agencias', 'Agencias por banco, com endereco e contato.'),
-        'contas'  => array('Contas bancarias', 'Contas correntes usadas nos movimentos e baixas.'),
-        'cartoes' => array('Cartoes', 'Cartoes de credito e debito.'),
+        'bancos'  => array('Bancos', 'Código e nome dos bancos usados nos títulos e movimentos.'),
+        'agencias'=> array('Agências', 'Agências por banco, com endereço e contato.'),
+        'contas'  => array('Contas bancárias', 'Contas correntes usadas nos movimentos e baixas.'),
+        'cartoes' => array('Cartões', 'Cartões de crédito e débito.'),
     ),
-    'Classificacao' => array(
-        'centros' => array('Centros de custo', 'Classificacao dos titulos e despesas.'),
-        'naturezas' => array('Naturezas de operacao', 'Natureza contabil das despesas.'),
-        'status'  => array('Status de pagamento', 'Situacoes de pagamento herdadas do legado.'),
-        'periodicidades' => array('Periodicidades', 'Frequencia das despesas fixas.'),
+    'Classificação' => array(
+        'centros' => array('Centros de custo', 'Classificação dos títulos e despesas.'),
+        'naturezas' => array('Naturezas de operação', 'Natureza contábil das despesas.'),
+        'status'  => array('Status de pagamento', 'Situações de pagamento herdadas do legado.'),
+        'periodicidades' => array('Periodicidades', 'Frequência das despesas fixas.'),
     ),
     'Despesas' => array(
         'despesas' => array('Despesas fixas', 'Despesas recorrentes com fornecedor e vencimento.'),

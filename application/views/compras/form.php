@@ -193,7 +193,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                          data-cidade="#forn-cidade" data-uf="#forn-uf"
                          data-endereco="#forn-endereco" data-numero="#forn-numero" data-bairro="#forn-bairro">
                         <input type="text" id="fornecedor_busca" class="autocomplete-busca"
-                               placeholder="Razao social, nome fantasia ou CNPJ..."
+                               placeholder="Razão social, nome fantasia ou CNPJ..."
                                value="<?= $edicao ? html_escape($registro['fornecedor_nome']) : '' ?>" autocomplete="off">
                         <input type="hidden" name="fornecedor_codigo" id="fornecedor_codigo"
                                value="<?= $edicao ? (int) $registro['fornecedor_codigo'] : '' ?>">
@@ -208,7 +208,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                 </div>
 
                 <div class="campo p2">
-                    <label for="fone_responsavel">Fone do responsavel</label>
+                    <label for="fone_responsavel">Fone do responsável</label>
                     <input type="text" name="fone_responsavel" id="fone_responsavel" maxlength="14"
                            value="<?= $edicao ? html_escape($registro['fone_responsavel']) : '' ?>">
                 </div>
@@ -322,7 +322,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                         <label for="item-produto">Produto</label>
                         <div class="autocomplete" data-url="<?= site_url('compras/buscar_produtos') ?>"
                              data-custo="#item-valor-unit" data-estoque="#item-saldo" data-unidade="#item-unidade">
-                            <input type="text" class="autocomplete-busca" id="item-produto" placeholder="Codigo ou descricao..." autocomplete="off">
+                            <input type="text" class="autocomplete-busca" id="item-produto" placeholder="Código ou descrição..." autocomplete="off">
                             <input type="hidden" id="item-produto-id">
                             <div class="autocomplete-lista"></div>
                         </div>
@@ -393,7 +393,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                 <div class="campo total-pedido">
                     <label>Total do pedido</label>
                     <div class="saldo-grande" id="pedido-total"><?= moeda_br($total) ?></div>
-                    <div class="ajuda">Bruto menos o desconto do cabecalho.</div>
+                    <div class="ajuda">Bruto menos o desconto do cabeçalho.</div>
                 </div>
             </div>
 
@@ -436,15 +436,15 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
             <p style="font-weight:700;text-align:center">Transfere Produto Para Outro Pedido de Compra</p>
 
             <div class="transf-grid">
-                <label>Numero da Compra de Origem:</label>
+                <label>Número da Compra de Origem:</label>
                 <input type="text" readonly value="<?= (int) $registro['numero'] ?>">
 
                 <label>Data da Compra de Origem:</label>
                 <input type="text" readonly value="<?= data_br($registro['data']) ?>">
 
-                <label>Numero da Compra de Destino:</label>
+                <label>Número da Compra de Destino:</label>
                 <div class="autocomplete" data-url="<?= site_url('compras/buscar_pedidos_transferencia?origem=' . (int) $registro['numero']) ?>">
-                    <input type="text" class="autocomplete-busca" id="transf-destino-busca" placeholder="Numero, data ou fornecedor..." autocomplete="off">
+                    <input type="text" class="autocomplete-busca" id="transf-destino-busca" placeholder="Número, data ou fornecedor..." autocomplete="off">
                     <input type="hidden" id="transf-destino-num">
                     <div class="autocomplete-lista"></div>
                 </div>
@@ -518,7 +518,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
     </div>
 
     <div class="modal-confirmacao modal-fechamento" id="modal-alteracoes" role="dialog" aria-modal="true"
-         aria-label="Alteracoes do pedido">
+         aria-label="Alterações do pedido">
         <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden">
             <div id="modal-alteracoes-conteudo"></div>
         </div>

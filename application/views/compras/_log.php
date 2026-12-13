@@ -1,8 +1,8 @@
 <?php
 $acoes = array(
-    'I' => 'Inclusao',
-    'A' => 'Alteracao',
-    'E' => 'Exclusao',
+    'I' => 'Inclusão',
+    'A' => 'Alteração',
+    'E' => 'Exclusão',
     'C' => 'Cancelamento',
     'R' => 'Reabertura',
     'F' => 'Fechamento',

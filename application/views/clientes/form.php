@@ -20,7 +20,7 @@ $cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('
     <div class="painel-cabecalho">
         <h3><?= $editando ? 'Editar cliente' : 'Novo cliente' ?></h3>
         <?php if ($editando): ?>
-            <span class="badge info">codigo <?= (int) $registro['id'] ?></span>
+            <span class="badge info">código <?= (int) $registro['id'] ?></span>
         <?php endif; ?>
     </div>
 
@@ -29,7 +29,7 @@ $cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('
 
             <div class="form-grid">
                 <div class="campo">
-                    <label for="nome">Nome / Razao social *</label>
+                    <label for="nome">Nome / Razão social *</label>
                     <input type="text" name="nome" id="nome" value="<?= html_escape(_cli_valor($registro, 'nome')) ?>" maxlength="120" autofocus>
                 </div>
 
@@ -41,14 +41,14 @@ $cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('
                 <div class="campo quarto">
                     <label for="tipo">Tipo</label>
                     <select name="tipo" id="tipo">
-                        <option value="">(nao informado)</option>
-                        <option value="1" <?= $tipo === '1' ? 'selected' : '' ?>>Juridica</option>
-                        <option value="2" <?= $tipo === '2' ? 'selected' : '' ?>>Fisica</option>
+                        <option value="">(não informado)</option>
+                        <option value="1" <?= $tipo === '1' ? 'selected' : '' ?>>Jurídica</option>
+                        <option value="2" <?= $tipo === '2' ? 'selected' : '' ?>>Física</option>
                     </select>
                 </div>
 
                 <div class="campo quarto">
-                    <label for="ie">Inscricao estadual</label>
+                    <label for="ie">Inscrição estadual</label>
                     <input type="text" name="ie" id="ie" value="<?= html_escape(_cli_valor($registro, 'ie')) ?>" maxlength="20">
                 </div>
 
@@ -63,12 +63,12 @@ $cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('
                 </div>
 
                 <div class="campo">
-                    <label for="endereco">Endereco</label>
+                    <label for="endereco">Endereço</label>
                     <input type="text" name="endereco" id="endereco" value="<?= html_escape(_cli_valor($registro, 'endereco')) ?>" maxlength="80">
                 </div>
 
                 <div class="campo curto">
-                    <label for="numero">Numero</label>
+                    <label for="numero">Número</label>
                     <input type="text" name="numero" id="numero" value="<?= html_escape(_cli_valor($registro, 'numero')) ?>" maxlength="10">
                 </div>
 
@@ -122,7 +122,7 @@ $cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('
                 <input type="hidden" name="fax" value="<?= html_escape(_cli_valor($registro, 'fax')) ?>">
 
                 <div class="campo full">
-                    <label for="observacao">Observacoes</label>
+                    <label for="observacao">Observações</label>
                     <textarea name="observacao" id="observacao"><?= html_escape(_cli_valor($registro, 'observacao')) ?></textarea>
                 </div>
 

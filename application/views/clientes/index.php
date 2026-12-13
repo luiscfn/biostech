@@ -112,12 +112,12 @@ $qs = http_build_query(array_filter(array(
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:80px">Codigo</th>
+                    <th style="width:80px">Código</th>
                     <th>Nome</th>
                     <th style="width:190px">Cidade / UF</th>
                     <th style="width:150px">Contato</th>
-                    <th style="width:120px">Situacao</th>
-                    <th class="centro" style="width:90px">Acoes</th>
+                    <th style="width:120px">Situação</th>
+                    <th class="centro" style="width:90px">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -132,7 +132,7 @@ $qs = http_build_query(array_filter(array(
                                 <?php if ( ! empty($r['fornecedor_codigo'])): ?>
                                     <a class="badge info" style="text-decoration:none"
                                        href="<?= site_url('fornecedores/editar/' . (int) $r['fornecedor_codigo']) ?>"
-                                       title="Abrir o cadastro deste fornecedor">Tambem fornecedor</a>
+                                       title="Abrir o cadastro deste fornecedor">Também fornecedor</a>
                                 <?php endif; ?>
                             </td>
                             <td>

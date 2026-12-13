@@ -1,7 +1,7 @@
 <div class="painel-corpo">
     <div class="ficha-grade">
         <div class="dado">
-            <div class="rotulo">Equipamento / serie</div>
+            <div class="rotulo">Equipamento / série</div>
             <?= html_escape($registro['equipamento_serie'] ? $registro['equipamento_serie'] : '-') ?>
         </div>
         <div class="dado">
@@ -13,7 +13,7 @@
             <?= $registro['finalidade'] !== NULL ? (int) $registro['finalidade'] : '-' ?>
         </div>
         <div class="dado">
-            <div class="rotulo">Condicao de pagamento</div>
+            <div class="rotulo">Condição de pagamento</div>
             <?= $registro['condicao_pagamento'] !== NULL ? (int) $registro['condicao_pagamento'] : '-' ?>
         </div>
         <div class="dado">
@@ -29,7 +29,7 @@
             <?= $registro['validade'] !== NULL ? (int) $registro['validade'] . ' dia(s)' : '-' ?>
         </div>
         <div class="dado">
-            <div class="rotulo">Validade das pecas</div>
+            <div class="rotulo">Validade das peças</div>
             <?= $registro['validade_pecas'] !== NULL ? (int) $registro['validade_pecas'] . ' dia(s)' : '-' ?>
         </div>
         <div class="dado">
@@ -41,7 +41,7 @@
             <?= data_br($registro['data_envio']) ?>
         </div>
         <div class="dado">
-            <div class="rotulo">Data de aprovacao</div>
+            <div class="rotulo">Data de aprovação</div>
             <?= data_br($registro['data_aprovacao']) ?>
             <?php if ( ! empty($registro['data_resultado'])): ?>
                 <div class="ajuda">resultado em <?= data_br($registro['data_resultado']) ?></div>
@@ -51,14 +51,14 @@
 
     <hr class="divisor">
 
-    <h4 class="secao-titulo destaque">Observacoes</h4>
+    <h4 class="secao-titulo destaque">Observações</h4>
     <div class="dado">
         <div class="texto-longo"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '-')) ?></div>
     </div>
 
     <hr class="divisor">
 
-    <h4 class="secao-titulo destaque">Composicao de valores</h4>
+    <h4 class="secao-titulo destaque">Composição de valores</h4>
 
     <div class="ficha-grade">
         <div class="dado">
@@ -66,15 +66,15 @@
             <?= moeda_br($registro['valor_material']) ?>
         </div>
         <div class="dado">
-            <div class="rotulo">Mao de obra</div>
+            <div class="rotulo">Mão de obra</div>
             <?= moeda_br($registro['valor_mao_obra']) ?><?php if ($registro['percentual_mao_obra'] !== NULL): ?> (<?= numero_br($registro['percentual_mao_obra'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
-            <div class="rotulo">Material de fixacao</div>
+            <div class="rotulo">Material de fixação</div>
             <?= moeda_br($registro['material_fixacao']) ?><?php if ($registro['percentual_mat_fixacao'] !== NULL): ?> (<?= numero_br($registro['percentual_mat_fixacao'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
-            <div class="rotulo">Acrescimo de custos</div>
+            <div class="rotulo">Acréscimo de custos</div>
             <?= moeda_br($registro['acrescimo_custo']) ?><?php if ($registro['percentual_acrescimo_custo'] !== NULL): ?> (<?= numero_br($registro['percentual_acrescimo_custo'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
@@ -85,7 +85,7 @@
         <div class="quebra-grade"></div>
 
         <div class="dado">
-            <div class="rotulo">Servicos com valor</div>
+            <div class="rotulo">Serviços com valor</div>
             <?= moeda_br($registro['valor_servico']) ?><?php if ($registro['percentual_servico'] !== NULL): ?> (<?= numero_br($registro['percentual_servico'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
@@ -97,7 +97,7 @@
             <?= moeda_br($registro['valor_desconto']) ?><?php if ($registro['percentual_desconto'] !== NULL): ?> (<?= numero_br($registro['percentual_desconto'], 2) ?> %)<?php endif; ?>
         </div>
         <div class="dado">
-            <div class="rotulo">Valor maximo do cliente</div>
+            <div class="rotulo">Valor máximo do cliente</div>
             <?= moeda_br($registro['valor_maximo_cliente']) ?>
         </div>
         <div class="dado">
@@ -115,21 +115,21 @@
 
     <?php if ($pode_editar): ?>
         <hr class="divisor">
-        <h4 class="secao-titulo destaque">Acoes</h4>
+        <h4 class="secao-titulo destaque">Ações</h4>
 
         <div class="form-grid">
             <div class="campo" style="grid-column:span 6">
-                <label>Excluir o orcamento</label>
+                <label>Excluir o orçamento</label>
                 <div class="ajuda">
                     <?php if ( ! empty($impedimentos_exclusao)): ?>
-                        <div>A exclusao nao pode ser realizada enquanto houver impedimentos:</div>
+                        <div>A exclusão não pode ser realizada enquanto houver impedimentos:</div>
                         <ul>
                             <?php foreach ($impedimentos_exclusao as $impedimento): ?>
                                 <li><?= html_escape($impedimento) ?></li>
                             <?php endforeach; ?>
                         </ul>
                     <?php else: ?>
-                        A exclusao remove itens, servicos, contatos e o log do orcamento. A operacao nao pode ser desfeita.
+                        A exclusão remove itens, serviços, contatos e o log do orçamento. A operação não pode ser desfeita.
                     <?php endif; ?>
                 </div>
 

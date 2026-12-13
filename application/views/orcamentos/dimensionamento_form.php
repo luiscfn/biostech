@@ -38,7 +38,7 @@ $dias = array(
     <div class="painel-corpo">
         <?= form_open($edicao ? 'orcamentos/dimensionamento_editar/' . $registro['numero'] : 'orcamentos/dimensionamento_novo') ?>
 
-            <h4 class="secao-titulo">Identificacao</h4>
+            <h4 class="secao-titulo">Identificação</h4>
 
             <div class="form-grid">
                 <div class="campo terco">
@@ -53,7 +53,7 @@ $dias = array(
                 </div>
 
                 <div class="campo terco">
-                    <label for="tecnico_id">Tecnico responsavel</label>
+                    <label for="tecnico_id">Técnico responsável</label>
                     <select name="tecnico_id" id="tecnico_id">
                         <option value="">-</option>
                         <?php foreach ($funcionarios as $f): ?>
@@ -104,12 +104,12 @@ $dias = array(
                 </div>
 
                 <div class="campo full">
-                    <label for="local_instalacao">Local de instalacao</label>
+                    <label for="local_instalacao">Local de instalação</label>
                     <textarea name="local_instalacao" id="local_instalacao" rows="2"><?= html_escape($v('local_instalacao')) ?></textarea>
                 </div>
 
                 <div class="campo terco">
-                    <label for="qtd_tecnicos">Qtd. tecnicos</label>
+                    <label for="qtd_tecnicos">Qtd. técnicos</label>
                     <input type="number" name="qtd_tecnicos" id="qtd_tecnicos" min="0" step="1"
                            value="<?= $v('qtd_tecnicos') !== '' ? (int) $v('qtd_tecnicos') : '' ?>">
                 </div>
@@ -118,13 +118,13 @@ $dias = array(
                     <input type="text" name="qtd_comerciais" id="qtd_comerciais" inputmode="decimal" value="<?= $num('qtd_comerciais') ?>">
                 </div>
                 <div class="campo terco">
-                    <label for="qtd_nao_comerciais">Qtd. nao comerciais</label>
+                    <label for="qtd_nao_comerciais">Qtd. não comerciais</label>
                     <input type="text" name="qtd_nao_comerciais" id="qtd_nao_comerciais" inputmode="decimal" value="<?= $num('qtd_nao_comerciais') ?>">
                 </div>
             </div>
 
             <hr class="divisor">
-            <h4 class="secao-titulo">Levantamento tecnico</h4>
+            <h4 class="secao-titulo">Levantamento técnico</h4>
 
             <div class="form-grid">
                 <div class="campo metade">
@@ -140,7 +140,7 @@ $dias = array(
                     <textarea name="dificuldades" id="dificuldades" rows="3"><?= html_escape($v('dificuldades')) ?></textarea>
                 </div>
                 <div class="campo metade">
-                    <label for="material_precisa">Material necessario</label>
+                    <label for="material_precisa">Material necessário</label>
                     <textarea name="material_precisa" id="material_precisa" rows="3"><?= html_escape($v('material_precisa')) ?></textarea>
                 </div>
                 <div class="campo metade">
@@ -148,13 +148,13 @@ $dias = array(
                     <textarea name="providenciar" id="providenciar" rows="3"><?= html_escape($v('providenciar')) ?></textarea>
                 </div>
                 <div class="campo metade">
-                    <label for="observacao">Observacoes</label>
+                    <label for="observacao">Observações</label>
                     <textarea name="observacao" id="observacao" rows="3"><?= html_escape($v('observacao')) ?></textarea>
                 </div>
             </div>
 
             <hr class="divisor">
-            <h4 class="secao-titulo">Medidas e caracteristicas do local</h4>
+            <h4 class="secao-titulo">Medidas e características do local</h4>
 
             <div class="form-grid">
                 <div class="campo terco">
@@ -205,17 +205,17 @@ $dias = array(
             <hr class="divisor">
             <h4 class="secao-titulo">Percentuais</h4>
             <p class="ajuda" style="margin-top:-4px">
-                Os percentuais sao usados no calculo do total de venda do dimensionamento e copiados para o
-                orcamento comercial gerado.
+                Os percentuais são usados no calculo do total de venda do dimensionamento e copiados para o
+                orçamento comercial gerado.
             </p>
 
             <div class="form-grid">
                 <div class="campo terco">
-                    <label for="percentual_mao_obra">Mao de obra (%)</label>
+                    <label for="percentual_mao_obra">Mão de obra (%)</label>
                     <input type="text" name="percentual_mao_obra" id="percentual_mao_obra" inputmode="decimal" value="<?= $num('percentual_mao_obra', 4) ?>">
                 </div>
                 <div class="campo terco">
-                    <label for="percentual_mat_fixacao">Material de fixacao (%)</label>
+                    <label for="percentual_mat_fixacao">Material de fixação (%)</label>
                     <input type="text" name="percentual_mat_fixacao" id="percentual_mat_fixacao" inputmode="decimal" value="<?= $num('percentual_mat_fixacao', 4) ?>">
                 </div>
                 <div class="campo terco">
@@ -223,7 +223,7 @@ $dias = array(
                     <input type="text" name="percentual_nota_fiscal" id="percentual_nota_fiscal" inputmode="decimal" value="<?= $num('percentual_nota_fiscal', 4) ?>">
                 </div>
                 <div class="campo terco">
-                    <label for="percentual_acrescimo_custo">Acrescimo de custo (%)</label>
+                    <label for="percentual_acrescimo_custo">Acréscimo de custo (%)</label>
                     <input type="text" name="percentual_acrescimo_custo" id="percentual_acrescimo_custo" inputmode="decimal" value="<?= $num('percentual_acrescimo_custo', 4) ?>">
                 </div>
             </div>
@@ -231,11 +231,11 @@ $dias = array(
             <?php if ($edicao): ?>
                 <div class="detalhes" style="margin-top:10px">
                     <div class="detalhe">
-                        <div class="rotulo">Mao de obra</div>
+                        <div class="rotulo">Mão de obra</div>
                         <div class="valor"><?= moeda_br($registro['mao_obra']) ?></div>
                     </div>
                     <div class="detalhe">
-                        <div class="rotulo">Material de fixacao</div>
+                        <div class="rotulo">Material de fixação</div>
                         <div class="valor"><?= moeda_br($registro['material_fixacao']) ?></div>
                     </div>
                     <div class="detalhe">
@@ -243,7 +243,7 @@ $dias = array(
                         <div class="valor"><?= moeda_br($registro['nota_fiscal']) ?></div>
                     </div>
                     <div class="detalhe">
-                        <div class="rotulo">Acrescimo de custo</div>
+                        <div class="rotulo">Acréscimo de custo</div>
                         <div class="valor"><?= moeda_br($registro['acrescimo_custo']) ?></div>
                     </div>
                 </div>
@@ -258,7 +258,7 @@ $dias = array(
                         <tr>
                             <th style="width:130px">Dia</th>
                             <th class="centro" style="width:90px">Trabalha</th>
-                            <th class="num" style="width:140px">Inicio (h)</th>
+                            <th class="num" style="width:140px">Início (h)</th>
                             <th class="num" style="width:140px">Fim (h)</th>
                         </tr>
                     </thead>

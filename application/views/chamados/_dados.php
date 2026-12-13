@@ -22,11 +22,11 @@ $observacao         = trim((string) $registro['observacao']) !== '' ? $registro[
             <div class="valor texto-longo"><?= $defeito_constatado !== '' ? nl2br(html_escape($defeito_constatado)) : '&nbsp;' ?></div>
         </div>
         <div class="detalhe" style="grid-column: span 2;">
-            <div class="rotulo">Servico executado</div>
+            <div class="rotulo">Serviço executado</div>
             <div class="valor texto-longo"><?= $servico_executado !== '' ? nl2br(html_escape($servico_executado)) : '&nbsp;' ?></div>
         </div>
         <div class="detalhe" style="grid-column: span 2;">
-            <div class="rotulo">Observacoes</div>
+            <div class="rotulo">Observações</div>
             <div class="valor texto-longo"><?= $observacao !== '' ? nl2br(html_escape($observacao)) : '&nbsp;' ?></div>
         </div>
     </div>
@@ -34,12 +34,12 @@ $observacao         = trim((string) $registro['observacao']) !== '' ? $registro[
     <hr class="divisor">
 
     <div class="detalhes detalhes-borda">
-        <div class="detalhe"><div class="rotulo">Material (pecas)</div><div class="valor"><?= moeda_br($registro['valor_material']) ?></div></div>
-        <div class="detalhe"><div class="rotulo">Servicos</div><div class="valor"><?= moeda_br($registro['valor_servico']) ?></div></div>
-        <div class="detalhe"><div class="rotulo">Mao de obra</div><div class="valor"><?= moeda_br($registro['valor_mao_obra']) ?></div></div>
-        <div class="detalhe"><div class="rotulo">Material de fixacao</div><div class="valor"><?= moeda_br($registro['material_fixacao']) ?></div></div>
+        <div class="detalhe"><div class="rotulo">Material (peças)</div><div class="valor"><?= moeda_br($registro['valor_material']) ?></div></div>
+        <div class="detalhe"><div class="rotulo">Serviços</div><div class="valor"><?= moeda_br($registro['valor_servico']) ?></div></div>
+        <div class="detalhe"><div class="rotulo">Mão de obra</div><div class="valor"><?= moeda_br($registro['valor_mao_obra']) ?></div></div>
+        <div class="detalhe"><div class="rotulo">Material de fixação</div><div class="valor"><?= moeda_br($registro['material_fixacao']) ?></div></div>
         <div class="detalhe"><div class="rotulo">Imposto</div><div class="valor"><?= moeda_br($registro['valor_imposto']) ?></div></div>
-        <div class="detalhe"><div class="rotulo">Acrescimo de custo</div><div class="valor"><?= moeda_br($registro['acrescimo_custo']) ?></div></div>
+        <div class="detalhe"><div class="rotulo">Acréscimo de custo</div><div class="valor"><?= moeda_br($registro['acrescimo_custo']) ?></div></div>
         <div class="detalhe"><div class="rotulo">Desconto</div><div class="valor"><?= moeda_br($registro['valor_desconto']) ?></div></div>
         <div class="detalhe"><div class="rotulo">Valor faturado</div><div class="valor"><?= moeda_br($registro['valor_faturado']) ?></div></div>
         <div class="detalhe"><div class="rotulo">Total atual</div><div class="valor"><strong><?= moeda_br($total_atual) ?></strong></div></div>
@@ -53,7 +53,7 @@ $observacao         = trim((string) $registro['observacao']) !== '' ? $registro[
         <div class="detalhe"><div class="rotulo">Alterado por</div><div class="valor"><?= html_escape($registro['usuario_alteracao'] ? $registro['usuario_alteracao'] : '') ?>&nbsp;</div></div>
         <div class="detalhe"><div class="rotulo">Encerrado por</div><div class="valor"><?= html_escape($registro['usuario_encerramento'] ? $registro['usuario_encerramento'] : '') ?>&nbsp;</div></div>
         <div class="detalhe"><div class="rotulo">Data do cadastro</div><div class="valor"><?= $registro['data_cadastro'] ? data_hora_br($registro['data_cadastro']) : '' ?>&nbsp;</div></div>
-        <div class="detalhe"><div class="rotulo">Data da alteracao</div><div class="valor"><?= $registro['data_alteracao'] ? data_hora_br($registro['data_alteracao']) : '' ?>&nbsp;</div></div>
+        <div class="detalhe"><div class="rotulo">Data da alteração</div><div class="valor"><?= $registro['data_alteracao'] ? data_hora_br($registro['data_alteracao']) : '' ?>&nbsp;</div></div>
         <div class="detalhe"><div class="rotulo">Data do encerramento</div><div class="valor"><?= $registro['data_encerramento'] ? data_hora_br($registro['data_encerramento']) : '' ?>&nbsp;</div></div>
     </div>
 

@@ -16,7 +16,7 @@ $limpar = $na_ficha
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3><?= $na_ficha ? 'Ordens de servico' : 'Ordens de servico do cliente' ?></h3>
+        <h3><?= $na_ficha ? 'Ordens de serviço' : 'Ordens de serviço do cliente' ?></h3>
 
         <div class="acoes-ficha">
             <?php if ( ! empty($registro)): ?>
@@ -41,7 +41,7 @@ $limpar = $na_ficha
             <?php endif; ?>
 
             <input type="text" name="busca" value="<?= html_escape($busca) ?>"
-                   placeholder="Numero, serie do equipamento ou defeito..."
+                   placeholder="Número, série do equipamento ou defeito..."
                    <?php if (empty($registro)): ?>style="flex:1 1 180px; max-width:260px; min-width:140px"<?php endif; ?>>
 
             <button type="submit" class="botao">Pesquisar</button>
@@ -56,7 +56,7 @@ $limpar = $na_ficha
         <div class="tabela-wrap">
             <table class="tabela">
                 <tbody>
-                    <tr><td class="vazio">Selecione o cliente acima para consultar as ordens de servico.</td></tr>
+                    <tr><td class="vazio">Selecione o cliente acima para consultar as ordens de serviço.</td></tr>
                 </tbody>
             </table>
         </div>
@@ -65,21 +65,21 @@ $limpar = $na_ficha
             <table class="tabela">
                 <thead>
                     <tr>
-                        <th style="width:104px">Numero</th>
+                        <th style="width:104px">Número</th>
                         <th style="width:88px">Abertura</th>
                         <th style="width:92px">Atendimento</th>
                         <th style="width:92px">Fechamento</th>
                         <th class="centro" style="width:92px">Tipo</th>
                         <th>Equipamento</th>
                         <th class="compacta" style="width:96px">Status</th>
-                        <th class="compacta" style="width:120px">Situacao atual</th>
+                        <th class="compacta" style="width:120px">Situação atual</th>
                         <th class="num" style="width:100px">Total</th>
-                        <th class="centro" style="width:84px">Acoes</th>
+                        <th class="centro" style="width:84px">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($registros)): ?>
-                        <tr><td colspan="10" class="vazio">Nenhuma ordem de servico encontrada para este cliente.</td></tr>
+                        <tr><td colspan="10" class="vazio">Nenhuma ordem de serviço encontrada para este cliente.</td></tr>
                     <?php else: ?>
                         <?php foreach ($registros as $r): ?>
                             <?php

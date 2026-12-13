@@ -12,7 +12,7 @@ foreach ($posicao as $p)
         <div class="rotulo">Contas a pagar em aberto</div>
         <div class="valor"><?= moeda_br($resumo['cp_valor']) ?></div>
         <div class="detalhe">
-            <?= numero_br($resumo['cp_abertas']) ?> titulo(s)
+            <?= numero_br($resumo['cp_abertas']) ?> título(s)
             | vencido <?= moeda_br($resumo['cp_vencido']) ?>
         </div>
     </div>
@@ -21,7 +21,7 @@ foreach ($posicao as $p)
         <div class="rotulo">Contas a receber em aberto</div>
         <div class="valor"><?= moeda_br($resumo['cr_valor']) ?></div>
         <div class="detalhe">
-            <?= numero_br($resumo['cr_abertas']) ?> titulo(s)
+            <?= numero_br($resumo['cr_abertas']) ?> título(s)
             | vencido <?= moeda_br($resumo['cr_vencido']) ?>
         </div>
     </div>
@@ -29,7 +29,7 @@ foreach ($posicao as $p)
     <div class="cartao">
         <div class="rotulo">Saldo em caixa</div>
         <div class="valor"><?= moeda_br($resumo['caixa']) ?></div>
-        <div class="detalhe">Ultimo fechamento de caixa</div>
+        <div class="detalhe">Último fechamento de caixa</div>
     </div>
 
     <div class="cartao">
@@ -63,7 +63,7 @@ foreach ($posicao as $p)
 
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Posicao bancaria</h3>
+        <h3>Posição bancaria</h3>
         <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=posicao') ?>">Detalhar</a>
     </div>
 
@@ -111,12 +111,12 @@ foreach ($posicao as $p)
         <div class="tabela-wrap fin-scroll fin-scroll-6">
             <table class="tabela">
                 <thead>
-                    <tr><th>Titulo</th><th>Fornecedor</th><th>Vencimento</th><th class="num">Valor</th></tr>
+                    <tr><th>Título</th><th>Fornecedor</th><th>Vencimento</th><th class="num">Valor</th></tr>
                 </thead>
                 <tbody>
                     <?php $total_vencendo = 0.0; ?>
                     <?php if (empty($vencendo)): ?>
-                        <tr><td colspan="4" class="vazio">Nenhum titulo em aberto.</td></tr>
+                        <tr><td colspan="4" class="vazio">Nenhum título em aberto.</td></tr>
                     <?php else: ?>
                         <?php foreach ($vencendo as $r): $total_vencendo += (float) $r['valor']; ?>
                             <tr>
@@ -147,12 +147,12 @@ foreach ($posicao as $p)
         <div class="tabela-wrap fin-scroll fin-scroll-6">
             <table class="tabela">
                 <thead>
-                    <tr><th>Titulo</th><th>Cliente</th><th>Vencimento</th><th class="num">Valor</th></tr>
+                    <tr><th>Título</th><th>Cliente</th><th>Vencimento</th><th class="num">Valor</th></tr>
                 </thead>
                 <tbody>
                     <?php $total_recebendo = 0.0; ?>
                     <?php if (empty($recebendo)): ?>
-                        <tr><td colspan="4" class="vazio">Nenhum titulo em aberto.</td></tr>
+                        <tr><td colspan="4" class="vazio">Nenhum título em aberto.</td></tr>
                     <?php else: ?>
                         <?php foreach ($recebendo as $r): $total_recebendo += (float) $r['valor']; ?>
                             <tr>
@@ -177,7 +177,7 @@ foreach ($posicao as $p)
 
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Ultimos dias de caixa</h3>
+        <h3>Últimos dias de caixa</h3>
         <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Ver Todos</a>
     </div>
 
@@ -188,9 +188,9 @@ foreach ($posicao as $p)
                     <th>Data</th>
                     <th class="num">Abertura</th>
                     <th class="num">Entradas</th>
-                    <th class="num">Saidas</th>
+                    <th class="num">Saídas</th>
                     <th class="num">Fechamento</th>
-                    <th class="centro">Situacao</th>
+                    <th class="centro">Situação</th>
                 </tr>
             </thead>
             <tbody>

@@ -9,7 +9,7 @@ $abas_rotulos = array(
     'itens'    => 'Itens (' . count($itens) . ')',
     'parcelas' => 'Parcelas (' . count($parcelas) . ')',
     'contas'   => 'Contas a pagar (' . count($contas) . ')',
-    'log'      => 'Historico (' . count($log) . ')',
+    'log'      => 'Histórico (' . count($log) . ')',
 );
 ?>
 <div class="painel">
@@ -66,7 +66,7 @@ $abas_rotulos = array(
                 </div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Setor / Funcionario</div>
+                <div class="rotulo">Setor / Funcionário</div>
                 <div class="valor">
                     <?= html_escape($registro['setor_nome'] ? $registro['setor_nome'] : '-') ?>
                     <div class="ajuda"><?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '-') ?></div>

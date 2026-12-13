@@ -6,7 +6,7 @@
 
     <div class="painel-corpo">
         <p style="margin-top:0;color:#6b7785">
-            Usuario: <strong><?= html_escape($registro['nome']) ?></strong>
+            Usuário: <strong><?= html_escape($registro['nome']) ?></strong>
         </p>
 
         <?= form_open('usuarios/senha/' . $registro['id']) ?>
@@ -15,7 +15,7 @@
                 <div class="campo">
                     <label for="senha">Nova senha *</label>
                     <input type="password" name="senha" id="senha" maxlength="64" autocomplete="new-password">
-                    <div class="ajuda">Minimo de 6 caracteres.</div>
+                    <div class="ajuda">Mínimo de 6 caracteres.</div>
                     <?= form_error('senha') ?>
                 </div>
 

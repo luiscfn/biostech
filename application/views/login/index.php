@@ -14,11 +14,11 @@
             <div class="logo">BS</div>
             <div>
                 <h1><?= APP_NOME ?></h1>
-                <small>Sistema de gestao</small>
+                <small>Sistema de gestão</small>
             </div>
         </div>
 
-        <p class="subtitulo">Acesse com seu usuario e senha do BIOSTECH.</p>
+        <p class="subtitulo">Acesse com seu usuário e senha do BIOSTECH.</p>
 
         <?php if ( ! empty($erro)): ?>
             <div class="alert alert-danger"><?= html_escape($erro) ?></div>
@@ -26,7 +26,7 @@
 
         <?= form_open('login/entrar') ?>
 
-            <label for="login">Usuario</label>
+            <label for="login">Usuário</label>
             <input type="text" name="login" id="login" value="<?= html_escape($login) ?>"
                    autocomplete="username" autofocus maxlength="30">
 

@@ -46,7 +46,7 @@ class Estoque_model extends MY_Model
 
         if ($busca !== '')
         {
-            $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
+            $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
             $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
 
             $onde[] = '(' . sprintf($sem_acento, 'p.descricao') . ' LIKE ?'
@@ -235,7 +235,7 @@ class Estoque_model extends MY_Model
 
         if ($busca !== '')
         {
-            $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
+            $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
             $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
 
             $onde[] = '(' . sprintf($sem_acento, 'p.descricao') . ' LIKE ? OR lower(p.codigo) LIKE ?)';
@@ -350,7 +350,7 @@ class Estoque_model extends MY_Model
     {
         if ( ! in_array($tipo, array('entrada', 'saida'), TRUE))
         {
-            return array('ok' => FALSE, 'erro' => 'Tipo de movimento invalido.');
+            return array('ok' => FALSE, 'erro' => 'Tipo de movimento inválido.');
         }
 
         $itens = $this->_normalizar_itens($itens);
@@ -397,7 +397,7 @@ class Estoque_model extends MY_Model
                     $this->db->trans_rollback();
                 }
 
-                return array('ok' => FALSE, 'erro' => 'Produto ' . $item['produto_id'] . ' nao encontrado.');
+                return array('ok' => FALSE, 'erro' => 'Produto ' . $item['produto_id'] . ' não encontrado.');
             }
 
             $this->db->query(
@@ -437,7 +437,7 @@ class Estoque_model extends MY_Model
 
                     return array(
                         'ok'   => FALSE,
-                        'erro' => $produto['descricao'] . ': saldo insuficiente (disponivel ' . $anterior . ', solicitado ' . $qtd . ').',
+                        'erro' => $produto['descricao'] . ': saldo insuficiente (disponível ' . $anterior . ', solicitado ' . $qtd . ').',
                     );
                 }
 
@@ -504,7 +504,7 @@ class Estoque_model extends MY_Model
 
         if ($contada < 0)
         {
-            return array('ok' => FALSE, 'erro' => 'A quantidade contada nao pode ser negativa.');
+            return array('ok' => FALSE, 'erro' => 'A quantidade contada não pode ser negativa.');
         }
 
         $produto = $this->db->query(
@@ -514,7 +514,7 @@ class Estoque_model extends MY_Model
 
         if (empty($produto))
         {
-            return array('ok' => FALSE, 'erro' => 'Produto nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Produto não encontrado.');
         }
 
         $this->db->trans_start();
@@ -583,7 +583,7 @@ class Estoque_model extends MY_Model
                 'setor_id'        => NULL,
                 'funcionario_id'  => NULL,
                 'custo_unitario'  => NULL,
-                'motivo'          => $motivo ? $motivo : 'Ajuste de inventario',
+                'motivo'          => $motivo ? $motivo : 'Ajuste de inventário',
                 'origem'          => 'inventario',
                 'inventario_id'   => $inventario_id,
             ));
@@ -684,7 +684,7 @@ class Estoque_model extends MY_Model
                 $this->db->trans_rollback();
             }
 
-            return array('ok' => FALSE, 'erro' => 'Movimento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Movimento não encontrado.');
         }
 
         if (bd_bool($m['estornado']))
@@ -694,7 +694,7 @@ class Estoque_model extends MY_Model
                 $this->db->trans_rollback();
             }
 
-            return array('ok' => FALSE, 'erro' => 'Este movimento ja foi estornado.');
+            return array('ok' => FALSE, 'erro' => 'Este movimento já foi estornado.');
         }
 
         if ($m['origem'] === 'chamado')
@@ -722,7 +722,7 @@ class Estoque_model extends MY_Model
                 $this->db->trans_rollback();
             }
 
-            return array('ok' => FALSE, 'erro' => 'Saldo do produto nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Saldo do produto não encontrado.');
         }
 
         $anterior  = (int) $saldo['quantidade'];
@@ -741,7 +741,7 @@ class Estoque_model extends MY_Model
                     $this->db->trans_rollback();
                 }
 
-                return array('ok' => FALSE, 'erro' => 'Estorno deixaria o saldo negativo (disponivel ' . $anterior . ').');
+                return array('ok' => FALSE, 'erro' => 'Estorno deixaria o saldo negativo (disponível ' . $anterior . ').');
             }
 
             $consumida += $qtd;
@@ -1008,7 +1008,7 @@ class Estoque_model extends MY_Model
 
             if ($nome === '')
             {
-                return array('ok' => FALSE, 'erro' => 'Informe a descriÃ§Ã£o do grupo.');
+                return array('ok' => FALSE, 'erro' => 'Informe a descrição do grupo.');
             }
 
             $this->db->query(
@@ -1042,7 +1042,7 @@ class Estoque_model extends MY_Model
 
             if ($grupo === '' || $codigo === '' || $nome === '')
             {
-                return array('ok' => FALSE, 'erro' => 'Informe o grupo, o cÃ³digo e a descriÃ§Ã£o do subgrupo.');
+                return array('ok' => FALSE, 'erro' => 'Informe o grupo, o código e a descrição do subgrupo.');
             }
 
             $this->db->query(
@@ -1112,7 +1112,7 @@ class Estoque_model extends MY_Model
             return array('ok' => TRUE, 'erro' => NULL);
         }
 
-        return array('ok' => FALSE, 'erro' => 'Tipo de catalogo invalido.');
+        return array('ok' => FALSE, 'erro' => 'Tipo de catálogo inválido.');
     }
 
     public function excluir_catalogo($tipo, $chaves, $usuario)
@@ -1123,7 +1123,7 @@ class Estoque_model extends MY_Model
 
         if ($uso > 0)
         {
-            return array('ok' => FALSE, 'erro' => 'NÃ£o Ã© possÃ­vel excluir: existem registros vinculados a este cadastro (' . $uso . ').');
+            return array('ok' => FALSE, 'erro' => 'Não é possível excluir: existem registros vinculados a este cadastro (' . $uso . ').');
         }
 
         if ($tipo === 'grupo')
@@ -1154,7 +1154,7 @@ class Estoque_model extends MY_Model
 
             if ( ! isset($tabelas[$tipo]))
             {
-                return array('ok' => FALSE, 'erro' => 'Tipo de catalogo invalido.');
+                return array('ok' => FALSE, 'erro' => 'Tipo de catálogo inválido.');
             }
 
             $this->db->query(
@@ -1219,7 +1219,7 @@ class Estoque_model extends MY_Model
             return array();
         }
 
-        $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
+        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
         $like       = '%' . mb_strtolower($termo, 'UTF-8') . '%';
         $excluir_id = (int) $excluir_id;
 
@@ -1282,7 +1282,7 @@ class Estoque_model extends MY_Model
             return array('', array());
         }
 
-        $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
+        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
         $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
 
         $onde = '(' . sprintf($sem_acento, 'razao_social') . ' LIKE ?'
@@ -1339,7 +1339,7 @@ class Estoque_model extends MY_Model
 
         if ($razao === '')
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a razao social do fornecedor.', 'codigo' => NULL);
+            return array('ok' => FALSE, 'erro' => 'Informe a razão social do fornecedor.', 'codigo' => NULL);
         }
 
         if ($this->_vazio($codigo))
@@ -1440,7 +1440,7 @@ class Estoque_model extends MY_Model
 
         if (empty($existe))
         {
-            return array('ok' => FALSE, 'erro' => 'Produto nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Produto não encontrado.');
         }
 
         $codigo_forn = trim((string) $codigo_forn);

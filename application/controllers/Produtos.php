@@ -354,7 +354,7 @@ class Produtos extends MY_Controller
 
     private function _validar_cadastro()
     {
-        $this->form_validation->set_rules('descricao', 'Descricao', 'trim|required|max_length[120]');
+        $this->form_validation->set_rules('descricao', 'Descrição', 'trim|required|max_length[120]');
         $this->form_validation->set_error_delimiters('<div class="campo-erro">', '</div>');
 
         return $this->form_validation->run() === TRUE;
@@ -433,7 +433,7 @@ class Produtos extends MY_Controller
     {
         if ( ! $this->eh_post())
         {
-            show_error('Metodo nao permitido.', 405);
+            show_error('Método não permitido.', 405);
         }
 
         $id       = (int) $id;
@@ -476,7 +476,7 @@ class Produtos extends MY_Controller
     {
         if ( ! $this->eh_post())
         {
-            show_error('Metodo nao permitido.', 405);
+            show_error('Método não permitido.', 405);
         }
 
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
@@ -492,7 +492,7 @@ class Produtos extends MY_Controller
             'grupo'      => $grupo,
             'produtos'   => $n,
         ));
-        $this->flash('Precos de venda atualizados (' . $n . ' produto(s)).');
+        $this->flash('Preços de venda atualizados (' . $n . ' produto(s)).');
         redirect('produtos');
     }
 
@@ -504,7 +504,7 @@ class Produtos extends MY_Controller
     {
         if ( ! $this->eh_post())
         {
-            show_error('Metodo nao permitido.', 405);
+            show_error('Método não permitido.', 405);
         }
 
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
@@ -519,7 +519,7 @@ class Produtos extends MY_Controller
 
         if ($this->cliente_especial_model->clientes_do_produto($id))
         {
-            $this->flash('Produto ja consta com clientes especiais cadastrados. Cadastre individualmente.', 'erro');
+            $this->flash('Produto já consta com clientes especiais cadastrados. Cadastre individualmente.', 'erro');
             redirect('produtos/ver/' . $id);
         }
 
@@ -598,7 +598,7 @@ class Produtos extends MY_Controller
 
         if ( ! $this->eh_post())
         {
-            show_error('Metodo nao permitido.', 405);
+            show_error('Método não permitido.', 405);
         }
 
         $id       = (int) $id;
@@ -639,11 +639,11 @@ class Produtos extends MY_Controller
         {
             $this->produto_model->excluir($id);
             $this->auditoria->registrar('excluir', 'produto', $id, $registro);
-            $this->flash('Produto excluido.');
+            $this->flash('Produto excluído.');
         }
         catch (Exception $e)
         {
-            $this->flash('Nao foi possivel excluir: existem registros vinculados ao produto.', 'erro');
+            $this->flash('Não foi possível excluir: existem registros vinculados ao produto.', 'erro');
         }
 
         redirect('produtos');
@@ -663,7 +663,7 @@ class Produtos extends MY_Controller
 
         if (empty($produto) || $cliente <= 0)
         {
-            $this->flash('Cliente ou produto invalido.', 'erro');
+            $this->flash('Cliente ou produto inválido.', 'erro');
             redirect('produtos/ver/' . (int) $id);
         }
 
@@ -684,7 +684,7 @@ class Produtos extends MY_Controller
             'perc_lucro'  => $perc,
             'valor_venda' => $valor,
         ));
-        $this->flash('Preco especial salvo.');
+        $this->flash('Preço especial salvo.');
         redirect('produtos/ver/' . (int) $id);
     }
 
@@ -697,7 +697,7 @@ class Produtos extends MY_Controller
 
         if ( ! $this->eh_post())
         {
-            show_error('Metodo nao permitido.', 405);
+            show_error('Método não permitido.', 405);
         }
 
         $produto_id = (int) $produto_id;
@@ -712,7 +712,7 @@ class Produtos extends MY_Controller
         $this->auditoria->registrar('excluir', 'cliente_especial', $produto_id, array(
             'cliente_id' => $cliente_id,
         ));
-        $this->flash('Preco especial excluido.');
+        $this->flash('Preço especial excluído.');
         redirect('produtos/ver/' . $produto_id);
     }
 

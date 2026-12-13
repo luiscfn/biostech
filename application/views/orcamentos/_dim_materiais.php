@@ -1,12 +1,12 @@
-<div class="painel-corpo">
+﻿<div class="painel-corpo">
     <?php if ($pode_editar): ?>
         <div class="bloco-inclusao">
-            <h4 class="secao-titulo">Incluir material</h4>
+            <h4 class="secao-titulo" id="dim-material-titulo">Incluir material</h4>
 
-            <?= form_open('orcamentos/dim_adicionar_material/' . $registro['numero']) ?>
+            <?= form_open('orcamentos/dim_adicionar_material/' . $registro['numero'], array('id' => 'form-dim-material')) ?>
                 <div class="form-grid">
                     <div class="campo" style="grid-column:span 8">
-                        <label for="dim_material_descricao">Descri��o do material</label>
+                        <label for="dim_material_descricao">Descrição do material</label>
                         <input type="text" name="descricao" id="dim_material_descricao" maxlength="200" required>
                     </div>
                     <div class="campo" style="grid-column:span 2">
@@ -14,7 +14,10 @@
                         <input type="number" name="quantidade" id="dim_material_quantidade" step="0.01" min="0" value="1" required>
                     </div>
                     <div class="campo" style="grid-column:span 2;align-self:end">
-                        <button type="submit" class="botao">Incluir Material</button>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <button type="submit" class="botao" id="dim-material-submit">Incluir Material</button>
+                            <button type="button" class="botao secundario" id="dim-material-cancelar" style="display:none;">Cancelar</button>
+                        </div>
                     </div>
                 </div>
             <?= form_close() ?>
@@ -26,10 +29,10 @@
             <thead>
                 <tr>
                     <th class="num" style="width:60px">Item</th>
-                    <th>Material Necess�rio</th>
+                    <th>Material Necessário</th>
                     <th class="num" style="width:140px">Quantidade</th>
                     <?php if ($pode_editar): ?>
-                        <th class="centro" style="width:160px">Acoes</th>
+                        <th class="centro" style="width:160px">Ações</th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -38,32 +41,21 @@
                     <tr><td colspan="<?= $pode_editar ? 4 : 3 ?>" class="vazio">Nenhum material cadastrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($materiais as $material): ?>
-                        <?php $form_id = 'dim-material-' . (int) $material['id']; ?>
                         <tr>
                             <td class="num"><?= (int) $material['numero_item'] ?></td>
-                            <td>
-                                <?php if ($pode_editar): ?>
-                                    <input type="text" class="material-descricao" name="descricao" form="<?= $form_id ?>"
-                                           value="<?= html_escape($material['descricao']) ?>" maxlength="200">
-                                <?php else: ?>
-                                    <?= html_escape($material['descricao']) ?>
-                                <?php endif; ?>
-                            </td>
-                            <td class="num">
-                                <?php if ($pode_editar): ?>
-                                    <input type="number" class="material-quantidade" name="quantidade" form="<?= $form_id ?>"
-                                           step="0.01" min="0" value="<?= html_escape($material['quantidade']) ?>">
-                                <?php else: ?>
-                                    <?= numero_br($material['quantidade'], 2) ?>
-                                <?php endif; ?>
-                            </td>
+                            <td><?= html_escape($material['descricao']) ?></td>
+                            <td class="num"><?= numero_br($material['quantidade'], 2) ?></td>
                             <?php if ($pode_editar): ?>
                                 <td class="centro">
                                     <div class="acoes-linha">
-                                        <?= form_open('orcamentos/dim_atualizar_material/' . $registro['numero'] . '/' . $material['id'],
-                                            array('id' => $form_id)) ?>
-                                            <button type="submit" class="botao secundario pequeno">Salvar</button>
-                                        <?= form_close() ?>
+                                        <button type="button"
+                                                class="botao secundario pequeno js-editar-dim-material"
+                                                data-id="<?= (int) $material['id'] ?>"
+                                                data-descricao="<?= html_escape($material['descricao']) ?>"
+                                                data-quantidade="<?= html_escape($material['quantidade']) ?>"
+                                                data-action="<?= site_url('orcamentos/dim_atualizar_material/' . $registro['numero'] . '/' . $material['id']) ?>">
+                                            Editar
+                                        </button>
 
                                         <?= form_open('orcamentos/dim_excluir_material/' . $registro['numero'] . '/' . $material['id'], array('class' => 'inline')) ?>
                                             <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Material <?= (int) $material['id'] ?> do Dimensionamento <?= (int) $registro['numero'] ?>?">Excluir</button>
@@ -78,3 +70,50 @@
         </table>
     </div>
 </div>
+
+<?php if ($pode_editar): ?>
+<script>
+(function () {
+    var form = document.getElementById('form-dim-material');
+    if (!form) return;
+    var acaoIncluir = form.getAttribute('action');
+    var titulo = document.getElementById('dim-material-titulo');
+    var descricao = document.getElementById('dim_material_descricao');
+    var quantidade = document.getElementById('dim_material_quantidade');
+    var submit = document.getElementById('dim-material-submit');
+    var cancelar = document.getElementById('dim-material-cancelar');
+
+    function modoIncluir() {
+        form.setAttribute('action', acaoIncluir);
+        titulo.textContent = 'Incluir material';
+        descricao.value = '';
+        quantidade.value = '1';
+        submit.textContent = 'Incluir Material';
+        cancelar.style.display = 'none';
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.js-editar-dim-material');
+        if (!btn) return;
+        form.setAttribute('action', btn.getAttribute('data-action'));
+        titulo.textContent = 'Editar material';
+        descricao.value = btn.getAttribute('data-descricao') || '';
+        quantidade.value = btn.getAttribute('data-quantidade') || '1';
+        submit.textContent = 'Salvar Alterações';
+        cancelar.style.display = '';
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        descricao.focus();
+    });
+
+    cancelar.addEventListener('click', modoIncluir);
+
+    form.addEventListener('submit', function (e) {
+        var editando = form.getAttribute('action') !== acaoIncluir;
+        var msg = editando ? 'Confirma alteração?' : 'Confirma inclusão?';
+        if (!window.confirm(msg)) {
+            e.preventDefault();
+        }
+    });
+})();
+</script>
+<?php endif; ?>

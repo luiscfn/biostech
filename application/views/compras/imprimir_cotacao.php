@@ -24,7 +24,7 @@ foreach ($itens as $i)
 <html lang="pt-br">
 <head>
     <meta charset="utf-8">
-    <title>Cotacao de precos <?= (int) $registro['codigo'] ?></title>
+    <title>Cotação de preços <?= (int) $registro['codigo'] ?></title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #222; margin: 24px; }
@@ -65,10 +65,10 @@ foreach ($itens as $i)
 <div class="cabecalho">
     <div>
         <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistencia tecnica e comercio de equipamentos</div>
+        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
     </div>
     <div class="direita">
-        <div class="numero">Cotacao de precos <?= (int) $registro['codigo'] ?></div>
+        <div class="numero">Cotação de preços <?= (int) $registro['codigo'] ?></div>
         <div>Data: <?= data_br($registro['data_cotacao']) ?></div>
         <?php if ( ! empty($registro['num_os'])): ?>
             <div>OS: <?= html_escape($registro['num_os']) ?></div>
@@ -82,15 +82,15 @@ foreach ($itens as $i)
         <?= html_escape($registro['solicitante_nome'] ? $registro['solicitante_nome'] : '-') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
-        <div class="rotulo">Responsavel pela cotacao</div>
+        <div class="rotulo">Responsável pela cotação</div>
         <?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '-') ?>
     </div>
     <div class="campo">
-        <div class="rotulo">Solicitacao interna</div>
+        <div class="rotulo">Solicitação interna</div>
         <?= $registro['solicitacao_numero'] !== NULL ? (int) $registro['solicitacao_numero'] : '-' ?>
     </div>
     <div class="campo" style="grid-column: span 3;">
-        <div class="rotulo">Observacoes</div>
+        <div class="rotulo">Observações</div>
         <?= html_escape($registro['observacao'] ? $registro['observacao'] : '-') ?>
     </div>
 </div>
@@ -100,16 +100,16 @@ foreach ($itens as $i)
     <thead>
         <tr>
             <th style="width:35px">#</th>
-            <th style="width:65px">Codigo</th>
+            <th style="width:65px">Código</th>
             <th>Produto</th>
             <th style="width:45px">Unid.</th>
             <th style="width:55px;text-align:right">Qtd</th>
             <th>Fornecedor 1</th>
-            <th style="width:75px">Preco 1</th>
+            <th style="width:75px">Preço 1</th>
             <th>Fornecedor 2</th>
-            <th style="width:75px">Preco 2</th>
+            <th style="width:75px">Preço 2</th>
             <th>Fornecedor 3</th>
-            <th style="width:75px">Preco 3</th>
+            <th style="width:75px">Preço 3</th>
         </tr>
     </thead>
     <tbody>
@@ -157,8 +157,8 @@ foreach ($itens as $i)
 <?php endif; ?>
 
 <div class="assinaturas">
-    <div>Responsavel pela cotacao</div>
-    <div>Aprovacao</div>
+    <div>Responsável pela cotação</div>
+    <div>Aprovação</div>
 </div>
 
 </body>

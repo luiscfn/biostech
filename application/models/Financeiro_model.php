@@ -259,7 +259,7 @@ class Financeiro_model extends MY_Model
 
         if ($cfg === NULL)
         {
-            return $this->_erro('Cadastro invalido.');
+            return $this->_erro('Cadastro inválido.');
         }
 
         $registro = array();
@@ -309,7 +309,7 @@ class Financeiro_model extends MY_Model
 
                 if ($chave === '')
                 {
-                    return $this->_erro('Informe o codigo.');
+                    return $this->_erro('Informe o código.');
                 }
             }
             else
@@ -361,7 +361,7 @@ class Financeiro_model extends MY_Model
 
         if ($chave === NULL)
         {
-            return $this->_erro('Informe o codigo.');
+            return $this->_erro('Informe o código.');
         }
 
         unset($registro['codigo']);
@@ -390,14 +390,14 @@ class Financeiro_model extends MY_Model
 
         if ($cfg === NULL)
         {
-            return $this->_erro('Cadastro invalido.');
+            return $this->_erro('Cadastro inválido.');
         }
 
         $uso = $this->_cadastro_em_uso($tipo, $id);
 
         if ($uso !== NULL)
         {
-            return $this->_erro('Nao e possivel excluir: ' . $uso . '.');
+            return $this->_erro('Não é possível excluir: ' . $uso . '.');
         }
 
         $this->db->query(
@@ -417,7 +417,7 @@ class Financeiro_model extends MY_Model
     {
         $checagens = array(
             'bancos' => array(
-                array(T_FIN_AGENCIAS, 'banco_codigo', 'agencia cadastrada'),
+                array(T_FIN_AGENCIAS, 'banco_codigo', 'agência cadastrada'),
                 array(T_FIN_CONTAS, 'banco_codigo', 'conta bancaria cadastrada'),
                 array(T_FIN_MOVIMENTOS, 'banco_codigo', 'movimento bancario'),
                 array(T_FIN_CHEQUES, 'banco_codigo', 'cheque'),
@@ -587,7 +587,7 @@ class Financeiro_model extends MY_Model
 
         if (empty($conta))
         {
-            return $this->_erro('Titulo nao encontrado.');
+            return $this->_erro('Título não encontrado.');
         }
 
         if ((int) $conta['situacao'] !== 1)
@@ -602,7 +602,7 @@ class Financeiro_model extends MY_Model
 
         if ( ! empty($baixas['n']))
         {
-            return $this->_erro('Este titulo ja possui parcelas baixadas e nao pode ser regerado.');
+            return $this->_erro('Este título já possui parcelas baixadas e não pode ser regerado.');
         }
 
         $parcelas = (int) $this->_dec($this->_v($dados, 'parcelas'));
@@ -620,7 +620,7 @@ class Financeiro_model extends MY_Model
 
         if ($total <= 0)
         {
-            return $this->_erro('O titulo nao possui valor para gerar parcelas.');
+            return $this->_erro('O título não possui valor para gerar parcelas.');
         }
 
         $emissao = $this->_data($conta['emissao']) ?: date('Y-m-d');
@@ -715,7 +715,7 @@ class Financeiro_model extends MY_Model
 
                 if (empty($antes))
                 {
-                    return $this->_erro('Titulo nao encontrado.', $transacao);
+                    return $this->_erro('Título não encontrado.', $transacao);
                 }
 
                 $registro = $this->_campos_cp($dados);
@@ -724,14 +724,14 @@ class Financeiro_model extends MY_Model
                 $this->_log_alteracoes($antes, $registro, $usuario);
 
                 if ($transacao) { $this->db->trans_commit(); }
-                return $this->_ok('Titulo atualizado.', array('id' => $id, 'numero' => $antes['numero']));
+                return $this->_ok('Título atualizado.', array('id' => $id, 'numero' => $antes['numero']));
             }
 
             $valor = $this->_dec($this->_v($dados, 'valor'));
 
             if ($valor === NULL || $valor < 0)
             {
-                return $this->_erro('Informe o valor do titulo.', $transacao);
+                return $this->_erro('Informe o valor do título.', $transacao);
             }
 
             $parcelas = (int) $this->_v($dados, 'parcelas');
@@ -776,12 +776,12 @@ class Financeiro_model extends MY_Model
 
             if ($transacao) { $this->db->trans_commit(); }
 
-            return $this->_ok('Titulo ' . $numero . ' criado.', array('numero' => $numero));
+            return $this->_ok('Título ' . $numero . ' criado.', array('numero' => $numero));
         }
         catch (Exception $e)
         {
             if ($transacao) { $this->db->trans_rollback(); }
-            return $this->_erro('Erro ao salvar titulo: ' . $e->getMessage(), FALSE);
+            return $this->_erro('Erro ao salvar título: ' . $e->getMessage(), FALSE);
         }
     }
 
@@ -798,17 +798,17 @@ class Financeiro_model extends MY_Model
 
             if (empty($conta))
             {
-                return $this->_erro('Titulo nao encontrado.', $transacao);
+                return $this->_erro('Título não encontrado.', $transacao);
             }
 
             if ((int) $conta['situacao'] === 2)
             {
-                return $this->_erro('Titulo ja esta baixado.', $transacao);
+                return $this->_erro('Título já está baixado.', $transacao);
             }
 
             if ((int) $conta['situacao'] === 3 || $this->_bool($this->_v($conta, 'cancelado')))
             {
-                return $this->_erro('Titulo cancelado nao pode ser baixado.', $transacao);
+                return $this->_erro('Título cancelado não pode ser baixado.', $transacao);
             }
 
             $multa = max(0, (float) $this->_dec($this->_v($dados, 'multa')));
@@ -913,7 +913,7 @@ class Financeiro_model extends MY_Model
 
             if ($transacao) { $this->db->trans_commit(); }
 
-            return $this->_ok('Titulo baixado.');
+            return $this->_ok('Título baixado.');
         }
         catch (Exception $e)
         {
@@ -933,7 +933,7 @@ class Financeiro_model extends MY_Model
 
         if (empty($conta))
         {
-            return $this->_erro('Titulo nao encontrado.', $transacao);
+            return $this->_erro('Título não encontrado.', $transacao);
         }
 
         $baixas = $this->db->query(
@@ -943,7 +943,7 @@ class Financeiro_model extends MY_Model
 
         if (empty($baixas))
         {
-            return $this->_erro('Titulo nao possui baixa para estornar.', $transacao);
+            return $this->_erro('Título não possui baixa para estornar.', $transacao);
         }
 
         // Reverte movimento bancario gerado pela baixa, se existir.
@@ -1011,13 +1011,13 @@ class Financeiro_model extends MY_Model
 
         if (empty($conta))
         {
-            return $this->_erro('Titulo nao encontrado.', $transacao);
+            return $this->_erro('Título não encontrado.', $transacao);
         }
 
         if ($this->_bool($this->_v($conta, 'cancelado')))
         {
             if ($transacao) { $this->db->trans_commit(); }
-            return $this->_ok('Titulo ja estava cancelado.');
+            return $this->_ok('Título já estava cancelado.');
         }
 
         $this->db->query(
@@ -1034,7 +1034,7 @@ class Financeiro_model extends MY_Model
 
         if ($transacao) { $this->db->trans_commit(); }
 
-        return $this->_ok('Titulo cancelado.');
+        return $this->_ok('Título cancelado.');
     }
 
     public function excluir_conta_pagar($id, $transacao = TRUE)
@@ -1048,7 +1048,7 @@ class Financeiro_model extends MY_Model
 
         if (empty($conta))
         {
-            return $this->_erro('Titulo nao encontrado.', $transacao);
+            return $this->_erro('Título não encontrado.', $transacao);
         }
 
         $baixas = (int) $this->db->query(
@@ -1058,7 +1058,7 @@ class Financeiro_model extends MY_Model
 
         if ($baixas > 0)
         {
-            return $this->_erro('Estorne a baixa antes de excluir o titulo.', $transacao);
+            return $this->_erro('Estorne a baixa antes de excluir o título.', $transacao);
         }
 
         $this->db->query(
@@ -1070,7 +1070,7 @@ class Financeiro_model extends MY_Model
 
         if ($transacao) { $this->db->trans_commit(); }
 
-        return $this->_ok('Titulo excluido.');
+        return $this->_ok('Título excluído.');
     }
 
     public function baixas_conta_pagar($id)
@@ -1459,21 +1459,21 @@ class Financeiro_model extends MY_Model
 
                 if (empty($antes))
                 {
-                    return $this->_erro('Titulo nao encontrado.', $transacao);
+                    return $this->_erro('Título não encontrado.', $transacao);
                 }
 
                 $registro = $this->_campos_cr($dados);
                 $this->_atualizar(T_CONTAS_RECEBER, $codigo, $registro, 'codigo');
 
                 if ($transacao) { $this->db->trans_commit(); }
-                return $this->_ok('Titulo atualizado.', array('codigo' => $codigo));
+                return $this->_ok('Título atualizado.', array('codigo' => $codigo));
             }
 
             $valor = $this->_dec($this->_v($dados, 'valor'));
 
             if ($valor === NULL || $valor < 0)
             {
-                return $this->_erro('Informe o valor do titulo.', $transacao);
+                return $this->_erro('Informe o valor do título.', $transacao);
             }
 
             $parcelas = (int) $this->_v($dados, 'parcelas');
@@ -1514,15 +1514,15 @@ class Financeiro_model extends MY_Model
 
             return $this->_ok(
                 count($codigos) > 1
-                    ? count($codigos) . ' titulos criados.'
-                    : 'Titulo ' . $codigos[0] . ' criado.',
+                    ? count($codigos) . ' títulos criados.'
+                    : 'Título ' . $codigos[0] . ' criado.',
                 array('codigo' => $codigos[0], 'codigos' => $codigos)
             );
         }
         catch (Exception $e)
         {
             if ($transacao) { $this->db->trans_rollback(); }
-            return $this->_erro('Erro ao salvar titulo: ' . $e->getMessage(), FALSE);
+            return $this->_erro('Erro ao salvar título: ' . $e->getMessage(), FALSE);
         }
     }
 
@@ -1539,12 +1539,12 @@ class Financeiro_model extends MY_Model
 
             if (empty($conta))
             {
-                return $this->_erro('Titulo nao encontrado.', $transacao);
+                return $this->_erro('Título não encontrado.', $transacao);
             }
 
             if ($this->_bool($this->_v($conta, 'cancelado')))
             {
-                return $this->_erro('Titulo cancelado nao pode ser baixado.', $transacao);
+                return $this->_erro('Título cancelado não pode ser baixado.', $transacao);
             }
 
             $existe = $this->db->query(
@@ -1555,7 +1555,7 @@ class Financeiro_model extends MY_Model
 
             if ( ! empty($existe))
             {
-                return $this->_erro('Titulo ja esta baixado.', $transacao);
+                return $this->_erro('Título já está baixado.', $transacao);
             }
 
             $multa = max(0, (float) $this->_dec($this->_v($dados, 'multa')));
@@ -1622,7 +1622,7 @@ class Financeiro_model extends MY_Model
 
             if ($transacao) { $this->db->trans_commit(); }
 
-            return $this->_ok('Titulo recebido.');
+            return $this->_ok('Título recebido.');
         }
         catch (Exception $e)
         {
@@ -1642,7 +1642,7 @@ class Financeiro_model extends MY_Model
 
         if (empty($conta))
         {
-            return $this->_erro('Titulo nao encontrado.', $transacao);
+            return $this->_erro('Título não encontrado.', $transacao);
         }
 
         $n = (int) $this->db->query(
@@ -1652,7 +1652,7 @@ class Financeiro_model extends MY_Model
 
         if ($n === 0)
         {
-            return $this->_erro('Titulo nao possui baixa para estornar.', $transacao);
+            return $this->_erro('Título não possui baixa para estornar.', $transacao);
         }
 
         $this->db->query(
@@ -1684,7 +1684,7 @@ class Financeiro_model extends MY_Model
 
         if (empty($conta))
         {
-            return $this->_erro('Titulo nao encontrado.', $transacao);
+            return $this->_erro('Título não encontrado.', $transacao);
         }
 
         $this->db->query(
@@ -1697,7 +1697,7 @@ class Financeiro_model extends MY_Model
 
         if ($transacao) { $this->db->trans_commit(); }
 
-        return $this->_ok('Titulo cancelado.');
+        return $this->_ok('Título cancelado.');
     }
 
     public function excluir_conta_receber($codigo, $transacao = TRUE)
@@ -1711,7 +1711,7 @@ class Financeiro_model extends MY_Model
 
         if (empty($conta))
         {
-            return $this->_erro('Titulo nao encontrado.', $transacao);
+            return $this->_erro('Título não encontrado.', $transacao);
         }
 
         $n = (int) $this->db->query(
@@ -1721,14 +1721,14 @@ class Financeiro_model extends MY_Model
 
         if ($n > 0)
         {
-            return $this->_erro('Estorne a baixa antes de excluir o titulo.', $transacao);
+            return $this->_erro('Estorne a baixa antes de excluir o título.', $transacao);
         }
 
         $this->db->query("DELETE FROM " . T_CONTAS_RECEBER . " WHERE codigo = ?", array($codigo));
 
         if ($transacao) { $this->db->trans_commit(); }
 
-        return $this->_ok('Titulo excluido.');
+        return $this->_ok('Título excluído.');
     }
 
     public function baixas_conta_receber($codigo)
@@ -1943,7 +1943,7 @@ class Financeiro_model extends MY_Model
 
                 if (empty($antes))
                 {
-                    return $this->_erro('Movimento nao encontrado.', $transacao);
+                    return $this->_erro('Movimento não encontrado.', $transacao);
                 }
 
                 $saldo_anterior = $antes['saldo_anterior'] !== NULL
@@ -1985,7 +1985,7 @@ class Financeiro_model extends MY_Model
     public function excluir_movimento_bancario($id)
     {
         $this->db->query("DELETE FROM " . T_FIN_MOVIMENTOS . " WHERE id = ?", array($id));
-        return $this->_ok('Movimento excluido.');
+        return $this->_ok('Movimento excluído.');
     }
 
     public function saldo_conta($banco, $conta, $ate = NULL)
@@ -2160,7 +2160,7 @@ class Financeiro_model extends MY_Model
 
             if ($entrada <= 0 && $saida <= 0)
             {
-                return $this->_erro('Informe o valor de entrada ou de saida.', $transacao);
+                return $this->_erro('Informe o valor de entrada ou de saída.', $transacao);
             }
 
             $registro = array(
@@ -2219,13 +2219,13 @@ class Financeiro_model extends MY_Model
 
         if (empty($mov))
         {
-            return $this->_erro('Movimento nao encontrado.');
+            return $this->_erro('Movimento não encontrado.');
         }
 
         $this->db->query("DELETE FROM " . T_FIN_CAIXA_MOVIMENTOS . " WHERE id = ?", array($id));
         $this->recalcular_caixa($mov['data']);
 
-        return $this->_ok('Movimento excluido.');
+        return $this->_ok('Movimento excluído.');
     }
 
     public function fechar_caixa($data, $usuario)
@@ -2413,7 +2413,7 @@ class Financeiro_model extends MY_Model
     public function excluir_cheque($id)
     {
         $this->db->query("DELETE FROM " . T_FIN_CHEQUES . " WHERE id = ?", array($id));
-        return $this->_ok('Cheque excluido.');
+        return $this->_ok('Cheque excluído.');
     }
 
     public function compensar_cheque($id, $data)
@@ -2515,7 +2515,7 @@ class Financeiro_model extends MY_Model
     {
         if ($this->_vazio($inicio) || $this->_vazio($fim))
         {
-            return $this->_erro('Informe o periodo.');
+            return $this->_erro('Informe o período.');
         }
 
         // Contas a receber faturadas no periodo.
@@ -2587,13 +2587,13 @@ class Financeiro_model extends MY_Model
             )
         );
 
-        return $this->_ok('Balanco gerado.');
+        return $this->_ok('Balanço gerado.');
     }
 
     public function excluir_balanco($id)
     {
         $this->db->query("DELETE FROM " . T_FIN_BALANCO . " WHERE id = ?", array($id));
-        return $this->_ok('Balanco excluido.');
+        return $this->_ok('Balanço excluído.');
     }
 
     // ==================================================================

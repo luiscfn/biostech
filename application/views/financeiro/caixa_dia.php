@@ -35,7 +35,7 @@ $data = $registro['data'];
     </div>
 
     <div class="cartao vermelho">
-        <div class="rotulo">Saidas</div>
+        <div class="rotulo">Saídas</div>
         <div class="valor"><?= moeda_br($total_saidas) ?></div>
         <div class="detalhe">Pagamentos e retiradas</div>
     </div>
@@ -80,11 +80,11 @@ $data = $registro['data'];
                     <th style="width:60px" class="num">No</th>
                     <th style="width:150px">Setor</th>
                     <th style="width:110px">Documento</th>
-                    <th>Historico</th>
+                    <th>Histórico</th>
                     <th class="num" style="width:110px">Entrada</th>
-                    <th class="num" style="width:110px">Saida</th>
+                    <th class="num" style="width:110px">Saída</th>
                     <th style="width:130px">Forma</th>
-                    <th class="centro" style="width:120px">Acoes</th>
+                    <th class="centro" style="width:120px">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -130,7 +130,7 @@ $data = $registro['data'];
         <h3><?= $edicao ? 'Editar movimento ' . (int) $mov_edicao['numero'] : 'Novo movimento de caixa' ?></h3>
 
         <?php if ($edicao): ?>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar Edi��o</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar Edição</a>
         <?php endif; ?>
     </div>
 
@@ -147,7 +147,7 @@ $data = $registro['data'];
                 </div>
 
                 <div class="campo terco">
-                    <label for="valor_saida">Saida</label>
+                    <label for="valor_saida">Saída</label>
                     <input type="text" name="valor_saida" id="valor_saida" inputmode="decimal"
                            value="<?= $edicao && (float) $valor('valor_saida', 0) > 0 ? number_format((float) $valor('valor_saida', 0), 2, ',', '') : '' ?>">
                 </div>
@@ -201,7 +201,7 @@ $data = $registro['data'];
                 </div>
 
                 <div class="campo full">
-                    <label for="historico">Historico</label>
+                    <label for="historico">Histórico</label>
                     <textarea name="historico" id="historico" rows="2"><?= html_escape($valor('historico')) ?></textarea>
                 </div>
             </div>

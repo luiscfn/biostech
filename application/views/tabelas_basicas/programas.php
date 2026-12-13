@@ -13,7 +13,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>
-            Programas do modulo
+            Programas do módulo
             <span class="badge info"><?= html_escape($modulo['codigo']) ?></span>
             <?= html_escape($modulo['nome']) ?>
         </h3>
@@ -32,7 +32,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 
                 <div class="form-grid">
                     <div class="campo terco">
-                        <label for="codigo">Codigo *</label>
+                        <label for="codigo">Código *</label>
                         <input type="number" name="codigo" id="codigo" min="1" step="1" required
                                value="<?= html_escape($edicao ? $registro['codigo'] : $proximo_codigo) ?>"
                                <?= $edicao ? 'readonly' : '' ?>>
@@ -45,10 +45,10 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                     </div>
 
                     <div class="campo terco">
-                        <label for="formulario">Formulario</label>
+                        <label for="formulario">Formulário</label>
                         <input type="text" name="formulario" id="formulario" maxlength="80"
                                value="<?= html_escape($campo('formulario')) ?>">
-                        <div class="ajuda">Nome do formulario no Access (NOM_FORM).</div>
+                        <div class="ajuda">Nome do formulário no Access (NOM_FORM).</div>
                     </div>
 
                     <div class="campo terco">
@@ -76,7 +76,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                 </div>
             <?= form_close() ?>
         <?php else: ?>
-            <div class="alert alert-warning">Consulta somente leitura. Inclusao e alteracao exigem perfil admin ou gestor.</div>
+            <div class="alert alert-warning">Consulta somente leitura. Inclusão e alteração exigem perfil admin ou gestor.</div>
         <?php endif; ?>
     </div>
 </div>
@@ -90,13 +90,13 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:90px">Codigo</th>
+                    <th style="width:90px">Código</th>
                     <th>Programa</th>
-                    <th style="width:220px">Formulario</th>
+                    <th style="width:220px">Formulário</th>
                     <th class="num" style="width:80px">Ordem</th>
-                    <th style="width:100px">Situacao</th>
+                    <th style="width:100px">Situação</th>
                     <?php if ($pode_editar): ?>
-                        <th class="centro" style="width:170px">Acoes</th>
+                        <th class="centro" style="width:170px">Ações</th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -104,7 +104,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                 <?php if (empty($programas)): ?>
                     <tr>
                         <td colspan="<?= $pode_editar ? 6 : 5 ?>" class="vazio">
-                            Nenhum programa cadastrado neste modulo.
+                            Nenhum programa cadastrado neste módulo.
                         </td>
                     </tr>
                 <?php else: ?>
@@ -131,7 +131,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                                     <?= form_open('tabelas_basicas/programa_excluir/' . (int) $modulo['codigo'] . '/' . (int) $p['codigo'], array('style' => 'display:inline')) ?>
                                         <?php if ($uso > 0): ?>
                                             <button type="submit" class="botao perigo pequeno" disabled
-                                                title="Nao e possivel excluir: existem <?= numero_br($uso) ?> registro(s) vinculados.">Excluir</button>
+                                                title="Não é possível excluir: existem <?= numero_br($uso) ?> registro(s) vinculados.">Excluir</button>
                                         <?php else: ?>
                                             <button type="submit" class="botao perigo pequeno"
                                                 data-confirmar-exclusao="Excluir este programa?">Excluir</button>

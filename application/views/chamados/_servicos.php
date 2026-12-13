@@ -10,7 +10,7 @@ foreach ($servicos as $s)
 }
 ?>
 <div class="painel-corpo">
-    <h4 class="secao-titulo">Servicos</h4>
+    <h4 class="secao-titulo">Serviços</h4>
 
     <div class="tabela-wrap">
         <table class="tabela">
@@ -18,17 +18,17 @@ foreach ($servicos as $s)
                 <tr>
                     <th style="width:95px">Tipo</th>
                     <th style="width:55px" class="num">Item</th>
-                    <th>Descricao</th>
+                    <th>Descrição</th>
                     <th class="num" style="width:70px">Qtd</th>
-                    <th class="num" style="width:100px">Unitario</th>
+                    <th class="num" style="width:100px">Unitário</th>
                     <th class="num" style="width:100px">Total</th>
-                    <th class="centro" style="width:100px">Situacao</th>
-                    <th class="centro" style="width:80px">Acao</th>
+                    <th class="centro" style="width:100px">Situação</th>
+                    <th class="centro" style="width:80px">Ação</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($servicos)): ?>
-                    <tr><td colspan="8" class="vazio">Nenhum servico cadastrado.</td></tr>
+                    <tr><td colspan="8" class="vazio">Nenhum serviço cadastrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($servicos as $s): ?>
                         <?php
@@ -62,7 +62,7 @@ foreach ($servicos as $s)
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="5" class="num"><strong>Total de servicos avulsos</strong></td>
+                    <td colspan="5" class="num"><strong>Total de serviços avulsos</strong></td>
                     <td class="num"><strong><?= moeda_br($total_avulso) ?></strong></td>
                     <td colspan="2"></td>
                 </tr>
@@ -73,7 +73,7 @@ foreach ($servicos as $s)
     <?php if ( ! $encerrado): ?>
         <hr class="divisor">
 
-        <h4 class="secao-titulo">Incluir servico</h4>
+        <h4 class="secao-titulo">Incluir serviço</h4>
 
         <?= form_open('chamados/servicos/' . $registro['numero']) ?>
             <div class="form-grid">
@@ -91,12 +91,12 @@ foreach ($servicos as $s)
                 </div>
 
                 <div class="campo">
-                    <label for="valor_servico">Valor unitario (avulso)</label>
+                    <label for="valor_servico">Valor unitário (avulso)</label>
                     <input type="text" name="valor_unitario" id="valor_servico" placeholder="0,00">
                 </div>
 
                 <div class="campo full">
-                    <label for="descricao">Descricao *</label>
+                    <label for="descricao">Descrição *</label>
                     <textarea name="descricao" id="descricao" required></textarea>
                 </div>
             </div>

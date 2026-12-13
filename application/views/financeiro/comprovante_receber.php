@@ -49,11 +49,11 @@ foreach ($baixas as $b)
 <div class="cabecalho">
     <div>
         <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistencia tecnica e comercio de equipamentos</div>
+        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
     </div>
     <div class="direita">
         <div class="numero">Conta a receber <?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></div>
-        <div>Emissao: <?= data_br($registro['data_emissao']) ?></div>
+        <div>Emissão: <?= data_br($registro['data_emissao']) ?></div>
         <div>Vencimento: <?= data_br($registro['data_vencimento']) ?></div>
         <div>
             <?php if (bd_bool($registro['cancelado'])): ?>
@@ -95,7 +95,7 @@ foreach ($baixas as $b)
     </div>
 </div>
 
-<h2>Historico</h2>
+<h2>Histórico</h2>
 <div class="texto"><?= html_escape($registro['historico'] ? $registro['historico'] : '-') ?></div>
 
 <h2>Recebimentos</h2>
@@ -130,11 +130,11 @@ foreach ($baixas as $b)
 
 <table style="margin-top:12px;width:auto;margin-left:auto">
     <tr>
-        <th>Valor do titulo</th>
+        <th>Valor do título</th>
         <td class="direita"><?= moeda_br($registro['valor']) ?></td>
     </tr>
     <tr>
-        <th>Valor liquido</th>
+        <th>Valor líquido</th>
         <td class="direita"><?= moeda_br($registro['vliq']) ?></td>
     </tr>
     <tr>
@@ -144,7 +144,7 @@ foreach ($baixas as $b)
 </table>
 
 <div class="assinaturas">
-    <div>Responsavel pelo recebimento</div>
+    <div>Responsável pelo recebimento</div>
     <div>Cliente / Pagador</div>
 </div>
 

@@ -7,7 +7,7 @@ $bruto  = 0.0;
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:70px">Codigo</th>
+                    <th style="width:70px">Código</th>
                     <th>Produto</th>
                     <th class="centro" style="width:60px">Unid.</th>
                     <th class="num" style="width:80px">Qtd</th>
@@ -19,7 +19,7 @@ $bruto  = 0.0;
                     <th class="centro" style="width:75px">Atualiza</th>
                     <th>Obs.</th>
                     <?php if ($aberto && $pode_editar): ?>
-                        <th class="centro" style="width:170px">Acoes</th>
+                        <th class="centro" style="width:170px">Ações</th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -51,7 +51,7 @@ $bruto  = 0.0;
                                     <?= form_open('compras/transferir_item/' . $registro['numero'], array('style' => 'display:flex;gap:4px;justify-content:center')) ?>
                                         <input type="hidden" name="produto_id" value="<?= (int) $item['produto_id'] ?>">
                                         <input type="number" name="destino" min="1" step="1" placeholder="Pedido"
-                                               style="width:90px" title="Numero do pedido de destino" required>
+                                               style="width:90px" title="Número do pedido de destino" required>
                                         <button type="submit" class="botao secundario pequeno" title="Transferir item">Transferir</button>
                                     <?= form_close() ?>
 

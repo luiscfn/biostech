@@ -55,15 +55,15 @@ foreach ($baixas as $b)
             </div>
 
             <div class="detalhe">
-                <div class="rotulo">Valor / Liquido</div>
+                <div class="rotulo">Valor / Líquido</div>
                 <div class="valor">
                     <strong><?= moeda_br($registro['valor']) ?></strong>
-                    <div class="ajuda">liquido <?= moeda_br($registro['vliq']) ?></div>
+                    <div class="ajuda">líquido <?= moeda_br($registro['vliq']) ?></div>
                 </div>
             </div>
 
             <div class="detalhe">
-                <div class="rotulo">Emissao / Vencimento</div>
+                <div class="rotulo">Emissão / Vencimento</div>
                 <div class="valor">
                     <?= data_br($registro['data_emissao']) ?>
                     <div class="ajuda">vence <?= data_br($registro['data_vencimento']) ?></div>
@@ -91,7 +91,7 @@ foreach ($baixas as $b)
             </div>
 
             <div class="detalhe">
-                <div class="rotulo">Banco / Agencia / Conta</div>
+                <div class="rotulo">Banco / Agência / Conta</div>
                 <div class="valor">
                     <?= html_escape($registro['banco'] ? $registro['banco'] : '-') ?>
                     <?= $registro['agencia'] ? ' | ' . html_escape($registro['agencia']) : '' ?>
@@ -123,7 +123,7 @@ foreach ($baixas as $b)
 
             <div class="detalhe">
                 <div class="rotulo">Faturado</div>
-                <div class="valor"><?= bd_bool($registro['faturado']) ? 'Sim' : 'Nao' ?></div>
+                <div class="valor"><?= bd_bool($registro['faturado']) ? 'Sim' : 'Não' ?></div>
             </div>
 
             <div class="detalhe">
@@ -144,14 +144,14 @@ foreach ($baixas as $b)
 
             <div class="detalhe">
                 <div class="rotulo">Recebimento pelo caixa</div>
-                <div class="valor"><?= bd_bool($registro['ret_caixa']) ? 'Sim' : 'Nao' ?></div>
+                <div class="valor"><?= bd_bool($registro['ret_caixa']) ? 'Sim' : 'Não' ?></div>
             </div>
         </div>
 
         <?php if ( ! empty($registro['historico'])): ?>
             <hr class="divisor">
             <div class="detalhe">
-                <div class="rotulo">Historico</div>
+                <div class="rotulo">Histórico</div>
                 <div class="texto-longo"><?= nl2br(html_escape($registro['historico'])) ?></div>
             </div>
         <?php endif; ?>
@@ -189,7 +189,7 @@ foreach ($baixas as $b)
                                 <td class="num"><?= moeda_br($b['desconto']) ?></td>
                                 <td class="num"><?= moeda_br($b['valor_atualizado']) ?></td>
                                 <td class="num"><strong><?= moeda_br($b['valor_recebido']) ?></strong></td>
-                                <td class="centro"><?= bd_bool($b['arquivada']) ? 'Sim' : 'Nao' ?></td>
+                                <td class="centro"><?= bd_bool($b['arquivada']) ? 'Sim' : 'Não' ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -206,14 +206,14 @@ foreach ($baixas as $b)
 
         <?php if ($pode_editar): ?>
             <hr class="divisor">
-            <h4 class="secao-titulo">Acoes</h4>
+            <h4 class="secao-titulo">Ações</h4>
 
             <div class="form-grid">
                 <?php if ($baixada): ?>
                     <div class="campo" style="grid-column:span 6">
                         <?= form_open('financeiro/conta_receber_estornar/' . $registro['codigo']) ?>
                             <label>Estornar o recebimento</label>
-                            <div class="ajuda">Remove a baixa e devolve o titulo para Aberta.</div>
+                            <div class="ajuda">Remove a baixa e devolve o título para Aberta.</div>
                             <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
                                 <button type="submit" class="botao pequeno">Estornar Baixa</button>
                             </div>
@@ -224,7 +224,7 @@ foreach ($baixas as $b)
                 <?php if ( ! $cancelada): ?>
                     <div class="campo" style="grid-column:span 6">
                         <?= form_open('financeiro/conta_receber_cancelar/' . $registro['codigo']) ?>
-                            <label for="motivo_cancelamento">Cancelar o titulo</label>
+                            <label for="motivo_cancelamento">Cancelar o título</label>
                             <input type="text" name="motivo" id="motivo_cancelamento" maxlength="200" placeholder="Motivo do cancelamento">
                             <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
                                 <button type="submit" class="botao perigo pequeno">Cancelar Título</button>
@@ -236,8 +236,8 @@ foreach ($baixas as $b)
                 <?php if ( ! $baixada): ?>
                     <div class="campo" style="grid-column:span 6">
                         <?= form_open('financeiro/conta_receber_excluir/' . $registro['codigo']) ?>
-                            <label>Excluir o titulo</label>
-                            <div class="ajuda">Somente titulos sem baixa. A exclusao e definitiva.</div>
+                            <label>Excluir o título</label>
+                            <div class="ajuda">Somente títulos sem baixa. A exclusão e definitiva.</div>
                             <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
                                 <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Conta a Receber <?= (int) $registro['codigo'] ?>?">Excluir Definitivamente</button>
                             </div>

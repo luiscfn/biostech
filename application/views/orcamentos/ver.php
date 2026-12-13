@@ -18,22 +18,22 @@ if ($pode_editar && ! empty($servicos_valores))
 
 $abas_rotulos = array(
     'dados'            => 'Dados',
-    'servicos'         => 'Servicos a executar',
-    'itens'            => 'Pecas e Materiais',
-    'servicos_valores' => 'Servicos com valor',
+    'servicos'         => 'Serviços a executar',
+    'itens'            => 'Peças e Materiais',
+    'servicos_valores' => 'Serviços com valor',
     'financeiro'       => 'Financeiro',
     'contatos'         => 'Contatos',
-    'log'              => 'Historico',
+    'log'              => 'Histórico',
 );
 ?>
 <div class="painel orcamento">
     <div class="painel-cabecalho">
         <h3>
-            Orcamento <?= (int) $registro['numero'] ?>
+            Orçamento <?= (int) $registro['numero'] ?>
             <?php if ((int) $registro['situacao'] === 5): ?>
                 <span class="badge off">Encerrado</span>
             <?php elseif ((int) $registro['situacao'] === 4): ?>
-                <span class="badge ok">Concluido</span>
+                <span class="badge ok">Concluído</span>
             <?php elseif ($registro['situacao'] !== NULL): ?>
                 <span class="badge alerta"><?= html_escape($registro['situacao_nome']) ?></span>
             <?php endif; ?>
@@ -91,7 +91,7 @@ $abas_rotulos = array(
             </div>
 
             <div class="detalhe">
-                <div class="rotulo">Atencao</div>
+                <div class="rotulo">Atenção</div>
                 <div class="valor"><?= html_escape($registro['atencao'] ? $registro['atencao'] : '-') ?></div>
             </div>
 
@@ -106,7 +106,7 @@ $abas_rotulos = array(
                     <?php if ($tem_os): ?>
                         <a href="<?= site_url('chamados/ver/' . $registro['chamado_numero']) ?>"><?= html_escape($registro['chamado_numero']) ?></a>
                     <?php elseif ( ! empty($registro['chamado_numero_legado'])): ?>
-                        <span title="OS nao existente na base de chamados"><?= html_escape($registro['chamado_numero_legado']) ?></span>
+                        <span title="OS não existente na base de chamados"><?= html_escape($registro['chamado_numero_legado']) ?></span>
                     <?php else: ?>
                         -
                     <?php endif; ?>
@@ -155,7 +155,7 @@ $abas_rotulos = array(
     <div class="modal-confirmacao" id="modal-gerar-chamado" aria-hidden="true">
         <div class="modal-confirmacao-caixa">
             <h4>Gerar chamado</h4>
-            <p>Deseja gerar o chamado a partir deste orcamento?</p>
+            <p>Deseja gerar o chamado a partir deste orçamento?</p>
             <div class="modal-confirmacao-acoes">
                 <button type="button" class="botao" id="confirmar-gerar-chamado">Sim</button>
                 <button type="button" class="botao secundario" id="cancelar-gerar-chamado">Não</button>

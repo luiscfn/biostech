@@ -48,7 +48,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                 </div>
 
                 <div class="campo terco">
-                    <label for="data_emissao">Emissao</label>
+                    <label for="data_emissao">Emissão</label>
                     <input type="date" name="data_emissao" id="data_emissao" value="<?= html_escape($valor('data_emissao', $hoje)) ?>">
                 </div>
 
@@ -83,7 +83,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                 </div>
 
                 <div class="campo terco">
-                    <label for="numero_documento">Numero do documento</label>
+                    <label for="numero_documento">Número do documento</label>
                     <input type="text" name="numero_documento" id="numero_documento" maxlength="20"
                            value="<?= html_escape($valor('numero_documento', '')) ?>">
                 </div>
@@ -181,7 +181,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                 </div>
 
                 <div class="campo terco">
-                    <label for="vliq">Valor liquido</label>
+                    <label for="vliq">Valor líquido</label>
                     <input type="text" name="vliq" id="vliq" inputmode="decimal"
                            value="<?= $edicao ? number_format((float) $registro['vliq'], 2, ',', '') : '' ?>">
                 </div>
@@ -200,7 +200,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                 </div>
 
                 <div class="campo terco">
-                    <label for="agencia">Agencia</label>
+                    <label for="agencia">Agência</label>
                     <input type="text" name="agencia" id="agencia" maxlength="25"
                            value="<?= html_escape($valor('agencia', '')) ?>">
                 </div>
@@ -218,7 +218,7 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                 </div>
 
                 <div class="campo full">
-                    <label for="historico">Historico</label>
+                    <label for="historico">Histórico</label>
                     <textarea name="historico" id="historico" rows="3"><?= html_escape($valor('historico', '')) ?></textarea>
                 </div>
 

@@ -11,7 +11,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
     </div>
 
     <div class="cartao amarelo">
-        <div class="rotulo">Abaixo do minimo</div>
+        <div class="rotulo">Abaixo do mínimo</div>
         <div class="valor"><?= numero_br($stats['abaixo_minimo']) ?></div>
         <div class="detalhe">repor no almoxarifado</div>
     </div>
@@ -29,9 +29,9 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
     </div>
 
     <div class="cartao">
-        <div class="rotulo">Movimentos no mes</div>
+        <div class="rotulo">Movimentos no mês</div>
         <div class="valor"><?= numero_br($stats['movimentos_mes']) ?></div>
-        <div class="detalhe">entradas, saidas e ajustes</div>
+        <div class="detalhe">entradas, saídas e ajustes</div>
     </div>
 </div>
 
@@ -66,7 +66,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
                 <option value="">Situa&ccedil;&atilde;o</option>
                 <option value="ativos"   <?= $filtros['situacao'] === 'ativos' ? 'selected' : '' ?>>Somente ativos</option>
                 <option value="inativos" <?= $filtros['situacao'] === 'inativos' ? 'selected' : '' ?>>Inativos</option>
-                <option value="abaixo"   <?= $filtros['situacao'] === 'abaixo' ? 'selected' : '' ?>>Abaixo do minimo</option>
+                <option value="abaixo"   <?= $filtros['situacao'] === 'abaixo' ? 'selected' : '' ?>>Abaixo do mínimo</option>
                 <option value="zerado"   <?= $filtros['situacao'] === 'zerado' ? 'selected' : '' ?>>Saldo zero</option>
                 <option value="saldo"    <?= $filtros['situacao'] === 'saldo' ? 'selected' : '' ?>>Com saldo</option>
             </select>

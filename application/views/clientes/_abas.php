@@ -12,8 +12,8 @@ $aba = isset($aba) ? $aba : 'dados';
 if (empty($registro))
 {
     $itens = array(
-        'ordens'     => array('rotulo' => 'Ordens de servico', 'url' => site_url('clientes/ordens')),
-        'orcamentos' => array('rotulo' => 'Orcamentos',         'url' => site_url('clientes/orcamentos')),
+        'ordens'     => array('rotulo' => 'Ordens de serviço', 'url' => site_url('clientes/ordens')),
+        'orcamentos' => array('rotulo' => 'Orçamentos',         'url' => site_url('clientes/orcamentos')),
         'notas'      => array('rotulo' => 'Notas fiscais',      'url' => site_url('clientes/notas')),
     );
 }
@@ -23,10 +23,10 @@ else
 
     $itens = array(
         'dados'      => array('rotulo' => 'Dados',              'url' => site_url('clientes/ver/' . $id)),
-        'ordens'     => array('rotulo' => 'Ordens de servico',  'url' => site_url('clientes/ordens/' . $id)),
-        'orcamentos' => array('rotulo' => 'Orcamentos',         'url' => site_url('clientes/orcamentos/' . $id)),
+        'ordens'     => array('rotulo' => 'Ordens de serviço',  'url' => site_url('clientes/ordens/' . $id)),
+        'orcamentos' => array('rotulo' => 'Orçamentos',         'url' => site_url('clientes/orcamentos/' . $id)),
         'notas'      => array('rotulo' => 'Notas fiscais',      'url' => site_url('clientes/notas/' . $id)),
-        'especiais'  => array('rotulo' => 'Precos especiais',   'url' => site_url('clientes/especiais/' . $id)),
+        'especiais'  => array('rotulo' => 'Preços especiais',   'url' => site_url('clientes/especiais/' . $id)),
     );
 }
 ?>

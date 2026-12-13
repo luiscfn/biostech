@@ -102,7 +102,7 @@ class Setores extends MY_Controller
 
         if ($this->input->server('REQUEST_METHOD') !== 'POST')
         {
-            show_error('Metodo nao permitido.', 405);
+            show_error('Método não permitido.', 405);
         }
 
         $id       = (int) $id;
@@ -115,13 +115,13 @@ class Setores extends MY_Controller
 
         if ($this->setor_model->em_uso($id))
         {
-            $this->flash('Nao e possivel excluir: existem usuarios vinculados a este setor.', 'danger');
+            $this->flash('Não é possível excluir: existem usuários vinculados a este setor.', 'danger');
             redirect('setores');
         }
 
         $this->setor_model->excluir($id);
         $this->auditoria->registrar('excluir', 'setor', $id, $registro);
-        $this->flash('Setor excluido.');
+        $this->flash('Setor excluído.');
 
         redirect('setores');
     }

@@ -85,14 +85,14 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
 
             <div class="form-grid">
                 <div class="campo" style="grid-column: span 1;">
-                    <label for="codigo">Codigo</label>
+                    <label for="codigo">Código</label>
                     <input type="number" name="codigo" id="codigo" min="1" step="1"
                            value="<?= html_escape($editando ? (int) $registro['codigo'] : set_value('codigo', $proximo_codigo)) ?>"
                            <?= $editando ? 'readonly' : '' ?>>
                 </div>
 
                 <div class="campo" style="grid-column: span 9;">
-                    <label for="razao_social">Nome / Razao social *</label>
+                    <label for="razao_social">Nome / Razão social *</label>
                     <input type="text" name="razao_social" id="razao_social" maxlength="100" autofocus
                            value="<?= $valor('razao_social') ?>">
                     <?= form_error('razao_social') ?>
@@ -119,7 +119,7 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
                 </div>
 
                 <div class="campo" style="grid-column: 1 / span 2;">
-                    <label for="inscricao_estadual">Inscricao estadual</label>
+                    <label for="inscricao_estadual">Inscrição estadual</label>
                     <input type="text" name="inscricao_estadual" id="inscricao_estadual" maxlength="20"
                            value="<?= $valor('inscricao_estadual') ?>">
                 </div>
@@ -150,13 +150,13 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
                 </div>
 
                 <div class="campo nome">
-                    <label for="endereco">Endereco</label>
+                    <label for="endereco">Endereço</label>
                     <input type="text" name="endereco" id="endereco" maxlength="60"
                            value="<?= $valor('endereco') ?>">
                 </div>
 
                 <div class="campo codigo">
-                    <label for="numero">Numero</label>
+                    <label for="numero">Número</label>
                     <input type="text" name="numero" id="numero" maxlength="10"
                            value="<?= $valor('numero') ?>">
                 </div>
@@ -193,13 +193,13 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
                 </div>
 
                 <div class="campo full">
-                    <label for="ponto_referencia">Ponto de referencia / observacoes</label>
+                    <label for="ponto_referencia">Ponto de referência / observações</label>
                     <textarea name="ponto_referencia" id="ponto_referencia"><?= $valor('ponto_referencia') ?></textarea>
                 </div>
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao" id="botao-gravar-fornecedor"><?= $editando ? 'Gravar alteracoes' : 'Incluir' ?></button>
+                <button type="submit" class="botao" id="botao-gravar-fornecedor"><?= $editando ? 'Gravar alterações' : 'Incluir' ?></button>
                 <a class="botao" href="<?= site_url('fornecedores') ?>">Cancelar</a>
                 <a class="botao" href="<?= site_url('fornecedores/novo') ?>">Novo</a>
 
@@ -340,10 +340,10 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
             <table class="tabela">
                 <thead>
                     <tr>
-                        <th style="width:80px">Codigo</th>
+                        <th style="width:80px">Código</th>
                         <th>Forma de pagamento</th>
                         <th>Prazo</th>
-                        <th class="centro" style="width:170px">Acoes</th>
+                        <th class="centro" style="width:170px">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -385,7 +385,7 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
                     <div class="campo full">
                         <label for="produto_busca">Produto *</label>
                         <div class="autocomplete" data-url="<?= site_url('estoque/buscar_produtos') ?>">
-                            <input type="text" id="produto_busca" class="autocomplete-busca" placeholder="Codigo ou descricao do produto..." autocomplete="off">
+                            <input type="text" id="produto_busca" class="autocomplete-busca" placeholder="Código ou descrição do produto..." autocomplete="off">
                             <input type="hidden" name="produto_id" id="produto_id">
                             <div class="autocomplete-lista"></div>
                         </div>
@@ -422,7 +422,7 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
                 <?= form_open('fornecedores/produto_atualizar_compra', array('id' => 'form-atualizar-valor-compra', 'style' => 'display:inline; margin:0;')) ?>
                     <input type="hidden" name="fornecedor_codigo" value="<?= (int) $registro['codigo'] ?>">
                     <button type="submit" class="botao secundario"
-                            title="Atualizar o valor de compra dos produtos vinculados pela ultima compra feita"
+                            title="Atualizar o valor de compra dos produtos vinculados pela última compra feita"
                             data-confirmar-exclusao="Confirma Atualização do valor de compra dos produtos fornecidos por este Fornecedor?">Atualiza Valor de Compra</button>
                 <?= form_close() ?>
 

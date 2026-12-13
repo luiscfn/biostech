@@ -452,7 +452,7 @@ class Orcamentos_model extends MY_Model
 
         if ($numero && empty($antes))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $registro = array(
@@ -550,7 +550,7 @@ class Orcamentos_model extends MY_Model
             if ( ! $numero)
             {
                 $this->db->trans_complete();
-                return array('ok' => FALSE, 'erro' => 'Nao foi possivel gerar o numero do orcamento.');
+                return array('ok' => FALSE, 'erro' => 'Não foi possível gerar o número do orçamento.');
             }
 
             $registro['numero']           = $numero;
@@ -580,7 +580,7 @@ class Orcamentos_model extends MY_Model
 
         return $this->db->trans_status()
             ? array('ok' => TRUE, 'numero' => $numero)
-            : array('ok' => FALSE, 'erro' => 'Falha ao gravar o orcamento.');
+            : array('ok' => FALSE, 'erro' => 'Falha ao gravar o orçamento.');
     }
 
     // ==================================================================
@@ -736,7 +736,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($reg))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $material = (float) $this->db->query(
@@ -752,9 +752,9 @@ class Orcamentos_model extends MY_Model
         )->row()->total;
 
         $linhas = array(
-            array('percentual_mao_obra', 'valor_mao_obra', 'Mao de obra'),
-            array('percentual_mat_fixacao', 'material_fixacao', 'Material de fixacao'),
-            array('percentual_acrescimo_custo', 'acrescimo_custo', 'Acrescimo de custo'),
+            array('percentual_mao_obra', 'valor_mao_obra', 'Mão de obra'),
+            array('percentual_mat_fixacao', 'material_fixacao', 'Material de fixação'),
+            array('percentual_acrescimo_custo', 'acrescimo_custo', 'Acréscimo de custo'),
             array('percentual_nota_fiscal', 'valor_imposto', 'Imposto da nota fiscal'),
         );
 
@@ -775,12 +775,12 @@ class Orcamentos_model extends MY_Model
 
             if ($perc !== NULL && ((float) $perc < 0 || (float) $perc > 1000))
             {
-                return array('ok' => FALSE, 'erro' => 'Percentual invalido em ' . $rotulo . '.');
+                return array('ok' => FALSE, 'erro' => 'Percentual inválido em ' . $rotulo . '.');
             }
 
             if ($valor !== NULL && (float) $valor < 0)
             {
-                return array('ok' => FALSE, 'erro' => 'Valor invalido em ' . $rotulo . '.');
+                return array('ok' => FALSE, 'erro' => 'Valor inválido em ' . $rotulo . '.');
             }
 
             if ($modo === 'valor')
@@ -816,7 +816,7 @@ class Orcamentos_model extends MY_Model
 
         if ($valor_desc !== NULL && (float) $valor_desc < 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Valor de desconto invalido.');
+            return array('ok' => FALSE, 'erro' => 'Valor de desconto inválido.');
         }
 
         if ($modo_desc === 'valor')
@@ -834,7 +834,7 @@ class Orcamentos_model extends MY_Model
 
         if ($desconto > $bruto)
         {
-            return array('ok' => FALSE, 'erro' => 'O desconto nao pode ser maior que o total sem desconto.');
+            return array('ok' => FALSE, 'erro' => 'O desconto não pode ser maior que o total sem desconto.');
         }
 
         $novo['percentual_desconto']    = $perc_desc;
@@ -861,7 +861,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($antes))
         {
-            return array('ok' => FALSE, 'erro' => 'Dimensionamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
         }
 
         $material = (float) $this->db->query(
@@ -872,9 +872,9 @@ class Orcamentos_model extends MY_Model
         )->row()->total;
 
         $linhas = array(
-            array('percentual_mao_obra', 'mao_obra', 'Mao de obra'),
-            array('percentual_mat_fixacao', 'material_fixacao', 'Material de fixacao'),
-            array('percentual_acrescimo_custo', 'acrescimo_custo', 'Acrescimo de custo'),
+            array('percentual_mao_obra', 'mao_obra', 'Mão de obra'),
+            array('percentual_mat_fixacao', 'material_fixacao', 'Material de fixação'),
+            array('percentual_acrescimo_custo', 'acrescimo_custo', 'Acréscimo de custo'),
             array('percentual_nota_fiscal', 'nota_fiscal', 'Imposto da nota fiscal'),
         );
 
@@ -891,12 +891,12 @@ class Orcamentos_model extends MY_Model
 
             if ($perc !== NULL && ((float) $perc < 0 || (float) $perc > 1000))
             {
-                return array('ok' => FALSE, 'erro' => 'Percentual invalido em ' . $rotulo . '.');
+                return array('ok' => FALSE, 'erro' => 'Percentual inválido em ' . $rotulo . '.');
             }
 
             if ($valor !== NULL && (float) $valor < 0)
             {
-                return array('ok' => FALSE, 'erro' => 'Valor invalido em ' . $rotulo . '.');
+                return array('ok' => FALSE, 'erro' => 'Valor inválido em ' . $rotulo . '.');
             }
 
             if ($modo === 'valor')
@@ -937,14 +937,14 @@ class Orcamentos_model extends MY_Model
 
         if ($numero <= 0)
         {
-            return array('Orcamento invalido.');
+            return array('Orçamento inválido.');
         }
 
         $reg = $this->por_numero($numero);
 
         if (empty($reg))
         {
-            return array('Orcamento nao encontrado.');
+            return array('Orçamento não encontrado.');
         }
 
         $numeros_chamados = array();
@@ -1038,14 +1038,14 @@ class Orcamentos_model extends MY_Model
 
         if (empty($reg))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $impedimentos = $this->impedimentos_exclusao($numero);
 
         if ( ! empty($impedimentos))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao pode ser excluido. '
+            return array('ok' => FALSE, 'erro' => 'Orçamento não pode ser excluído. '
                 . implode(' ', $impedimentos));
         }
 
@@ -1063,7 +1063,7 @@ class Orcamentos_model extends MY_Model
 
         return $this->db->trans_status()
             ? array('ok' => TRUE)
-            : array('ok' => FALSE, 'erro' => 'Falha ao excluir o orcamento.');
+            : array('ok' => FALSE, 'erro' => 'Falha ao excluir o orçamento.');
     }
 
     // ------------------------------------------------------------------
@@ -1074,7 +1074,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($reg))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $situacao  = ($situacao === NULL || $situacao === '') ? NULL : (int) $situacao;
@@ -1082,12 +1082,12 @@ class Orcamentos_model extends MY_Model
 
         if ($situacao !== NULL && ($situacao < 1 || $situacao > 5))
         {
-            return array('ok' => FALSE, 'erro' => 'Situacao invalida.');
+            return array('ok' => FALSE, 'erro' => 'Situação inválida.');
         }
 
         if ($resultado !== NULL && ($resultado < 1 || $resultado > 7))
         {
-            return array('ok' => FALSE, 'erro' => 'Resultado invalido.');
+            return array('ok' => FALSE, 'erro' => 'Resultado inválido.');
         }
 
         if (in_array($resultado, array(6, 7), TRUE)
@@ -1172,7 +1172,7 @@ class Orcamentos_model extends MY_Model
     {
         if (empty($this->por_numero($numero)))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $qtde = (int) round((float) $this->_dec($this->_v($dados, 'quantidade')));
@@ -1248,7 +1248,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($item))
         {
-            return array('ok' => FALSE, 'erro' => 'Item nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Item não encontrado.');
         }
 
         $qtde = (int) round((float) $this->_dec($this->_v($dados, 'quantidade')));
@@ -1355,14 +1355,14 @@ class Orcamentos_model extends MY_Model
 
         if (empty($item))
         {
-            return array('ok' => FALSE, 'erro' => 'Item nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Item não encontrado.');
         }
 
         $orcamento = $this->por_numero((int) $item['orcamento_numero']);
 
         if ( ! empty($orcamento['chamado_numero']))
         {
-            return array('ok' => FALSE, 'erro' => 'Nao e possivel excluir: o orcamento possui chamado/OS vinculado.');
+            return array('ok' => FALSE, 'erro' => 'Não é possível excluir: o orçamento possui chamado/OS vinculado.');
         }
 
         $this->db->trans_start();
@@ -1391,7 +1391,7 @@ class Orcamentos_model extends MY_Model
     {
         if (empty($this->por_numero($numero)))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $percentual = (float) $this->_dec($percentual);
@@ -1405,7 +1405,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($itens))
         {
-            return array('ok' => FALSE, 'erro' => 'O orcamento nao possui itens.');
+            return array('ok' => FALSE, 'erro' => 'O orçamento não possui itens.');
         }
 
         $fator = $tipo === 'desconto' ? (1 - ($percentual / 100)) : (1 + ($percentual / 100));
@@ -1456,7 +1456,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($itens))
         {
-            return array('ok' => FALSE, 'erro' => 'O orcamento nao possui itens.');
+            return array('ok' => FALSE, 'erro' => 'O orçamento não possui itens.');
         }
 
         $this->db->trans_start();
@@ -1502,14 +1502,14 @@ class Orcamentos_model extends MY_Model
 
         if (empty($orcamento))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $itens = $this->itens($numero);
 
         if (empty($itens))
         {
-            return array('ok' => FALSE, 'erro' => 'O orcamento nao possui itens.');
+            return array('ok' => FALSE, 'erro' => 'O orçamento não possui itens.');
         }
 
         $desconto  = $tipo === 'desconto'  ? NULL : $orcamento['percentual_desconto_item'];
@@ -1575,12 +1575,12 @@ class Orcamentos_model extends MY_Model
 
         if ($descricao === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a descricao do servico.');
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição do serviço.');
         }
 
         if (empty($this->por_numero($numero)))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $proximo = (int) $this->db->query(
@@ -1612,7 +1612,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($servico))
         {
-            return array('ok' => FALSE, 'erro' => 'Servico nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
         }
 
         $novo = array();
@@ -1650,7 +1650,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($servico))
         {
-            return array('ok' => FALSE, 'erro' => 'Servico nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
         }
 
         $orcamento = $this->por_numero((int) $servico['orcamento_numero']);
@@ -1670,7 +1670,7 @@ class Orcamentos_model extends MY_Model
 
             if ($em_uso)
             {
-                return array('ok' => FALSE, 'erro' => 'Nao e possivel excluir: o servico esta vinculado ao chamado ' . $orcamento['chamado_numero'] . '.');
+                return array('ok' => FALSE, 'erro' => 'Não é possível excluir: o serviço está vinculado ao chamado ' . $orcamento['chamado_numero'] . '.');
             }
         }
 
@@ -1690,14 +1690,14 @@ class Orcamentos_model extends MY_Model
     {
         if (empty($this->por_numero($numero)))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $descricao = $this->_texto($this->_v($dados, 'descricao'));
 
         if ($descricao === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a descricao do servico.');
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição do serviço.');
         }
 
         $qtde = (int) round((float) $this->_dec($this->_v($dados, 'quantidade')));
@@ -1735,7 +1735,7 @@ class Orcamentos_model extends MY_Model
 
         return $this->db->trans_status()
             ? array('ok' => TRUE)
-            : array('ok' => FALSE, 'erro' => 'Falha ao incluir o servico.');
+            : array('ok' => FALSE, 'erro' => 'Falha ao incluir o serviço.');
     }
 
     // ------------------------------------------------------------------
@@ -1749,7 +1749,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($servico))
         {
-            return array('ok' => FALSE, 'erro' => 'Servico nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
         }
 
         $qtde = (int) round((float) $this->_dec($this->_v($dados, 'quantidade')));
@@ -1781,7 +1781,7 @@ class Orcamentos_model extends MY_Model
 
         return $this->db->trans_status()
             ? array('ok' => TRUE)
-            : array('ok' => FALSE, 'erro' => 'Falha ao alterar o servico.');
+            : array('ok' => FALSE, 'erro' => 'Falha ao alterar o serviço.');
     }
 
     // ------------------------------------------------------------------
@@ -1793,7 +1793,7 @@ class Orcamentos_model extends MY_Model
 
         if ($id <= 0)
         {
-            return array('Servico invalido.');
+            return array('Serviço inválido.');
         }
 
         $servico = $this->db->query(
@@ -1803,7 +1803,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($servico))
         {
-            return array('Servico nao encontrado.');
+            return array('Serviço não encontrado.');
         }
 
         $referencias = $this->db->query(
@@ -1871,14 +1871,14 @@ class Orcamentos_model extends MY_Model
 
         if (empty($servico))
         {
-            return array('ok' => FALSE, 'erro' => 'Servico nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
         }
 
         $impedimentos = $this->impedimentos_exclusao_servico_valor($id);
 
         if ( ! empty($impedimentos))
         {
-            return array('ok' => FALSE, 'erro' => 'Servico nao pode ser excluido. '
+            return array('ok' => FALSE, 'erro' => 'Serviço não pode ser excluído. '
                 . implode(' ', $impedimentos));
         }
 
@@ -1896,7 +1896,7 @@ class Orcamentos_model extends MY_Model
 
         return $this->db->trans_status()
             ? array('ok' => TRUE)
-            : array('ok' => FALSE, 'erro' => 'Falha ao excluir o servico.');
+            : array('ok' => FALSE, 'erro' => 'Falha ao excluir o serviço.');
     }
 
     // ==================================================================
@@ -1907,7 +1907,7 @@ class Orcamentos_model extends MY_Model
     {
         if (empty($this->por_numero($numero)))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         $this->_inserir(T_ORCAMENTO_CONTATOS, array(
@@ -1943,7 +1943,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($contato))
         {
-            return array('ok' => FALSE, 'erro' => 'Contato nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Contato não encontrado.');
         }
 
         $assunto = $this->_texto($this->_v($dados, 'assunto'), 80);
@@ -1976,7 +1976,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($contato))
         {
-            return array('ok' => FALSE, 'erro' => 'Contato nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Contato não encontrado.');
         }
 
         $this->db->query("DELETE FROM " . T_ORCAMENTO_CONTATOS . " WHERE id = ?", array((int) $id));
@@ -1997,22 +1997,22 @@ class Orcamentos_model extends MY_Model
 
         if (empty($reg))
         {
-            return array('ok' => FALSE, 'erro' => 'Orcamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Orçamento não encontrado.');
         }
 
         if ( ! empty($reg['chamado_numero']))
         {
-            return array('ok' => FALSE, 'erro' => 'Ja existe chamado gerado deste orcamento.');
+            return array('ok' => FALSE, 'erro' => 'Já existe chamado gerado deste orçamento.');
         }
 
         if ((int) $reg['situacao'] < 4)
         {
-            return array('ok' => FALSE, 'erro' => 'Mude o status do orcamento para Concluido ou Encerrado.');
+            return array('ok' => FALSE, 'erro' => 'Mude o status do orçamento para Concluído ou Encerrado.');
         }
 
         if ((int) $reg['resultado'] !== 1)
         {
-            return array('ok' => FALSE, 'erro' => 'Mude a situacao do orcamento para Aprovado.');
+            return array('ok' => FALSE, 'erro' => 'Mude a situação do orçamento para Aprovado.');
         }
 
         if (empty($reg['data_envio']))
@@ -2022,12 +2022,12 @@ class Orcamentos_model extends MY_Model
 
         if (empty($reg['data_aprovacao']))
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a data da aprovacao.');
+            return array('ok' => FALSE, 'erro' => 'Informe a data da aprovação.');
         }
 
         if (empty($reg['cliente_id']))
         {
-            return array('ok' => FALSE, 'erro' => 'O orcamento nao possui cliente.');
+            return array('ok' => FALSE, 'erro' => 'O orçamento não possui cliente.');
         }
 
         $existe = $this->db->query(
@@ -2037,8 +2037,8 @@ class Orcamentos_model extends MY_Model
 
         if ($existe)
         {
-            return array('ok' => FALSE, 'erro' => 'Ja existe chamado (' . $existe['numero']
-                . ') para este orcamento.');
+            return array('ok' => FALSE, 'erro' => 'Já existe chamado (' . $existe['numero']
+                . ') para este orçamento.');
         }
 
         return array('ok' => TRUE);
@@ -2067,7 +2067,7 @@ class Orcamentos_model extends MY_Model
         if ( ! $chamado)
         {
             $this->db->trans_complete();
-            return array('ok' => FALSE, 'erro' => 'Nao foi possivel gerar o numero do chamado.');
+            return array('ok' => FALSE, 'erro' => 'Não foi possível gerar o número do chamado.');
         }
 
         $this->_inserir(T_CHAMADOS, array(
@@ -2160,7 +2160,7 @@ class Orcamentos_model extends MY_Model
         $this->_inserir(T_CHAMADO_EVENTOS, array(
             'chamado_numero' => $chamado,
             'tipo'           => 'orcamento',
-            'descricao'      => 'Chamado gerado a partir do orcamento ' . (int) $numero,
+            'descricao'      => 'Chamado gerado a partir do orçamento ' . (int) $numero,
             'usuario'        => $usuario['login'],
             'dados'          => json_encode(array('orcamento' => (int) $numero)),
         ));
@@ -2214,10 +2214,40 @@ class Orcamentos_model extends MY_Model
             $params[] = '%' . $termo . '%';
         }
 
+        if ( ! empty($f['numero']))
+        {
+            $where .= ' AND d.numero::text ILIKE ?';
+            $params[] = '%' . trim((string) $f['numero']) . '%';
+        }
+
         if ( ! empty($f['cliente']))
         {
+            $where .= ' AND cl.nome ILIKE ?';
+            $params[] = '%' . trim((string) $f['cliente']) . '%';
+        }
+
+        if ( ! empty($f['cliente_id']))
+        {
             $where .= ' AND d.cliente_id = ?';
-            $params[] = (int) $f['cliente'];
+            $params[] = (int) $f['cliente_id'];
+        }
+
+        if ( ! empty($f['contato']))
+        {
+            $where .= ' AND d.contato ILIKE ?';
+            $params[] = '%' . trim((string) $f['contato']) . '%';
+        }
+
+        if ( ! empty($f['orcamento']))
+        {
+            $where .= ' AND d.orcamento_numero::text ILIKE ?';
+            $params[] = '%' . trim((string) $f['orcamento']) . '%';
+        }
+
+        if ( ! empty($f['chamado']))
+        {
+            $where .= ' AND d.chamado_numero ILIKE ?';
+            $params[] = '%' . trim((string) $f['chamado']) . '%';
         }
 
         if ( ! empty($f['data_de']))
@@ -2425,7 +2455,7 @@ class Orcamentos_model extends MY_Model
 
         if ($numero && empty($antes))
         {
-            return array('ok' => FALSE, 'erro' => 'Dimensionamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
         }
 
         $registro = array();
@@ -2551,7 +2581,7 @@ class Orcamentos_model extends MY_Model
             if ( ! $numero)
             {
                 $this->db->trans_complete();
-                return array('ok' => FALSE, 'erro' => 'Nao foi possivel gerar o numero do dimensionamento.');
+                return array('ok' => FALSE, 'erro' => 'Não foi possível gerar o número do dimensionamento.');
             }
 
             $registro['numero']           = $numero;
@@ -2695,12 +2725,12 @@ class Orcamentos_model extends MY_Model
 
         if (empty($reg))
         {
-            return array('ok' => FALSE, 'erro' => 'Dimensionamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
         }
 
         if ( ! empty($reg['orcamento_numero']))
         {
-            return array('ok' => FALSE, 'erro' => 'Dimensionamento ja gerou o orcamento '
+            return array('ok' => FALSE, 'erro' => 'Dimensionamento já gerou o orçamento '
                 . $reg['orcamento_numero'] . '.');
         }
 
@@ -2730,7 +2760,7 @@ class Orcamentos_model extends MY_Model
     {
         if (empty($this->dimensionamento($numero)))
         {
-            return array('ok' => FALSE, 'erro' => 'Dimensionamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
         }
 
         $qtde = (int) round((float) $this->_dec($this->_v($dados, 'quantidade')));
@@ -2826,7 +2856,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($item))
         {
-            return array('ok' => FALSE, 'erro' => 'Item nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Item não encontrado.');
         }
 
         $qtde = (int) round((float) $this->_dec($this->_v($dados, 'quantidade')));
@@ -2873,7 +2903,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($item))
         {
-            return array('ok' => FALSE, 'erro' => 'Item nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Item não encontrado.');
         }
 
         $this->db->trans_start();
@@ -2904,12 +2934,12 @@ class Orcamentos_model extends MY_Model
 
         if ($descricao === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a descricao do servico.');
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição do serviço.');
         }
 
         if (empty($this->dimensionamento($numero)))
         {
-            return array('ok' => FALSE, 'erro' => 'Dimensionamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
         }
 
         $proximo = (int) $this->db->query(
@@ -2943,7 +2973,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($servico))
         {
-            return array('ok' => FALSE, 'erro' => 'Servico nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
         }
 
         $novo = array();
@@ -2981,7 +3011,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($servico))
         {
-            return array('ok' => FALSE, 'erro' => 'Servico nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
         }
 
         $this->db->query("DELETE FROM " . T_ORCAMENTO_DIMENSIONAMENTO_SERVICOS . " WHERE id = ?",
@@ -3003,12 +3033,12 @@ class Orcamentos_model extends MY_Model
 
         if ($descricao === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a descricao do material.');
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição do material.');
         }
 
         if (empty($this->dimensionamento($numero)))
         {
-            return array('ok' => FALSE, 'erro' => 'Dimensionamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
         }
 
         $proximo = (int) $this->db->query(
@@ -3042,7 +3072,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($material))
         {
-            return array('ok' => FALSE, 'erro' => 'Material nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Material não encontrado.');
         }
 
         $novo = array();
@@ -3080,7 +3110,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($material))
         {
-            return array('ok' => FALSE, 'erro' => 'Material nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Material não encontrado.');
         }
 
         $this->db->query("DELETE FROM " . T_ORCAMENTO_DIMENSIONAMENTO_MATERIAIS . " WHERE id = ?",
@@ -3102,12 +3132,12 @@ class Orcamentos_model extends MY_Model
 
         if (empty($dim))
         {
-            return array('ok' => FALSE, 'erro' => 'Dimensionamento nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
         }
 
         if ( ! empty($dim['orcamento_numero']))
         {
-            return array('ok' => FALSE, 'erro' => 'Este dimensionamento ja gerou o orcamento '
+            return array('ok' => FALSE, 'erro' => 'Este dimensionamento já gerou o orçamento '
                 . $dim['orcamento_numero'] . '.');
         }
 
@@ -3120,7 +3150,7 @@ class Orcamentos_model extends MY_Model
 
         if (empty($itens))
         {
-            return array('ok' => FALSE, 'erro' => 'O dimensionamento nao possui itens.');
+            return array('ok' => FALSE, 'erro' => 'O dimensionamento não possui itens.');
         }
 
         $sem_preco = array();
@@ -3164,7 +3194,7 @@ class Orcamentos_model extends MY_Model
         if ( ! $orcamento)
         {
             $this->db->trans_complete();
-            return array('ok' => FALSE, 'erro' => 'Nao foi possivel gerar o numero do orcamento.');
+            return array('ok' => FALSE, 'erro' => 'Não foi possível gerar o número do orçamento.');
         }
 
         $observacao = array();
@@ -3259,7 +3289,7 @@ class Orcamentos_model extends MY_Model
 
         return $this->db->trans_status()
             ? array('ok' => TRUE, 'orcamento' => $orcamento)
-            : array('ok' => FALSE, 'erro' => 'Falha ao gerar o orcamento.');
+            : array('ok' => FALSE, 'erro' => 'Falha ao gerar o orçamento.');
     }
 
     // ==================================================================

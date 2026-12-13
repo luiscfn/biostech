@@ -42,10 +42,10 @@ function cheque_situacao_badge($situacao)
 
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('financeiro/cheques') ?>" class="filtros">
-            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Numero ou favorecido...">
+            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Número ou favorecido...">
 
             <select name="situacao">
-                <option value="">Situacao</option>
+                <option value="">Situação</option>
                 <option value="1" <?= $filtros['situacao'] === '1' ? 'selected' : '' ?>>Emitido</option>
                 <option value="2" <?= $filtros['situacao'] === '2' ? 'selected' : '' ?>>Compensado</option>
                 <option value="3" <?= $filtros['situacao'] === '3' ? 'selected' : '' ?>>Cancelado</option>
@@ -72,14 +72,14 @@ function cheque_situacao_badge($situacao)
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:110px">Numero</th>
-                    <th style="width:90px">Emissao</th>
+                    <th style="width:110px">Número</th>
+                    <th style="width:90px">Emissão</th>
                     <th style="width:100px">Vencimento</th>
                     <th>Favorecido</th>
                     <th style="width:160px">Banco / Conta</th>
                     <th class="num" style="width:110px">Valor</th>
-                    <th class="centro" style="width:105px">Situacao</th>
-                    <th class="centro" style="width:220px">Acoes</th>
+                    <th class="centro" style="width:105px">Situação</th>
+                    <th class="centro" style="width:220px">Ações</th>
                 </tr>
             </thead>
             <tbody>

@@ -3,14 +3,14 @@
         <h3>Fornecedores</h3>
 
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">â† Saldos</a>
+            <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">← Saldos</a>
             <a class="botao pequeno" href="<?= site_url('estoque/fornecedor') ?>">+ Novo Fornecedor</a>
         </div>
     </div>
 
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('estoque/fornecedores') ?>" class="filtros">
-            <input type="text" name="busca" value="<?= html_escape($busca) ?>" placeholder="Razao social, fantasia, CNPJ ou cidade...">
+            <input type="text" name="busca" value="<?= html_escape($busca) ?>" placeholder="Razão social, fantasia, CNPJ ou cidade...">
             <button type="submit" class="botao secundario">Pesquisar</button>
             <?php if ($busca !== ''): ?>
                 <a class="botao secundario" href="<?= site_url('estoque/fornecedores') ?>">Limpar</a>
@@ -22,14 +22,14 @@
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:80px">Codigo</th>
-                    <th>Razao social</th>
+                    <th style="width:80px">Código</th>
+                    <th>Razão social</th>
                     <th style="width:150px">CNPJ</th>
                     <th style="width:160px">Cidade / UF</th>
                     <th style="width:120px">Fone</th>
                     <th style="width:110px">Contato</th>
                     <th class="num" style="width:80px">Produtos</th>
-                    <th class="centro" style="width:80px">Acoes</th>
+                    <th class="centro" style="width:80px">Ações</th>
                 </tr>
             </thead>
             <tbody>

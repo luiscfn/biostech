@@ -7,7 +7,7 @@ foreach ($pecas as $p)
 }
 ?>
 <div class="painel-corpo">
-    <h4 class="secao-titulo">Pecas aplicadas</h4>
+    <h4 class="secao-titulo">Peças aplicadas</h4>
 
     <div class="tabela-wrap">
         <table class="tabela">
@@ -16,15 +16,15 @@ foreach ($pecas as $p)
                     <th style="width:55px" class="num">Item</th>
                     <th>Produto</th>
                     <th class="num" style="width:70px">Qtd</th>
-                    <th class="num" style="width:100px">Unitario</th>
+                    <th class="num" style="width:100px">Unitário</th>
                     <th class="num" style="width:100px">Total</th>
                     <th class="centro" style="width:100px">Estoque</th>
-                    <th class="centro" style="width:80px">Acao</th>
+                    <th class="centro" style="width:80px">Ação</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($pecas)): ?>
-                    <tr><td colspan="7" class="vazio">Nenhuma peca cadastrada.</td></tr>
+                    <tr><td colspan="7" class="vazio">Nenhuma peça cadastrada.</td></tr>
                 <?php else: ?>
                     <?php foreach ($pecas as $p): ?>
                         <tr>
@@ -55,7 +55,7 @@ foreach ($pecas as $p)
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="4" class="num"><strong>Total de pecas</strong></td>
+                    <td colspan="4" class="num"><strong>Total de peças</strong></td>
                     <td class="num"><strong><?= moeda_br($total_pecas) ?></strong></td>
                     <td colspan="2"></td>
                 </tr>
@@ -66,14 +66,14 @@ foreach ($pecas as $p)
     <?php if ( ! $encerrado): ?>
         <hr class="divisor">
 
-        <h4 class="secao-titulo">Incluir peca</h4>
+        <h4 class="secao-titulo">Incluir peça</h4>
 
         <?= form_open('chamados/pecas/' . $registro['numero']) ?>
             <div class="form-grid">
                 <div class="campo full">
                     <label for="produto_busca">Produto *</label>
                     <div class="autocomplete" data-url="<?= site_url('chamados/buscar_produtos' . ( ! empty($registro['cliente_id']) ? '?cliente=' . (int) $registro['cliente_id'] : '')) ?>" data-preco="valor_unitario">
-                        <input type="text" id="produto_busca" class="autocomplete-busca" placeholder="Digite o codigo ou a descricao do produto..." autocomplete="off">
+                        <input type="text" id="produto_busca" class="autocomplete-busca" placeholder="Digite o código ou a descrição do produto..." autocomplete="off">
                         <input type="hidden" name="produto_id" id="produto_id">
                         <div class="autocomplete-lista"></div>
                     </div>
@@ -86,7 +86,7 @@ foreach ($pecas as $p)
                 </div>
 
                 <div class="campo">
-                    <label for="valor_unitario">Valor unitario</label>
+                    <label for="valor_unitario">Valor unitário</label>
                     <input type="text" name="valor_unitario" id="valor_unitario" placeholder="0,00">
                 </div>
             </div>

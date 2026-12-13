@@ -482,19 +482,19 @@ class Chamado_model extends MY_Model
 
         if ( ! in_array($status, self::$status_mudanca, TRUE))
         {
-            return array('ok' => FALSE, 'erro' => 'Status invalido para alteracao manual.');
+            return array('ok' => FALSE, 'erro' => 'Status inválido para alteração manual.');
         }
 
         if ($situacao === NULL || $situacao === '')
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a Situacao Atual.');
+            return array('ok' => FALSE, 'erro' => 'Informe a Situação Atual.');
         }
 
         $c = $this->por_numero($numero);
 
         if (empty($c) || bd_bool($c['encerrado']))
         {
-            return array('ok' => FALSE, 'erro' => 'Registro encerrado nao pode ter o status alterado.');
+            return array('ok' => FALSE, 'erro' => 'Registro encerrado não pode ter o status alterado.');
         }
 
         $this->db->trans_start();
@@ -536,7 +536,7 @@ class Chamado_model extends MY_Model
         $evento_id = $this->_evento(
             $numero,
             'status',
-            'Status ' . (int) $c['status_codigo'] . ' -> ' . $status . ' / situacao ' . (int) $situacao,
+            'Status ' . (int) $c['status_codigo'] . ' -> ' . $status . ' / situação ' . (int) $situacao,
             $usuario['login']
         );
         $this->_diff($numero, $c, $novo, $evento_id, $usuario['login']);
@@ -566,20 +566,20 @@ class Chamado_model extends MY_Model
 
         if ($tecnico === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Seu usuario nao esta vinculado a um funcionario. Procure o administrador.');
+            return array('ok' => FALSE, 'erro' => 'Seu usuário não está vinculado a um funcionário. Procure o administrador.');
         }
 
         if (empty($dados['data_movimento']))
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a Data da Intervencao.');
+            return array('ok' => FALSE, 'erro' => 'Informe a Data da Intervenção.');
         }
         if (empty($dados['hora_movimento']))
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a Hora Inicial da Intervencao.');
+            return array('ok' => FALSE, 'erro' => 'Informe a Hora Inicial da Intervenção.');
         }
         if (trim((string) $dados['descricao']) === '')
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a descricao da Intervencao.');
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição da Intervenção.');
         }
 
         $existe = $this->db->query(
@@ -590,7 +590,7 @@ class Chamado_model extends MY_Model
 
         if ($existe)
         {
-            return array('ok' => FALSE, 'erro' => 'Intervencao ja cadastrada nesta Data e Hora.');
+            return array('ok' => FALSE, 'erro' => 'Intervenção já cadastrada nesta Data e Hora.');
         }
 
         $this->db->trans_start();
@@ -606,7 +606,7 @@ class Chamado_model extends MY_Model
             'resolveu'       => ! empty($dados['resolveu']),
         ));
 
-        $this->_evento($numero, 'intervencao', 'Intervencao registrada', $usuario['login']);
+        $this->_evento($numero, 'intervencao', 'Intervenção registrada', $usuario['login']);
 
         $this->db->trans_complete();
 
@@ -638,7 +638,7 @@ class Chamado_model extends MY_Model
         }
         if ($qtd <= 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Quantidade invalida.');
+            return array('ok' => FALSE, 'erro' => 'Quantidade inválida.');
         }
 
         $produto = $this->db->query(
@@ -648,7 +648,7 @@ class Chamado_model extends MY_Model
 
         if (empty($produto))
         {
-            return array('ok' => FALSE, 'erro' => 'Produto invalido.');
+            return array('ok' => FALSE, 'erro' => 'Produto inválido.');
         }
 
         $repetido = $this->db->query(
@@ -659,14 +659,14 @@ class Chamado_model extends MY_Model
 
         if ($repetido)
         {
-            return array('ok' => FALSE, 'erro' => 'Produto ja cadastrado nesta Ordem de Servico.');
+            return array('ok' => FALSE, 'erro' => 'Produto já cadastrado nesta Ordem de Serviço.');
         }
 
         $saldo = $this->saldo_produto($produto_id);
 
         if ($saldo < $qtd)
         {
-            return array('ok' => FALSE, 'erro' => 'Quantidade maior que a disponivel no estoque. Estoque atual: ' . $saldo . '.');
+            return array('ok' => FALSE, 'erro' => 'Quantidade maior que a disponível no estoque. Estoque atual: ' . $saldo . '.');
         }
 
         $valor_unit = isset($dados['valor_unitario']) && $dados['valor_unitario'] !== ''
@@ -691,7 +691,7 @@ class Chamado_model extends MY_Model
             'valor_total'    => $this->dinheiro($valor_unit * $qtd),
         ));
 
-        $this->_evento($numero, 'peca', 'Peca incluida: ' . $produto['descricao'] . ' x' . $qtd, $usuario['login']);
+        $this->_evento($numero, 'peca', 'Peça incluída: ' . $produto['descricao'] . ' x' . $qtd, $usuario['login']);
 
         $this->db->trans_complete();
 
@@ -707,12 +707,12 @@ class Chamado_model extends MY_Model
 
         if (empty($peca))
         {
-            return array('ok' => FALSE, 'erro' => 'Registro nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Registro não encontrado.');
         }
 
         if (bd_bool($peca['saiu_estoque']))
         {
-            return array('ok' => FALSE, 'erro' => 'Peca ja baixada do estoque. Estorne a baixa antes de excluir.');
+            return array('ok' => FALSE, 'erro' => 'Peça já baixada do estoque. Estorne a baixa antes de excluir.');
         }
 
         $this->db->trans_start();
@@ -722,7 +722,7 @@ class Chamado_model extends MY_Model
             'excluido_por' => $usuario['login'],
         ));
 
-        $this->_evento($numero, 'peca', 'Peca excluida: ' . $peca['descricao_produto'], $usuario['login']);
+        $this->_evento($numero, 'peca', 'Peça excluída: ' . $peca['descricao_produto'], $usuario['login']);
 
         $this->db->trans_complete();
 
@@ -759,19 +759,19 @@ class Chamado_model extends MY_Model
 
         if ( ! in_array($tipo, array('previsto', 'avulso'), TRUE))
         {
-            return array('ok' => FALSE, 'erro' => 'Tipo de servico invalido.');
+            return array('ok' => FALSE, 'erro' => 'Tipo de serviço inválido.');
         }
 
         if (trim((string) $dados['descricao']) === '')
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a descricao do servico.');
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição do serviço.');
         }
 
         $qtd = isset($dados['quantidade']) ? (int) $dados['quantidade'] : 1;
 
         if ($qtd <= 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Quantidade invalida.');
+            return array('ok' => FALSE, 'erro' => 'Quantidade inválida.');
         }
 
         $valor = 0;
@@ -780,7 +780,7 @@ class Chamado_model extends MY_Model
             $valor = (float) moeda_para_float($dados['valor_unitario']);
             if ($valor < 0)
             {
-                return array('ok' => FALSE, 'erro' => 'Valor invalido.');
+                return array('ok' => FALSE, 'erro' => 'Valor inválido.');
             }
         }
 
@@ -803,7 +803,7 @@ class Chamado_model extends MY_Model
             'concluido'      => FALSE,
         ));
 
-        $this->_evento($numero, 'servico', 'Servico incluido (' . $tipo . ')', $usuario['login']);
+        $this->_evento($numero, 'servico', 'Serviço incluído (' . $tipo . ')', $usuario['login']);
 
         $this->db->trans_complete();
 
@@ -822,12 +822,12 @@ class Chamado_model extends MY_Model
 
         if (empty($s))
         {
-            return array('ok' => FALSE, 'erro' => 'Servico nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
         }
 
         if ($s['tipo'] !== 'previsto')
         {
-            return array('ok' => FALSE, 'erro' => 'Somente servicos previstos podem ser concluidos.');
+            return array('ok' => FALSE, 'erro' => 'Somente serviços previstos podem ser concluídos.');
         }
 
         $this->db->trans_start();
@@ -839,7 +839,7 @@ class Chamado_model extends MY_Model
             'tecnico_id'    => $this->funcionario_id($usuario),
         ));
 
-        $this->_evento($numero, 'servico', 'Servico concluido: ' . $s['descricao'], $usuario['login']);
+        $this->_evento($numero, 'servico', 'Serviço concluído: ' . $s['descricao'], $usuario['login']);
 
         $this->db->trans_complete();
 
@@ -872,7 +872,7 @@ class Chamado_model extends MY_Model
         }
         if (trim((string) $dados['descricao']) === '')
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a descricao do contato.');
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição do contato.');
         }
 
         $existe = $this->db->query(
@@ -883,7 +883,7 @@ class Chamado_model extends MY_Model
 
         if ($existe)
         {
-            return array('ok' => FALSE, 'erro' => 'Contato ja cadastrado nesta Data e Hora.');
+            return array('ok' => FALSE, 'erro' => 'Contato já cadastrado nesta Data e Hora.');
         }
 
         $this->db->trans_start();
@@ -941,7 +941,7 @@ class Chamado_model extends MY_Model
         }
         if (empty($dados['data_emissao']))
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a Data de Emissao.');
+            return array('ok' => FALSE, 'erro' => 'Informe a Data de Emissão.');
         }
         if (empty($dados['primeiro_vencimento']))
         {
@@ -1063,22 +1063,22 @@ class Chamado_model extends MY_Model
 
         if (empty($c))
         {
-            return array('ok' => FALSE, 'erro' => 'Registro nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Registro não encontrado.');
         }
 
         if (bd_bool($c['encerrado']))
         {
-            return array('ok' => FALSE, 'erro' => 'Registro ja esta encerrado.');
+            return array('ok' => FALSE, 'erro' => 'Registro já está encerrado.');
         }
 
         if ((int) $c['qtd_intervencoes'] === 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Deve haver pelo menos uma intervencao.');
+            return array('ok' => FALSE, 'erro' => 'Deve haver pelo menos uma intervenção.');
         }
 
         if ( ! in_array((int) $c['situacao_codigo'], self::$situacoes_encerramento, TRUE))
         {
-            return array('ok' => FALSE, 'erro' => 'Situacao Atual do(a) ' . $c['categoria'] . ' incoerente com o Encerramento.');
+            return array('ok' => FALSE, 'erro' => 'Situação Atual do(a) ' . $c['categoria'] . ' incoerente com o Encerramento.');
         }
 
         $at = $this->atendimento($numero);
@@ -1088,7 +1088,7 @@ class Chamado_model extends MY_Model
 
         if (empty($solucao_data) || empty($solucao_hora))
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a Data e Hora da Conclusao.');
+            return array('ok' => FALSE, 'erro' => 'Informe a Data e Hora da Conclusão.');
         }
 
         $forma = isset($dados['forma_recebimento_codigo']) && $dados['forma_recebimento_codigo'] !== ''
@@ -1208,7 +1208,7 @@ class Chamado_model extends MY_Model
 
         $this->_evento($numero, 'encerramento', $foi_cr
             ? 'Encerramento efetuado. Enviado para o Contas a Receber.'
-            : 'Encerramento efetuado. Nao enviado para o Contas a Receber.',
+            : 'Encerramento efetuado. Não enviado para o Contas a Receber.',
             $usuario['login']);
 
         $this->db->trans_complete();
@@ -1294,7 +1294,7 @@ class Chamado_model extends MY_Model
         if ($baixadas > 0)
         {
             $this->_update(T_CHAMADOS, 'numero', $numero, array('baixa_estoque_feita' => TRUE));
-            $this->_evento($numero, 'estoque', $baixadas . ' peca(s) baixada(s) do estoque', $usuario['login']);
+            $this->_evento($numero, 'estoque', $baixadas . ' peça(s) baixada(s) do estoque', $usuario['login']);
         }
 
         return array(
@@ -1339,7 +1339,7 @@ class Chamado_model extends MY_Model
 
         if (empty($c) || ! bd_bool($c['encerrado']))
         {
-            return array('ok' => FALSE, 'erro' => $c['categoria'] . ' nao esta Encerrado(a).');
+            return array('ok' => FALSE, 'erro' => $c['categoria'] . ' não está Encerrado(a).');
         }
 
         $quitada = $this->db->query(
@@ -1352,7 +1352,7 @@ class Chamado_model extends MY_Model
 
         if ((int) $quitada['total'] > 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Conta a Receber relativa a este(a) ' . $c['categoria'] . ' ja possui baixa. Cancele a baixa antes.');
+            return array('ok' => FALSE, 'erro' => 'Conta a Receber relativa a este(a) ' . $c['categoria'] . ' já possui baixa. Cancele a baixa antes.');
         }
 
         $this->db->trans_start();
@@ -1391,12 +1391,12 @@ class Chamado_model extends MY_Model
 
         if (empty($c))
         {
-            return array('ok' => FALSE, 'erro' => 'Registro nao encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Registro não encontrado.');
         }
 
         if ( ! empty($c['numero_gerado']))
         {
-            return array('ok' => FALSE, 'erro' => 'Este registro ja gerou o numero ' . $c['numero_gerado'] . '.');
+            return array('ok' => FALSE, 'erro' => 'Este registro já gerou o número ' . $c['numero_gerado'] . '.');
         }
 
         $nova_categoria = ($c['categoria'] === 'Chamado') ? 'Ordem Serviço' : 'Chamado';
@@ -1462,14 +1462,14 @@ class Chamado_model extends MY_Model
             'filho_numero' => $novo,
         ));
 
-        $this->_evento($numero, 'geracao', 'Gerado ' . $nova_categoria . ' numero ' . $novo, $usuario['login']);
+        $this->_evento($numero, 'geracao', 'Gerado ' . $nova_categoria . ' número ' . $novo, $usuario['login']);
         $this->_evento($novo, 'abertura', 'Gerado a partir de ' . $numero, $usuario['login']);
 
         $this->db->trans_complete();
 
         if ( ! $this->db->trans_status())
         {
-            return array('ok' => FALSE, 'erro' => 'Nao foi possivel gerar o registro.');
+            return array('ok' => FALSE, 'erro' => 'Não foi possível gerar o registro.');
         }
 
         return array('ok' => TRUE, 'numero' => $novo, 'categoria' => $nova_categoria);

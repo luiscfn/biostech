@@ -5,13 +5,13 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
 <div class="painel-corpo">
     <?php if ($pode_editar): ?>
         <div class="bloco-inclusao">
-            <h4 class="secao-titulo destaque" id="titulo-servico-valor">Incluir servico com valor</h4>
+            <h4 class="secao-titulo destaque" id="titulo-servico-valor">Incluir serviço com valor</h4>
 
             <?= form_open('orcamentos/adicionar_servico_valor/' . $registro['numero'], array('id' => 'form-servico-valor')) ?>
                 <input type="hidden" id="sv_id_edicao" value="">
                 <div class="form-grid">
                     <div class="campo" style="grid-column:span 12">
-                        <label for="sv_descricao">Descricao</label>
+                        <label for="sv_descricao">Descrição</label>
                         <input type="text" name="descricao" id="sv_descricao" maxlength="200" required>
                     </div>
 
@@ -37,7 +37,7 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
                     </div>
 
                     <div class="ajuda" style="grid-column:span 12;">
-                        Estes servicos entram em VALSERV e sao somados ao total do orcamento.
+                        Estes serviços entram em VALSERV e são somados ao total do orçamento.
                     </div>
                 </div>
             <?= form_close() ?>
@@ -49,18 +49,18 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
             <thead>
                 <tr>
                     <th class="num" style="width:55px">Item</th>
-                    <th>Servico</th>
+                    <th>Serviço</th>
                     <th class="num" style="width:80px">Qtd</th>
                     <th class="num" style="width:110px">Valor unit.</th>
                     <th class="num" style="width:110px">Total</th>
                     <?php if ($pode_editar): ?>
-                        <th class="centro" style="width:160px">Acoes</th>
+                        <th class="centro" style="width:160px">Ações</th>
                     <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($servicos_valores)): ?>
-                    <tr><td colspan="<?= $pode_editar ? 6 : 5 ?>" class="vazio">Nenhum servico com valor cadastrado.</td></tr>
+                    <tr><td colspan="<?= $pode_editar ? 6 : 5 ?>" class="vazio">Nenhum serviço com valor cadastrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($servicos_valores as $servico): ?>
                         <?php
@@ -101,7 +101,7 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="4" class="num"><strong>Total dos servicos</strong></td>
+                    <td colspan="4" class="num"><strong>Total dos serviços</strong></td>
                     <td class="num"><strong><?= moeda_br($total) ?></strong></td>
                     <?php if ($pode_editar): ?><td></td><?php endif; ?>
                 </tr>
@@ -112,7 +112,7 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
 
 <script>
 (function () {
-    // Mostra 6 servicos por vez, com o rodape "Total dos servicos" sempre visivel.
+    // Mostra 6 serviços por vez, com o rodapé "Total dos serviços" sempre visível.
     var VISIVEIS = 6;
     var wrap = document.getElementById('tabela-servicos-valores');
     if ( ! wrap) { return; }
@@ -182,7 +182,7 @@ foreach ($servicos_valores as $servico) { $total += (float) $servico['valor_tota
                 if (inputUnitario) inputUnitario.value = btn.getAttribute('data-valor-unitario') || '';
                 if (inputTotal) inputTotal.value = btn.getAttribute('data-valor-total') || '';
                 form.action = btn.getAttribute('data-action') || acaoInclusao;
-                if (titulo) titulo.textContent = 'Alterar servico com valor';
+                if (titulo) titulo.textContent = 'Alterar serviço com valor';
                 if (btnSubmit) btnSubmit.textContent = 'Alterar Serviço';
                 form.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 if (inputDescricao) inputDescricao.focus();

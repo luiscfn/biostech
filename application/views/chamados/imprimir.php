@@ -53,13 +53,13 @@ $total_geral = $total_pecas + $total_servicos
 <div class="cabecalho">
     <div>
         <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistencia tecnica e comercio de equipamentos</div>
+        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
     </div>
     <div class="direita">
         <div class="numero"><?= html_escape($registro['categoria']) ?> <?= html_escape($registro['numero']) ?></div>
         <div>Abertura: <?= data_br($registro['data_abertura']) ?> <?= $registro['hora_abertura'] ? html_escape(substr((string) $registro['hora_abertura'], 0, 5)) : '' ?></div>
         <div>Status: <?= html_escape($registro['status_nome']) ?></div>
-        <div>Situacao: <?= html_escape($registro['situacao_nome']) ?></div>
+        <div>Situação: <?= html_escape($registro['situacao_nome']) ?></div>
     </div>
 </div>
 
@@ -82,7 +82,7 @@ $total_geral = $total_pecas + $total_servicos
 <h2>Equipamento</h2>
 <div class="grade">
     <div class="campo">
-        <div class="rotulo">Numero de serie</div>
+        <div class="rotulo">Número de série</div>
         <?= html_escape( ! empty($equipamento['equipamento_serie']) ? $equipamento['equipamento_serie'] : '-') ?>
     </div>
     <div class="campo">
@@ -101,24 +101,24 @@ $total_geral = $total_pecas + $total_servicos
     </div>
 </div>
 
-<h2>Defeitos e servicos</h2>
+<h2>Defeitos e serviços</h2>
 <div class="rotulo">Defeito relatado</div>
 <div class="texto"><?= html_escape($registro['defeito_relatado'] ? $registro['defeito_relatado'] : '-') ?></div>
 
 <div class="rotulo" style="margin-top:8px">Defeito constatado</div>
 <div class="texto"><?= html_escape($registro['defeito_constatado'] ? $registro['defeito_constatado'] : '-') ?></div>
 
-<div class="rotulo" style="margin-top:8px">Servico executado</div>
+<div class="rotulo" style="margin-top:8px">Serviço executado</div>
 <div class="texto"><?= html_escape($registro['servico_executado'] ? $registro['servico_executado'] : '-') ?></div>
 
-<h2>Intervencoes</h2>
+<h2>Intervenções</h2>
 <table>
     <thead>
-        <tr><th style="width:80px">Data</th><th style="width:55px">Hora</th><th style="width:150px">Tecnico</th><th>Descricao</th></tr>
+        <tr><th style="width:80px">Data</th><th style="width:55px">Hora</th><th style="width:150px">Técnico</th><th>Descrição</th></tr>
     </thead>
     <tbody>
         <?php if (empty($intervencoes)): ?>
-            <tr><td colspan="4">Nenhuma intervencao registrada.</td></tr>
+            <tr><td colspan="4">Nenhuma intervenção registrada.</td></tr>
         <?php else: ?>
             <?php foreach ($intervencoes as $i): ?>
                 <tr>
@@ -132,14 +132,14 @@ $total_geral = $total_pecas + $total_servicos
     </tbody>
 </table>
 
-<h2>Pecas</h2>
+<h2>Peças</h2>
 <table>
     <thead>
-        <tr><th style="width:50px">Item</th><th>Produto</th><th style="width:50px">Qtd</th><th style="width:90px">Unitario</th><th style="width:90px">Total</th></tr>
+        <tr><th style="width:50px">Item</th><th>Produto</th><th style="width:50px">Qtd</th><th style="width:90px">Unitário</th><th style="width:90px">Total</th></tr>
     </thead>
     <tbody>
         <?php if (empty($pecas)): ?>
-            <tr><td colspan="5">Nenhuma peca aplicada.</td></tr>
+            <tr><td colspan="5">Nenhuma peça aplicada.</td></tr>
         <?php else: ?>
             <?php foreach ($pecas as $p): ?>
                 <tr>
@@ -154,14 +154,14 @@ $total_geral = $total_pecas + $total_servicos
     </tbody>
 </table>
 
-<h2>Servicos</h2>
+<h2>Serviços</h2>
 <table>
     <thead>
-        <tr><th style="width:80px">Tipo</th><th>Descricao</th><th style="width:50px">Qtd</th><th style="width:90px">Unitario</th><th style="width:90px">Total</th></tr>
+        <tr><th style="width:80px">Tipo</th><th>Descrição</th><th style="width:50px">Qtd</th><th style="width:90px">Unitário</th><th style="width:90px">Total</th></tr>
     </thead>
     <tbody>
         <?php if (empty($servicos)): ?>
-            <tr><td colspan="5">Nenhum servico registrado.</td></tr>
+            <tr><td colspan="5">Nenhum serviço registrado.</td></tr>
         <?php else: ?>
             <?php foreach ($servicos as $s): ?>
                 <tr>
@@ -179,19 +179,19 @@ $total_geral = $total_pecas + $total_servicos
 <h2>Totais</h2>
 <table>
     <tbody>
-        <tr><td style="width:70%">Pecas</td><td class="direita"><?= moeda_br($total_pecas) ?></td></tr>
-        <tr><td>Servicos avulsos</td><td class="direita"><?= moeda_br($total_servicos) ?></td></tr>
-        <tr><td>Mao de obra</td><td class="direita"><?= moeda_br($registro['valor_mao_obra']) ?></td></tr>
-        <tr><td>Material de fixacao</td><td class="direita"><?= moeda_br($registro['material_fixacao']) ?></td></tr>
+        <tr><td style="width:70%">Peças</td><td class="direita"><?= moeda_br($total_pecas) ?></td></tr>
+        <tr><td>Serviços avulsos</td><td class="direita"><?= moeda_br($total_servicos) ?></td></tr>
+        <tr><td>Mão de obra</td><td class="direita"><?= moeda_br($registro['valor_mao_obra']) ?></td></tr>
+        <tr><td>Material de fixação</td><td class="direita"><?= moeda_br($registro['material_fixacao']) ?></td></tr>
         <tr><td>Imposto</td><td class="direita"><?= moeda_br($registro['valor_imposto']) ?></td></tr>
-        <tr><td>Acrescimo de custo</td><td class="direita"><?= moeda_br($registro['acrescimo_custo']) ?></td></tr>
+        <tr><td>Acréscimo de custo</td><td class="direita"><?= moeda_br($registro['acrescimo_custo']) ?></td></tr>
         <tr><td>Desconto</td><td class="direita">- <?= moeda_br($registro['valor_desconto']) ?></td></tr>
         <tr><td class="total">TOTAL</td><td class="direita total"><?= moeda_br($total_geral) ?></td></tr>
     </tbody>
 </table>
 
 <div class="assinaturas">
-    <div>Tecnico responsavel</div>
+    <div>Técnico responsável</div>
     <div>Cliente / recebedor</div>
 </div>
 

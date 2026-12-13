@@ -9,7 +9,7 @@ class Usuarios extends MY_Controller
         $this->load->library('auditoria');
         $this->load->library('form_validation');
 
-        $this->titulo     = 'Usuarios';
+        $this->titulo     = 'Usuários';
         $this->menu_ativo = 'usuarios';
     }
 
@@ -71,7 +71,7 @@ class Usuarios extends MY_Controller
                     'login'  => $dados['login'],
                     'perfil' => $dados['perfil'],
                 ));
-                $this->flash('Usuario cadastrado. Senha provisoria: ' . $dados['senha']);
+                $this->flash('Usuário cadastrado. Senha provisória: ' . $dados['senha']);
 
                 redirect('usuarios');
             }
@@ -115,7 +115,7 @@ class Usuarios extends MY_Controller
                     'perfil' => $dados['perfil'],
                     'ativo'  => $dados['ativo'],
                 ));
-                $this->flash('Usuario atualizado.');
+                $this->flash('Usuário atualizado.');
 
                 redirect('usuarios');
             }
@@ -141,7 +141,7 @@ class Usuarios extends MY_Controller
         if ($this->input->server('REQUEST_METHOD') === 'POST')
         {
             $this->form_validation->set_rules('senha', 'Senha', 'trim|required|min_length[6]|max_length[64]');
-            $this->form_validation->set_rules('senha2', 'Confirmacao', 'trim|required|matches[senha]');
+            $this->form_validation->set_rules('senha2', 'Confirmação', 'trim|required|matches[senha]');
             $this->form_validation->set_error_delimiters('<div class="campo-erro">', '</div>');
 
             if ($this->form_validation->run() === TRUE)
@@ -165,7 +165,7 @@ class Usuarios extends MY_Controller
     {
         if ($this->input->server('REQUEST_METHOD') !== 'POST')
         {
-            show_error('Metodo nao permitido.', 405);
+            show_error('Método não permitido.', 405);
         }
 
         $registro = $this->usuario_model->por_id((int) $id);
@@ -177,7 +177,7 @@ class Usuarios extends MY_Controller
 
         $this->usuario_model->alternar_ativo((int) $id);
         $this->auditoria->registrar('alterar', 'usuario', (int) $id, array('ativo' => ! $registro['ativo']));
-        $this->flash('Situacao do usuario alterada.');
+        $this->flash('Situação do usuário alterada.');
 
         redirect('usuarios');
     }
@@ -188,7 +188,7 @@ class Usuarios extends MY_Controller
     {
         if ($this->usuario_model->login_existe($login))
         {
-            $this->form_validation->set_message('login_unico', 'Este login ja esta em uso.');
+            $this->form_validation->set_message('login_unico', 'Este login já está em uso.');
             return FALSE;
         }
 

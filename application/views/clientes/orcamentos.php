@@ -22,7 +22,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3><?= $na_ficha ? 'Orcamentos' : 'Orcamentos do cliente' ?></h3>
+        <h3><?= $na_ficha ? 'Orçamentos' : 'Orçamentos do cliente' ?></h3>
 
         <div class="acoes-ficha">
             <?php if ( ! empty($registro)): ?>
@@ -47,7 +47,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
             <?php endif; ?>
 
             <input type="text" name="busca" value="<?= html_escape($busca) ?>"
-                   placeholder="Numero, atencao ou OS..."
+                   placeholder="Número, atenção ou OS..."
                    <?php if (empty($registro)): ?>style="flex:1 1 180px; max-width:260px; min-width:140px"<?php endif; ?>>
 
             <button type="submit" class="botao">Pesquisar</button>
@@ -62,7 +62,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
         <div class="tabela-wrap">
             <table class="tabela">
                 <tbody>
-                    <tr><td class="vazio">Selecione o cliente acima para consultar os orcamentos.</td></tr>
+                    <tr><td class="vazio">Selecione o cliente acima para consultar os orçamentos.</td></tr>
                 </tbody>
             </table>
         </div>
@@ -71,20 +71,20 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
             <table class="tabela">
                 <thead>
                     <tr>
-                        <th style="width:75px">Numero</th>
+                        <th style="width:75px">Número</th>
                         <th style="width:95px">Data</th>
-                        <th>Atencao</th>
+                        <th>Atenção</th>
                         <th class="centro" style="width:95px">OS</th>
                         <th class="num" style="width:55px">Itens</th>
                         <th class="num" style="width:110px">Total</th>
-                        <th class="centro" style="width:105px">Situacao</th>
+                        <th class="centro" style="width:105px">Situação</th>
                         <th class="centro" style="width:150px">Resultado</th>
-                        <th class="centro" style="width:90px">Acoes</th>
+                        <th class="centro" style="width:90px">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($registros)): ?>
-                        <tr><td colspan="9" class="vazio">Nenhum orcamento encontrado para este cliente.</td></tr>
+                        <tr><td colspan="9" class="vazio">Nenhum orçamento encontrado para este cliente.</td></tr>
                     <?php else: ?>
                         <?php foreach ($registros as $r): ?>
                             <tr>
@@ -97,7 +97,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                                     <?php if ( ! empty($r['chamado_numero'])): ?>
                                         <a href="<?= site_url('chamados/ver/' . $r['chamado_numero']) ?>"><?= html_escape($r['chamado_numero']) ?></a>
                                     <?php elseif ( ! empty($r['chamado_numero_legado'])): ?>
-                                        <span title="OS nao existente na base de chamados"><?= html_escape($r['chamado_numero_legado']) ?></span>
+                                        <span title="OS não existente na base de chamados"><?= html_escape($r['chamado_numero_legado']) ?></span>
                                     <?php else: ?>
                                         -
                                     <?php endif; ?>

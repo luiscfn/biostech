@@ -3,10 +3,10 @@ $no_modal = ! empty($no_modal);
 $pode_gerar = array();
 
 if (empty($registro['chamado_numero'])) { $pode_gerar[] = 'Sem chamado vinculado: OK'; }
-else { $pode_gerar[] = 'ERRO: ja existe o chamado ' . $registro['chamado_numero']; }
+else { $pode_gerar[] = 'ERRO: já existe o chamado ' . $registro['chamado_numero']; }
 
-if ((int) $registro['situacao'] >= 4) { $pode_gerar[] = 'Situacao concluido/encerrado: OK'; }
-else { $pode_gerar[] = 'ERRO: situacao deve ser Concluido ou Encerrado'; }
+if ((int) $registro['situacao'] >= 4) { $pode_gerar[] = 'Situação concluído/encerrado: OK'; }
+else { $pode_gerar[] = 'ERRO: situação deve ser Concluído ou Encerrado'; }
 
 if ((int) $registro['resultado'] === 1) { $pode_gerar[] = 'Resultado aprovado: OK'; }
 else { $pode_gerar[] = 'ERRO: resultado deve ser Aprovado'; }
@@ -14,15 +14,15 @@ else { $pode_gerar[] = 'ERRO: resultado deve ser Aprovado'; }
 if ( ! empty($registro['data_envio'])) { $pode_gerar[] = 'Data de envio: OK'; }
 else { $pode_gerar[] = 'ERRO: informe a data de envio'; }
 
-if ( ! empty($registro['data_aprovacao'])) { $pode_gerar[] = 'Data de aprovacao: OK'; }
-else { $pode_gerar[] = 'ERRO: informe a data de aprovacao'; }
+if ( ! empty($registro['data_aprovacao'])) { $pode_gerar[] = 'Data de aprovação: OK'; }
+else { $pode_gerar[] = 'ERRO: informe a data de aprovação'; }
 
 if ( ! empty($registro['cliente_id'])) { $pode_gerar[] = 'Cliente: OK'; }
-else { $pode_gerar[] = 'ERRO: o orcamento nao possui cliente'; }
+else { $pode_gerar[] = 'ERRO: o orçamento não possui cliente'; }
 ?>
 <div class="painel orcamento">
     <div class="painel-cabecalho">
-        <h3>Status do orcamento <?= (int) $registro['numero'] ?></h3>
+        <h3>Status do orçamento <?= (int) $registro['numero'] ?></h3>
 
         <div class="acoes-ficha">
             <?php if ($no_modal): ?>
@@ -38,7 +38,7 @@ else { $pode_gerar[] = 'ERRO: o orcamento nao possui cliente'; }
 
             <div class="form-grid">
                 <div class="campo" style="grid-column:span 3">
-                    <label for="situacao">Situacao</label>
+                    <label for="situacao">Situação</label>
                     <select name="situacao" id="situacao">
                         <option value="">-</option>
                         <?php foreach ($situacoes as $s): ?>
@@ -48,7 +48,7 @@ else { $pode_gerar[] = 'ERRO: o orcamento nao possui cliente'; }
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <div class="ajuda">1 Aberto, 2 Enviado, 3 Pendente, 4 Concluido, 5 Encerrado.</div>
+                    <div class="ajuda">1 Aberto, 2 Enviado, 3 Pendente, 4 Concluído, 5 Encerrado.</div>
                 </div>
 
                 <div class="campo" style="grid-column:span 4">
@@ -62,7 +62,7 @@ else { $pode_gerar[] = 'ERRO: o orcamento nao possui cliente'; }
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <div class="ajuda">Ao marcar Aprovado a data de aprovacao e preenchida se estiver vazia.</div>
+                    <div class="ajuda">Ao marcar Aprovado a data de aprovação e preenchida se estiver vazia.</div>
                 </div>
 
                 <div class="campo" style="grid-column:span 5">
@@ -72,7 +72,7 @@ else { $pode_gerar[] = 'ERRO: o orcamento nao possui cliente'; }
                             <input type="date" name="data_envio" id="data_envio" value="<?= html_escape($registro['data_envio']) ?>">
                         </div>
                         <div class="campo-data">
-                            <label for="data_aprovacao">Data de aprovacao</label>
+                            <label for="data_aprovacao">Data de aprovação</label>
                             <input type="date" name="data_aprovacao" id="data_aprovacao" value="<?= html_escape($registro['data_aprovacao']) ?>">
                         </div>
                     </div>
@@ -81,7 +81,7 @@ else { $pode_gerar[] = 'ERRO: o orcamento nao possui cliente'; }
                 <div class="campo full" id="bloco-motivo" style="display:none">
                     <label for="motivo_cancelamento">Motivo do cancelamento *</label>
                     <textarea name="motivo_cancelamento" id="motivo_cancelamento" rows="3"><?= html_escape($registro['motivo_cancelamento']) ?></textarea>
-                    <div class="ajuda">Obrigatorio para os resultados Cancelado pelo cliente e Cancelado pela Biostech.</div>
+                    <div class="ajuda">Obrigatório para os resultados Cancelado pelo cliente e Cancelado pela Biostech.</div>
                 </div>
             </div>
 

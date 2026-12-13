@@ -7,7 +7,7 @@
             <?php else: ?>
                 <span class="badge off" style="font-size:13px; padding:6px 10px;">Inativo</span>
             <?php endif; ?>
-            <span class="badge info" style="font-size:13px; padding:6px 10px;">codigo <?= (int) $registro['id'] ?></span>
+            <span class="badge info" style="font-size:13px; padding:6px 10px;">código <?= (int) $registro['id'] ?></span>
 
             <?php if ( ! empty($especial_qtd)): ?>
                 <span class="badge info" style="font-size:13px; padding:6px 10px;">Cliente especial</span>
@@ -15,7 +15,7 @@
 
             <?php if ( ! empty($registro['fornecedor_codigo'])): ?>
                 <a class="badge info" style="text-decoration:none"
-                   href="<?= site_url('fornecedores/editar/' . (int) $registro['fornecedor_codigo']) ?>">Tambem fornecedor</a>
+                   href="<?= site_url('fornecedores/editar/' . (int) $registro['fornecedor_codigo']) ?>">Também fornecedor</a>
             <?php endif; ?>
         </div>
     </div>
@@ -25,7 +25,7 @@
     <div class="painel-corpo">
         <div class="form-grid">
             <div class="campo">
-                <label>Nome / Razao social</label>
+                <label>Nome / Razão social</label>
                 <input type="text" value="<?= html_escape($registro['nome']) ?>" readonly tabindex="-1">
             </div>
 
@@ -36,11 +36,11 @@
 
             <div class="campo quarto">
                 <label>Tipo</label>
-                <input type="text" value="<?= ((string)$registro['tipo'] === '1') ? 'Juridica' : (((string)$registro['tipo'] === '2') ? 'Fisica' : '') ?>" readonly tabindex="-1">
+                <input type="text" value="<?= ((string)$registro['tipo'] === '1') ? 'Jurídica' : (((string)$registro['tipo'] === '2') ? 'Física' : '') ?>" readonly tabindex="-1">
             </div>
 
             <div class="campo quarto">
-                <label>Inscricao estadual</label>
+                <label>Inscrição estadual</label>
                 <input type="text" value="<?= html_escape($registro['ie'] ? $registro['ie'] : '') ?>" readonly tabindex="-1">
             </div>
 
@@ -55,12 +55,12 @@
             </div>
 
             <div class="campo">
-                <label>Endereco</label>
+                <label>Endereço</label>
                 <input type="text" value="<?= html_escape($registro['endereco'] ? $registro['endereco'] : '') ?>" readonly tabindex="-1">
             </div>
 
             <div class="campo curto">
-                <label>Numero</label>
+                <label>Número</label>
                 <input type="text" value="<?= html_escape($registro['numero'] ? $registro['numero'] : '') ?>" readonly tabindex="-1">
             </div>
 
@@ -110,7 +110,7 @@
             </div>
 
             <div class="campo full">
-                <label>Observacoes</label>
+                <label>Observações</label>
                 <textarea readonly tabindex="-1"><?= html_escape($registro['observacao'] ? $registro['observacao'] : '') ?></textarea>
             </div>
 

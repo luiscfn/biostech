@@ -42,7 +42,7 @@ $conta_texto = trim((string) $registro['conta']
                 <div class="valor"><?= data_br($registro['vencimento']) ?></div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Valor do titulo</div>
+                <div class="rotulo">Valor do título</div>
                 <div class="valor"><strong><?= moeda_br($valor) ?></strong></div>
             </div>
             <div class="detalhe">

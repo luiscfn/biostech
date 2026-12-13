@@ -3,20 +3,20 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== '' || $filtros
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Cotacoes de precos</h3>
+        <h3>Cotações de preços</h3>
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('compras') ?>">Pedidos</a>
-            <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Solicitaï¿½ï¿½es</a>
+            <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Solicitações</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('compras/cotacao') ?>">+ Nova Cotaï¿½ï¿½o</a>
+                <a class="botao pequeno" href="<?= site_url('compras/cotacao') ?>">+ Nova Cotação</a>
             <?php endif; ?>
         </div>
     </div>
 
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('compras/cotacoes') ?>" class="filtros">
-            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Numero, OS, observacao ou produto...">
+            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Número, OS, observação ou produto...">
             <input type="date" name="data_de" value="<?= html_escape($filtros['data_de']) ?>" title="Data inicial">
             <input type="date" name="data_ate" value="<?= html_escape($filtros['data_ate']) ?>" title="Data final">
             <button type="submit" class="botao secundario">Pesquisar</button>
@@ -31,18 +31,18 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['data_de'] !== '' || $filtros
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:80px">Cotacao</th>
+                    <th style="width:80px">Cotação</th>
                     <th style="width:100px">Data</th>
                     <th style="width:130px">OS</th>
-                    <th>Funcionario</th>
+                    <th>Funcionário</th>
                     <th class="num" style="width:70px">Itens</th>
-                    <th>Observacao</th>
-                    <th class="centro" style="width:150px">Acoes</th>
+                    <th>Observação</th>
+                    <th class="centro" style="width:150px">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="7" class="vazio">Nenhuma cotacao encontrada.</td></tr>
+                    <tr><td colspan="7" class="vazio">Nenhuma cotação encontrada.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>

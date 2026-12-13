@@ -20,7 +20,7 @@ foreach ($posicao as $p)
     </div>
 
     <div class="cartao verde">
-        <div class="rotulo">Resultado liquido do filtro</div>
+        <div class="rotulo">Resultado líquido do filtro</div>
         <div class="valor"><?= moeda_br($total['liquido']) ?></div>
         <div class="detalhe">Creditos menos debitos</div>
     </div>
@@ -28,7 +28,7 @@ foreach ($posicao as $p)
     <div class="cartao">
         <div class="rotulo">Movimentos no filtro</div>
         <div class="valor"><?= numero_br($total['total']) ?></div>
-        <div class="detalhe">Historico completo do legado</div>
+        <div class="detalhe">Histórico completo do legado</div>
     </div>
 </div>
 
@@ -38,7 +38,7 @@ foreach ($posicao as $p)
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=posicao') ?>">Posi��o Banc�ria</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=posicao') ?>">Posição Bancária</a>
             <?php if ($pode_editar): ?>
                 <a class="botao pequeno" href="<?= site_url('financeiro/movimento_novo') ?>">+ Novo Movimento</a>
             <?php endif; ?>
@@ -47,7 +47,7 @@ foreach ($posicao as $p)
 
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('financeiro/movimentos') ?>" class="filtros">
-            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Numero ou historico...">
+            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Número ou histórico...">
 
             <select name="banco">
                 <option value="">Banco</option>
@@ -69,8 +69,8 @@ foreach ($posicao as $p)
 
             <select name="tipo">
                 <option value="">Tipo</option>
-                <option value="C" <?= $filtros['tipo'] === 'C' ? 'selected' : '' ?>>Credito</option>
-                <option value="D" <?= $filtros['tipo'] === 'D' ? 'selected' : '' ?>>Debito</option>
+                <option value="C" <?= $filtros['tipo'] === 'C' ? 'selected' : '' ?>>Crédito</option>
+                <option value="D" <?= $filtros['tipo'] === 'D' ? 'selected' : '' ?>>Débito</option>
             </select>
 
             <select name="vinculo">
@@ -81,7 +81,7 @@ foreach ($posicao as $p)
             </select>
 
             <input type="date" name="data_de" value="<?= html_escape($filtros['data_de']) ?>" title="De">
-            <input type="date" name="data_ate" value="<?= html_escape($filtros['data_ate']) ?>" title="Ate">
+            <input type="date" name="data_ate" value="<?= html_escape($filtros['data_ate']) ?>" title="Até">
 
             <button type="submit" class="botao secundario">Pesquisar</button>
 
@@ -95,16 +95,16 @@ foreach ($posicao as $p)
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:80px">Numero</th>
+                    <th style="width:80px">Número</th>
                     <th style="width:95px">Data</th>
                     <th style="width:70px">Banco</th>
-                    <th style="width:90px">Agencia</th>
+                    <th style="width:90px">Agência</th>
                     <th style="width:100px">Conta</th>
-                    <th>Historico</th>
+                    <th>Histórico</th>
                     <th style="width:80px">Vinculo</th>
                     <th class="num" style="width:110px">Valor</th>
                     <th class="num" style="width:110px">Saldo</th>
-                    <th class="centro" style="width:90px">Acoes</th>
+                    <th class="centro" style="width:90px">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -122,9 +122,9 @@ foreach ($posicao as $p)
                                 <?= html_escape($r['historico'] ? mb_substr($r['historico'], 0, 120) : '-') ?>
                                 <div class="ajuda">
                                     <?php if ((string) $r['tipo'] === 'C'): ?>
-                                        <span class="badge ok">Credito</span>
+                                        <span class="badge ok">Crédito</span>
                                     <?php else: ?>
-                                        <span class="badge erro">Debito</span>
+                                        <span class="badge erro">Débito</span>
                                     <?php endif; ?>
                                     <?php if ( ! empty($r['conta_pagar_numero'])): ?>
                                         | CP <?= (int) $r['conta_pagar_numero'] ?>/<?= (int) $r['conta_pagar_parcela'] ?>

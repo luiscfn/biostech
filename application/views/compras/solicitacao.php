@@ -66,7 +66,7 @@ table.tabela.tabela-itens { font-size:12px; }
 <div class="painel">
     <div class="painel-cabecalho">
         <div class="cabecalho-titulo">
-            <h3>Solicitacao de Compra</h3>
+            <h3>Solicitação de Compra</h3>
             <div class="dados-solicitacao">
                 <span>N&deg;: <strong><?= $edicao ? (int) $registro['numero'] : '-' ?></strong></span>
                 <span>Data: <strong><?= data_br($data) ?></strong></span>
@@ -114,13 +114,13 @@ table.tabela.tabela-itens { font-size:12px; }
                     </div>
 
                     <div class="campo sol-responsavel">
-                        <label for="responsavel_recebimento">Responsavel pelo recebimento</label>
+                        <label for="responsavel_recebimento">Responsável pelo recebimento</label>
                         <input type="text" name="responsavel_recebimento" id="responsavel_recebimento" maxlength="80"
                                value="<?= $edicao ? html_escape($registro['responsavel_recebimento']) : '' ?>" <?= $disabled_attr ?>>
                     </div>
 
                     <div class="campo sol-fone">
-                        <label for="fone_responsavel">Fone do responsavel</label>
+                        <label for="fone_responsavel">Fone do responsável</label>
                         <input type="text" name="fone_responsavel" id="fone_responsavel" maxlength="20"
                                value="<?= $edicao ? html_escape($registro['fone_responsavel']) : '' ?>" <?= $disabled_attr ?>>
                     </div>
@@ -131,7 +131,7 @@ table.tabela.tabela-itens { font-size:12px; }
                     </div>
 
                     <div class="campo sol-solicitante">
-                        <label for="observacao">Observacoes</label>
+                        <label for="observacao">Observações</label>
                         <textarea name="observacao" id="observacao" rows="2" <?= $disabled_attr ?>><?= $edicao ? html_escape($registro['observacao']) : '' ?></textarea>
                     </div>
 
@@ -146,7 +146,7 @@ table.tabela.tabela-itens { font-size:12px; }
                             <?php endif; ?>
                         </div>
                         <div class="detalhe">
-                            <div class="rotulo">Alteracao</div>
+                            <div class="rotulo">Alteração</div>
                             <div class="valor"><?= html_escape($nome_alteracao) ?></div>
                             <?php if ( ! empty($registro['data_ultima_alteracao'])): ?>
                                 <div class="ajuda"><?= data_hora_br($registro['data_ultima_alteracao']) ?></div>
@@ -171,7 +171,7 @@ table.tabela.tabela-itens { font-size:12px; }
                             <div class="autocomplete" data-url="<?= site_url('compras/buscar_produtos') ?>"
                                  data-unidade=".unidade-cad" data-estoque=".saldo-cad">
                                 <input type="text" class="autocomplete-busca" id="pf_novo_produto"
-                                       placeholder="Codigo ou descricao..." autocomplete="off" <?= $disabled_attr ?>>
+                                       placeholder="Código ou descrição..." autocomplete="off" <?= $disabled_attr ?>>
                                 <input type="hidden" id="pf_novo_produto_id">
                                 <div class="autocomplete-lista"></div>
                             </div>
@@ -221,7 +221,7 @@ table.tabela.tabela-itens { font-size:12px; }
                 </div>
 
                 <div class="form-acoes" style="margin-top:6px;padding-top:8px">
-                    <button type="submit" class="botao" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Altera��es' : 'Criar Solicita��o' ?></button>
+                    <button type="submit" class="botao" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Alterações' : 'Criar Solicitação' ?></button>
                     <a class="botao secundario" href="<?= site_url($edicao ? 'compras/solicitacao/' . $registro['numero'] : 'compras/solicitacoes') ?>"
                        <?= $editavel ? '' : 'aria-disabled="true" tabindex="-1" onclick="return false" style="opacity:.5;pointer-events:none"' ?>>Cancelar</a>
 
@@ -232,11 +232,11 @@ table.tabela.tabela-itens { font-size:12px; }
 
                     <?php if ($edicao && ! $tem_cotacao && $pode_gerir): ?>
                         <button type="submit" class="botao secundario pequeno" <?= $disabled_attr ?>
-                                Formaction="<?= site_url('compras/importar_solicitacao/' . $registro['numero']) ?>">Importar P/ Cota��o</button>
+                                Formaction="<?= site_url('compras/importar_solicitacao/' . $registro['numero']) ?>">Importar P/ Cotação</button>
                     <?php endif; ?>
 
                     <?php if ($tem_cotacao): ?>
-                        <a class="botao secundario pequeno" href="<?= site_url('compras/cotacao/' . $registro['cotacao_codigo']) ?>">Cota��o</a>
+                        <a class="botao secundario pequeno" href="<?= site_url('compras/cotacao/' . $registro['cotacao_codigo']) ?>">Cotação</a>
                     <?php endif; ?>
 
                     <?php if ($edicao): ?>
@@ -245,8 +245,8 @@ table.tabela.tabela-itens { font-size:12px; }
 
                     <?php if ($edicao && $aberta && $pode_gerir): ?>
                         <button type="submit" class="botao secundario pequeno" <?= $disabled_attr ?>
-                                Title="Somente Finaliza A Solicita��o"
-                                Formaction="<?= site_url('compras/solicitacao_fechar/' . $registro['numero']) ?>">Finalizar Solicita��o</button>
+                                Title="Somente Finaliza A Solicitação"
+                                Formaction="<?= site_url('compras/solicitacao_fechar/' . $registro['numero']) ?>">Finalizar Solicitação</button>
                     <?php endif; ?>
 
                     <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Voltar</a>
@@ -273,7 +273,7 @@ table.tabela.tabela-itens { font-size:12px; }
                 <input type="hidden" name="periodo[]">
             </td>
             <td class="centro"><input type="checkbox" name="repor_estoque[]" value="S"></td>
-            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">�</button></td>
+            <td class="centro"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
         </tr>
     </tbody></table>
 </template>

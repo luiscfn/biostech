@@ -10,25 +10,25 @@
                 <div class="campo full">
                     <label for="fornecedor_busca">Fornecedor</label>
                     <div class="autocomplete" data-url="<?= site_url('estoque/buscar_fornecedores') ?>">
-                        <input type="text" id="fornecedor_busca" class="autocomplete-busca" placeholder="Digite a razao social, nome fantasia ou CNPJ..." autocomplete="off">
+                        <input type="text" id="fornecedor_busca" class="autocomplete-busca" placeholder="Digite a razão social, nome fantasia ou CNPJ..." autocomplete="off">
                         <input type="hidden" name="fornecedor_id" id="fornecedor_id">
                         <div class="autocomplete-lista"></div>
                     </div>
-                    <div class="ajuda">Opcional para devolucao ou ajuste de entrada.</div>
+                    <div class="ajuda">Opcional para devolução ou ajuste de entrada.</div>
                 </div>
 
                 <div class="campo" style="grid-column: span 4;">
                     <label for="documento">Documento / nota fiscal</label>
-                    <input type="text" name="documento" id="documento" maxlength="30" placeholder="NF, recibo, devolucao...">
+                    <input type="text" name="documento" id="documento" maxlength="30" placeholder="NF, recibo, devolução...">
                 </div>
 
                 <div class="campo" style="grid-column: span 8;">
                     <label for="motivo">Motivo</label>
-                    <input type="text" name="motivo" id="motivo" maxlength="80" placeholder="Compra, devolucao, bonificacao...">
+                    <input type="text" name="motivo" id="motivo" maxlength="80" placeholder="Compra, devolução, bonificação...">
                 </div>
 
                 <div class="campo full">
-                    <label for="observacao">Observacoes</label>
+                    <label for="observacao">Observações</label>
                     <textarea name="observacao" id="observacao"></textarea>
                 </div>
             </div>
@@ -83,7 +83,7 @@
                      data-custo=".custo"
                      data-estoque=".saldo"
                      data-unidade=".unidade">
-                    <input type="text" class="autocomplete-busca" placeholder="Codigo ou descricao do produto..." autocomplete="off">
+                    <input type="text" class="autocomplete-busca" placeholder="Código ou descrição do produto..." autocomplete="off">
                     <input type="hidden" name="produto_id[]">
                     <div class="autocomplete-lista"></div>
                 </div>

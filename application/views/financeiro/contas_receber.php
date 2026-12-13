@@ -24,25 +24,25 @@ function cr_situacao_badge($situacao)
     <div class="cartao verde">
         <div class="rotulo">Em aberto</div>
         <div class="valor"><?= moeda_br($resumo['cr_valor']) ?></div>
-        <div class="detalhe"><?= numero_br($resumo['cr_abertas']) ?> titulo(s)</div>
+        <div class="detalhe"><?= numero_br($resumo['cr_abertas']) ?> título(s)</div>
     </div>
 
     <div class="cartao vermelho">
         <div class="rotulo">Vencido</div>
         <div class="valor"><?= moeda_br($resumo['cr_vencido']) ?></div>
-        <div class="detalhe">Titulos em aberto com vencimento passado</div>
+        <div class="detalhe">Títulos em aberto com vencimento passado</div>
     </div>
 
     <div class="cartao">
         <div class="rotulo">Resultado do filtro</div>
         <div class="valor"><?= numero_br($total['total']) ?></div>
-        <div class="detalhe"><?= moeda_br($total['valor']) ?> em titulos</div>
+        <div class="detalhe"><?= moeda_br($total['valor']) ?> em títulos</div>
     </div>
 
     <div class="cartao amarelo">
         <div class="rotulo">Saldo em caixa</div>
         <div class="valor"><?= moeda_br($resumo['caixa']) ?></div>
-        <div class="detalhe">Ultimo fechamento</div>
+        <div class="detalhe">Último fechamento</div>
     </div>
 </div>
 
@@ -52,19 +52,19 @@ function cr_situacao_badge($situacao)
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cr') ?>">RelatÃ³rio</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cr') ?>">Relatório</a>
             <?php if ($pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Novo TÃ­tulo</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Novo Título</a>
             <?php endif; ?>
         </div>
     </div>
 
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('financeiro/contas_receber') ?>" class="filtros">
-            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Codigo, documento, historico ou cliente...">
+            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Código, documento, histórico ou cliente...">
 
             <select name="situacao">
-                <option value="">Situacao</option>
+                <option value="">Situação</option>
                 <option value="aberta"    <?= $filtros['situacao'] === 'aberta' ? 'selected' : '' ?>>Aberta</option>
                 <option value="baixada"   <?= $filtros['situacao'] === 'baixada' ? 'selected' : '' ?>>Baixada</option>
                 <option value="cancelada" <?= $filtros['situacao'] === 'cancelada' ? 'selected' : '' ?>>Cancelada</option>
@@ -86,7 +86,7 @@ function cr_situacao_badge($situacao)
             </select>
 
             <input type="date" name="venc_de" value="<?= html_escape($filtros['venc_de']) ?>" title="Vencimento de">
-            <input type="date" name="venc_ate" value="<?= html_escape($filtros['venc_ate']) ?>" title="Vencimento ate">
+            <input type="date" name="venc_ate" value="<?= html_escape($filtros['venc_ate']) ?>" title="Vencimento até">
 
             <button type="submit" class="botao secundario">Pesquisar</button>
 
@@ -100,21 +100,21 @@ function cr_situacao_badge($situacao)
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:95px">Titulo</th>
-                    <th style="width:90px">Emissao</th>
+                    <th style="width:95px">Título</th>
+                    <th style="width:90px">Emissão</th>
                     <th>Cliente</th>
                     <th style="width:110px">Documento</th>
                     <th style="width:75px">OS</th>
                     <th style="width:100px">Vencimento</th>
                     <th class="num" style="width:105px">Valor</th>
-                    <th class="num" style="width:105px">Liquido</th>
-                    <th class="centro" style="width:95px">Situacao</th>
-                    <th class="centro" style="width:140px">Acoes</th>
+                    <th class="num" style="width:105px">Líquido</th>
+                    <th class="centro" style="width:95px">Situação</th>
+                    <th class="centro" style="width:140px">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="10" class="vazio">Nenhum titulo encontrado.</td></tr>
+                    <tr><td colspan="10" class="vazio">Nenhum título encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>

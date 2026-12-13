@@ -21,7 +21,7 @@ $valor = (float) $registro['vliq'] > 0 ? (float) $registro['vliq'] : (float) $re
                 <div class="valor"><?= data_br($registro['data_vencimento']) ?></div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Valor liquido</div>
+                <div class="rotulo">Valor líquido</div>
                 <div class="valor"><strong><?= moeda_br($valor) ?></strong></div>
             </div>
             <div class="detalhe">
@@ -64,7 +64,7 @@ $valor = (float) $registro['vliq'] > 0 ? (float) $registro['vliq'] : (float) $re
                     <label class="check">
                         <input type="checkbox" name="gerar_movimento" value="1"
                             <?= ! empty($registro['banco']) && ! empty($registro['conta']) ? 'checked' : '' ?>>
-                        Gerar movimento bancario (credito)
+                        Gerar movimento bancario (crédito)
                     </label>
                 </div>
 

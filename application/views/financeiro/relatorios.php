@@ -3,8 +3,8 @@ $tipos = array(
     'cp'      => 'Contas a pagar',
     'cr'      => 'Contas a receber',
     'fluxo'   => 'Fluxo de caixa',
-    'posicao' => 'Posicao bancaria',
-    'balanco' => 'Balanco',
+    'posicao' => 'Posição bancária',
+    'balanco' => 'Balanço',
 );
 $emissao = date('d/m/Y H:i');
 ?>
@@ -27,7 +27,7 @@ $emissao = date('d/m/Y H:i');
 </div>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Relatorios do financeiro</h3>
+        <h3>Relatórios do financeiro</h3>
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
@@ -44,11 +44,11 @@ $emissao = date('d/m/Y H:i');
             </select>
 
             <input type="date" name="de" value="<?= html_escape($de) ?>" title="De">
-            <input type="date" name="ate" value="<?= html_escape($ate) ?>" title="Ate">
+            <input type="date" name="ate" value="<?= html_escape($ate) ?>" title="Até">
 
             <?php if ($tipo === 'cp' || $tipo === 'cr'): ?>
                 <select name="situacao">
-                    <option value="">Situacao</option>
+                    <option value="">Situação</option>
                     <option value="aberta"    <?= $situacao === 'aberta' ? 'selected' : '' ?>>Aberta</option>
                     <option value="vencido"   <?= $situacao === 'vencido' ? 'selected' : '' ?>>Aberta e vencida</option>
                     <option value="baixada"   <?= $situacao === 'baixada' ? 'selected' : '' ?>>Baixada</option>
@@ -81,7 +81,7 @@ $emissao = date('d/m/Y H:i');
                 <thead>
                     <tr>
                         <th>Banco</th>
-                        <th>Agencia</th>
+                        <th>Agência</th>
                         <th>Conta</th>
                         <th>Titular</th>
                         <th class="num">Saldo</th>
@@ -117,14 +117,14 @@ $emissao = date('d/m/Y H:i');
                 <thead>
                     <tr>
                         <th style="width:110px">Data</th>
-                        <th>Descricao</th>
+                        <th>Descrição</th>
                         <th class="centro" style="width:90px">Tipo</th>
                         <th class="num" style="width:120px">Valor</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($registros)): ?>
-                        <tr><td colspan="4" class="vazio">Nenhum movimento no periodo.</td></tr>
+                        <tr><td colspan="4" class="vazio">Nenhum movimento no período.</td></tr>
                     <?php else: ?>
                         <?php $saldo_fluxo = 0.0; ?>
                         <?php foreach ($registros as $r): ?>
@@ -139,7 +139,7 @@ $emissao = date('d/m/Y H:i');
                                     <?php if ($entrada): ?>
                                         <span class="badge ok">Entrada</span>
                                     <?php else: ?>
-                                        <span class="badge erro">Saida</span>
+                                        <span class="badge erro">Saída</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="num">
@@ -151,7 +151,7 @@ $emissao = date('d/m/Y H:i');
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th colspan="3" class="num">Saldo do periodo</th>
+                        <th colspan="3" class="num">Saldo do período</th>
                         <th class="num"><?= moeda_br($total) ?></th>
                     </tr>
                 </tfoot>
@@ -161,18 +161,18 @@ $emissao = date('d/m/Y H:i');
             <table class="tabela">
                 <thead>
                     <tr>
-                        <th style="width:130px">Periodo</th>
-                        <th style="width:80px">Mes/Ano</th>
+                        <th style="width:130px">Período</th>
+                        <th style="width:80px">Mês/Ano</th>
                         <th class="num">Bruto faturado</th>
                         <th class="num">ISS</th>
-                        <th class="num">Liquido faturado</th>
+                        <th class="num">Líquido faturado</th>
                         <th class="num">Pago</th>
                         <th class="num">A pagar</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($registros)): ?>
-                        <tr><td colspan="7" class="vazio">Nenhum balanco no periodo.</td></tr>
+                        <tr><td colspan="7" class="vazio">Nenhum balanço no período.</td></tr>
                     <?php else: ?>
                         <?php foreach ($registros as $r): ?>
                             <tr>
@@ -193,19 +193,19 @@ $emissao = date('d/m/Y H:i');
             <table class="tabela">
                 <thead>
                     <tr>
-                        <th style="width:95px">Titulo</th>
-                        <th style="width:90px">Emissao</th>
+                        <th style="width:95px">Título</th>
+                        <th style="width:90px">Emissão</th>
                         <th>Cliente</th>
                         <th style="width:110px">Documento</th>
                         <th style="width:100px">Vencimento</th>
                         <th class="num" style="width:110px">Valor</th>
-                        <th class="num" style="width:110px">Liquido</th>
-                        <th class="centro" style="width:100px">Situacao</th>
+                        <th class="num" style="width:110px">Líquido</th>
+                        <th class="centro" style="width:100px">Situação</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($registros)): ?>
-                        <tr><td colspan="8" class="vazio">Nenhum titulo no periodo.</td></tr>
+                        <tr><td colspan="8" class="vazio">Nenhum título no período.</td></tr>
                     <?php else: ?>
                         <?php foreach ($registros as $r): ?>
                             <tr>
@@ -246,19 +246,19 @@ $emissao = date('d/m/Y H:i');
             <table class="tabela">
                 <thead>
                     <tr>
-                        <th style="width:95px">Titulo</th>
-                        <th style="width:90px">Emissao</th>
+                        <th style="width:95px">Título</th>
+                        <th style="width:90px">Emissão</th>
                         <th>Fornecedor</th>
                         <th style="width:110px">Documento</th>
                         <th style="width:100px">Vencimento</th>
                         <th>Centro de custo</th>
                         <th class="num" style="width:110px">Valor</th>
-                        <th class="centro" style="width:100px">Situacao</th>
+                        <th class="centro" style="width:100px">Situação</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($registros)): ?>
-                        <tr><td colspan="8" class="vazio">Nenhum titulo no periodo.</td></tr>
+                        <tr><td colspan="8" class="vazio">Nenhum título no período.</td></tr>
                     <?php else: ?>
                         <?php foreach ($registros as $r): ?>
                             <tr>

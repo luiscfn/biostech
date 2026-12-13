@@ -19,7 +19,7 @@
                 <div class="valor"><span class="badge info"><?= html_escape($registro['status_nome']) ?></span></div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Situacao atual</div>
+                <div class="rotulo">Situação atual</div>
                 <div class="valor"><span class="badge alerta"><?= html_escape($registro['situacao_nome']) ?></span></div>
             </div>
         </div>
@@ -41,7 +41,7 @@
                 </div>
 
                 <div class="campo">
-                    <label for="situacao_codigo">Situacao atual *</label>
+                    <label for="situacao_codigo">Situação atual *</label>
                     <select name="situacao_codigo" id="situacao_codigo" required>
                         <option value="">Selecione</option>
                         <?php foreach ($situacoes as $s): ?>
@@ -53,9 +53,9 @@
                 </div>
 
                 <div class="campo">
-                    <label for="tecnico_atendimento_id">Tecnico do atendimento</label>
+                    <label for="tecnico_atendimento_id">Técnico do atendimento</label>
                     <select name="tecnico_atendimento_id" id="tecnico_atendimento_id">
-                        <option value="">(nao alterar)</option>
+                        <option value="">(não alterar)</option>
                         <?php foreach ($tecnicos as $t): ?>
                             <option value="<?= (int) $t['id'] ?>" <?= ! empty($atendimento['tecnico_atendimento_id']) && (int) $atendimento['tecnico_atendimento_id'] === (int) $t['id'] ? 'selected' : '' ?>>
                                 <?= html_escape($t['nome']) ?>

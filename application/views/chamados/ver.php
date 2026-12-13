@@ -11,12 +11,12 @@ $abas = array(
     'dados'        => 'Dados',
     'equipamento'  => 'Equipamento',
     'atendimento'  => 'Atendimento',
-    'intervencoes' => 'Intervencoes (' . count($intervencoes) . ')',
-    'pecas'        => 'Pecas (' . count($pecas) . ')',
-    'servicos'     => 'Servicos (' . count($servicos) . ')',
+    'intervencoes' => 'Intervenções (' . count($intervencoes) . ')',
+    'pecas'        => 'Peças (' . count($pecas) . ')',
+    'servicos'     => 'Serviços (' . count($servicos) . ')',
     'contatos'     => 'Contatos (' . count($contatos) . ')',
     'financeiro'   => 'Financeiro',
-    'historico'    => 'Historico',
+    'historico'    => 'Histórico',
 );
 ?>
 <div class="painel">
@@ -36,7 +36,7 @@ $abas = array(
                 <a class="botao secundario pequeno" href="<?= site_url('chamados/status/' . $registro['numero']) ?>">Mudar Status</a>
                 <?php if (empty($registro['numero_gerado'])): ?>
                     <?= form_open('chamados/gerar/' . $registro['numero'], array('class' => 'inline', 'data-confirmar-exclusao' => 'Gerar o par Chamado/OS para este registro?')) ?>
-                        <button type="submit" class="botao secundario pequeno">Gerar <?= $registro['categoria'] === 'Chamado' ? 'Ordem de Servico' : 'Chamado' ?></button>
+                        <button type="submit" class="botao secundario pequeno">Gerar <?= $registro['categoria'] === 'Chamado' ? 'Ordem de Serviço' : 'Chamado' ?></button>
                     <?= form_close() ?>
                 <?php endif; ?>
                 <a class="botao pequeno" href="<?= site_url('chamados/encerrar/' . $registro['numero']) ?>">Encerrar</a>
@@ -67,7 +67,7 @@ $abas = array(
                 </div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Orcamento</div>
+                <div class="rotulo">Orçamento</div>
                 <div class="valor">
                     <?php if ( ! empty($registro['orcamento_numero'])): ?>
                         <a href="<?= site_url('orcamentos/ver/' . (int) $registro['orcamento_numero']) ?>"><?= (int) $registro['orcamento_numero'] ?></a>

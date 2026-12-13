@@ -7,15 +7,15 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
 <div class="painel-corpo">
     <div class="cartoes">
         <div class="cartao">
-            <div class="rotulo">Pecas</div>
+            <div class="rotulo">Peças</div>
             <div class="valor"><?= moeda_br($registro['valor_material']) ?></div>
         </div>
         <div class="cartao">
-            <div class="rotulo">Servicos</div>
+            <div class="rotulo">Serviços</div>
             <div class="valor"><?= moeda_br($registro['valor_servico']) ?></div>
         </div>
         <div class="cartao">
-            <div class="rotulo">Mao de obra</div>
+            <div class="rotulo">Mão de obra</div>
             <div class="valor"><?= moeda_br($registro['valor_mao_obra']) ?></div>
         </div>
         <div class="cartao verde">
@@ -39,7 +39,7 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
                     <input type="number" min="1" max="12" name="quantidade_parcelas" id="quantidade_parcelas" value="<?= $qtd_plano ?>">
                 </div>
                 <div class="campo">
-                    <label for="data_emissao">Data de emissao</label>
+                    <label for="data_emissao">Data de emissão</label>
                     <input type="date" name="data_emissao" id="data_emissao"
                            value="<?= html_escape( ! empty($plano['data_emissao']) ? $plano['data_emissao'] : date('Y-m-d')) ?>">
                 </div>
@@ -53,9 +53,9 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
                     <input type="number" min="1" name="intervalo_dias" id="intervalo_dias" value="30">
                 </div>
                 <div class="campo">
-                    <label for="condicao_pagamento_codigo">Condicao de pagamento</label>
+                    <label for="condicao_pagamento_codigo">Condição de pagamento</label>
                     <select name="condicao_pagamento_codigo" id="condicao_pagamento_codigo">
-                        <option value="">(nao informada)</option>
+                        <option value="">(não informada)</option>
                         <?php foreach ($dominios['condicao_pagamento'] as $cod => $nome): ?>
                             <option value="<?= (int) $cod ?>" <?= (string) $cod === (string) ( ! empty($plano['condicao_pagamento_codigo']) ? $plano['condicao_pagamento_codigo'] : '') ? 'selected' : '' ?>><?= html_escape($nome) ?></option>
                         <?php endforeach; ?>
@@ -64,7 +64,7 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
                 <div class="campo">
                     <label for="forma_recebimento_codigo">Forma de recebimento</label>
                     <select name="forma_recebimento_codigo" id="forma_recebimento_codigo">
-                        <option value="">(nao informada)</option>
+                        <option value="">(não informada)</option>
                         <?php foreach ($dominios['forma_recebimento'] as $cod => $nome): ?>
                             <option value="<?= (int) $cod ?>" <?= (string) $cod === (string) ( ! empty($plano['forma_recebimento_codigo']) ? $plano['forma_recebimento_codigo'] : '') ? 'selected' : '' ?>><?= html_escape($nome) ?></option>
                         <?php endforeach; ?>
@@ -73,7 +73,7 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
                 <div class="campo">
                     <label for="documento_codigo">Documento</label>
                     <select name="documento_codigo" id="documento_codigo">
-                        <option value="">(nao informado)</option>
+                        <option value="">(não informado)</option>
                         <?php foreach ($dominios['documento'] as $cod => $nome): ?>
                             <option value="<?= (int) $cod ?>" <?= (string) $cod === (string) ( ! empty($plano['documento_codigo']) ? $plano['documento_codigo'] : '') ? 'selected' : '' ?>><?= html_escape($nome) ?></option>
                         <?php endforeach; ?>
@@ -120,14 +120,14 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:100px" class="num">Codigo</th>
+                    <th style="width:100px" class="num">Código</th>
                     <th class="num" style="width:70px">Parcela</th>
-                    <th style="width:100px">Emissao</th>
+                    <th style="width:100px">Emissão</th>
                     <th style="width:100px">Vencimento</th>
                     <th class="num" style="width:110px">Valor</th>
-                    <th class="num" style="width:110px">Liquido</th>
+                    <th class="num" style="width:110px">Líquido</th>
                     <th class="centro" style="width:90px">Baixas</th>
-                    <th class="centro" style="width:100px">Situacao</th>
+                    <th class="centro" style="width:100px">Situação</th>
                 </tr>
             </thead>
             <tbody>

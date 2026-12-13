@@ -58,7 +58,7 @@ class Orcamentos extends MY_Controller
         $this->load->library('auditoria');
         $this->load->library('form_validation');
 
-        $this->titulo     = 'Orcamentos';
+        $this->titulo     = 'Orçamentos';
         $this->menu_ativo = 'orcamentos';
     }
 
@@ -118,11 +118,11 @@ class Orcamentos extends MY_Controller
                 'cliente_id' => isset($dados['cliente_id']) ? (int) $dados['cliente_id'] : NULL,
             ));
 
-            $this->flash('Orcamento ' . $resultado['numero'] . ' criado. Inclua os itens na aba Itens.');
+            $this->flash('Orçamento ' . $resultado['numero'] . ' criado. Inclua os itens na aba Itens.');
             redirect('orcamentos/ver/' . $resultado['numero'] . '?aba=itens');
         }
 
-        $this->titulo = 'Novo orcamento';
+        $this->titulo = 'Novo orçamento';
         $this->render('orcamentos/form', array(
             'registro'            => array(),
             'finalidades'         => $this->orcamentos_model->finalidades(),
@@ -159,11 +159,11 @@ class Orcamentos extends MY_Controller
 
             $this->auditoria->registrar('alterar', 'orcamento', $numero, NULL);
 
-            $this->flash('Orcamento ' . $numero . ' atualizado.');
+            $this->flash('Orçamento ' . $numero . ' atualizado.');
             redirect('orcamentos/ver/' . $numero);
         }
 
-        $this->titulo = 'Editar orcamento ' . $numero;
+        $this->titulo = 'Editar orçamento ' . $numero;
         $this->render('orcamentos/form', array(
             'registro'            => $orcamento,
             'finalidades'         => $this->orcamentos_model->finalidades(),
@@ -191,7 +191,7 @@ class Orcamentos extends MY_Controller
             $aba = 'dados';
         }
 
-        $this->titulo = 'Orcamento ' . $numero;
+        $this->titulo = 'Orçamento ' . $numero;
 
         $this->render('orcamentos/ver', array(
             'registro'       => $orcamento,
@@ -230,7 +230,7 @@ class Orcamentos extends MY_Controller
         }
 
         $this->auditoria->registrar('excluir', 'orcamento', (int) $numero, NULL);
-        $this->flash('Orcamento excluido.');
+        $this->flash('Orçamento excluído.');
         redirect('orcamentos');
     }
 
@@ -290,11 +290,11 @@ class Orcamentos extends MY_Controller
                 'resultado' => $this->input->post('resultado'),
             ));
 
-            $this->flash('Status do orcamento atualizado.');
+            $this->flash('Status do orçamento atualizado.');
             redirect('orcamentos/ver/' . $numero);
         }
 
-        $this->titulo = 'Status do orcamento ' . $numero;
+        $this->titulo = 'Status do orçamento ' . $numero;
 
         $this->render('orcamentos/status', array(
             'registro'   => $orcamento,
@@ -327,7 +327,7 @@ class Orcamentos extends MY_Controller
             'orcamento' => (int) $numero,
         ));
 
-        $this->flash('Chamado ' . $resultado['chamado'] . ' gerado a partir do orcamento ' . (int) $numero . '.');
+        $this->flash('Chamado ' . $resultado['chamado'] . ' gerado a partir do orçamento ' . (int) $numero . '.');
         redirect('chamados/ver/' . $resultado['chamado']);
     }
 
@@ -380,7 +380,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'orcamento_item', (int) $numero, NULL);
-            $this->flash('Item incluido no orcamento.');
+            $this->flash('Item incluído no orçamento.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=itens');
@@ -445,7 +445,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'orcamento_item', (int) $numero, array('item_id' => (int) $id));
-            $this->flash('Item excluido.');
+            $this->flash('Item excluído.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=itens');
@@ -527,7 +527,7 @@ class Orcamentos extends MY_Controller
 
         if ( ! in_array($tipo, array('desconto', 'acrescimo'), TRUE))
         {
-            $this->flash('Percentual invalido.', 'erro');
+            $this->flash('Percentual inválido.', 'erro');
             redirect('orcamentos/ver/' . (int) $numero . '?aba=itens');
         }
 
@@ -569,7 +569,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'orcamento', (int) $numero, NULL);
-            $this->flash('Composicao financeira atualizada.');
+            $this->flash('Composição financeira atualizada.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=financeiro');
@@ -600,7 +600,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'orcamento_servico', (int) $numero, NULL);
-            $this->flash('Servico incluido.');
+            $this->flash('Serviço incluído.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=servicos');
@@ -629,7 +629,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'orcamento_servico', (int) $numero, array('servico_id' => (int) $id));
-            $this->flash('Servico atualizado.');
+            $this->flash('Serviço atualizado.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=servicos');
@@ -655,7 +655,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'orcamento_servico', (int) $numero, array('servico_id' => (int) $id));
-            $this->flash('Servico excluido.');
+            $this->flash('Serviço excluído.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=servicos');
@@ -686,7 +686,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'orcamento_servico_valor', (int) $numero, NULL);
-            $this->flash('Servico com valor incluido.');
+            $this->flash('Serviço com valor incluído.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=servicos_valores');
@@ -717,7 +717,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'orcamento_servico_valor', (int) $numero, array('servico_id' => (int) $id));
-            $this->flash('Servico com valor atualizado.');
+            $this->flash('Serviço com valor atualizado.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=servicos_valores');
@@ -743,7 +743,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'orcamento_servico_valor', (int) $numero, array('servico_id' => (int) $id));
-            $this->flash('Servico com valor excluido.');
+            $this->flash('Serviço com valor excluído.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=servicos_valores');
@@ -841,7 +841,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'orcamento_contato', (int) $numero, array('contato_id' => (int) $id));
-            $this->flash('Contato excluido.');
+            $this->flash('Contato excluído.');
         }
 
         redirect('orcamentos/ver/' . (int) $numero . '?aba=contatos');
@@ -854,17 +854,16 @@ class Orcamentos extends MY_Controller
     public function dimensionamentos()
     {
         $filtros = array(
-            'busca'         => trim((string) $this->input->get('busca')),
-            'cliente'       => (int) $this->input->get('cliente'),
-            'data_de'       => trim((string) $this->input->get('data_de')),
-            'data_ate'      => trim((string) $this->input->get('data_ate')),
-            'com_orcamento' => trim((string) $this->input->get('com_orcamento')),
-            'com_os'        => trim((string) $this->input->get('com_os')),
+            'numero'    => trim((string) $this->input->get('numero')),
+            'cliente'   => trim((string) $this->input->get('cliente')),
+            'contato'   => trim((string) $this->input->get('contato')),
+            'orcamento' => trim((string) $this->input->get('orcamento')),
+            'chamado'   => trim((string) $this->input->get('chamado')),
         );
 
         $pagina = (int) $this->input->get('pagina');
         $total  = $this->orcamentos_model->total_dimensionamentos($filtros);
-        $pag    = $this->paginar($total, 25, $pagina);
+        $pag    = $this->paginar($total, 7, $pagina);
 
         $this->titulo = 'Dimensionamentos';
 
@@ -1144,7 +1143,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'dimensionamento', $numero, NULL);
-            $this->flash('Composicao do total atualizada.');
+            $this->flash('Composição do total atualizada.');
         }
 
         redirect('orcamentos/dimensionamento/' . $numero . '?aba=levantamento');
@@ -1170,7 +1169,7 @@ class Orcamentos extends MY_Controller
         }
 
         $this->auditoria->registrar('excluir', 'dimensionamento', (int) $numero, NULL);
-        $this->flash('Dimensionamento excluido.');
+        $this->flash('Dimensionamento excluído.');
         redirect('orcamentos/dimensionamentos');
     }
 
@@ -1198,7 +1197,7 @@ class Orcamentos extends MY_Controller
             'dimensionamento' => (int) $numero,
         ));
 
-        $this->flash('Orcamento ' . $resultado['orcamento'] . ' gerado a partir do dimensionamento ' . (int) $numero . '.');
+        $this->flash('Orçamento ' . $resultado['orcamento'] . ' gerado a partir do dimensionamento ' . (int) $numero . '.');
         redirect('orcamentos/ver/' . $resultado['orcamento'] . '?aba=itens');
     }
 
@@ -1256,7 +1255,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'dimensionamento_item', (int) $numero, NULL);
-            $this->flash('Item incluido no dimensionamento.');
+            $this->flash('Item incluído no dimensionamento.');
         }
 
         redirect($this->_aba_classificacao_post($numero));
@@ -1379,7 +1378,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'dimensionamento_item', (int) $numero, array('item_id' => (int) $id));
-            $this->flash('Item excluido.');
+            $this->flash('Item excluído.');
         }
 
         redirect($this->_aba_classificacao_post($numero));
@@ -1408,7 +1407,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'dimensionamento_servico', (int) $numero, NULL);
-            $this->flash('Servico incluido.');
+            $this->flash('Serviço incluído.');
         }
 
         redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=servicos');
@@ -1437,7 +1436,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'dimensionamento_servico', (int) $numero, array('servico_id' => (int) $id));
-            $this->flash('Servico atualizado.');
+            $this->flash('Serviço atualizado.');
         }
 
         redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=servicos');
@@ -1463,7 +1462,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'dimensionamento_servico', (int) $numero, array('servico_id' => (int) $id));
-            $this->flash('Servico excluido.');
+            $this->flash('Serviço excluído.');
         }
 
         redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=servicos');
@@ -1492,7 +1491,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'dimensionamento_material', (int) $numero, NULL);
-            $this->flash('Material incluido.');
+            $this->flash('Material incluído.');
         }
 
         redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=materiais');
@@ -1547,7 +1546,7 @@ class Orcamentos extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'dimensionamento_material', (int) $numero, array('material_id' => (int) $id));
-            $this->flash('Material excluido.');
+            $this->flash('Material excluído.');
         }
 
         redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=materiais');

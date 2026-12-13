@@ -14,7 +14,7 @@ $dinheiro = function ($campo) use ($v) {
 <div class="painel orcamento">
     <div class="painel-cabecalho">
         <h3>
-            <?= $edicao ? 'Editar orcamento ' . (int) $registro['numero'] : 'Novo orcamento' ?>
+            <?= $edicao ? 'Editar orçamento ' . (int) $registro['numero'] : 'Novo orçamento' ?>
         </h3>
 
         <?php if (empty($no_modal)): ?>
@@ -30,7 +30,7 @@ $dinheiro = function ($campo) use ($v) {
     <div class="painel-corpo">
         <?= form_open($edicao ? 'orcamentos/editar/' . $registro['numero'] : 'orcamentos/novo', array('id' => $edicao ? 'form-editar-dados-orcamento' : 'form-novo-orcamento')) ?>
 
-            <h4 class="secao-titulo">Dados do orcamento</h4>
+            <h4 class="secao-titulo">Dados do orçamento</h4>
 
             <div class="form-grid">
                 <div class="campo oitavo">
@@ -47,7 +47,7 @@ $dinheiro = function ($campo) use ($v) {
                 </div>
 
                 <div class="campo terco campo-atencao" style="align-self:start;">
-                    <label for="atencao">Atencao</label>
+                    <label for="atencao">Atenção</label>
                     <input type="text" name="atencao" id="atencao" maxlength="70"
                            value="<?= html_escape($v('atencao')) ?>"
                            placeholder="Pessoa de contato / setor">
@@ -72,7 +72,7 @@ $dinheiro = function ($campo) use ($v) {
                 <?php endif; ?>
 
                 <div class="campo quarto">
-                    <label for="condicao_pagamento">Condicao de pagamento</label>
+                    <label for="condicao_pagamento">Condição de pagamento</label>
                     <select name="condicao_pagamento" id="condicao_pagamento">
                         <option value="">-</option>
                         <?php foreach ($condicoes_pagamento as $cp): ?>
@@ -129,13 +129,13 @@ $dinheiro = function ($campo) use ($v) {
                 </div>
 
                 <div class="campo curto validade-dias validade-dias-pecas" style="max-width: 120px;">
-                    <label for="validade_pecas">Validade das pecas (dias)</label>
+                    <label for="validade_pecas">Validade das peças (dias)</label>
                     <input type="number" name="validade_pecas" id="validade_pecas" step="1" min="0"
                            value="<?= $v('validade_pecas') !== '' ? (int) $v('validade_pecas') : '' ?>">
                 </div>
 
                 <div class="campo observacoes-alinhada">
-                    <label for="observacao">Observacoes</label>
+                    <label for="observacao">Observações</label>
                     <textarea name="observacao" id="observacao" rows="4"><?= html_escape($v('observacao')) ?></textarea>
                 </div>
             </div>

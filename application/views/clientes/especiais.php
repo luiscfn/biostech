@@ -31,11 +31,11 @@ $especial = $quantidade > 0;
                          data-url="<?= site_url('orcamentos/buscar_produtos') ?>"
                          data-custo="#esp_custo" data-preco="#esp_venda">
                         <input type="text" id="esp_busca" class="autocomplete-busca"
-                               placeholder="Digite o codigo ou a descricao..." autocomplete="off">
+                               placeholder="Digite o código ou a descrição..." autocomplete="off">
                         <input type="hidden" name="produto_id" id="esp_produto_id">
                         <div class="autocomplete-lista"></div>
                     </div>
-                    <div class="ajuda">Se o produto ja tiver preco especial, o cadastro sera atualizado.</div>
+                    <div class="ajuda">Se o produto já tiver preço especial, o cadastro será atualizado.</div>
                 </div>
 
                 <div class="campo" style="grid-column: span 2;">
@@ -105,7 +105,7 @@ $especial = $quantidade > 0;
         <hr class="divisor">
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:40px;flex-wrap:wrap;margin-bottom:10px;">
-            <h4 class="secao-titulo" style="margin:0">Produtos com preco especial</h4>
+            <h4 class="secao-titulo" style="margin:0">Produtos com preço especial</h4>
 
             <form method="get" action="<?= $base ?>" class="filtros" style="margin:0; margin-left:auto; gap:8px; align-items:center;" id="form-busca-especial">
                 <label for="busca-especial" style="margin:0; white-space:nowrap; font-weight:600;">Produto a pesquisar</label>
@@ -125,12 +125,12 @@ $especial = $quantidade > 0;
             <table class="tabela">
                 <thead>
                     <tr>
-                        <th rowspan="2" style="width:80px">Codigo</th>
+                        <th rowspan="2" style="width:80px">Código</th>
                         <th rowspan="2">Produto</th>
                         <th rowspan="2" style="width:60px">Un.</th>
                         <th colspan="3" class="centro">&nbsp;&nbsp;&nbsp;VALORES ORIGINAIS DO PRODUTO</th>
                         <th colspan="2" class="centro">&nbsp;&nbsp;&nbsp;VALORES PREÇO ESPECIAL</th>
-                        <th rowspan="2" class="centro" style="width:190px">Acoes</th>
+                        <th rowspan="2" class="centro" style="width:190px">Ações</th>
                     </tr>
                     <tr>
                         <th class="num" style="width:110px">Custo</th>
@@ -146,7 +146,7 @@ $especial = $quantidade > 0;
                             <td colspan="9" class="vazio">
                                 <?= $busca !== ''
                                     ? 'Nenhum produto encontrado para a busca.'
-                                    : 'Nenhum preco especial cadastrado. Use "Incluir todos os produtos ativos" ou inclua um produto acima.' ?>
+                                    : 'Nenhum preço especial cadastrado. Use "Incluir todos os produtos ativos" ou inclua um produto acima.' ?>
                             </td>
                         </tr>
                     <?php else: ?>

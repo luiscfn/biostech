@@ -28,21 +28,21 @@ $solucao_hora = ! empty($at['solucao_hora']) ? substr((string) $at['solucao_hora
     <div class="painel-corpo">
         <?php if ((int) $registro['qtd_intervencoes'] === 0): ?>
             <div class="alert alert-warning">
-                Este registro nao possui intervencoes. Registre pelo menos uma antes de encerrar.
+                Este registro não possui intervenções. Registre pelo menos uma antes de encerrar.
             </div>
         <?php endif; ?>
 
         <?php if ((int) $registro['status_codigo'] === 5): ?>
-            <div class="alert alert-warning">Este registro ja esta com status ENCERRADA.</div>
+            <div class="alert alert-warning">Este registro já está com status ENCERRADA.</div>
         <?php endif; ?>
 
         <div class="cartoes">
             <div class="cartao">
-                <div class="rotulo">Pecas</div>
+                <div class="rotulo">Peças</div>
                 <div class="valor"><?= moeda_br($total_pecas) ?></div>
             </div>
             <div class="cartao">
-                <div class="rotulo">Servicos avulsos</div>
+                <div class="rotulo">Serviços avulsos</div>
                 <div class="valor"><?= moeda_br($total_servicos) ?></div>
             </div>
             <div class="cartao verde">
@@ -56,11 +56,11 @@ $solucao_hora = ! empty($at['solucao_hora']) ? substr((string) $at['solucao_hora
         <?= form_open('chamados/encerrar/' . $registro['numero'], array('data-confirmar-exclusao' => 'Confirmar o encerramento deste registro?')) ?>
             <div class="form-grid">
                 <div class="campo">
-                    <label for="valor_mao_obra">Mao de obra</label>
+                    <label for="valor_mao_obra">Mão de obra</label>
                     <input type="text" inputmode="decimal" name="valor_mao_obra" id="valor_mao_obra" value="<?= moeda_br($registro['valor_mao_obra']) ?>">
                 </div>
                 <div class="campo">
-                    <label for="material_fixacao">Material de fixacao</label>
+                    <label for="material_fixacao">Material de fixação</label>
                     <input type="text" inputmode="decimal" name="material_fixacao" id="material_fixacao" value="<?= moeda_br($registro['material_fixacao']) ?>">
                 </div>
                 <div class="campo">
@@ -68,7 +68,7 @@ $solucao_hora = ! empty($at['solucao_hora']) ? substr((string) $at['solucao_hora
                     <input type="text" inputmode="decimal" name="valor_imposto" id="valor_imposto" value="<?= moeda_br($registro['valor_imposto']) ?>">
                 </div>
                 <div class="campo">
-                    <label for="acrescimo_custo">Acrescimo de custo</label>
+                    <label for="acrescimo_custo">Acréscimo de custo</label>
                     <input type="text" inputmode="decimal" name="acrescimo_custo" id="acrescimo_custo" value="<?= moeda_br($registro['acrescimo_custo']) ?>">
                 </div>
                 <div class="campo">
@@ -76,32 +76,32 @@ $solucao_hora = ! empty($at['solucao_hora']) ? substr((string) $at['solucao_hora
                     <input type="text" inputmode="decimal" name="valor_desconto" id="valor_desconto" value="<?= moeda_br($registro['valor_desconto']) ?>">
                 </div>
                 <div class="campo">
-                    <label for="data_emissao">Data de emissao do titulo</label>
+                    <label for="data_emissao">Data de emissão do título</label>
                     <input type="date" name="data_emissao" id="data_emissao" value="<?= date('Y-m-d') ?>">
                 </div>
                 <div class="campo">
-                    <label for="solucao_data">Data da conclusao *</label>
+                    <label for="solucao_data">Data da conclusão *</label>
                     <input type="date" name="solucao_data" id="solucao_data" value="<?= html_escape($solucao_data) ?>">
                 </div>
                 <div class="campo">
-                    <label for="solucao_hora">Hora da conclusao *</label>
+                    <label for="solucao_hora">Hora da conclusão *</label>
                     <input type="time" name="solucao_hora" id="solucao_hora" value="<?= html_escape($solucao_hora) ?>">
                 </div>
                 <div class="campo">
                     <label for="forma_recebimento_codigo">Forma de recebimento</label>
                     <select name="forma_recebimento_codigo" id="forma_recebimento_codigo">
-                        <option value="">(nao informada)</option>
+                        <option value="">(não informada)</option>
                         <?php foreach ($dominios['forma_recebimento'] as $cod => $nome): ?>
                             <option value="<?= (int) $cod ?>" <?= ! empty($plano['forma_recebimento_codigo']) && (int) $plano['forma_recebimento_codigo'] === (int) $cod ? 'selected' : '' ?>>
                                 <?= html_escape($nome) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <div class="ajuda">Forma 8 (SEM VALOR A RECEBER) nao gera titulo no Contas a Receber.</div>
+                    <div class="ajuda">Forma 8 (SEM VALOR A RECEBER) não gera título no Contas a Receber.</div>
                 </div>
             </div>
 
-            <h4 class="secao-titulo">Parcelas ja geradas na aba Financeiro</h4>
+            <h4 class="secao-titulo">Parcelas já geradas na aba Financeiro</h4>
 
             <div class="tabela-wrap">
                 <table class="tabela">

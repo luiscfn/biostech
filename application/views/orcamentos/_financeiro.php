@@ -10,9 +10,9 @@ $servico  = round($servico, 2);
 
 // Linhas da composicao: cada valor e calculado sobre o acumulado anterior.
 $linhas = array(
-    array('rotulo' => 'Mao de obra', 'perc' => 'percentual_mao_obra', 'valor' => 'valor_mao_obra'),
-    array('rotulo' => 'Material de fixacao', 'perc' => 'percentual_mat_fixacao', 'valor' => 'material_fixacao'),
-    array('rotulo' => 'Acrescimo de custo', 'perc' => 'percentual_acrescimo_custo', 'valor' => 'acrescimo_custo'),
+    array('rotulo' => 'Mão de obra', 'perc' => 'percentual_mao_obra', 'valor' => 'valor_mao_obra'),
+    array('rotulo' => 'Material de fixação', 'perc' => 'percentual_mat_fixacao', 'valor' => 'material_fixacao'),
+    array('rotulo' => 'Acréscimo de custo', 'perc' => 'percentual_acrescimo_custo', 'valor' => 'acrescimo_custo'),
     array('rotulo' => 'Imposto da nota fiscal', 'perc' => 'percentual_nota_fiscal', 'valor' => 'valor_imposto'),
 );
 
@@ -49,7 +49,7 @@ $modo = function ($percentual) {
     )) ?>
         <div class="fin-grade">
             <div class="fin-bloco fin-composicao">
-                <h4 class="secao-titulo destaque">Composicao do total</h4>
+                <h4 class="secao-titulo destaque">Composição do total</h4>
 
                 <table class="tabela fin-tabela">
                     <thead>
@@ -62,7 +62,7 @@ $modo = function ($percentual) {
                     </thead>
                     <tbody>
                         <tr>
-                            <td>Valor das pecas (itens)</td>
+                            <td>Valor das peças (itens)</td>
                             <td class="num">-</td>
                             <td class="num"><?= moeda_br($material) ?></td>
                             <td class="num fin-destaque" id="fin-acum-material"><?= moeda_br($material) ?></td>
@@ -108,7 +108,7 @@ $modo = function ($percentual) {
                     <strong id="fin-total-sem-desconto"><?= moeda_br($sem_desconto) ?></strong>
                 </div>
                 <div class="fin-total">
-                    <span>Servicos com valor</span>
+                    <span>Serviços com valor</span>
                     <strong id="fin-total-servicos"><?= moeda_br($servico) ?></strong>
                 </div>
 
@@ -132,7 +132,7 @@ $modo = function ($percentual) {
                 </div>
 
                 <div class="fin-total fin-total-final">
-                    <span>Total geral do orcamento</span>
+                    <span>Total geral do orçamento</span>
                     <strong id="fin-total-geral"><?= moeda_br($total_geral) ?></strong>
                 </div>
             </div>
@@ -166,8 +166,8 @@ $modo = function ($percentual) {
             </div>
 
             <div class="ajuda">
-                Valor a diluir = valor aceito pelo cliente - total das pecas (itens) - custos indiretos.
-                O percentual sugerido e o valor a diluir em relacao ao total das pecas.
+                Valor a diluir = valor aceito pelo cliente - total das peças (itens) - custos indiretos.
+                O percentual sugerido e o valor a diluir em relação ao total das peças.
             </div>
         </div>
 

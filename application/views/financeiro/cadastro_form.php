@@ -37,7 +37,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
             <div class="form-grid">
                 <?php if (in_array($tipo, array('bancos', 'cartoes', 'centros', 'naturezas', 'status', 'periodicidades', 'despesas'), TRUE)): ?>
                     <div class="campo terco">
-                        <label for="codigo">Codigo *</label>
+                        <label for="codigo">Código *</label>
                         <?php if ($tipo === 'bancos'): ?>
                             <input type="text" name="codigo" id="codigo" maxlength="20" required
                                    value="<?= html_escape($campo('codigo')) ?>"
@@ -67,7 +67,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 
                 <?php if ($tipo === 'agencias'): ?>
                     <div class="campo terco">
-                        <label for="agencia">Agencia *</label>
+                        <label for="agencia">Agência *</label>
                         <input type="text" name="agencia" id="agencia" maxlength="25" required
                                value="<?= html_escape($campo('agencia')) ?>">
                     </div>
@@ -75,7 +75,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 
                 <?php if ($tipo === 'contas'): ?>
                     <div class="campo terco">
-                        <label for="agencia">Agencia *</label>
+                        <label for="agencia">Agência *</label>
                         <input type="text" name="agencia" id="agencia" maxlength="25" required
                                value="<?= html_escape($campo('agencia')) ?>">
                     </div>
@@ -103,7 +103,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                     </div>
 
                     <div class="campo full">
-                        <label for="endereco">Endereco</label>
+                        <label for="endereco">Endereço</label>
                         <input type="text" name="endereco" id="endereco" maxlength="120"
                                value="<?= html_escape($campo('endereco')) ?>">
                     </div>
@@ -224,7 +224,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                     </div>
 
                     <div class="campo terco">
-                        <label for="fornecedor_codigo">Fornecedor (codigo)</label>
+                        <label for="fornecedor_codigo">Fornecedor (código)</label>
                         <input type="number" name="fornecedor_codigo" id="fornecedor_codigo" min="0" step="1"
                                value="<?= html_escape($campo('fornecedor_codigo')) ?>">
                     </div>
@@ -242,7 +242,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                     </div>
 
                     <div class="campo full">
-                        <label for="observacao">Observacao</label>
+                        <label for="observacao">Observação</label>
                         <textarea name="observacao" id="observacao" rows="3"><?= html_escape($campo('observacao')) ?></textarea>
                     </div>
 
@@ -271,11 +271,11 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
             <thead>
                 <tr>
                     <?php if (in_array($tipo, array('bancos', 'cartoes', 'centros', 'naturezas', 'status', 'periodicidades', 'despesas'), TRUE)): ?>
-                        <th style="width:80px">Codigo</th>
+                        <th style="width:80px">Código</th>
                     <?php endif; ?>
-                    <th>Descricao</th>
+                    <th>Descrição</th>
                     <?php if ($tipo === 'agencias' || $tipo === 'contas'): ?>
-                        <th style="width:180px">Banco / Agencia</th>
+                        <th style="width:180px">Banco / Agência</th>
                     <?php endif; ?>
                     <?php if ($tipo === 'contas'): ?>
                         <th style="width:130px">Conta</th>
@@ -286,7 +286,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                         <th class="num" style="width:110px">Valor</th>
                         <th style="width:80px">Dia</th>
                     <?php endif; ?>
-                    <th class="centro" style="width:150px">Acoes</th>
+                    <th class="centro" style="width:150px">Ações</th>
                 </tr>
             </thead>
             <tbody>

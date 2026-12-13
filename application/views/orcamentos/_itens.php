@@ -17,15 +17,15 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                              data-preco="#item_valor_unitario" data-descricao="descricao_produto"
                              data-unidade="#item_unidade" data-codigo="#item_produto_codigo">
                             <input type="text" id="item_produto_busca" class="autocomplete-busca"
-                                   placeholder="Digite o codigo ou a descricao..." autocomplete="off">
+                                   placeholder="Digite o código ou a descrição..." autocomplete="off">
                             <input type="hidden" name="produto_id" id="item_produto_id">
                             <div class="autocomplete-lista"></div>
                         </div>
-                        <div class="ajuda" id="ajuda-produto-item">Selecione o produto pelo codigo ou pela descricao.</div>
+                        <div class="ajuda" id="ajuda-produto-item">Selecione o produto pelo código ou pela descrição.</div>
                     </div>
 
                     <div class="campo" style="grid-column:span 1">
-                        <label for="item_produto_codigo">Codigo</label>
+                        <label for="item_produto_codigo">Código</label>
                         <input type="text" id="item_produto_codigo" readonly tabindex="-1" value="">
                     </div>
 
@@ -40,7 +40,7 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                     </div>
 
                     <div class="campo" style="grid-column:span 2">
-                        <label for="item_valor_unitario">Valor unitario</label>
+                        <label for="item_valor_unitario">Valor unitário</label>
                         <input type="text" name="valor_unitario" id="item_valor_unitario" inputmode="decimal" placeholder="0,00">
                     </div>
 
@@ -65,20 +65,20 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
             <thead>
                 <tr>
                     <th class="num" style="width:55px">Item</th>
-                    <th style="width:90px">Codigo</th>
-                    <th>Descricao do produto</th>
+                    <th style="width:90px">Código</th>
+                    <th>Descrição do produto</th>
                     <th class="centro" style="width:70px">Unidade</th>
                     <th class="num" style="width:90px">Qtde</th>
                     <th class="num" style="width:110px">Valor unit.</th>
                     <th class="num" style="width:115px">Valor total</th>
                     <?php if ($pode_editar): ?>
-                        <th class="centro" style="width:175px">Acoes</th>
+                        <th class="centro" style="width:175px">Ações</th>
                     <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($itens)): ?>
-                    <tr><td colspan="<?= $pode_editar ? 8 : 7 ?>" class="vazio">Nenhum item no orcamento.</td></tr>
+                    <tr><td colspan="<?= $pode_editar ? 8 : 7 ?>" class="vazio">Nenhum item no orçamento.</td></tr>
                 <?php else: ?>
                     <?php foreach ($itens as $item): ?>
                         <tr class="linha-item">
@@ -113,7 +113,7 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                                                 <button type="submit" class="botao perigo pequeno btn-excluir-item">Excluir</button>
                                             <?php else: ?>
                                                 <button type="button" class="botao perigo pequeno" disabled
-                                                    title="Nao e possivel excluir: o orcamento possui chamado/OS vinculado.">Excluir</button>
+                                                    title="Não é possível excluir: o orçamento possui chamado/OS vinculado.">Excluir</button>
                                             <?php endif; ?>
                                         <?= form_close() ?>
                                     </div>
@@ -155,13 +155,13 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
             <div class="campo">
                 <?= form_open('orcamentos/aplicar_percentual/' . $registro['numero']) ?>
                     <input type="hidden" name="tipo" value="acrescimo">
-                    <label for="acr_itens">Acrescimo nos itens (%)</label>
+                    <label for="acr_itens">Acréscimo nos itens (%)</label>
                     <div class="campo-linha">
                         <input type="text" name="percentual" id="acr_itens" inputmode="decimal" placeholder="0,00">
                         <button type="submit" class="botao secundario pequeno">Aplicar Acréscimo</button>
                         <button type="submit" class="botao secundario pequeno"
                                 formaction="<?= site_url('orcamentos/restaurar_percentual/' . $registro['numero'] . '/acrescimo') ?>"
-                                title="Restaura o valor original antes do acrescimo">Restaurar</button>
+                                title="Restaura o valor original antes do acréscimo">Restaurar</button>
                     </div>
                     <div class="ajuda">Aplicado sobre o valor original de cada item.</div>
                 <?= form_close() ?>
@@ -174,7 +174,7 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                         <button type="submit" class="botao secundario pequeno">Restaurar</button>
                     </div>
                     <div class="ajuda">
-                        Volta cada item ao valor unitario/total original e zera os percentuais em massa.
+                        Volta cada item ao valor unitário/total original e zera os percentuais em massa.
                     </div>
                 <?= form_close() ?>
             </div>

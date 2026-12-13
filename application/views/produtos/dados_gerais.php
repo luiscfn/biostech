@@ -7,19 +7,19 @@
     <div class="painel-corpo">
         <div class="detalhes">
             <div class="detalhe">
-                <div class="rotulo">Codigo</div>
+                <div class="rotulo">Código</div>
                 <div class="valor"><?= (int) $registro['id'] ?></div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Ultima NF de entrada</div>
+                <div class="rotulo">Última NF de entrada</div>
                 <div class="valor"><?= html_escape($registro['ultima_nf_entrada'] ? $registro['ultima_nf_entrada'] : '-') ?></div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Data ultima entrada</div>
+                <div class="rotulo">Data última entrada</div>
                 <div class="valor"><?= data_br($registro['data_ultima_entrada']) ?></div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Ultimo pedido de compra</div>
+                <div class="rotulo">Último pedido de compra</div>
                 <div class="valor"><?= (int) $registro['ultimo_pedido_compra'] ?></div>
             </div>
             <div class="detalhe">

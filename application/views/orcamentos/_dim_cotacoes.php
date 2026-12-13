@@ -1,7 +1,7 @@
 <div class="painel-corpo">
     <?php if (empty($cotacoes)): ?>
         <div class="vazio-estado">
-            Nenhuma cotacao de fornecedor registrada no legado para este dimensionamento.
+            Nenhuma cotação de fornecedor registrada no legado para este dimensionamento.
         </div>
     <?php else: ?>
         <div class="tabela-wrap">
@@ -11,7 +11,7 @@
                         <th>Produto</th>
                         <th style="width:170px">Fornecedor</th>
                         <th style="width:100px">Data</th>
-                        <th class="num" style="width:120px">Preco unit.</th>
+                        <th class="num" style="width:120px">Preço unit.</th>
                     </tr>
                 </thead>
                 <tbody>

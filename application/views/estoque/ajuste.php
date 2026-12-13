@@ -6,7 +6,7 @@ $modal         = ! empty($modal);
 
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Ajuste de inventario</h3>
+        <h3>Ajuste de inventário</h3>
     </div>
 
     <div class="painel-corpo">
@@ -21,7 +21,7 @@ $modal         = ! empty($modal);
                          data-unidade="#unidade_atual">
                         <input type="text" id="produto_busca" class="autocomplete-busca"
                                value="<?= $edita_produto ? html_escape($produto['descricao']) : '' ?>"
-                               placeholder="Digite o codigo ou a descricao do produto..." autocomplete="off"
+                               placeholder="Digite o código ou a descrição do produto..." autocomplete="off"
                                <?= $modal ? 'readonly tabindex="-1" style="background:#f3f4f6; cursor:not-allowed;"' : '' ?>>
                         <input type="hidden" name="produto_id" id="produto_id"
                                value="<?= $edita_produto ? (int) $produto['id'] : '' ?>">
@@ -57,9 +57,9 @@ $modal         = ! empty($modal);
                 </div>
 
                 <div class="campo full">
-                    <label for="motivo">Motivo / observacao</label>
-                    <input type="text" name="motivo" id="motivo" maxlength="200" placeholder="Contagem mensal, perda, avaria, correcao...">
-                    <div class="ajuda">Informe o saldo fisico encontrado. A diferenca sera lancada como ajuste.</div>
+                    <label for="motivo">Motivo / observação</label>
+                    <input type="text" name="motivo" id="motivo" maxlength="200" placeholder="Contagem mensal, perda, avaria, correção...">
+                    <div class="ajuda">Informe o saldo físico encontrado. A diferença será lançada como ajuste.</div>
                 </div>
             </div>
 

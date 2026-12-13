@@ -12,18 +12,18 @@ function _eq_check($equipamento, $campo)
 <div class="painel-corpo">
     <?= form_open('chamados/equipamento/' . $registro['numero']) ?>
 
-        <h4 class="secao-titulo">Identificacao</h4>
+        <h4 class="secao-titulo">Identificação</h4>
 
         <div class="form-grid">
             <div class="campo">
-                <label for="equipamento_serie">Numero de serie</label>
+                <label for="equipamento_serie">Número de série</label>
                 <input type="text" name="equipamento_serie" id="equipamento_serie" value="<?= html_escape(_eq_valor($equipamento, 'equipamento_serie')) ?>" maxlength="30">
             </div>
 
             <div class="campo">
                 <label for="tipo_garantia_codigo">Tipo de garantia</label>
                 <select name="tipo_garantia_codigo" id="tipo_garantia_codigo">
-                    <option value="">(nao informado)</option>
+                    <option value="">(não informado)</option>
                     <?php foreach ($dominios['tipo_garantia'] as $cod => $nome): ?>
                         <option value="<?= (int) $cod ?>" <?= (string) $cod === _eq_valor($equipamento, 'tipo_garantia_codigo') ? 'selected' : '' ?>><?= html_escape($nome) ?></option>
                     <?php endforeach; ?>
@@ -41,7 +41,7 @@ function _eq_check($equipamento, $campo)
             </div>
 
             <div class="campo">
-                <label for="voltagem_saida">Voltagem de saida</label>
+                <label for="voltagem_saida">Voltagem de saída</label>
                 <input type="number" name="voltagem_saida" id="voltagem_saida" value="<?= html_escape(_eq_valor($equipamento, 'voltagem_saida')) ?>">
             </div>
 
@@ -71,7 +71,7 @@ function _eq_check($equipamento, $campo)
             </div>
 
             <div class="campo full">
-                <label for="acessorios">Acessorios</label>
+                <label for="acessorios">Acessórios</label>
                 <textarea name="acessorios" id="acessorios"><?= html_escape(_eq_valor($equipamento, 'acessorios')) ?></textarea>
             </div>
 
@@ -109,7 +109,7 @@ function _eq_check($equipamento, $campo)
                 <input type="text" name="estab_marca" id="estab_marca" value="<?= html_escape(_eq_valor($equipamento, 'estab_marca')) ?>" maxlength="20">
             </div>
             <div class="campo">
-                <label for="estab_potencia">Estabilizador - potencia</label>
+                <label for="estab_potencia">Estabilizador - potência</label>
                 <input type="text" name="estab_potencia" id="estab_potencia" value="<?= html_escape(_eq_valor($equipamento, 'estab_potencia')) ?>" maxlength="10">
             </div>
             <div class="campo">
@@ -125,13 +125,13 @@ function _eq_check($equipamento, $campo)
                 <div class="check-grid">
                     <?php foreach (array(
                         'estabilizador'       => 'Possui estabilizador',
-                        'def_virus'           => 'Virus',
+                        'def_virus'           => 'Vírus',
                         'def_software'        => 'Defeito de software',
                         'def_disquete'        => 'Drive de disquete',
                         'def_cd_dvd'          => 'Drive de CD/DVD',
-                        'def_tensao_imp'      => 'Tensao imprecisa',
+                        'def_tensao_imp'      => 'Tensão imprecisa',
                         'def_cabos_desc'      => 'Cabos desconectados',
-                        'def_nao_canc_chamado'=> 'Nao cancelar chamado',
+                        'def_nao_canc_chamado'=> 'Não cancelar chamado',
                         'def_abert_equip'     => 'Equipamento aberto',
                     ) as $campo => $rotulo): ?>
                         <label class="check">

@@ -19,7 +19,7 @@ $selecionado = ! empty($fornecedor['codigo']);
                 <label for="fornecedor_busca">Fornecedor</label>
                 <div class="autocomplete" data-url="<?= site_url('compras/buscar_fornecedores') ?>" data-nav-fornecedor>
                     <input type="text" id="fornecedor_busca" class="autocomplete-busca"
-                           placeholder="Digite a razao social, nome fantasia ou CNPJ..."
+                           placeholder="Digite a razão social, nome fantasia ou CNPJ..."
                            value="<?= $selecionado ? html_escape($fornecedor['razao_social']) : '' ?>" autocomplete="off">
                     <input type="hidden" id="fornecedor_codigo" value="<?= $selecionado ? (int) $fornecedor['codigo'] : '' ?>">
                     <div class="autocomplete-lista"></div>
@@ -66,10 +66,10 @@ $selecionado = ! empty($fornecedor['codigo']);
                 <table class="tabela">
                     <thead>
                         <tr>
-                            <th style="width:80px">Codigo</th>
+                            <th style="width:80px">Código</th>
                             <th>Forma de pagamento</th>
                             <th style="width:220px">Prazo</th>
-                            <th class="centro" style="width:170px">Acoes</th>
+                            <th class="centro" style="width:170px">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -110,10 +110,10 @@ $selecionado = ! empty($fornecedor['codigo']);
 
                     <div class="form-grid">
                         <div class="campo terco">
-                            <label for="prazo_codigo">Codigo</label>
+                            <label for="prazo_codigo">Código</label>
                             <input type="number" name="codigo" id="prazo_codigo" min="1" step="1"
-                                   placeholder="Automatico">
-                            <div class="ajuda">Deixe em branco para gerar o proximo codigo.</div>
+                                   placeholder="Automático">
+                            <div class="ajuda">Deixe em branco para gerar o próximo código.</div>
                         </div>
 
                         <div class="campo terco">

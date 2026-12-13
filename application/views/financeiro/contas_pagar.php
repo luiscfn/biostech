@@ -88,25 +88,25 @@ $pagamento_extra = array(
     <div class="cartao amarelo">
         <div class="rotulo">Em aberto</div>
         <div class="valor"><?= moeda_br($resumo['cp_valor']) ?></div>
-        <div class="detalhe"><?= numero_br($resumo['cp_abertas']) ?> titulo(s)</div>
+        <div class="detalhe"><?= numero_br($resumo['cp_abertas']) ?> título(s)</div>
     </div>
 
     <div class="cartao vermelho">
         <div class="rotulo">Vencido</div>
         <div class="valor"><?= moeda_br($resumo['cp_vencido']) ?></div>
-        <div class="detalhe">Titulos em aberto com vencimento passado</div>
+        <div class="detalhe">Títulos em aberto com vencimento passado</div>
     </div>
 
     <div class="cartao verde">
-        <div class="rotulo">Pago no mes</div>
+        <div class="rotulo">Pago no mês</div>
         <div class="valor"><?= moeda_br($resumo['cp_pago_mes']) ?></div>
-        <div class="detalhe">Baixas do mes corrente</div>
+        <div class="detalhe">Baixas do mês corrente</div>
     </div>
 
     <div class="cartao">
         <div class="rotulo">Resultado do filtro</div>
         <div class="valor"><?= numero_br($total['total']) ?></div>
-        <div class="detalhe"><?= moeda_br($total['valor']) ?> em titulos</div>
+        <div class="detalhe"><?= moeda_br($total['valor']) ?> em títulos</div>
     </div>
 </div>
 
@@ -116,9 +116,9 @@ $pagamento_extra = array(
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cp') ?>">RelatÃ³rio</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cp') ?>">Relatório</a>
             <?php if ($pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Novo TÃ­tulo</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Novo Título</a>
             <?php endif; ?>
         </div>
     </div>
@@ -131,7 +131,7 @@ $pagamento_extra = array(
             </label>
 
             <label class="filtro-item">
-                <span class="filtro-titulo">SituaÃ§Ã£o</span>
+                <span class="filtro-titulo">Situação</span>
                 <select name="situacao">
                     <option value="">Todas</option>
                     <option value="aberta"    <?= $filtros['situacao'] === 'aberta' ? 'selected' : '' ?>>Aberta</option>
@@ -202,7 +202,7 @@ $pagamento_extra = array(
             </label>
 
             <label class="filtro-item">
-                <span class="filtro-titulo">AgÃªncia</span>
+                <span class="filtro-titulo">Agência</span>
                 <select name="agencia">
                     <option value="">Todas</option>
                     <?php foreach ($agencias as $a): ?>
@@ -230,7 +230,7 @@ $pagamento_extra = array(
                 <select name="ret_caixa">
                     <option value="">Todas</option>
                     <option value="1" <?= $filtros['ret_caixa'] === '1' ? 'selected' : '' ?>>Sim</option>
-                    <option value="0" <?= $filtros['ret_caixa'] === '0' ? 'selected' : '' ?>>NÃ£o</option>
+                    <option value="0" <?= $filtros['ret_caixa'] === '0' ? 'selected' : '' ?>>Não</option>
                 </select>
             </label>
 
@@ -240,7 +240,7 @@ $pagamento_extra = array(
             </label>
 
             <label class="filtro-item">
-                <span class="filtro-titulo">Pagamento atÃ©</span>
+                <span class="filtro-titulo">Pagamento até</span>
                 <input type="date" name="pagamento_ate" value="<?= html_escape($filtros['pagamento_ate']) ?>">
             </label>
 
@@ -250,7 +250,7 @@ $pagamento_extra = array(
             </label>
 
             <label class="filtro-item">
-                <span class="filtro-titulo">Vencimento atÃ©</span>
+                <span class="filtro-titulo">Vencimento até</span>
                 <input type="date" name="venc_ate" value="<?= html_escape($filtros['venc_ate']) ?>">
             </label>
 
@@ -265,7 +265,7 @@ $pagamento_extra = array(
         <table class="tabela cp-tabela">
             <thead>
                 <tr>
-                    <th style="width:90px">Titulo</th>
+                    <th style="width:90px">Título</th>
                     <th style="min-width:340px">Fornecedor</th>
                     <th style="width:100px">Vencimento</th>
                     <th style="width:100px">PAGAMENTO</th>
@@ -273,13 +273,13 @@ $pagamento_extra = array(
                     <th class="num" style="width:80px">Parcelas</th>
                     <th class="num" style="width:95px">Valor</th>
                     <th class="num" style="width:100px">Valor pago</th>
-                    <th class="centro" style="width:90px">SituaÃ§Ã£o</th>
-                    <th class="centro" style="width:130px">AÃ§Ãµes</th>
+                    <th class="centro" style="width:90px">Situação</th>
+                    <th class="centro" style="width:130px">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="10" class="vazio">Nenhum titulo encontrado.</td></tr>
+                    <tr><td colspan="10" class="vazio">Nenhum título encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
@@ -290,7 +290,7 @@ $pagamento_extra = array(
                             </td>
                             <td class="descricao">
                                 <?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : 'Sem fornecedor') ?>
-                                <div class="ajuda"><strong>DescriÃ§Ã£o:</strong> <?= html_escape(mb_substr($r['historico'] ? $r['historico'] : '', 0, 80)) ?></div>
+                                <div class="ajuda"><strong>Descrição:</strong> <?= html_escape(mb_substr($r['historico'] ? $r['historico'] : '', 0, 80)) ?></div>
                             </td>
                             <td>
                                 <?= data_br($r['vencimento']) ?>

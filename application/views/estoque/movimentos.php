@@ -17,12 +17,12 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
 
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('estoque/movimentos') ?>" class="filtros">
-            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Produto, codigo...">
+            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Produto, código...">
 
             <select name="tipo">
                 <option value="">Tipo</option>
                 <option value="entrada" <?= $filtros['tipo'] === 'entrada' ? 'selected' : '' ?>>Entrada</option>
-                <option value="saida"   <?= $filtros['tipo'] === 'saida' ? 'selected' : '' ?>>Saida</option>
+                <option value="saida"   <?= $filtros['tipo'] === 'saida' ? 'selected' : '' ?>>Saída</option>
                 <option value="ajuste"  <?= $filtros['tipo'] === 'ajuste' ? 'selected' : '' ?>>Ajuste</option>
             </select>
 
@@ -30,7 +30,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
                 <option value="">Origem</option>
                 <option value="manual"     <?= $filtros['origem'] === 'manual' ? 'selected' : '' ?>>Manual</option>
                 <option value="chamado"    <?= $filtros['origem'] === 'chamado' ? 'selected' : '' ?>>Chamado / OS</option>
-                <option value="inventario" <?= $filtros['origem'] === 'inventario' ? 'selected' : '' ?>>Inventario</option>
+                <option value="inventario" <?= $filtros['origem'] === 'inventario' ? 'selected' : '' ?>>Inventário</option>
                 <option value="estorno"    <?= $filtros['origem'] === 'estorno' ? 'selected' : '' ?>>Estorno</option>
             </select>
 
@@ -62,7 +62,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
                     <th class="num" style="width:120px">Saldo</th>
                     <th style="width:95px">Origem</th>
                     <th>Detalhe</th>
-                    <th class="centro" style="width:230px">Acao</th>
+                    <th class="centro" style="width:230px">Ação</th>
                 </tr>
             </thead>
             <tbody>
@@ -76,7 +76,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
                             <td>
                                 <a href="<?= site_url('estoque/ver/' . $m['produto_id']) ?>"><?= html_escape($m['produto']) ?></a>
                                 <?php if ($m['produto_codigo']): ?>
-                                    <div class="ajuda">codigo <?= html_escape($m['produto_codigo']) ?></div>
+                                    <div class="ajuda">código <?= html_escape($m['produto_codigo']) ?></div>
                                 <?php endif; ?>
                             </td>
                             <td>

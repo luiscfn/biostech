@@ -55,7 +55,7 @@ $dias = array(
 <div class="cabecalho">
     <div>
         <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistencia tecnica e comercio de equipamentos</div>
+        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
     </div>
     <div class="direita">
         <div class="numero">Dimensionamento <?= (int) $registro['numero'] ?></div>
@@ -81,7 +81,7 @@ $dias = array(
         <?= html_escape($registro['cliente_telefone'] ? $registro['cliente_telefone'] : '-') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
-        <div class="rotulo">Local de instalacao</div>
+        <div class="rotulo">Local de instalação</div>
         <?= html_escape($registro['local_instalacao'] ? $registro['local_instalacao'] : '-') ?>
     </div>
     <div class="campo">
@@ -89,20 +89,20 @@ $dias = array(
         <?= html_escape($registro['contato'] ? $registro['contato'] : '-') ?>
     </div>
     <div class="campo">
-        <div class="rotulo">Tecnico</div>
+        <div class="rotulo">Técnico</div>
         <?= html_escape($registro['tecnico_nome'] ? $registro['tecnico_nome'] : '-') ?>
     </div>
 </div>
 
-<h2>Levantamento tecnico</h2>
+<h2>Levantamento técnico</h2>
 <table>
     <tbody>
         <tr><td style="width:22%">O que funciona</td><td class="texto"><?= nl2br(html_escape($registro['que_funciona'] ? $registro['que_funciona'] : '-')) ?></td></tr>
         <tr><td>O que quer fazer</td><td class="texto"><?= nl2br(html_escape($registro['quer_fazer'] ? $registro['quer_fazer'] : '-')) ?></td></tr>
         <tr><td>Dificuldades</td><td class="texto"><?= nl2br(html_escape($registro['dificuldades'] ? $registro['dificuldades'] : '-')) ?></td></tr>
-        <tr><td>Material necessario</td><td class="texto"><?= nl2br(html_escape($registro['material_precisa'] ? $registro['material_precisa'] : '-')) ?></td></tr>
+        <tr><td>Material necessário</td><td class="texto"><?= nl2br(html_escape($registro['material_precisa'] ? $registro['material_precisa'] : '-')) ?></td></tr>
         <tr><td>Providenciar</td><td class="texto"><?= nl2br(html_escape($registro['providenciar'] ? $registro['providenciar'] : '-')) ?></td></tr>
-        <tr><td>Observacoes</td><td class="texto"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '-')) ?></td></tr>
+        <tr><td>Observações</td><td class="texto"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '-')) ?></td></tr>
     </tbody>
 </table>
 
@@ -115,7 +115,7 @@ $dias = array(
     <div class="campo"><div class="rotulo">Lado direito</div><?= $registro['lado_direito'] !== NULL ? numero_br($registro['lado_direito'], 2) : '-' ?></div>
     <div class="campo"><div class="rotulo">Lado esquerdo</div><?= $registro['lado_esquerdo'] !== NULL ? numero_br($registro['lado_esquerdo'], 2) : '-' ?></div>
     <div class="campo">
-        <div class="rotulo">Caracteristicas</div>
+        <div class="rotulo">Características</div>
         <?= bd_bool($registro['rebocado']) ? 'Rebocado; ' : '' ?>
         <?= bd_bool($registro['cerca_arame']) ? 'Cerca de arame; ' : '' ?>
         <?= bd_bool($registro['telhado']) ? 'Telhado; ' : '' ?>
@@ -130,14 +130,14 @@ $dias = array(
 <h2>Cronograma</h2>
 <table>
     <thead>
-        <tr><th>Dia</th><th class="direita">Trabalha</th><th class="direita">Inicio</th><th class="direita">Fim</th><th class="direita">Horas</th></tr>
+        <tr><th>Dia</th><th class="direita">Trabalha</th><th class="direita">Início</th><th class="direita">Fim</th><th class="direita">Horas</th></tr>
     </thead>
     <tbody>
         <?php foreach ($dias as $chave => $rotulo): ?>
             <?php $inicio = (float) $registro[$chave . '_inicio']; $fim = (float) $registro[$chave . '_fim']; ?>
             <tr>
                 <td><?= html_escape($rotulo) ?></td>
-                <td class="direita"><?= bd_bool($registro[$chave]) ? 'Sim' : 'Nao' ?></td>
+                <td class="direita"><?= bd_bool($registro[$chave]) ? 'Sim' : 'Não' ?></td>
                 <td class="direita"><?= $inicio > 0 ? numero_br($inicio, 2) : '-' ?></td>
                 <td class="direita"><?= $fim > 0 ? numero_br($fim, 2) : '-' ?></td>
                 <td class="direita"><?= ($fim > $inicio) ? numero_br($fim - $inicio, 2) : '-' ?></td>
@@ -187,17 +187,17 @@ $dias = array(
 <?php endif; ?>
 
 <?php if ( ! empty($servicos)): ?>
-    <h2>Servicos a executar</h2>
+    <h2>Serviços a executar</h2>
     <table>
         <thead>
-            <tr><th style="width:40px">#</th><th>Descricao</th><th style="width:80px">Concluido</th></tr>
+            <tr><th style="width:40px">#</th><th>Descrição</th><th style="width:80px">Concluído</th></tr>
         </thead>
         <tbody>
             <?php foreach ($servicos as $servico): ?>
                 <tr>
                     <td><?= (int) $servico['numero_item'] ?></td>
                     <td><?= html_escape($servico['descricao']) ?></td>
-                    <td><?= bd_bool($servico['concluido']) ? 'Sim' : 'Nao' ?></td>
+                    <td><?= bd_bool($servico['concluido']) ? 'Sim' : 'Não' ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
@@ -223,7 +223,7 @@ $dias = array(
 <?php endif; ?>
 
 <div class="assinaturas">
-    <div>Tecnico responsavel</div>
+    <div>Técnico responsável</div>
     <div>Cliente</div>
 </div>
 

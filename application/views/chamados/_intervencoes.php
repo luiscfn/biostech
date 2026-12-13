@@ -1,7 +1,7 @@
 <?php $encerrado = bd_bool($registro['encerrado']); ?>
 
 <div class="painel-corpo">
-    <h4 class="secao-titulo">Intervencoes registradas</h4>
+    <h4 class="secao-titulo">Intervenções registradas</h4>
 
     <div class="tabela-wrap">
         <table class="tabela">
@@ -9,15 +9,15 @@
                 <tr>
                     <th style="width:95px">Data</th>
                     <th style="width:70px">Hora</th>
-                    <th style="width:110px">Inicio / Fim</th>
-                    <th>Tecnico</th>
-                    <th>Descricao</th>
+                    <th style="width:110px">Início / Fim</th>
+                    <th>Técnico</th>
+                    <th>Descrição</th>
                     <th class="centro" style="width:100px">Resolveu</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($intervencoes)): ?>
-                    <tr><td colspan="6" class="vazio">Nenhuma intervencao registrada.</td></tr>
+                    <tr><td colspan="6" class="vazio">Nenhuma intervenção registrada.</td></tr>
                 <?php else: ?>
                     <?php foreach ($intervencoes as $i): ?>
                         <tr>
@@ -34,7 +34,7 @@
                                 <?php if (bd_bool($i['resolveu'])): ?>
                                     <span class="badge ok">Sim</span>
                                 <?php else: ?>
-                                    <span class="badge off">Nao</span>
+                                    <span class="badge off">Não</span>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -47,7 +47,7 @@
     <?php if ( ! $encerrado): ?>
         <hr class="divisor">
 
-        <h4 class="secao-titulo">Nova intervencao</h4>
+        <h4 class="secao-titulo">Nova intervenção</h4>
 
         <?= form_open('chamados/intervencoes/' . $registro['numero']) ?>
             <div class="form-grid">
@@ -68,16 +68,16 @@
                     <input type="time" name="hora_fim" id="hora_fim">
                 </div>
                 <div class="campo full">
-                    <label for="descricao">Descricao *</label>
+                    <label for="descricao">Descrição *</label>
                     <textarea name="descricao" id="descricao" required></textarea>
                 </div>
                 <div class="campo full">
-                    <label class="check"><input type="checkbox" name="resolveu" value="1"> Esta intervencao resolveu o problema</label>
+                    <label class="check"><input type="checkbox" name="resolveu" value="1"> Esta intervenção resolveu o problema</label>
                 </div>
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Registrar Interven��o</button>
+                <button type="submit" class="botao">Registrar Intervenção</button>
             </div>
         <?= form_close() ?>
     <?php endif; ?>

@@ -47,12 +47,12 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
 <div class="cabecalho">
     <div>
         <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistencia tecnica e comercio de equipamentos</div>
+        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
     </div>
     <div class="direita">
         <div class="numero">Pedido de compra <?= (int) $registro['numero'] ?></div>
         <div>Data: <?= data_br($registro['data']) ?><?= $registro['hora'] ? ' as ' . html_escape(substr((string) $registro['hora'], 0, 5)) : '' ?></div>
-        <div>Situacao: <?= html_escape($registro['situacao']) ?></div>
+        <div>Situação: <?= html_escape($registro['situacao']) ?></div>
         <?php if ( ! empty($registro['numero_proposta'])): ?>
             <div>Proposta: <?= html_escape($registro['numero_proposta']) ?></div>
         <?php endif; ?>
@@ -62,7 +62,7 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
 <h2>Fornecedor</h2>
 <div class="grade">
     <div class="campo" style="grid-column: span 2;">
-        <div class="rotulo">Razao social</div>
+        <div class="rotulo">Razão social</div>
         <?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '-') ?>
     </div>
     <div class="campo">
@@ -78,7 +78,7 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
         <?= html_escape($registro['fornecedor_contato'] ? $registro['fornecedor_contato'] : '-') ?>
     </div>
     <div class="campo">
-        <div class="rotulo">Condicao de pagamento</div>
+        <div class="rotulo">Condição de pagamento</div>
         <?= html_escape($registro['condicao_pagamento'] !== NULL ? $registro['condicao_pagamento'] : '-') ?>
     </div>
     <div class="campo">
@@ -87,14 +87,14 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
     </div>
 </div>
 
-<h2>Entrega e solicitacao</h2>
+<h2>Entrega e solicitação</h2>
 <div class="grade">
     <div class="campo">
         <div class="rotulo">Setor solicitante</div>
         <?= html_escape($registro['setor_nome'] ? $registro['setor_nome'] : '-') ?>
     </div>
     <div class="campo">
-        <div class="rotulo">Funcionario</div>
+        <div class="rotulo">Funcionário</div>
         <?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '-') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
@@ -102,12 +102,12 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
         <?= html_escape($registro['local_entrega'] ? $registro['local_entrega'] : '-') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
-        <div class="rotulo">Responsavel pelo recebimento</div>
+        <div class="rotulo">Responsável pelo recebimento</div>
         <?= html_escape($registro['responsavel_recebimento'] ? $registro['responsavel_recebimento'] : '-') ?>
         <?= $registro['fone_responsavel'] ? ' - ' . html_escape($registro['fone_responsavel']) : '' ?>
     </div>
     <div class="campo">
-        <div class="rotulo">Solicitacao interna</div>
+        <div class="rotulo">Solicitação interna</div>
         <?= $registro['solicitacao_numero'] !== NULL ? (int) $registro['solicitacao_numero'] : '-' ?>
     </div>
     <div class="campo">
@@ -122,11 +122,11 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
     <thead>
         <tr>
             <th style="width:40px">#</th>
-            <th style="width:70px">Codigo</th>
+            <th style="width:70px">Código</th>
             <th>Produto</th>
             <th style="width:50px">Unid.</th>
             <th style="width:60px">Qtd</th>
-            <th style="width:80px">Unitario</th>
+            <th style="width:80px">Unitário</th>
             <th style="width:80px">Desconto</th>
             <th style="width:85px">Total</th>
             <th style="width:120px">Obs.</th>
@@ -199,12 +199,12 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
 <?php endif; ?>
 
 <?php if ( ! empty($registro['observacao'])): ?>
-    <h2>Observacoes</h2>
+    <h2>Observações</h2>
     <div class="texto"><?= html_escape($registro['observacao']) ?></div>
 <?php endif; ?>
 
 <div class="assinaturas">
-    <div>Responsavel pela compra</div>
+    <div>Responsável pela compra</div>
     <div>Fornecedor</div>
     <div>Recebedor</div>
 </div>

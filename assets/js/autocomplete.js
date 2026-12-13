@@ -41,7 +41,7 @@
             partes.push(item.cidade + (item.uf ? '/' + item.uf : ''));
         }
         if (item.codigo) {
-            partes.push('codigo ' + item.codigo);
+            partes.push('código ' + item.codigo);
         }
         if (item.unidade) {
             partes.push(item.unidade);
@@ -49,7 +49,7 @@
         if (item.valor_venda !== undefined && item.valor_venda !== null) {
             partes.push('venda ' + (window.moedaBR ? window.moedaBR(item.valor_venda) : Number(item.valor_venda).toFixed(2).replace('.', ',')));
             if (Number(item.especial) === 1) {
-                partes.push('preco especial');
+                partes.push('preço especial');
             }
         }
         if (item.valor_compra !== undefined && item.valor_compra !== null) {

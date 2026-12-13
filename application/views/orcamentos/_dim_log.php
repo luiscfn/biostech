@@ -11,7 +11,7 @@
                     <?php if ($evento['tipo_mov'] === 'C'): ?>
                         Criacao do dimensionamento
                     <?php elseif ( ! empty($evento['campo'])): ?>
-                        Alteracao de <strong><?= html_escape($evento['campo']) ?></strong>
+                        Alteração de <strong><?= html_escape($evento['campo']) ?></strong>
                         <?php if ($evento['valor_anterior'] !== NULL || $evento['valor_novo'] !== NULL): ?>
                             <div class="ajuda">
                                 de <?= html_escape($evento['valor_anterior'] !== NULL ? $evento['valor_anterior'] : '(vazio)') ?>
@@ -19,7 +19,7 @@
                             </div>
                         <?php endif; ?>
                     <?php else: ?>
-                        Alteracao
+                        Alteração
                     <?php endif; ?>
 
                     <?php if ( ! empty($evento['dados'])): ?>

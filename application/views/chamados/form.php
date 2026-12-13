@@ -56,7 +56,7 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
                 </div>
 
                 <div class="campo terco">
-                    <label for="numero_par">Numero par (chamado/OS)</label>
+                    <label for="numero_par">Número par (chamado/OS)</label>
                     <input type="text" name="numero_par" id="numero_par" value="<?= html_escape(_chamado_valor($registro, 'numero_par')) ?>" maxlength="16">
                 </div>
 
@@ -72,14 +72,14 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
                 </div>
 
                 <div class="campo">
-                    <label for="equipamento_serie">Numero de serie do equipamento</label>
+                    <label for="equipamento_serie">Número de série do equipamento</label>
                     <input type="text" name="equipamento_serie" id="equipamento_serie" value="<?= html_escape(_chamado_valor($registro, 'equipamento_serie')) ?>" maxlength="30">
                 </div>
 
                 <div class="campo">
                     <label for="tipo_garantia_codigo">Tipo de garantia</label>
                     <select name="tipo_garantia_codigo" id="tipo_garantia_codigo">
-                        <option value="">(nao informado)</option>
+                        <option value="">(não informado)</option>
                         <?php foreach ($dominios['tipo_garantia'] as $cod => $nome): ?>
                             <option value="<?= (int) $cod ?>" <?= (string) $cod === _chamado_valor($registro, 'tipo_garantia_codigo') ? 'selected' : '' ?>>
                                 <?= html_escape($nome) ?>
@@ -101,7 +101,7 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
                 <div class="campo">
                     <label for="prioridade_codigo">Prioridade</label>
                     <select name="prioridade_codigo" id="prioridade_codigo">
-                        <option value="">(nao informada)</option>
+                        <option value="">(não informada)</option>
                         <?php foreach ($dominios['prioridade'] as $cod => $nome): ?>
                             <option value="<?= (int) $cod ?>" <?= (string) $cod === _chamado_valor($registro, 'prioridade_codigo') ? 'selected' : '' ?>>
                                 <?= html_escape($nome) ?>
@@ -113,7 +113,7 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
                 <div class="campo">
                     <label for="segmento_codigo">Segmento</label>
                     <select name="segmento_codigo" id="segmento_codigo">
-                        <option value="">(nao informado)</option>
+                        <option value="">(não informado)</option>
                         <?php foreach ($dominios['segmento'] as $cod => $nome): ?>
                             <option value="<?= (int) $cod ?>" <?= (string) $cod === _chamado_valor($registro, 'segmento_codigo') ? 'selected' : '' ?>>
                                 <?= html_escape($nome) ?>
@@ -143,7 +143,7 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
                 </div>
 
                 <div class="campo full">
-                    <label for="observacao">Observacoes</label>
+                    <label for="observacao">Observações</label>
                     <textarea name="observacao" id="observacao"><?= html_escape(_chamado_valor($registro, 'observacao')) ?></textarea>
                 </div>
             </div>

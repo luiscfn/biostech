@@ -5,7 +5,7 @@ $tem_filtro = $filtros['de'] !== '' || $filtros['ate'] !== '';
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Balanco por periodo</h3>
+        <h3>Balanço por período</h3>
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
@@ -15,8 +15,8 @@ $tem_filtro = $filtros['de'] !== '' || $filtros['ate'] !== '';
 
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('financeiro/balanco') ?>" class="filtros">
-            <input type="date" name="de" value="<?= html_escape($filtros['de']) ?>" title="Periodo de">
-            <input type="date" name="ate" value="<?= html_escape($filtros['ate']) ?>" title="Periodo ate">
+            <input type="date" name="de" value="<?= html_escape($filtros['de']) ?>" title="Período de">
+            <input type="date" name="ate" value="<?= html_escape($filtros['ate']) ?>" title="Período até">
 
             <button type="submit" class="botao secundario">Pesquisar</button>
 
@@ -31,12 +31,12 @@ $tem_filtro = $filtros['de'] !== '' || $filtros['ate'] !== '';
             <?= form_open('financeiro/balanco_gerar') ?>
                 <div class="form-grid">
                     <div class="campo terco">
-                        <label for="inicio">Inicio do periodo *</label>
+                        <label for="inicio">Início do período *</label>
                         <input type="date" name="inicio" id="inicio" value="<?= date('Y-m-01') ?>" required>
                     </div>
 
                     <div class="campo terco">
-                        <label for="fim">Fim do periodo *</label>
+                        <label for="fim">Fim do período *</label>
                         <input type="date" name="fim" id="fim" value="<?= date('Y-m-t') ?>" required>
                     </div>
 
@@ -53,26 +53,26 @@ $tem_filtro = $filtros['de'] !== '' || $filtros['ate'] !== '';
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:105px">Periodo</th>
-                    <th style="width:80px">Mes/Ano</th>
+                    <th style="width:105px">Período</th>
+                    <th style="width:80px">Mês/Ano</th>
                     <th class="num">Bruto faturado</th>
                     <th class="num">ISS faturado</th>
-                    <th class="num">Liquido faturado</th>
+                    <th class="num">Líquido faturado</th>
                     <th class="num">Bruto a faturar</th>
-                    <th class="num">Pago no periodo</th>
+                    <th class="num">Pago no período</th>
                     <th class="num">A pagar</th>
-                    <th class="centro" style="width:90px">Acoes</th>
+                    <th class="centro" style="width:90px">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="9" class="vazio">Nenhum balanco encontrado.</td></tr>
+                    <tr><td colspan="9" class="vazio">Nenhum balanço encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
                             <td>
                                 <?= data_br($r['data_inicio']) ?>
-                                <div class="ajuda">ate <?= data_br($r['data_fim']) ?></div>
+                                <div class="ajuda">até <?= data_br($r['data_fim']) ?></div>
                             </td>
                             <td><?= html_escape($r['mes_ano'] ? $r['mes_ano'] : '-') ?></td>
                             <td class="num"><?= moeda_br($r['bruto_faturado']) ?></td>

@@ -7,7 +7,7 @@ $nome     = $editando ? $registro['nome'] : set_value('nome');
 <div class="painel">
     <div class="painel-cabecalho">
         <h3><?= $editando ? 'Editar setor' : 'Novo setor' ?></h3>
-        <span class="badge info"><?= $editando ? 'codigo ' . (int) $registro['id'] : 'novo registro' ?></span>
+        <span class="badge info"><?= $editando ? 'código ' . (int) $registro['id'] : 'novo registro' ?></span>
     </div>
 
     <div class="painel-corpo">

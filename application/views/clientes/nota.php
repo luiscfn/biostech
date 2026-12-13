@@ -71,7 +71,7 @@ else
     <div class="painel-corpo">
         <div class="detalhes">
             <div class="detalhe">
-                <div class="rotulo">Emissao</div>
+                <div class="rotulo">Emissão</div>
                 <div class="valor"><?= data_br($emissao) ?></div>
             </div>
             <div class="detalhe">
@@ -108,15 +108,15 @@ else
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:120px">Titulo</th>
-                    <th style="width:95px">Emissao</th>
+                    <th style="width:120px">Título</th>
+                    <th style="width:95px">Emissão</th>
                     <th style="width:110px">Vencimento</th>
                     <th>Documento</th>
                     <th style="width:100px">OS</th>
                     <th class="num" style="width:110px">Valor</th>
-                    <th class="num" style="width:110px">Liquido</th>
-                    <th class="centro" style="width:105px">Situacao</th>
-                    <th class="centro" style="width:90px">Acoes</th>
+                    <th class="num" style="width:110px">Líquido</th>
+                    <th class="centro" style="width:105px">Situação</th>
+                    <th class="centro" style="width:90px">Ações</th>
                 </tr>
             </thead>
             <tbody>

@@ -207,7 +207,7 @@ class Compras extends MY_Controller
 
         $this->auditoria->registrar('excluir', 'compra_pedido', (int) $numero, NULL);
 
-        $this->flash('Pedido excluido.');
+        $this->flash('Pedido excluído.');
         redirect('compras');
     }
 
@@ -320,7 +320,7 @@ class Compras extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'compra_item', (int) $numero, array('produto_id' => (int) $produto_id));
-            $this->flash('Item excluido do pedido.');
+            $this->flash('Item excluído do pedido.');
         }
 
         redirect('compras/ver/' . (int) $numero . '?aba=itens');
@@ -566,7 +566,7 @@ class Compras extends MY_Controller
 
         if ( ! empty($resultado['conta_pagar']))
         {
-            $mensagem .= ' Contas a pagar geradas sob o numero ' . $resultado['conta_pagar'] . '.';
+            $mensagem .= ' Contas a pagar geradas sob o número ' . $resultado['conta_pagar'] . '.';
         }
 
         $this->flash($mensagem);
@@ -598,7 +598,7 @@ class Compras extends MY_Controller
                 'cancelamento_fechamento' => $motivo,
                 'estornos'                => $resultado['estornos'],
             ));
-            $this->flash('Fechamento cancelado. ' . $resultado['estornos'] . ' movimento(s) de estoque estornado(s) e titulos cancelados.');
+            $this->flash('Fechamento cancelado. ' . $resultado['estornos'] . ' movimento(s) de estoque estornado(s) e títulos cancelados.');
         }
 
         redirect('compras/ver/' . (int) $numero);
@@ -620,7 +620,7 @@ class Compras extends MY_Controller
         $total  = $this->compras_model->total_cotacoes($filtros);
         $pag    = $this->paginar($total, 25, $pagina);
 
-        $this->titulo = 'Cotacoes de precos';
+        $this->titulo = 'Cotações de preços';
         $this->render('compras/cotacoes', array(
             'registros' => $this->compras_model->listar_cotacoes($filtros, $pag['por_pagina'], $pag['offset']),
             'filtros'   => $filtros,
@@ -668,11 +668,11 @@ class Compras extends MY_Controller
                 'itens' => $resultado['itens'],
             ));
 
-            $this->flash('Cotacao ' . $resultado['codigo'] . ' gravada com ' . $resultado['itens'] . ' item(ns).');
+            $this->flash('Cotação ' . $resultado['codigo'] . ' gravada com ' . $resultado['itens'] . ' item(ns).');
             redirect('compras/cotacao/' . $resultado['codigo']);
         }
 
-        $this->titulo = $codigo > 0 ? 'Cotacao ' . $codigo : 'Nova cotacao';
+        $this->titulo = $codigo > 0 ? 'Cotação ' . $codigo : 'Nova cotação';
         $this->render('compras/cotacao', array(
             'registro'    => $registro,
             'itens'       => $codigo > 0 ? $this->compras_model->itens_cotacao($codigo) : array(),
@@ -700,7 +700,7 @@ class Compras extends MY_Controller
         else
         {
             $this->auditoria->registrar('excluir', 'compra_cotacao', (int) $codigo, NULL);
-            $this->flash('Cotacao excluida.');
+            $this->flash('Cotação excluída.');
         }
 
         redirect('compras/cotacoes');
@@ -729,7 +729,7 @@ class Compras extends MY_Controller
             'solicitacao' => (int) $numero,
         ));
 
-        $this->flash('Solicitacao ' . (int) $numero . ' importada para a cotacao ' . $resultado['codigo'] . '.');
+        $this->flash('Solicitação ' . (int) $numero . ' importada para a cotação ' . $resultado['codigo'] . '.');
         redirect('compras/cotacao/' . $resultado['codigo']);
     }
 
@@ -751,7 +751,7 @@ class Compras extends MY_Controller
         $total  = $this->compras_model->total_solicitacoes($filtros);
         $pag    = $this->paginar($total, 10, $pagina);
 
-        $this->titulo = 'Solicitacoes internas';
+        $this->titulo = 'Solicitações internas';
         $this->render('compras/solicitacoes', array(
             'registros' => $this->compras_model->listar_solicitacoes($filtros, $pag['por_pagina'], $pag['offset']),
             'filtros'   => $filtros,
@@ -802,11 +802,11 @@ class Compras extends MY_Controller
                 'itens' => $resultado['itens'],
             ));
 
-            $this->flash('Solicitacao ' . $resultado['numero'] . ' gravada com ' . $resultado['itens'] . ' item(ns).');
+            $this->flash('Solicitação ' . $resultado['numero'] . ' gravada com ' . $resultado['itens'] . ' item(ns).');
             redirect('compras/solicitacao/' . $resultado['numero']);
         }
 
-        $this->titulo = $numero > 0 ? 'Solicitacao ' . $numero : 'Nova solicitacao interna';
+        $this->titulo = $numero > 0 ? 'Solicitação ' . $numero : 'Nova solicitação interna';
         $this->render('compras/solicitacao', array(
             'registro'    => $registro,
             'itens'       => $numero > 0 ? $this->compras_model->itens_solicitacao($numero) : array(),
@@ -835,7 +835,7 @@ class Compras extends MY_Controller
         }
 
         $this->auditoria->registrar('excluir', 'compra_solicitacao', (int) $numero, NULL);
-        $this->flash('Solicitacao excluida.');
+        $this->flash('Solicitação excluída.');
         redirect('compras/solicitacoes');
     }
 
@@ -859,7 +859,7 @@ class Compras extends MY_Controller
         else
         {
             $this->auditoria->registrar('alterar', 'compra_solicitacao', (int) $numero, array('fechamento' => TRUE));
-            $this->flash('Solicitacao fechada.');
+            $this->flash('Solicitação fechada.');
         }
 
         redirect('compras/solicitacao/' . (int) $numero);
@@ -888,7 +888,7 @@ class Compras extends MY_Controller
             'solicitacao' => (int) $numero,
         ));
 
-        $this->flash('Pedido ' . $resultado['pedido'] . ' gerado a partir da solicitacao ' . (int) $numero . '.');
+        $this->flash('Pedido ' . $resultado['pedido'] . ' gerado a partir da solicitação ' . (int) $numero . '.');
         redirect('compras/ver/' . $resultado['pedido']);
     }
 
@@ -1253,7 +1253,7 @@ class Compras extends MY_Controller
 
         if ( ! $this->eh_post())
         {
-            show_error('Metodo nao permitido.', 405);
+            show_error('Método não permitido.', 405);
         }
 
         $origem   = (int) $this->input->post('origem');

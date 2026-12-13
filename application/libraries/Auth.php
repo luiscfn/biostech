@@ -124,7 +124,7 @@ class Auth
 
         if ( ! $usuario['ativo'])
         {
-            $this->motivo = 'Usuario inativo. Procure o administrador.';
+            $this->motivo = 'Usuário inativo. Procure o administrador.';
             return FALSE;
         }
 

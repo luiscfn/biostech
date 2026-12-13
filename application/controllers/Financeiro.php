@@ -1047,7 +1047,7 @@ class Financeiro extends MY_Controller
         $total  = $this->financeiro_model->contar_balanco($filtros);
         $pag    = $this->paginar($total, 30, $pagina);
 
-        $this->titulo = 'Financeiro - Balanco';
+        $this->titulo = 'Financeiro - Balanço';
 
         $this->render('financeiro/balanco', array(
             'registros' => $this->financeiro_model->balanco($filtros, $pag['pagina'], $pag['por_pagina']),
@@ -1066,7 +1066,7 @@ class Financeiro extends MY_Controller
 
         if ($inicio === NULL || $fim === NULL)
         {
-            $this->flash('Informe o periodo do balanco.', 'erro');
+            $this->flash('Informe o período do balanço.', 'erro');
             redirect('financeiro/balanco');
         }
 
@@ -1265,7 +1265,7 @@ class Financeiro extends MY_Controller
 
         $dados['total'] = $soma;
 
-        $this->titulo = 'Financeiro - Relatorios';
+        $this->titulo = 'Financeiro - Relatórios';
 
         $this->render('financeiro/relatorios', $dados);
     }
@@ -1548,7 +1548,7 @@ class Financeiro extends MY_Controller
         $rotulos = array(
             'bancos' => 'bancos', 'agencias' => 'agencias', 'contas' => 'contas bancarias',
             'cartoes' => 'cartoes', 'centros' => 'centros de custo',
-            'naturezas' => 'naturezas de operacao', 'status' => 'status de pagamento',
+            'naturezas' => 'naturezas de operação', 'status' => 'status de pagamento',
             'periodicidades' => 'periodicidades', 'despesas' => 'despesas fixas',
         );
 

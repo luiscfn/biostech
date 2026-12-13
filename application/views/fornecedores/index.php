@@ -91,13 +91,13 @@ $qs = http_build_query(array_filter(array(
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:80px">Codigo</th>
-                    <th>Razao social</th>
+                    <th style="width:80px">Código</th>
+                    <th>Razão social</th>
                     <th style="width:160px">Cidade / UF</th>
                     <th style="width:130px">Fone</th>
                     <th style="width:150px">Contato</th>
-                    <th style="width:140px">Situacao</th>
-                    <th class="centro" style="width:90px">Acoes</th>
+                    <th style="width:140px">Situação</th>
+                    <th class="centro" style="width:90px">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -126,7 +126,7 @@ $qs = http_build_query(array_filter(array(
                                 <?php if ( ! empty($r['cliente_id'])): ?>
                                     <a class="badge info" style="text-decoration:none"
                                        href="<?= site_url('clientes/ver/' . (int) $r['cliente_id']) ?>"
-                                       title="Abrir o cliente vinculado">Tambem cliente</a>
+                                       title="Abrir o cliente vinculado">Também cliente</a>
                                 <?php endif; ?>
                             </td>
                             <td class="centro">

@@ -21,10 +21,10 @@
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:90px">Codigo</th>
+                    <th style="width:90px">Código</th>
                     <th>Nome</th>
-                    <th style="width:110px">Situacao</th>
-                    <th style="width:170px" class="centro">Acoes</th>
+                    <th style="width:110px">Situação</th>
+                    <th style="width:170px" class="centro">Ações</th>
                 </tr>
             </thead>
             <tbody>

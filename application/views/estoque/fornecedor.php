@@ -19,7 +19,7 @@ function _forn_valor($registro, $campo, $padrao = '')
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('estoque/fornecedores') ?>">← Fornecedores</a>
             <?php if ($editando): ?>
-                <span class="badge info">codigo <?= (int) $registro['codigo'] ?></span>
+                <span class="badge info">código <?= (int) $registro['codigo'] ?></span>
             <?php endif; ?>
         </div>
     </div>
@@ -30,7 +30,7 @@ function _forn_valor($registro, $campo, $padrao = '')
 
             <div class="form-grid">
                 <div class="campo full">
-                    <label for="razao_social">Razao social *</label>
+                    <label for="razao_social">Razão social *</label>
                     <input type="text" name="razao_social" id="razao_social" maxlength="100"
                            value="<?= html_escape(_forn_valor($registro, 'razao_social')) ?>" autofocus>
                 </div>
@@ -48,7 +48,7 @@ function _forn_valor($registro, $campo, $padrao = '')
                 </div>
 
                 <div class="campo">
-                    <label for="inscricao_estadual">Inscricao estadual</label>
+                    <label for="inscricao_estadual">Inscrição estadual</label>
                     <input type="text" name="inscricao_estadual" id="inscricao_estadual" maxlength="20"
                            value="<?= html_escape(_forn_valor($registro, 'inscricao_estadual')) ?>">
                 </div>
@@ -84,13 +84,13 @@ function _forn_valor($registro, $campo, $padrao = '')
                 </div>
 
                 <div class="campo full">
-                    <label for="endereco">Endereco</label>
+                    <label for="endereco">Endereço</label>
                     <input type="text" name="endereco" id="endereco" maxlength="60"
                            value="<?= html_escape(_forn_valor($registro, 'endereco')) ?>">
                 </div>
 
                 <div class="campo">
-                    <label for="numero">Numero</label>
+                    <label for="numero">Número</label>
                     <input type="text" name="numero" id="numero" maxlength="10"
                            value="<?= html_escape(_forn_valor($registro, 'numero')) ?>">
                 </div>
@@ -127,7 +127,7 @@ function _forn_valor($registro, $campo, $padrao = '')
                 </div>
 
                 <div class="campo full">
-                    <label for="ponto_referencia">Ponto de referencia / observacoes</label>
+                    <label for="ponto_referencia">Ponto de referência / observações</label>
                     <textarea name="ponto_referencia" id="ponto_referencia"><?= html_escape(_forn_valor($registro, 'ponto_referencia')) ?></textarea>
                 </div>
             </div>
@@ -154,10 +154,10 @@ function _forn_valor($registro, $campo, $padrao = '')
                         <th>Produto</th>
                         <th class="centro" style="width:70px">Unid.</th>
                         <th class="num" style="width:80px">Saldo</th>
-                        <th style="width:130px">Codigo no fornecedor</th>
+                        <th style="width:130px">Código no fornecedor</th>
                         <th style="width:160px">Nome no fornecedor</th>
-                        <th class="num" style="width:110px">Preco</th>
-                        <th class="centro" style="width:80px">Acoes</th>
+                        <th class="num" style="width:110px">Preço</th>
+                        <th class="centro" style="width:80px">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -196,14 +196,14 @@ function _forn_valor($registro, $campo, $padrao = '')
                     <div class="campo full">
                         <label for="produto_busca">Produto *</label>
                         <div class="autocomplete" data-url="<?= site_url('estoque/buscar_produtos') ?>">
-                            <input type="text" id="produto_busca" class="autocomplete-busca" placeholder="Codigo ou descricao do produto..." autocomplete="off">
+                            <input type="text" id="produto_busca" class="autocomplete-busca" placeholder="Código ou descrição do produto..." autocomplete="off">
                             <input type="hidden" name="produto_id" id="produto_id">
                             <div class="autocomplete-lista"></div>
                         </div>
                     </div>
 
                     <div class="campo">
-                        <label for="codigo_fornecedor">Codigo no fornecedor</label>
+                        <label for="codigo_fornecedor">Código no fornecedor</label>
                         <input type="text" name="codigo_fornecedor" id="codigo_fornecedor" maxlength="25">
                     </div>
 
@@ -213,7 +213,7 @@ function _forn_valor($registro, $campo, $padrao = '')
                     </div>
 
                     <div class="campo">
-                        <label for="preco_venda">Preco de compra</label>
+                        <label for="preco_venda">Preço de compra</label>
                         <input type="text" name="preco_venda" id="preco_venda" placeholder="0,00" inputmode="decimal">
                     </div>
                 </div>

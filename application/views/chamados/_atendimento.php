@@ -34,15 +34,15 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
 <div class="painel-corpo">
     <?= form_open('chamados/atendimento/' . $registro['numero']) ?>
 
-        <h4 class="secao-titulo">Datas e tecnicos</h4>
+        <h4 class="secao-titulo">Datas e técnicos</h4>
 
         <div class="form-grid">
             <div class="campo">
-                <label for="previsao_data">Previsao - data</label>
+                <label for="previsao_data">Previsão - data</label>
                 <input type="date" name="previsao_data" id="previsao_data" value="<?= html_escape(_at_valor($atendimento, 'previsao_data')) ?>">
             </div>
             <div class="campo">
-                <label for="previsao_hora">Previsao - hora</label>
+                <label for="previsao_hora">Previsão - hora</label>
                 <input type="time" name="previsao_hora" id="previsao_hora" value="<?= html_escape(_at_valor($atendimento, 'previsao_hora')) ?>">
             </div>
             <div class="campo">
@@ -58,42 +58,42 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
                 <input type="time" name="atendimento_hora_fim" id="atendimento_hora_fim" value="<?= html_escape(_at_valor($atendimento, 'atendimento_hora_fim')) ?>">
             </div>
             <div class="campo">
-                <label for="solucao_data">Conclusao - data</label>
+                <label for="solucao_data">Conclusão - data</label>
                 <input type="date" name="solucao_data" id="solucao_data" value="<?= html_escape(_at_valor($atendimento, 'solucao_data')) ?>">
             </div>
             <div class="campo">
-                <label for="solucao_hora">Conclusao - hora</label>
+                <label for="solucao_hora">Conclusão - hora</label>
                 <input type="time" name="solucao_hora" id="solucao_hora" value="<?= html_escape(_at_valor($atendimento, 'solucao_hora')) ?>">
             </div>
             <div class="campo">
-                <label for="devolucao_data">Devolucao - data</label>
+                <label for="devolucao_data">Devolução - data</label>
                 <input type="date" name="devolucao_data" id="devolucao_data" value="<?= html_escape(_at_valor($atendimento, 'devolucao_data')) ?>">
             </div>
             <div class="campo">
-                <label for="devolucao_hora">Devolucao - hora</label>
+                <label for="devolucao_hora">Devolução - hora</label>
                 <input type="time" name="devolucao_hora" id="devolucao_hora" value="<?= html_escape(_at_valor($atendimento, 'devolucao_hora')) ?>">
             </div>
 
             <div class="campo">
-                <label for="tecnico_abertura_id">Tecnico que abriu</label>
+                <label for="tecnico_abertura_id">Técnico que abriu</label>
                 <select name="tecnico_abertura_id" id="tecnico_abertura_id"><?= _at_tecnico($atendimento, 'tecnico_abertura_id', $tecnicos) ?></select>
             </div>
             <div class="campo">
-                <label for="tecnico_atendimento_id">Tecnico do atendimento</label>
+                <label for="tecnico_atendimento_id">Técnico do atendimento</label>
                 <select name="tecnico_atendimento_id" id="tecnico_atendimento_id"><?= _at_tecnico($atendimento, 'tecnico_atendimento_id', $tecnicos) ?></select>
             </div>
             <div class="campo">
-                <label for="tecnico_conclusao_id">Tecnico que concluiu</label>
+                <label for="tecnico_conclusao_id">Técnico que concluiu</label>
                 <select name="tecnico_conclusao_id" id="tecnico_conclusao_id"><?= _at_tecnico($atendimento, 'tecnico_conclusao_id', $tecnicos) ?></select>
             </div>
             <div class="campo">
-                <label for="responsavel_encerramento_id">Responsavel pelo encerramento</label>
+                <label for="responsavel_encerramento_id">Responsável pelo encerramento</label>
                 <select name="responsavel_encerramento_id" id="responsavel_encerramento_id"><?= _at_tecnico($atendimento, 'responsavel_encerramento_id', $tecnicos) ?></select>
             </div>
             <div class="campo">
                 <label for="prioridade_codigo">Prioridade</label>
                 <select name="prioridade_codigo" id="prioridade_codigo">
-                    <option value="">(nao informada)</option>
+                    <option value="">(não informada)</option>
                     <?php foreach ($dominios['prioridade'] as $cod => $nome): ?>
                         <option value="<?= (int) $cod ?>" <?= (string) $cod === _at_valor($atendimento, 'prioridade_codigo') ? 'selected' : '' ?>><?= html_escape($nome) ?></option>
                     <?php endforeach; ?>
@@ -102,7 +102,7 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
             <div class="campo">
                 <label for="segmento_codigo">Segmento</label>
                 <select name="segmento_codigo" id="segmento_codigo">
-                    <option value="">(nao informado)</option>
+                    <option value="">(não informado)</option>
                     <?php foreach ($dominios['segmento'] as $cod => $nome): ?>
                         <option value="<?= (int) $cod ?>" <?= (string) $cod === _at_valor($atendimento, 'segmento_codigo') ? 'selected' : '' ?>><?= html_escape($nome) ?></option>
                     <?php endforeach; ?>
@@ -110,7 +110,7 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
             </div>
         </div>
 
-        <h4 class="secao-titulo">Contato e responsaveis</h4>
+        <h4 class="secao-titulo">Contato e responsáveis</h4>
 
         <div class="form-grid">
             <div class="campo">
@@ -134,11 +134,11 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
                 <input type="text" name="local_atendimento" id="local_atendimento" value="<?= html_escape(_at_valor($atendimento, 'local_atendimento')) ?>" maxlength="50">
             </div>
             <div class="campo">
-                <label for="responsavel_entrega">Responsavel pela entrega</label>
+                <label for="responsavel_entrega">Responsável pela entrega</label>
                 <input type="text" name="responsavel_entrega" id="responsavel_entrega" value="<?= html_escape(_at_valor($atendimento, 'responsavel_entrega')) ?>" maxlength="50">
             </div>
             <div class="campo">
-                <label for="responsavel_recebimento">Responsavel pelo recebimento</label>
+                <label for="responsavel_recebimento">Responsável pelo recebimento</label>
                 <select name="responsavel_recebimento" id="responsavel_recebimento"><?= _at_tecnico($atendimento, 'responsavel_recebimento', $tecnicos) ?></select>
             </div>
             <div class="campo">

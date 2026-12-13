@@ -70,7 +70,7 @@ class Fornecedores extends MY_Controller
             'registros' => $this->fornecedor_model->listar_relatorio($filtros),
             'busca'     => $filtros['busca'],
             'filtros'   => $filtros,
-            'titulo'    => 'Relatorio de Fornecedores - Ordem Alfabetica',
+            'titulo'    => 'Relatório de Fornecedores - Ordem Alfabética',
         ));
     }
 
@@ -96,7 +96,7 @@ class Fornecedores extends MY_Controller
 
                 if ($this->fornecedor_model->codigo_em_uso($codigo))
                 {
-                    $erro_codigo = 'O codigo ' . $codigo . ' ja esta em uso por outro fornecedor.';
+                    $erro_codigo = 'O código ' . $codigo . ' já está em uso por outro fornecedor.';
                 }
                 else
                 {
@@ -207,7 +207,7 @@ class Fornecedores extends MY_Controller
                 'pedidos'         => 'pedido(s) de compra',
                 'cotacoes'        => 'cotacao(oes)',
                 'contas'          => 'conta(s) a pagar',
-                'dimensionamentos' => 'cotacao(oes) de dimensionamento',
+                'dimensionamentos' => 'cotação(oes) de dimensionamento',
             ) as $chave => $rotulo)
             {
                 if ((int) $uso[$chave] > 0)
@@ -216,7 +216,7 @@ class Fornecedores extends MY_Controller
                 }
             }
 
-            $mensagem = 'Nao e possivel excluir o fornecedor: existem ' . implode(', ', $partes) . ' vinculados.';
+            $mensagem = 'Não é possível excluir o fornecedor: existem ' . implode(', ', $partes) . ' vinculados.';
 
             $this->flash($mensagem, 'danger');
 
@@ -228,7 +228,7 @@ class Fornecedores extends MY_Controller
 
         if ( ! $ok)
         {
-            $this->flash('Nao foi possivel excluir o fornecedor.', 'danger');
+            $this->flash('Não foi possível excluir o fornecedor.', 'danger');
             redirect('fornecedores/editar/' . $codigo);
         }
 
@@ -236,7 +236,7 @@ class Fornecedores extends MY_Controller
             'razao_social' => $registro['razao_social'],
         ));
 
-        $mensagem = 'Fornecedor excluido.';
+        $mensagem = 'Fornecedor excluído.';
         if ( ! empty($cliente))
         {
             $mensagem .= ' O cliente vinculado (' . $cliente['nome'] . ') foi mantido, sem o vinculo.';
@@ -288,7 +288,7 @@ class Fornecedores extends MY_Controller
                 $this->cliente_model->definir_fornecedor((int) $existente['id'], $codigo);
                 $id       = (int) $existente['id'];
                 $acao     = 'alterar';
-                $mensagem = 'O cliente ' . $existente['nome'] . ' ja existia com este documento e foi vinculado ao fornecedor.';
+                $mensagem = 'O cliente ' . $existente['nome'] . ' já existia com este documento e foi vinculado ao fornecedor.';
             }
             else
             {
@@ -439,7 +439,7 @@ class Fornecedores extends MY_Controller
         }
         else
         {
-            $this->flash('Este fornecedor nao possui produtos vinculados para excluir.', 'info');
+            $this->flash('Este fornecedor não possui produtos vinculados para excluir.', 'info');
         }
 
         redirect('fornecedores/editar/' . $codigo . '?aba=produtos');
@@ -469,7 +469,7 @@ class Fornecedores extends MY_Controller
         }
         elseif ($resultado['inseridos'] === 0 && $resultado['atualizados'] === 0)
         {
-            $this->flash('Os produtos das compras ja estavam vinculados e com os precos atualizados.', 'info');
+            $this->flash('Os produtos das compras já estavam vinculados e com os preços atualizados.', 'info');
         }
         else
         {
@@ -479,9 +479,9 @@ class Fornecedores extends MY_Controller
                 'atualizados' => $resultado['atualizados'],
             ));
 
-            $this->flash('Importacao concluida: ' . $resultado['inseridos']
+            $this->flash('Importação concluída: ' . $resultado['inseridos']
                 . ' produto(s) novo(s) e ' . $resultado['atualizados']
-                . ' preco(s) atualizado(s).');
+                . ' preço(s) atualizado(s).');
         }
 
         redirect('fornecedores/editar/' . $codigo . '?aba=produtos');
@@ -511,7 +511,7 @@ class Fornecedores extends MY_Controller
         }
         elseif ($resultado['atualizados'] === 0)
         {
-            $this->flash('Os valores de compra dos produtos ja estavam atualizados.', 'info');
+            $this->flash('Os valores de compra dos produtos já estavam atualizados.', 'info');
         }
         else
         {
@@ -532,10 +532,10 @@ class Fornecedores extends MY_Controller
 
     private function _validar()
     {
-        $this->form_validation->set_rules('codigo', 'Codigo', 'trim|integer');
-        $this->form_validation->set_rules('razao_social', 'Nome / Razao social', 'trim|required|min_length[2]|max_length[100]');
+        $this->form_validation->set_rules('codigo', 'Código', 'trim|integer');
+        $this->form_validation->set_rules('razao_social', 'Nome / Razão social', 'trim|required|min_length[2]|max_length[100]');
         $this->form_validation->set_rules('cnpj', 'CNPJ', 'trim|max_length[20]');
-        $this->form_validation->set_rules('inscricao_estadual', 'Inscricao estadual', 'trim|max_length[20]');
+        $this->form_validation->set_rules('inscricao_estadual', 'Inscrição estadual', 'trim|max_length[20]');
         $this->form_validation->set_rules('email', 'E-mail', 'trim|max_length[50]');
         $this->form_validation->set_rules('uf', 'UF', 'trim|max_length[2]');
         $this->form_validation->set_error_delimiters('<div class="campo-erro">', '</div>');

@@ -1,17 +1,17 @@
 <div class="painel-corpo">
     <?php if ($pode_editar): ?>
-        <h4 class="secao-titulo" id="titulo-form-servico">Incluir servico a executar</h4>
+        <h4 class="secao-titulo" id="titulo-form-servico">Incluir serviço a executar</h4>
 
         <?= form_open('orcamentos/adicionar_servico/' . $registro['numero'], array('id' => 'form-servico-exec')) ?>
             <input type="hidden" name="servico_id" id="servico_id" value="">
             <div class="form-grid">
                 <div class="campo" style="grid-column:span 8">
-                    <label for="servico_descricao">Descricao do servico</label>
+                    <label for="servico_descricao">Descrição do serviço</label>
                     <input type="text" name="descricao" id="servico_descricao" maxlength="200" required>
                 </div>
                 <div class="campo terco">
                     <label class="check">
-                        <input type="checkbox" name="concluido" value="S" id="servico_concluido"> Concluido
+                        <input type="checkbox" name="concluido" value="S" id="servico_concluido"> Concluído
                     </label>
                 </div>
                 <div class="campo terco" style="align-self:end; display:flex; gap:8px; flex-wrap:wrap;">
@@ -29,16 +29,16 @@
             <thead>
                 <tr>
                     <th class="num" style="width:55px">Item</th>
-                    <th>Servico a executar</th>
-                    <th class="centro" style="width:100px">Concluido</th>
+                    <th>Serviço a executar</th>
+                    <th class="centro" style="width:100px">Concluído</th>
                     <?php if ($pode_editar): ?>
-                        <th class="centro" style="width:175px">Acoes</th>
+                        <th class="centro" style="width:175px">Ações</th>
                     <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($servicos)): ?>
-                    <tr><td colspan="<?= $pode_editar ? 4 : 3 ?>" class="vazio">Nenhum servico cadastrado.</td></tr>
+                    <tr><td colspan="<?= $pode_editar ? 4 : 3 ?>" class="vazio">Nenhum serviço cadastrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($servicos as $servico): ?>
                         <tr>
@@ -60,7 +60,7 @@
                                                 <button type="submit" class="botao perigo pequeno btn-excluir-servico">Excluir</button>
                                             <?php else: ?>
                                                 <button type="button" class="botao perigo pequeno" disabled
-                                                    title="Nao e possivel excluir: o servico ja existe no chamado/OS vinculado.">Excluir</button>
+                                                    title="Não é possível excluir: o serviço já existe no chamado/OS vinculado.">Excluir</button>
                                             <?php endif; ?>
                                         <?= form_close() ?>
                                     </div>

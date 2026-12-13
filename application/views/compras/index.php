@@ -17,10 +17,10 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
 
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('compras') ?>" class="filtros">
-            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Numero, fornecedor, NF ou observacao..." style="width:330px;min-width:330px">
+            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Número, fornecedor, NF ou observação..." style="width:330px;min-width:330px">
 
             <select name="situacao">
-                <option value="">Situacao</option>
+                <option value="">Situação</option>
                 <option value="aberto"    <?= $filtros['situacao'] === 'aberto' ? 'selected' : '' ?>>Aberto</option>
                 <option value="fechado"   <?= $filtros['situacao'] === 'fechado' ? 'selected' : '' ?>>Fechado</option>
                 <option value="cancelado" <?= $filtros['situacao'] === 'cancelado' ? 'selected' : '' ?>>Cancelado</option>
@@ -50,15 +50,15 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
         <table class="tabela">
             <thead>
                 <tr>
-                    <th style="width:80px">Numero</th>
+                    <th style="width:80px">Número</th>
                     <th style="width:95px">Data</th>
                     <th>Fornecedor</th>
                     <th style="width:140px">Cidade</th>
                     <th class="num" style="width:115px">Total</th>
                     <th class="centro" style="width:110px">Nota Fiscal</th>
                     <th class="centro" style="width:120px">Contas a pagar</th>
-                    <th class="centro" style="width:100px">Situacao</th>
-                    <th class="centro" style="width:250px">Acoes</th>
+                    <th class="centro" style="width:100px">Situação</th>
+                    <th class="centro" style="width:250px">Ações</th>
                 </tr>
             </thead>
             <tbody>

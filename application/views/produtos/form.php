@@ -100,7 +100,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
     <div class="painel-cabecalho">
         <h3><?= $editando ? 'Produto ' . $id : 'Novo produto' ?></h3>
         <div>
-            <span class="badge info">Ultimo cadastrado: <?= (int) $ultimo ?></span>
+            <span class="badge info">Último cadastrado: <?= (int) $ultimo ?></span>
             <?php if ($editando): ?>
                 <?php if (bd_bool($registro['ativo'])): ?>
                     <span class="badge ok">Ativo</span>
@@ -120,7 +120,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
 
                 <div class="pf-cadastro">
                     <div class="pf-grupo pf-grupo-principal">
-                        <label for="pf_descricao">Descricao:</label>
+                        <label for="pf_descricao">Descrição:</label>
                         <input type="text" name="descricao" id="pf_descricao" maxlength="120" autofocus
                                value="<?= html_escape($valor('descricao')) ?>">
 
@@ -136,12 +136,12 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                         <label for="pf_marca">Marca:</label>
                         <input type="text" name="marca" id="pf_marca" maxlength="100" value="<?= html_escape($valor('marca')) ?>">
 
-                        <label for="pf_referencia">Referencia:</label>
+                        <label for="pf_referencia">Referência:</label>
                         <input type="text" name="referencia" id="pf_referencia" maxlength="100" value="<?= html_escape($valor('referencia')) ?>">
                     </div>
 
                     <div class="pf-grupo pf-grupo-lateral">
-                        <label for="pf_codigo">Codigo:</label>
+                        <label for="pf_codigo">Código:</label>
                         <input type="text" name="id" id="pf_codigo" class="pf-w120" maxlength="15"
                                value="<?= html_escape($editando ? (string) $id : (string) $proximo_codigo) ?>"
                                <?= $editando ? 'readonly' : '' ?>>
@@ -155,9 +155,9 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                             <option value="N" <?= $ativo === 'N' ? 'selected' : '' ?>>N</option>
                         </select>
 
-                        <label for="pf_situacao">Situacao:</label>
+                        <label for="pf_situacao">Situação:</label>
                         <select name="situacao" id="pf_situacao" class="pf-w120">
-                            <option value="" <?= $situacao === '' ? 'selected' : '' ?>>NAO INFORMADO</option>
+                            <option value="" <?= $situacao === '' ? 'selected' : '' ?>>NÃO INFORMADO</option>
                             <option value="1" <?= $situacao === '1' ? 'selected' : '' ?>>NOVO</option>
                             <option value="2" <?= $situacao === '2' ? 'selected' : '' ?>>USADO</option>
                         </select>
@@ -165,7 +165,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                         <label>Estoque Atual</label>
                         <input type="text" class="pf-verde pf-w120" value="<?= (int) $saldo ?>" readonly tabindex="-1">
 
-                        <label for="pf_estoque_minimo">Estoque Minimo</label>
+                        <label for="pf_estoque_minimo">Estoque Mínimo</label>
                         <input type="text" name="estoque_minimo" id="pf_estoque_minimo" class="pf-w120 pf-centro"
                                value="<?= html_escape($num('estoque_minimo', 0)) ?>">
                     </div>
@@ -226,7 +226,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                         <label for="pf_valor_compra">Valor Atual de Compra :</label>
                         <input type="text" name="valor_compra" id="pf_valor_compra" value="<?= html_escape($num('valor_compra')) ?>">
 
-                        <label for="pf_ultima_compra">Valor da Ultima Compra :</label>
+                        <label for="pf_ultima_compra">Valor da Última Compra :</label>
                         <input type="text" name="valor_ultima_compra" id="pf_ultima_compra"
                                value="<?= html_escape($num('valor_ultima_compra')) ?>">
 
@@ -251,7 +251,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                 </div>
 
                 <div class="pf-dados-aplicacao">
-                    <label for="pf_aplicacao">Aplica��o :</label>
+                    <label for="pf_aplicacao">Aplicação :</label>
                     <input type="text" name="aplicacao" id="pf_aplicacao" value="<?= html_escape($valor('aplicacao')) ?>">
                 </div>
 
@@ -269,7 +269,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                         <input type="text" class="pf-data" value="<?= $editando ? data_hora_br($registro['created_at']) : date('d/m/Y H:i') ?>" readonly tabindex="-1">
                     </div>
                     <div class="campo-pf">
-                        <label>Alteracao:</label>
+                        <label>Alteração:</label>
                         <input type="text" class="pf-usuario" value="<?= html_escape($usuario_alteracao) ?>" readonly tabindex="-1">
                     </div>
                     <div class="campo-pf">
@@ -277,7 +277,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                         <input type="text" class="pf-data" value="<?= $editando && $registro['updated_at'] ? data_hora_br($registro['updated_at']) : '-' ?>" readonly tabindex="-1">
                     </div>
                     <?php if ($editando): ?>
-                        <a class="botao secundario pequeno" href="<?= site_url('produtos/alteracoes/' . $id) ?>">Mostrar Altera��es</a>
+                        <a class="botao secundario pequeno" href="<?= site_url('produtos/alteracoes/' . $id) ?>">Mostrar Alterações</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -286,13 +286,13 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
 
         <?php if ($editando): ?>
             <div class="bloco-especiais">
-                <h3>Precos especiais para clientes selecionados</h3>
+                <h3>Preços especiais para clientes selecionados</h3>
                 <?= form_open('produtos/especial_salvar/' . $id, array('id' => 'form-especial')) ?>
                     <div class="esp-cadastro">
                         <div class="esp-campo esp-campo-cliente">
                             <label for="pf_cliente">Cliente:</label>
                             <div class="autocomplete" data-url="<?= site_url('clientes/buscar_clientes') ?>">
-                                <input type="text" class="autocomplete-busca" id="pf_cliente" placeholder="Codigo ou nome do cliente..."
+                                <input type="text" class="autocomplete-busca" id="pf_cliente" placeholder="Código ou nome do cliente..."
                                        autocomplete="off" <?= $editar_esp ? 'readonly' : '' ?>
                                        value="<?= $editar_esp ? html_escape($esp_editar['cliente_nome']) : '' ?>">
                                 <input type="hidden" name="cliente_id" id="pf_cliente_id" value="<?= $editar_esp ? (int) $editar_esp : '' ?>">
@@ -310,10 +310,10 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                                    value="<?= $editar_esp && $esp_editar['valor_venda'] !== NULL ? html_escape(numero_br($esp_editar['valor_venda'], 2)) : '' ?>">
                         </div>
                         <div class="esp-campo esp-campo-botao">
-                            <button type="submit" class="botao pequeno"><?= $editar_esp ? 'Atualizar Pre�o Especial' : 'Salvar Pre�o Especial' ?></button>
+                            <button type="submit" class="botao pequeno"><?= $editar_esp ? 'Atualizar Preço Especial' : 'Salvar Preço Especial' ?></button>
                         </div>
                         <?php if ($editar_esp): ?>
-                            <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id) ?>">Cancelar Edi��o</a>
+                            <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id) ?>">Cancelar Edição</a>
                         <?php endif; ?>
                     </div>
                 <?= form_close() ?>
@@ -325,12 +325,12 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                                 <th>Cliente</th>
                                 <th class="num" style="width:100px">(%) Lucro</th>
                                 <th class="num" style="width:130px">Valor de Venda</th>
-                                <th style="width:170px">Acoes</th>
+                                <th style="width:170px">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($especiais)): ?>
-                                <tr><td colspan="4" class="vazio">Nenhum preco especial cadastrado para este produto.</td></tr>
+                                <tr><td colspan="4" class="vazio">Nenhum preço especial cadastrado para este produto.</td></tr>
                             <?php else: ?>
                                 <?php foreach ($especiais as $e): ?>
                                     <tr>
@@ -367,7 +367,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
             <a class="botao secundario pequeno" href="<?= $editando ? site_url('produtos/dados_gerais/' . $id) : '#bloco-dados-gerais' ?>">Dados Gerais Do Produto</a>
 
             <?php if ($editando): ?>
-                <?php foreach (array('primeiro' => 'Primeiro', 'anterior' => 'Anterior', 'proximo' => 'Proximo', 'ultimo' => 'Ultimo') as $chave => $rotulo): ?>
+                <?php foreach (array('primeiro' => 'Primeiro', 'anterior' => 'Anterior', 'proximo' => 'Próximo', 'ultimo' => 'Último') as $chave => $rotulo): ?>
                     <?php if ( ! empty($vizinhos[$chave])): ?>
                         <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . (int) $vizinhos[$chave]) ?>"><?= $rotulo ?></a>
                     <?php else: ?>
@@ -377,7 +377,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
             <?php endif; ?>
 
             <a class="botao secundario pequeno" href="<?= site_url('produtos') ?>">Fechar Tela</a>
-            <a class="botao secundario pequeno" href="<?= site_url('dashboard') ?>">Painel de Inicio</a>
+            <a class="botao secundario pequeno" href="<?= site_url('dashboard') ?>">Painel de Início</a>
         </div>
     </div>
 </div>
