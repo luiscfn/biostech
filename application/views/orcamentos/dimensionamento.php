@@ -36,7 +36,8 @@ $partial = isset($classificacoes[$aba])
 
         <div class="acoes-ficha">
             <?php if ($pode_editar): ?>
-                <a class="botao sucesso pequeno" href="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>">Editar</a>
+                <button type="button" class="botao sucesso pequeno" id="btn-editar-dimensionamento"
+                        data-url="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>?modal=1">Editar</button>
 
                 <?php if ( ! $tem_orcamento): ?>
                     <?= form_open('orcamentos/dimensionamento_gerar_orcamento/' . $registro['numero'], array('style' => 'display:inline')) ?>
@@ -124,6 +125,69 @@ $partial = isset($classificacoes[$aba])
         )); ?>
     </div>
 </div>
+
+<?php if (!empty($pode_editar)): ?>
+<div class="modal-overlay" id="modal-editar-dimensionamento" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-editar-dim-titulo" style="max-width:1200px;width:96vw;max-height:94vh;">
+        <div class="modal-topo" style="display:none;">
+            <h4 id="modal-editar-dim-titulo">Editar dimensionamento</h4>
+            <button type="button" class="modal-fechar" id="modal-editar-dim-fechar" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="modal-conteudo" style="padding:0;">
+            <iframe id="modal-editar-dim-frame" src="about:blank" style="width:100%;height:88vh;border:0;display:block;background:#fff;"></iframe>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var btn = document.getElementById('btn-editar-dimensionamento');
+    var modal = document.getElementById('modal-editar-dimensionamento');
+    var fecharBtn = document.getElementById('modal-editar-dim-fechar');
+    var frame = document.getElementById('modal-editar-dim-frame');
+    if (!btn || !modal || !fecharBtn || !frame) return;
+
+    function abrir() {
+        var url = btn.getAttribute('data-url');
+        if (url) frame.src = url;
+        modal.classList.add('aberto');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function fechar() {
+        modal.classList.remove('aberto');
+        modal.setAttribute('aria-hidden', 'true');
+        frame.src = 'about:blank';
+    }
+
+    btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        abrir();
+    });
+
+    // Fecha SOMENTE no botão (não fecha ao clicar fora)
+    fecharBtn.addEventListener('click', function () {
+        fechar();
+    });
+
+    // Bloqueia fechamento por clique fora (não faz nada)
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+            e.stopPropagation();
+        }
+    });
+
+    window.addEventListener('message', function (e) {
+        var data = e.data || {};
+        if (data.type === 'dimensionamento-salvo') {
+            fechar();
+            window.location.reload();
+        } else if (data.type === 'dimensionamento-fechar') {
+            fechar();
+        }
+    });
+})();
+</script>
+<?php endif; ?>
 
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
 <script src="<?= base_url('assets/js/orcamentos.js') ?>"></script>

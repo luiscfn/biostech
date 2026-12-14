@@ -11,7 +11,6 @@ $salvo = ! empty($salvo);
     <style>
         body { background: #fff; margin: 0; padding: 0; }
         .painel { border: 0; box-shadow: none; margin: 0; }
-        .painel-cabecalho { display: none; }
         .modal-salvo { padding: 18px; font-family: Arial, sans-serif; }
         .modal-salvo .aviso { margin: 0 0 12px 0; padding: 10px 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 6px; }
     </style>

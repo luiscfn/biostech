@@ -21,13 +21,19 @@ $dias = array(
     'domingo' => 'Domingo',
 );
 ?>
-<div class="painel">
+<div class="painel dimensionamento-form">
     <div class="painel-cabecalho">
         <h3>
             <?= $edicao ? 'Editar dimensionamento ' . (int) $registro['numero'] : 'Novo dimensionamento' ?>
         </h3>
 
         <div class="acoes-ficha">
+            <button type="submit" form="form-dimensionamento" class="botao pequeno"><?= $edicao ? 'Salvar Alterações' : 'Criar Dimensionamento' ?></button>
+            <?php if (!empty($modal)): ?>
+                <button type="button" class="botao secundario pequeno" id="btn-cancelar-modal">Fechar Tela</button>
+            <?php else: ?>
+                <a class="botao secundario pequeno" href="<?= site_url($edicao ? 'orcamentos/dimensionamento/' . $registro['numero'] : 'orcamentos/dimensionamentos') ?>">Fechar Tela</a>
+            <?php endif; ?>
             <?php if (empty($modal)): ?>
                 <?php if ($edicao): ?>
                     <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento/' . $registro['numero']) ?>">Ver Ficha</a>
@@ -38,12 +44,12 @@ $dias = array(
     </div>
 
     <div class="painel-corpo">
-        <?= form_open($edicao ? 'orcamentos/dimensionamento_editar/' . $registro['numero'] : 'orcamentos/dimensionamento_novo') ?>
+        <?= form_open($edicao ? 'orcamentos/dimensionamento_editar/' . $registro['numero'] : 'orcamentos/dimensionamento_novo', array('id' => 'form-dimensionamento')) ?>
 
             <h4 class="secao-titulo">Identificação</h4>
 
-            <div class="form-grid">
-                <div class="campo compacto" style="grid-column: span 1;">
+            <div class="form-grid form-grid-dimensionamento">
+                <div class="campo compacto" style="grid-column: span 2;">
                     <label for="data">Data *</label>
                     <input type="date" name="data" id="data" value="<?= html_escape($data) ?>" required>
                 </div>
@@ -67,26 +73,26 @@ $dias = array(
                            value="<?= html_escape($v('chamado_numero')) ?>">
                 </div>
 
-                <div class="campo compacto" style="grid-column: span 1;">
+                <div class="campo compacto" style="grid-column: span 2;">
                     <label for="qtd_tecnicos">Qtd. técnicos</label>
                     <input type="number" name="qtd_tecnicos" id="qtd_tecnicos" min="0" step="1"
                            value="<?= $v('qtd_tecnicos') !== '' ? (int) $v('qtd_tecnicos') : '' ?>">
                 </div>
 
-                <div class="campo compacto" style="grid-column: span 2;">
-                    <label for="qtd_dias" style="white-space: nowrap;">Dias previstos</label>
+                <div class="campo compacto" style="grid-column: span 1;">
+                    <label for="qtd_dias">Dias previstos</label>
                     <input type="number" name="qtd_dias" id="qtd_dias" min="0" step="1"
                            value="<?= $v('qtd_dias') !== '' ? (int) $v('qtd_dias') : '' ?>">
                 </div>
 
-                <div class="campo compacto" style="grid-column: span 2;">
-                    <label for="qtd_comerciais" style="white-space: nowrap;">Qtd. comerciais</label>
+                <div class="campo compacto" style="grid-column: span 1;">
+                    <label for="qtd_comerciais">Qtd. comerciais</label>
                     <input type="number" name="qtd_comerciais" id="qtd_comerciais" min="0" step="1"
                            value="<?= $v('qtd_comerciais') !== '' ? (int) $v('qtd_comerciais') : '' ?>">
                 </div>
 
-                <div class="campo compacto" style="grid-column: span 2;">
-                    <label for="qtd_nao_comerciais" style="white-space: nowrap;">Qtd. não comerciais</label>
+                <div class="campo compacto" style="grid-column: span 1;">
+                    <label for="qtd_nao_comerciais">Qtd. não comerciais</label>
                     <input type="number" name="qtd_nao_comerciais" id="qtd_nao_comerciais" min="0" step="1"
                            value="<?= $v('qtd_nao_comerciais') !== '' ? (int) $v('qtd_nao_comerciais') : '' ?>">
                 </div>
@@ -103,12 +109,12 @@ $dias = array(
                     </div>
                 </div>
 
-                <div class="campo compacto" style="grid-column: span 2;">
+                <div class="campo compacto" style="grid-column: span 3;">
                     <label for="contato">Contato</label>
                     <input type="text" name="contato" id="contato" maxlength="30" value="<?= html_escape($v('contato')) ?>">
                 </div>
 
-                <div class="campo compacto" style="grid-column: span 2;">
+                <div class="campo compacto" style="grid-column: span 3;">
                     <label for="tipo_contato">Tipo de contato</label>
                     <?php $tipo_contato = $v('tipo_contato'); ?>
                     <select name="tipo_contato" id="tipo_contato">
@@ -121,12 +127,12 @@ $dias = array(
                     </select>
                 </div>
 
-                <div class="campo compacto" style="grid-column: span 2;">
+                <div class="campo compacto" style="grid-column: span 3;">
                     <label for="setor">Setor</label>
                     <input type="text" name="setor" id="setor" maxlength="30" value="<?= html_escape($v('setor')) ?>">
                 </div>
 
-                <div class="campo full">
+                <div class="campo compacto" style="grid-column: span 9;">
                     <label for="local_instalacao">Local de instalação</label>
                     <textarea name="local_instalacao" id="local_instalacao" rows="1" style="min-height:38px;height:38px;"><?= html_escape($v('local_instalacao')) ?></textarea>
                 </div>
@@ -165,59 +171,52 @@ $dias = array(
             <h4 class="secao-titulo">Medidas e características do local</h4>
 
             <div class="form-grid">
-                <div class="campo curto">
+                <div class="campo curto" style="grid-column: span 2;">
                     <label for="altura">Altura (m)</label>
                     <input type="text" name="altura" id="altura" inputmode="decimal" value="<?= $num('altura') ?>">
                 </div>
-                <div class="campo curto">
-                    <label for="comprimento_muro">Comprimento do muro (m)</label>
+                <div class="campo curto" style="grid-column: span 2;">
+                    <label for="comprimento_muro">Comprimento (m)</label>
                     <input type="text" name="comprimento_muro" id="comprimento_muro" inputmode="decimal" value="<?= $num('comprimento_muro') ?>">
                 </div>
-                <div class="campo curto">
+                <div class="campo curto" style="grid-column: span 2;">
                     <label for="frente">Frente (m)</label>
                     <input type="text" name="frente" id="frente" inputmode="decimal" value="<?= $num('frente') ?>">
                 </div>
-                <div class="campo curto">
+                <div class="campo curto" style="grid-column: span 2;">
                     <label for="fundo">Fundo (m)</label>
                     <input type="text" name="fundo" id="fundo" inputmode="decimal" value="<?= $num('fundo') ?>">
                 </div>
-                <div class="campo curto">
+                <div class="campo curto" style="grid-column: span 2;">
                     <label for="lado_direito">Lado direito (m)</label>
                     <input type="text" name="lado_direito" id="lado_direito" inputmode="decimal" value="<?= $num('lado_direito') ?>">
                 </div>
-                <div class="campo curto">
+                <div class="campo curto" style="grid-column: span 2;">
                     <label for="lado_esquerdo">Lado esquerdo (m)</label>
                     <input type="text" name="lado_esquerdo" id="lado_esquerdo" inputmode="decimal" value="<?= $num('lado_esquerdo') ?>">
                 </div>
 
-                <div class="campo micro">
+                <div class="campo curto">
                     <label class="check"><input type="checkbox" name="cerca_arame" value="S" <?= bd_bool($v('cerca_arame', FALSE)) ? 'checked' : '' ?>> Cerca de arame</label>
                 </div>
                 <div class="campo curto">
                     <label class="check"><input type="checkbox" name="cinta_cimento" value="S" <?= bd_bool($v('cinta_cimento', FALSE)) ? 'checked' : '' ?>> Cinta de cimento</label>
                 </div>
-                <div class="campo micro">
-                    <label class="check"><input type="checkbox" name="pega_ladrao" value="S" <?= bd_bool($v('pega_ladrao', FALSE)) ? 'checked' : '' ?>> Pega ladrão</label>
+                <div class="campo curto">
+                    <label class="check"><input type="checkbox" name="pega_ladrao" value="S" <?= bd_bool($v('pega_ladrao', FALSE)) ? 'checked' : '' ?>> Pega ladrao</label>
                 </div>
-                <div class="campo micro">
+                <div class="campo curto">
                     <label class="check"><input type="checkbox" name="rebocado" value="S" <?= bd_bool($v('rebocado', FALSE)) ? 'checked' : '' ?>> Rebocado</label>
                 </div>
-                <div class="campo micro">
+                <div class="campo curto">
                     <label class="check"><input type="checkbox" name="telhado" value="S" <?= bd_bool($v('telhado', FALSE)) ? 'checked' : '' ?>> Telhado</label>
                 </div>
-                <div class="campo micro">
-                    <label class="check"><input type="checkbox" name="arvore" value="S" <?= bd_bool($v('arvore', FALSE)) ? 'checked' : '' ?>> Árvore</label>
+                <div class="campo curto">
+                    <label class="check"><input type="checkbox" name="arvore" value="S" <?= bd_bool($v('arvore', FALSE)) ? 'checked' : '' ?>> Arvore</label>
                 </div>
             </div>
 
-            <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Criar Dimensionamento' ?></button>
-                <?php if (!empty($modal)): ?>
-                    <button type="button" class="botao secundario" id="btn-cancelar-modal">Cancelar</button>
-                <?php else: ?>
-                    <a class="botao secundario" href="<?= site_url($edicao ? 'orcamentos/dimensionamento/' . $registro['numero'] : 'orcamentos/dimensionamentos') ?>">Cancelar</a>
-                <?php endif; ?>
-            </div>
+
 
         <?= form_close() ?>
     </div>

@@ -18,7 +18,7 @@ foreach ($produtos as $p)
         'unidade'    => $p['unidade'] ? $p['unidade'] : '-',
         'marca'      => $p['marca'] ? $p['marca'] : '-',
         'cor'        => isset($p['cor']) && $p['cor'] ? $p['cor'] : '',
-        'referencia' => isset($p['referencia']) && $p['referencia'] ? $p['referencia'] : ($p['codigo'] ? $p['codigo'] : (string) $p['id']),
+        'referencia' => isset($p['descricao']) && $p['descricao'] ? $p['descricao'] : '-',
         'codigo'     => $p['codigo'] ? $p['codigo'] : (string) $p['id'],
         'saldo'      => numero_br($p['saldo'], 2),
     );
@@ -69,11 +69,6 @@ foreach ($itens_classificacao as $item)
                         </select>
                     </div>
 
-                    <div class="campo oitavo" id="wrap-class-produto-edit" style="display:none;">
-                        <label>Produto</label>
-                        <input type="text" id="class-produto-edit-nome" value="" readonly>
-                    </div>
-
                     <div class="campo curto">
                         <label>Unidade</label>
                         <input type="text" id="class-unidade" value="-" readonly>
@@ -109,7 +104,7 @@ foreach ($itens_classificacao as $item)
         </div>
     <?php endif; ?>
 
-    <div class="tabela-wrap tabela-rolagem classificacao-rolagem <?= $aba !== 'canaleta' ? 'rolagem-quatro' : '' ?>">
+    <div class="tabela-wrap tabela-rolagem classificacao-rolagem rolagem-quatro">
         <table class="tabela tabela-classificacao">
             <thead>
                 <tr>
@@ -151,6 +146,9 @@ foreach ($itens_classificacao as $item)
                                                 data-id="<?= (int) $item['id'] ?>"
                                                 data-produto-id="<?= (int) $item['produto_id'] ?>"
                                                 data-produto="<?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : $item['descricao']) ?>"
+                                                data-subgrupo="<?= html_escape($item['subgrupo_efetivo']) ?>"
+                                                data-subgrupo-nome="<?= html_escape($nome_sg) ?>"
+                                                data-referencia="<?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : $item['descricao']) ?>"
                                                 data-unidade="<?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?>"
                                                 data-marca="<?= html_escape($item['produto_marca'] ? $item['produto_marca'] : '-') ?>"
                                                 data-quantidade="<?= (int) $item['quantidade'] ?>"
@@ -195,8 +193,6 @@ foreach ($itens_classificacao as $item)
     var cancelar = document.getElementById('class-cancelar');
     var wrapSubgrupo = document.getElementById('wrap-class-subgrupo');
     var wrapProduto = document.getElementById('wrap-class-produto');
-    var wrapProdutoEdit = document.getElementById('wrap-class-produto-edit');
-    var produtoEditNome = document.getElementById('class-produto-edit-nome');
     var quantidade = document.getElementById('class-quantidade');
     var valorCompra = document.getElementById('class-valor-compra');
     var valorVenda = document.getElementById('class-valor-venda');
@@ -211,7 +207,7 @@ foreach ($itens_classificacao as $item)
         var produto = produtos[selProduto.value];
         unidade.value = produto ? produto.unidade : '-';
         marca.value = produto ? produto.marca : '-';
-        referencia.value = produto ? (produto.referencia || produto.codigo || '-') : '-';
+        referencia.value = produto ? (produto.referencia || '-') : '-';
         estoque.value = produto ? produto.saldo : '0,00';
         if (cor) cor.value = produto ? (produto.cor || '') : '';
     }
@@ -225,8 +221,7 @@ foreach ($itens_classificacao as $item)
         cancelar.style.display = 'none';
         wrapSubgrupo.style.display = '';
         wrapProduto.style.display = '';
-        wrapProdutoEdit.style.display = 'none';
-        produtoEditNome.value = '';
+        if (selSubgrupo) { selSubgrupo.disabled = false; }
         quantidade.value = '1';
         valorCompra.value = '';
         valorVenda.value = '';
@@ -264,16 +259,38 @@ foreach ($itens_classificacao as $item)
         submit.disabled = false;
         cancelar.style.display = '';
 
-        wrapSubgrupo.style.display = 'none';
-        wrapProduto.style.display = 'none';
-        wrapProdutoEdit.style.display = '';
-        produtoEditNome.value = btn.getAttribute('data-produto') || '';
+        wrapSubgrupo.style.display = '';
+        wrapProduto.style.display = '';
 
         var produtoId = btn.getAttribute('data-produto-id') || '';
         var produto = produtos[produtoId];
+        var subgrupoId = btn.getAttribute('data-subgrupo') || '';
+
+        if (selSubgrupo) {
+            if (subgrupoId && !selSubgrupo.querySelector('option[value="' + subgrupoId + '"]')) {
+                var optSg = document.createElement('option');
+                optSg.value = subgrupoId;
+                optSg.textContent = btn.getAttribute('data-subgrupo-nome') || subgrupoId;
+                selSubgrupo.appendChild(optSg);
+            }
+            if (subgrupoId) { selSubgrupo.value = subgrupoId; }
+            selSubgrupo.disabled = true;
+        }
+
+        if (selProduto) {
+            if (produtoId && !selProduto.querySelector('option[value="' + produtoId + '"]')) {
+                var optProduto = document.createElement('option');
+                optProduto.value = produtoId;
+                optProduto.textContent = btn.getAttribute('data-produto') || produtoId;
+                selProduto.appendChild(optProduto);
+            }
+            if (produtoId) { selProduto.value = produtoId; }
+            selProduto.disabled = true;
+        }
+
         unidade.value = btn.getAttribute('data-unidade') || (produto ? produto.unidade : '-');
         marca.value = btn.getAttribute('data-marca') || (produto ? produto.marca : '-');
-        referencia.value = produto ? (produto.referencia || produto.codigo || '-') : '-';
+        referencia.value = btn.getAttribute('data-referencia') || (produto ? produto.referencia : '-');
         estoque.value = produto ? produto.saldo : '0,00';
         quantidade.value = btn.getAttribute('data-quantidade') || '1';
         valorCompra.value = btn.getAttribute('data-valor-compra') || '';
@@ -294,6 +311,26 @@ foreach ($itens_classificacao as $item)
                 e.preventDefault();
             }
         });
+    }
+
+    // Tabela de resultados: mostra exatamente 4 linhas e deixa o restante na rolagem.
+    var wrapResultados = document.querySelector('.tabela-wrap.classificacao-rolagem');
+    if (wrapResultados) {
+        var linhasResultados = wrapResultados.querySelectorAll('tbody tr');
+        if (linhasResultados.length <= 4) {
+            wrapResultados.style.maxHeight = 'none';
+        } else {
+            var theadResultados = wrapResultados.querySelector('thead');
+            var tfootResultados = wrapResultados.querySelector('tfoot');
+            var alturaResultados = (theadResultados ? theadResultados.offsetHeight : 0)
+                + (tfootResultados ? tfootResultados.offsetHeight : 0);
+            for (var r = 0; r < 4; r++) {
+                alturaResultados += linhasResultados[r].offsetHeight;
+            }
+            // Compensa a barra horizontal, quando existir, para nao cortar a 4a linha.
+            alturaResultados += Math.max(0, wrapResultados.offsetHeight - wrapResultados.clientHeight);
+            wrapResultados.style.maxHeight = alturaResultados + 'px';
+        }
     }
 })();
 </script>

@@ -66,8 +66,6 @@ $flags = array(
         </div>
     </div>
 
-    <hr class="divisor">
-
     <h4 class="secao-titulo destaque titulo-grande">Levantamento</h4>
 
     <div class="ficha-grade ficha-levantamento">
@@ -89,12 +87,6 @@ $flags = array(
             <div class="texto-longo"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '-')) ?></div>
         </div>
     </div>
-
-    <?php if ($pode_editar): ?>
-        <div class="form-acoes">
-            <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>">Editar Levantamento</a>
-        </div>
-    <?php endif; ?>
 
     <hr class="divisor">
 

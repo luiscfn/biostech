@@ -53,9 +53,9 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
             <thead>
                 <tr>
                     <th class="num" style="width:40px">Item</th>
+                    <th class="produto" style="width:30%">Produto</th>
                     <th class="centro" style="width:55px">Unidade</th>
                     <th class="centro" style="width:65px">Qtde</th>
-                    <th class="produto" style="width:30%">Produto</th>
                     <th class="num" style="width:95px">V.P.U.C</th>
                     <th class="num" style="width:95px">Compra</th>
                     <th class="num" style="width:110px">Total compra</th>
@@ -70,11 +70,11 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
                     <?php foreach ($itens as $item): ?>
                         <tr class="linha-item">
                             <td class="num"><?= (int) $item['numero_item'] ?></td>
-                            <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?></td>
-                            <td class="centro"><?= numero_br($item['quantidade']) ?></td>
                             <td class="produto">
                                 <strong><?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : $item['descricao']) ?></strong>
                             </td>
+                            <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?></td>
+                            <td class="centro"><?= numero_br($item['quantidade']) ?></td>
                             <td class="num"><?= moeda_br($item['ultima_compra']) ?></td>
                             <td class="num"><?= moeda_br($item['valor_compra']) ?></td>
                             <td class="num"><?= moeda_br($item['total_compra']) ?></td>
@@ -111,9 +111,9 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
         <table class="tabela fin-tabela composicao-total">
             <thead>
                 <tr>
-                    <th style="width:170px">Item</th>
-                    <th class="num" style="width:85px">Percentual</th>
-                    <th class="num" style="width:100px">Valor</th>
+                    <th>Item</th>
+                    <th class="num" style="width:68px">PERC(%)</th>
+                    <th class="num" style="width:106px">Valor</th>
                     <th class="num" style="width:100px">Acumulado</th>
                 </tr>
             </thead>
@@ -168,7 +168,6 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
     <?= form_close() ?>
     </div>
 
-    <div class="resumo-grade">
     <div class="resumo-bloco">
         <h4 class="secao-titulo destaque titulo-grande">Resumo Geral</h4>
 
@@ -191,15 +190,15 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
         </table>
     </div>
 
-    <div class="resumo-total-bloco" style="min-width: 520px; flex: 1 1 520px;">
+    <div class="resumo-total-bloco">
         <h4 class="secao-titulo destaque titulo-grande">Resumo do Total Geral</h4>
 
         <table class="tabela resumo-total-tabela">
             <thead>
                 <tr>
                     <th>Descricao</th>
-                    <th class="num" style="width:140px;">Valor</th>
-                    <th class="num" style="width:90px;">Perc.</th>
+                    <th class="num" style="width:98px;">Valor</th>
+                    <th class="num" style="width:62px;">Perc.</th>
                 </tr>
             </thead>
             <tbody>
@@ -231,8 +230,7 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
             </tbody>
         </table>
     </div>
-    </div>
-
+</div>
 </div>
 
 <script>
@@ -244,14 +242,14 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
     var rodape = wrap.querySelector('tfoot');
     var linhas = wrap.querySelectorAll('tbody tr.linha-item');
 
-    if (linhas.length <= 4) {
+    if (linhas.length <= 3) {
         wrap.style.maxHeight = 'none';
         return;
     }
 
     var altura = cabecalho ? cabecalho.offsetHeight : 0;
     altura += rodape ? rodape.offsetHeight : 0;
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 3; i++) {
         altura += linhas[i].offsetHeight;
     }
     wrap.style.maxHeight = altura + 'px';

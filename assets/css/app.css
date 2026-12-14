@@ -429,9 +429,9 @@ a:hover { text-decoration: underline; }
     overflow-y: auto;
 }
 
-/* Aba Levantamento do dimensionamento: 4 produtos visiveis, o restante via rolagem */
+/* Aba Levantamento do dimensionamento: 3 produtos visiveis, o restante via rolagem */
 .tabela-wrap-levantamento {
-    max-height: 340px; /* ajustada via JS para exatamente 4 linhas */
+    max-height: 180px; /* ajustada via JS para exatamente 3 linhas */
     overflow-y: auto;
 }
 .tabela-dimen-itens .produto { min-width: 420px; }
@@ -446,18 +446,18 @@ a:hover { text-decoration: underline; }
 .tabela-dimen-itens tfoot td { padding: 9px 12px; white-space: nowrap; }
 .tabela-dimen-itens .total-geral-valor { text-align: right; }
 
-.composicao-grade { display: flex; align-items: flex-start; gap: 14px; flex-wrap: nowrap; }
-.composicao-bloco { flex: 0 1 540px; min-width: 0; }
+.composicao-grade { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.composicao-bloco { flex: 0 1 460px; min-width: 0; max-width: 100%; }
 .composicao-bloco form { margin: 0; }
-.resumo-grade { display: flex; align-items: flex-start; gap: 14px; flex-wrap: nowrap; }
-.resumo-bloco { flex: 0 1 330px; min-width: 0; }
-.resumo-total-bloco { flex: 0 1 350px; min-width: 0; }
+.resumo-bloco { flex: 1 1 300px; min-width: 300px; }
+.resumo-total-bloco { flex: 0 1 360px; min-width: 0; }
 .resumo-geral-tabela,
 .resumo-total-tabela { width: 100%; }
 .resumo-geral-tabela td,
 .resumo-total-tabela td { padding: 6px 8px; }
+.resumo-total-tabela { table-layout: fixed; }
 .resumo-total-tabela th:first-child,
-.resumo-total-tabela td:first-child { width: 240px; }
+.resumo-total-tabela td:first-child { width: auto; }
 .resumo-total-tabela td.percentual { color: var(--verde); font-weight: 700; white-space: nowrap; }
 
 /* Contorno das tabelas do resumo/dimensionamento (caixa fechada) */
@@ -479,15 +479,22 @@ a:hover { text-decoration: underline; }
 .composicao-total,
 .resumo-geral-tabela,
 .resumo-total-tabela { border-radius: 6px; overflow: hidden; }
+.composicao-total td,
+.resumo-geral-tabela td,
 .resumo-total-tabela td { font-size: 12px; }
 
 .secao-titulo-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .secao-titulo-linha .secao-titulo { flex: 1 1 auto; margin: 0 0 10px; }
-.composicao-total { max-width: 560px; }
+.composicao-total { max-width: 460px; table-layout: fixed; }
 .composicao-total .fin-campo { padding: 6px 8px; font-size: 12px; }
 .composicao-total thead th,
 .composicao-total tbody td { padding: 7px 10px; }
 .composicao-total tfoot td { padding: 9px 10px; border-top: 1px solid var(--borda); }
+/* Coluna PERC(%) mais estreita: menos padding lateral no cabecalho, celulas e campo */
+.composicao-total thead th:nth-child(2),
+.composicao-total tbody td:nth-child(2),
+.composicao-total tfoot td:nth-child(2) { padding-left: 4px; padding-right: 4px; }
+.composicao-total tbody td:nth-child(2) .fin-campo { padding-left: 4px; padding-right: 4px; }
 
 table.tabela {
     width: 100%;
@@ -868,6 +875,39 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
     padding: 7px 9px;
     font-size: 12.5px;
 }
+
+/* Grade do dimensionamento: colunas previsiveis e campos alinhados pela base */
+.form-grid-dimensionamento {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.form-grid-dimensionamento > .campo {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+.form-grid-dimensionamento > .campo input,
+.form-grid-dimensionamento > .campo select,
+.form-grid-dimensionamento > .campo textarea,
+.form-grid-dimensionamento > .campo .autocomplete {
+    min-width: 0;
+}
+
+/* Formulario de dimensionamento (tela/modal): fontes menores nos campos */
+.dimensionamento-form .campo label { font-size: 11px; }
+.dimensionamento-form .campo input[type=text],
+.dimensionamento-form .campo input[type=password],
+.dimensionamento-form .campo input[type=email],
+.dimensionamento-form .campo input[type=number],
+.dimensionamento-form .campo input[type=date],
+.dimensionamento-form .campo input[type=time],
+.dimensionamento-form .campo select,
+.dimensionamento-form .campo textarea { font-size: 12px; }
+.dimensionamento-form .campo.compacto input[type=text],
+.dimensionamento-form .campo.compacto input[type=number],
+.dimensionamento-form .campo.compacto select { font-size: 11.5px; }
+.dimensionamento-form .check { font-size: 12px; }
+.dimensionamento-form .campo textarea { min-height: 56px; height: 56px; }
 .campo.codigo,
 .campo.ordem,
 .campo.valor { grid-column: span 2; }
@@ -1200,6 +1240,15 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 /* Classificacao de produtos: campos curtos acompanham o tamanho do rotulo */
 #form-class-produto .campo.micro label { white-space: nowrap; }
 #form-class-produto .campo.micro input { min-width: 0; }
+
+/* Abas de classificacao: fontes mais compactas no cadastro/edicao e na tabela de resultados */
+#form-class-produto .campo label { font-size: 11px; }
+#form-class-produto .campo input[type=text],
+#form-class-produto .campo input[type=number],
+#form-class-produto .campo select { font-size: 12px; }
+table.tabela.tabela-classificacao { font-size: 12px; }
+table.tabela-classificacao thead th { font-size: 11px; }
+.tabela-classificacao .botao.pequeno { font-size: 11px; }
 
 /* Mostra 4 produtos completos; os demais ficam na rolagem vertical */
 .rolagem-quatro {
@@ -1732,7 +1781,6 @@ table.tabela.tabela-parcelas tbody td { padding: 5px 6px; }
 .painel-corpo .secao-titulo-linha .secao-titulo.destaque,
 .painel-corpo .resumo-bloco .secao-titulo.destaque,
 .painel-corpo .resumo-total-bloco .secao-titulo.destaque { margin-bottom: 2px; }
-.resumo-total-bloco { flex-basis: 370px; }
 .tabela-dimen-itens td.produto { font-size: 11px; }
 .tabela-dimen-itens tfoot td:first-child { padding-left: 42%; }
 table.tabela.resumo-geral-tabela tbody td { padding: 8px 8px; }
