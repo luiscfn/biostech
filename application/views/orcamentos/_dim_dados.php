@@ -123,19 +123,14 @@ $flags = array(
 
     <?php if ($pode_editar): ?>
         <hr class="divisor">
-        <h4 class="secao-titulo destaque titulo-grande">Ações</h4>
+        <h4 class="secao-titulo destaque titulo-grande">Ações<?php if (empty($registro['orcamento_numero'])): ?> <span class="titulo-mensagem">(Excluir o dimensionamento: Remove itens, serviços, materiais, cotações e o histórico. A operação não pode ser desfeita.)</span><?php endif; ?></h4>
 
         <div class="campo">
-            <label>Excluir o dimensionamento</label>
-            <div class="ajuda">
-                <?php if ( ! empty($registro['orcamento_numero'])): ?>
+            <?php if ( ! empty($registro['orcamento_numero'])): ?>
+                <div class="ajuda">
                     O dimensionamento já gerou o orçamento <?= (int) $registro['orcamento_numero'] ?> e não pode ser excluído.
-                <?php else: ?>
-                    Remove itens, serviços, materiais, cotações e o histórico. A operação não pode ser desfeita.
-                <?php endif; ?>
-            </div>
-
-            <?php if (empty($registro['orcamento_numero'])): ?>
+                </div>
+            <?php else: ?>
                 <div class="form-acoes" style="justify-content:flex-start;margin-top:8px">
                     <?= form_open('orcamentos/dimensionamento_excluir/' . $registro['numero'], array('class' => 'inline')) ?>
                         <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Dimensionamento <?= (int) $registro['numero'] ?>?">Excluir Definitivamente</button>

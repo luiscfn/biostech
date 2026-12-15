@@ -223,6 +223,25 @@ $dias = array(
 </div>
 
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
+<script>
+(function () {
+    var form = document.getElementById('form-dimensionamento');
+    if (!form) { return; }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!form.reportValidity()) { return; }
+
+        var msg = <?= $edicao ? "'Confirma Alteração do Registro?'" : "'Confirma Inclusão do Registro?'" ?>;
+
+        if (typeof window.confirmarSistema === 'function') {
+            window.confirmarSistema(msg, function () { form.submit(); });
+        } else if (window.confirm(msg)) {
+            form.submit();
+        }
+    });
+})();
+</script>
 <?php if (!empty($modal)): ?>
 <script>
 (function () {

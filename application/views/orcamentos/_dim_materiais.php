@@ -16,7 +16,7 @@
                     <div class="campo" style="grid-column:span 2;align-self:end">
                         <div style="display:flex; gap:8px; align-items:center;">
                             <button type="submit" class="botao" id="dim-material-submit">Incluir Material</button>
-                            <button type="button" class="botao secundario" id="dim-material-cancelar" style="display:none;">Cancelar</button>
+                            <button type="button" class="botao secundario" id="dim-material-cancelar">Cancelar</button>
                         </div>
                     </div>
                 </div>
@@ -89,7 +89,6 @@
         descricao.value = '';
         quantidade.value = '1';
         submit.textContent = 'Incluir Material';
-        cancelar.style.display = 'none';
     }
 
     document.addEventListener('click', function (e) {
@@ -100,19 +99,28 @@
         descricao.value = btn.getAttribute('data-descricao') || '';
         quantidade.value = btn.getAttribute('data-quantidade') || '1';
         submit.textContent = 'Salvar Alterações';
-        cancelar.style.display = '';
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
         descricao.focus();
     });
 
     cancelar.addEventListener('click', modoIncluir);
 
-    form.addEventListener('submit', function (e) {
-        var editando = form.getAttribute('action') !== acaoIncluir;
-        var msg = editando ? 'Confirma alteração?' : 'Confirma inclusão?';
-        if (!window.confirm(msg)) {
-            e.preventDefault();
+    function confirmar(mensagem, callback) {
+        if (typeof window.confirmarSistema === 'function') {
+            window.confirmarSistema(mensagem, callback);
+            return;
         }
+        if (window.confirm(mensagem)) {
+            callback();
+        }
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        var editando = form.getAttribute('action') !== acaoIncluir;
+        var msg = editando ? 'Confirma Alteração do Registro?' : 'Confirma Inclusão do Registro?';
+        confirmar(msg, function () { form.submit(); });
     });
 })();
 </script>

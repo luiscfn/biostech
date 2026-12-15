@@ -96,7 +96,7 @@ foreach ($itens_classificacao as $item)
                     <div class="campo quarto" style="align-self:end">
                         <div style="display:flex; gap:8px; align-items:center;">
                             <button type="submit" class="botao" id="class-submit" <?= $subgrupo === '' ? 'disabled' : '' ?>>Incluir Produto</button>
-                            <button type="button" class="botao secundario" id="class-cancelar" style="display:none;">Cancelar</button>
+                            <button type="button" class="botao secundario" id="class-cancelar">Cancelar</button>
                         </div>
                     </div>
                 </div>
@@ -218,7 +218,6 @@ foreach ($itens_classificacao as $item)
         titulo.textContent = 'Incluir produto';
         submit.textContent = 'Incluir Produto';
         submit.disabled = (selSubgrupo && !selSubgrupo.value);
-        cancelar.style.display = 'none';
         wrapSubgrupo.style.display = '';
         wrapProduto.style.display = '';
         if (selSubgrupo) { selSubgrupo.disabled = false; }
@@ -257,8 +256,6 @@ foreach ($itens_classificacao as $item)
         titulo.textContent = 'Editar produto';
         submit.textContent = 'Salvar Alterações';
         submit.disabled = false;
-        cancelar.style.display = '';
-
         wrapSubgrupo.style.display = '';
         wrapProduto.style.display = '';
 
@@ -303,13 +300,23 @@ foreach ($itens_classificacao as $item)
 
     if (cancelar) cancelar.addEventListener('click', modoIncluir);
 
+    function confirmar(mensagem, callback) {
+        if (typeof window.confirmarSistema === 'function') {
+            window.confirmarSistema(mensagem, callback);
+            return;
+        }
+        if (window.confirm(mensagem)) {
+            callback();
+        }
+    }
+
     if (form) {
         form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!form.reportValidity()) return;
             var editando = form.getAttribute('action') !== acaoIncluir;
-            var msg = editando ? 'Confirma alteração?' : 'Confirma inclusão?';
-            if (!window.confirm(msg)) {
-                e.preventDefault();
-            }
+            var msg = editando ? 'Confirma Alteração do Registro?' : 'Confirma Inclusão do Registro?';
+            confirmar(msg, function () { form.submit(); });
         });
     }
 

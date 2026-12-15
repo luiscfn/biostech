@@ -961,6 +961,47 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 
 .campo textarea { min-height: 92px; resize: vertical; }
 .campo textarea.contato-descricao { min-height: 38px; }
+.campo textarea.textarea-compacta { min-height: 60px; }
+
+/* Datas e horas do atendimento do chamado em grade unica */
+.tabela-datas-atendimento { background: #f2f4f6; }
+
+table.tabela-datas-atendimento thead th {
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid #dde2e8;
+    text-align: center;
+    padding: 14px;
+}
+
+.tabela-datas-atendimento td {
+    padding: 16px 8px;
+    border: 1px solid #dde2e8;
+}
+
+.tabela-datas-atendimento input[type=date],
+.tabela-datas-atendimento input[type=time] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 6px;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fff;
+    color: var(--texto);
+}
+
+/* Aba Atendimento do chamado: alturas iguais e respiro entre as linhas */
+.form-atendimento .form-grid { margin-top: 24px; }
+
+.form-atendimento input[type=date],
+.form-atendimento input[type=time],
+.form-atendimento input[type=text],
+.form-atendimento select {
+    height: 38px;
+    box-sizing: border-box;
+}
 
 /* Data e hora dentro dos blocos de inclusao (mesmo visual dos demais campos) */
 .bloco-inclusao input[type=date],
@@ -1355,6 +1396,10 @@ table.tabela-classificacao thead th { font-size: 11px; }
     font-size: 15px;
 }
 
+.secao-titulo .titulo-mensagem {
+    font-size: 10.5px;
+}
+
 /* Orcamentos: abas e titulos das secoes em destaque */
 .abas-orcamento { padding-top: 6px; }
 
@@ -1424,6 +1469,29 @@ table.tabela-classificacao thead th { font-size: 11px; }
     display: flex;
     justify-content: flex-end;
     gap: 10px;
+}
+
+/* Check list de geracao do orcamento do dimensionamento */
+.checklist-geracao {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+}
+
+.checklist-geracao li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--borda);
+    font-size: 13px;
+}
+
+.checklist-geracao li:last-child { border-bottom: 0; }
+
+.checklist-geracao .badge { margin-right: 6px; }
+
+.checklist-geracao .ajuda {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11.5px;
 }
 
 /* Modal do fechamento de pedido (formulario completo) */

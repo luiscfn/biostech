@@ -47,6 +47,7 @@ $salvo = ! empty($salvo);
             }
         })();
     </script>
+    <?php $this->load->view('layouts/confirmacao'); ?>
 <?php endif; ?>
 </body>
 </html>

@@ -14,6 +14,13 @@ class Chamado_model extends MY_Model
     /** status que a tela de mudanca oferece (RN-010) */
     private static $status_mudanca = array(2, 3, 4, 6);
 
+    /**
+     * Cache da checagem da coluna biostech_chamado_intervencoes.usuario_cadastro.
+     * Enquanto a migracao nao e aplicada em algum ambiente, a ficha continua
+     * funcionando (sem gravar/exibir o autor da intervencao).
+     */
+    private $intervencoes_tem_usuario_cadastro = NULL;
+
     /** campos do registro principal que podem ser alterados */
     private static $campos_chamado = array(
         'categoria', 'cliente_id', 'escritorio_id', 'numero_par',
@@ -228,6 +235,10 @@ class Chamado_model extends MY_Model
         $sql = "SELECT c.*,
                        cl.nome AS cliente_nome, cl.fantasia, cl.cpf_cnpj,
                        cl.telefone, cl.celular, cl.email,
+                       cl.endereco AS cliente_endereco, cl.numero AS cliente_numero,
+                       cl.complemento AS cliente_complemento, cl.bairro AS cliente_bairro,
+                       cl.cidade AS cliente_cidade, cl.uf AS cliente_uf, cl.cep AS cliente_cep,
+                       cl.contato AS cliente_contato, cl.observacao AS cliente_observacao,
                        ds.nome AS status_nome,
                        di.nome AS situacao_nome,
                        (SELECT count(*) FROM " . T_CHAMADO_INTERVENCOES . " i
@@ -288,11 +299,11 @@ class Chamado_model extends MY_Model
             'numero'           => $numero,
             'categoria'        => $dados['categoria'],
             'cliente_id'       => (int) $dados['cliente_id'],
-            'numero_par'       => $this->nullify($dados['numero_par']),
+            'numero_par'       => $this->nullify(isset($dados['numero_par']) ? $dados['numero_par'] : NULL),
             'data_abertura'    => $dados['data_abertura'],
             'hora_abertura'    => $this->nullify($dados['hora_abertura']),
-            'status_codigo'    => 1,
-            'situacao_codigo'  => 11,
+            'status_codigo'    => ! empty($dados['status_codigo']) ? (int) $dados['status_codigo'] : 1,
+            'situacao_codigo'  => ! empty($dados['situacao_codigo']) ? (int) $dados['situacao_codigo'] : 11,
             'usuario_cadastro' => $usuario['login'],
             'defeito_relatado' => $this->nullify($dados['defeito_relatado']),
             'observacao'       => $this->nullify($dados['observacao']),
@@ -304,13 +315,13 @@ class Chamado_model extends MY_Model
 
         $eq = array(
             'chamado_numero'      => $numero,
-            'equipamento_serie'   => $this->nullify($dados['equipamento_serie']),
-            'tipo_garantia_codigo'=> $this->inteiro_ou_nulo($dados['tipo_garantia_codigo']),
-            'patrimonio'          => $this->nullify($dados['patrimonio']),
-            'solicitante'         => $this->nullify($dados['solicitante']),
-            'local_atendimento'   => $this->nullify($dados['local_atendimento']),
-            'contato'             => $this->nullify($dados['contato']),
-            'nota_fiscal_chegada' => $this->nullify($dados['nota_fiscal_chegada']),
+            'equipamento_serie'   => $this->nullify(isset($dados['equipamento_serie']) ? $dados['equipamento_serie'] : NULL),
+            'tipo_garantia_codigo'=> $this->inteiro_ou_nulo(isset($dados['tipo_garantia_codigo']) ? $dados['tipo_garantia_codigo'] : NULL),
+            'patrimonio'          => $this->nullify(isset($dados['patrimonio']) ? $dados['patrimonio'] : NULL),
+            'solicitante'         => $this->nullify(isset($dados['solicitante']) ? $dados['solicitante'] : NULL),
+            'local_atendimento'   => $this->nullify(isset($dados['local_atendimento']) ? $dados['local_atendimento'] : NULL),
+            'contato'             => $this->nullify(isset($dados['contato']) ? $dados['contato'] : NULL),
+            'nota_fiscal_chegada' => $this->nullify(isset($dados['nota_fiscal_chegada']) ? $dados['nota_fiscal_chegada'] : NULL),
             'recolhido'           => FALSE,
         );
         $this->_insert(T_CHAMADO_EQUIPAMENTO, $eq);
@@ -318,11 +329,11 @@ class Chamado_model extends MY_Model
         $at = array(
             'chamado_numero'       => $numero,
             'tecnico_abertura_id'  => $this->funcionario_id($usuario),
-            'prioridade_codigo'    => $this->inteiro_ou_nulo($dados['prioridade_codigo']),
-            'segmento_codigo'      => $this->inteiro_ou_nulo($dados['segmento_codigo']),
-            'solicitante'          => $this->nullify($dados['solicitante']),
-            'contato'              => $this->nullify($dados['contato']),
-            'local_atendimento'    => $this->nullify($dados['local_atendimento']),
+            'prioridade_codigo'    => $this->inteiro_ou_nulo(isset($dados['prioridade_codigo']) ? $dados['prioridade_codigo'] : NULL),
+            'segmento_codigo'      => $this->inteiro_ou_nulo(isset($dados['segmento_codigo']) ? $dados['segmento_codigo'] : NULL),
+            'solicitante'          => $this->nullify(isset($dados['solicitante']) ? $dados['solicitante'] : NULL),
+            'contato'              => $this->nullify(isset($dados['contato']) ? $dados['contato'] : NULL),
+            'local_atendimento'    => $this->nullify(isset($dados['local_atendimento']) ? $dados['local_atendimento'] : NULL),
         );
         $this->_insert(T_CHAMADO_ATENDIMENTO, $at);
 
@@ -375,6 +386,62 @@ class Chamado_model extends MY_Model
 
     // ------------------------------------------------------------------
 
+    /**
+     * O cliente do chamado so pode ser alterado quando nada foi gerado a
+     * partir do registro (orcamento, contas a receber, par chamado/OS) e o
+     * status nao esta concluido/encerrado.
+     */
+    public function pode_alterar_cliente($numero)
+    {
+        $c = $this->por_numero($numero);
+
+        if (empty($c))
+        {
+            return array('ok' => FALSE, 'motivo' => 'Registro não encontrado.');
+        }
+
+        if (bd_bool($c['encerrado']) || in_array((int) $c['status_codigo'], array(4, 5), TRUE))
+        {
+            return array('ok' => FALSE, 'motivo' => 'O registro está com status concluído/encerrado.');
+        }
+
+        if ( ! empty($c['orcamento_numero']))
+        {
+            return array('ok' => FALSE, 'motivo' => 'O registro já possui o orçamento ' . (int) $c['orcamento_numero'] . '.');
+        }
+
+        $contas = $this->db->query(
+            "SELECT count(*) AS total FROM " . T_CONTAS_RECEBER . "
+              WHERE chamado_numero = ? AND NOT cancelado",
+            array($numero)
+        )->row_array();
+
+        if ( ! empty($contas['total']))
+        {
+            return array('ok' => FALSE, 'motivo' => 'Existem contas a receber geradas para este registro.');
+        }
+
+        if ( ! empty($c['numero_gerado']) || ! empty($c['numero_par']))
+        {
+            return array('ok' => FALSE, 'motivo' => 'Existe outro chamado/OS gerado a partir deste registro.');
+        }
+
+        $vinculos = $this->db->query(
+            "SELECT count(*) AS total FROM " . T_CHAMADO_VINCULOS . "
+              WHERE pai_numero = ? OR filho_numero = ?",
+            array($numero, $numero)
+        )->row_array();
+
+        if ( ! empty($vinculos['total']))
+        {
+            return array('ok' => FALSE, 'motivo' => 'Existe outro chamado/OS vinculado a este registro.');
+        }
+
+        return array('ok' => TRUE, 'motivo' => NULL);
+    }
+
+    // ------------------------------------------------------------------
+
     public function salvar_equipamento($numero, $dados, $usuario)
     {
         $antes = $this->equipamento($numero);
@@ -386,6 +453,13 @@ class Chamado_model extends MY_Model
             {
                 $novo[$campo] = $dados[$campo];
             }
+        }
+
+        // Serie vazia vira NULL: a FK de chamado_equipamento aceita NULL ou
+        // uma serie existente, mas nao a string vazia.
+        if (array_key_exists('equipamento_serie', $novo))
+        {
+            $novo['equipamento_serie'] = $this->nullify($novo['equipamento_serie']);
         }
 
         $this->_garantir_equipamento(
@@ -552,21 +626,57 @@ class Chamado_model extends MY_Model
 
     public function intervencoes($numero)
     {
-        $sql = "SELECT i.*, u.nome AS tecnico_nome
+        $tem_usuario = $this->usa_usuario_cadastro_intervencao();
+
+        $sql = "SELECT i.*, u.nome AS tecnico_nome, "
+             . ($tem_usuario ? "uc.nome" : "NULL::text") . " AS cadastrado_por_nome
                   FROM " . T_CHAMADO_INTERVENCOES . " i
                   LEFT JOIN " . T_USUARIOS . " u ON u.funcionario_id = i.tecnico_id
+                  " . ($tem_usuario ? "LEFT JOIN " . T_USUARIOS . " uc ON uc.login = i.usuario_cadastro" : "") . "
                  WHERE i.chamado_numero = ?
                  ORDER BY i.data_movimento, i.hora_movimento";
         return $this->db->query($sql, array($numero))->result_array();
     }
 
+    // ------------------------------------------------------------------
+
+    /**
+     * Indica se a coluna usuario_cadastro existe em biostech_chamado_intervencoes.
+     * A checagem e feita uma vez por requisicao.
+     */
+    private function usa_usuario_cadastro_intervencao()
+    {
+        if ($this->intervencoes_tem_usuario_cadastro !== NULL)
+        {
+            return $this->intervencoes_tem_usuario_cadastro;
+        }
+
+        $row = $this->db->query(
+            "SELECT 1 FROM information_schema.columns
+              WHERE table_schema = ? AND table_name = 'biostech_chamado_intervencoes'
+                AND column_name = 'usuario_cadastro'",
+            array(DB_SCHEMA)
+        )->row_array();
+
+        $this->intervencoes_tem_usuario_cadastro = ! empty($row);
+
+        return $this->intervencoes_tem_usuario_cadastro;
+    }
+
     public function adicionar_intervencao($numero, $dados, $usuario)
     {
-        $tecnico = $this->funcionario_id($usuario);
+        $tecnico = $this->inteiro_ou_nulo(
+            isset($dados['tecnico_executou_id']) ? $dados['tecnico_executou_id'] : NULL
+        );
 
         if ($tecnico === NULL)
         {
-            return array('ok' => FALSE, 'erro' => 'Seu usuário não está vinculado a um funcionário. Procure o administrador.');
+            $tecnico = $this->funcionario_id($usuario);
+        }
+
+        if ($tecnico === NULL)
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe o Técnico que executou o serviço.');
         }
 
         if (empty($dados['data_movimento']))
@@ -595,7 +705,7 @@ class Chamado_model extends MY_Model
 
         $this->db->trans_start();
 
-        $this->_insert(T_CHAMADO_INTERVENCOES, array(
+        $registro = array(
             'chamado_numero' => $numero,
             'data_movimento' => $dados['data_movimento'],
             'hora_movimento' => $dados['hora_movimento'],
@@ -604,9 +714,102 @@ class Chamado_model extends MY_Model
             'tecnico_id'     => $tecnico,
             'descricao'      => trim($dados['descricao']),
             'resolveu'       => ! empty($dados['resolveu']),
-        ));
+        );
+
+        if ($this->usa_usuario_cadastro_intervencao())
+        {
+            $registro['usuario_cadastro'] = $usuario['login'];
+        }
+
+        $this->_insert(T_CHAMADO_INTERVENCOES, $registro);
 
         $this->_evento($numero, 'intervencao', 'Intervenção registrada', $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function atualizar_intervencao($numero, $id, $dados, $usuario)
+    {
+        $i = $this->db->query(
+            "SELECT * FROM " . T_CHAMADO_INTERVENCOES . " WHERE id = ? AND chamado_numero = ?",
+            array((int) $id, $numero)
+        )->row_array();
+
+        if (empty($i))
+        {
+            return array('ok' => FALSE, 'erro' => 'Intervenção não encontrada.');
+        }
+
+        if (empty($dados['data_movimento']) || empty($dados['hora_movimento']))
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe a Data e a Hora da Intervenção.');
+        }
+
+        if (trim((string) $dados['descricao']) === '')
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição da Intervenção.');
+        }
+
+        $existe = $this->db->query(
+            "SELECT 1 FROM " . T_CHAMADO_INTERVENCOES . "
+              WHERE chamado_numero = ? AND data_movimento = ? AND hora_movimento = ? AND id <> ?",
+            array($numero, $dados['data_movimento'], $dados['hora_movimento'], (int) $id)
+        )->row_array();
+
+        if ($existe)
+        {
+            return array('ok' => FALSE, 'erro' => 'Intervenção já cadastrada nesta Data e Hora.');
+        }
+
+        $this->db->trans_start();
+
+        $tecnico = $this->inteiro_ou_nulo(
+            isset($dados['tecnico_executou_id']) ? $dados['tecnico_executou_id'] : NULL
+        );
+
+        $this->_update(T_CHAMADO_INTERVENCOES, 'id', (int) $id, array(
+            'data_movimento' => $dados['data_movimento'],
+            'hora_movimento' => $dados['hora_movimento'],
+            'hora_inicio'    => $this->nullify($dados['hora_inicio']),
+            'hora_fim'       => $this->nullify($dados['hora_fim']),
+            'tecnico_id'     => $tecnico !== NULL ? $tecnico : $i['tecnico_id'],
+            'descricao'      => trim($dados['descricao']),
+            'resolveu'       => ! empty($dados['resolveu']),
+        ));
+
+        $this->_evento($numero, 'intervencao', 'Intervenção alterada', $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function excluir_intervencao($numero, $id, $usuario)
+    {
+        $i = $this->db->query(
+            "SELECT * FROM " . T_CHAMADO_INTERVENCOES . " WHERE id = ? AND chamado_numero = ?",
+            array((int) $id, $numero)
+        )->row_array();
+
+        if (empty($i))
+        {
+            return array('ok' => FALSE, 'erro' => 'Intervenção não encontrada.');
+        }
+
+        $this->db->trans_start();
+
+        $this->db->query(
+            "DELETE FROM " . T_CHAMADO_INTERVENCOES . " WHERE id = ?",
+            array((int) $id)
+        );
+
+        $this->_evento($numero, 'intervencao', 'Intervenção excluída', $usuario['login']);
 
         $this->db->trans_complete();
 
@@ -755,7 +958,7 @@ class Chamado_model extends MY_Model
 
     public function adicionar_servico($numero, $dados, $usuario)
     {
-        $tipo = isset($dados['tipo']) ? $dados['tipo'] : 'avulso';
+        $tipo = isset($dados['tipo']) && $dados['tipo'] !== '' ? $dados['tipo'] : 'previsto';
 
         if ( ! in_array($tipo, array('previsto', 'avulso'), TRUE))
         {
@@ -800,10 +1003,71 @@ class Chamado_model extends MY_Model
             'quantidade'     => $qtd,
             'valor_unitario' => $this->dinheiro($valor),
             'valor_total'    => $this->dinheiro($valor * $qtd),
-            'concluido'      => FALSE,
+            'concluido'      => ! empty($dados['concluido']),
         ));
 
         $this->_evento($numero, 'servico', 'Serviço incluído (' . $tipo . ')', $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function atualizar_servico($numero, $id, $dados, $usuario)
+    {
+        $s = $this->db->query(
+            "SELECT * FROM " . T_CHAMADO_SERVICOS . " WHERE id = ? AND chamado_numero = ?",
+            array((int) $id, $numero)
+        )->row_array();
+
+        if (empty($s))
+        {
+            return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
+        }
+
+        if (trim((string) $dados['descricao']) === '')
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição do serviço.');
+        }
+
+        $this->db->trans_start();
+
+        $this->_update(T_CHAMADO_SERVICOS, 'id', (int) $id, array(
+            'descricao' => trim($dados['descricao']),
+            'concluido' => ! empty($dados['concluido']),
+        ));
+
+        $this->_evento($numero, 'servico', 'Serviço alterado: ' . trim($dados['descricao']), $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function excluir_servico($numero, $id, $usuario)
+    {
+        $s = $this->db->query(
+            "SELECT * FROM " . T_CHAMADO_SERVICOS . " WHERE id = ? AND chamado_numero = ?",
+            array((int) $id, $numero)
+        )->row_array();
+
+        if (empty($s))
+        {
+            return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
+        }
+
+        $this->db->trans_start();
+
+        $this->db->query(
+            "DELETE FROM " . T_CHAMADO_SERVICOS . " WHERE id = ?",
+            array((int) $id)
+        );
+
+        $this->_evento($numero, 'servico', 'Serviço excluído: ' . $s['descricao'], $usuario['login']);
 
         $this->db->trans_complete();
 
@@ -1503,7 +1767,9 @@ class Chamado_model extends MY_Model
 
     public function buscar_clientes($termo, $limite = 20)
     {
-        $sql = "SELECT id, nome, cpf_cnpj, cidade, uf
+        $sql = "SELECT id, nome, cpf_cnpj, cidade, uf,
+                       id AS codigo,
+                       COALESCE(NULLIF(contato, ''), NULLIF(celular, ''), NULLIF(telefone, '')) AS fone
                   FROM " . T_CLIENTES . "
                  WHERE nome ILIKE ? OR cpf_cnpj ILIKE ?
                  ORDER BY nome
@@ -1511,6 +1777,50 @@ class Chamado_model extends MY_Model
 
         $t = '%' . $termo . '%';
         return $this->db->query($sql, array($t, $t))->result_array();
+    }
+
+    public function buscar_equipamentos($termo, $limite = 20)
+    {
+        $sql = "SELECT e.numero_serie AS id,
+                       e.numero_serie AS nome,
+                       e.numero_serie,
+                       e.descricao AS detalhe,
+                       e.descricao,
+                       e.configuracao,
+                       e.tipo_codigo,
+                       d.nome AS tipo_nome
+                  FROM " . T_EQUIPAMENTOS . " e
+                  LEFT JOIN " . T_DOMINIOS . " d
+                         ON d.tipo = 'tipo_equipamento' AND d.codigo = e.tipo_codigo
+                 WHERE e.numero_serie ILIKE ? OR e.descricao ILIKE ?
+                 ORDER BY e.numero_serie
+                 LIMIT " . (int) $limite;
+
+        $t = '%' . $termo . '%';
+        return $this->db->query($sql, array($t, $t))->result_array();
+    }
+
+    // ------------------------------------------------------------------
+
+    public function equipamento_cadastro($serie)
+    {
+        $serie = $this->nullify($serie);
+
+        if ($serie === NULL)
+        {
+            return array();
+        }
+
+        $sql = "SELECT e.*, d.nome AS tipo_nome
+                  FROM " . T_EQUIPAMENTOS . " e
+                  LEFT JOIN " . T_DOMINIOS . " d
+                         ON d.tipo = 'tipo_equipamento' AND d.codigo = e.tipo_codigo
+                 WHERE e.numero_serie = ?
+                 LIMIT 1";
+
+        $row = $this->db->query($sql, array($serie))->row_array();
+
+        return $row ? $row : array();
     }
 
     public function buscar_produtos($termo, $limite = 20, $cliente_id = NULL)

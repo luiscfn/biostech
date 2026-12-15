@@ -104,7 +104,7 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
         <?php endif; ?>
     </div>
 
-    <?= form_open('orcamentos/salvar_composicao_dimensionamento/' . $registro['numero'], array('id' => 'form-dim-composicao', 'onsubmit' => "return confirm('Confirma alteração?');")) ?>
+    <?= form_open('orcamentos/salvar_composicao_dimensionamento/' . $registro['numero'], array('id' => 'form-dim-composicao')) ?>
     <div id="composicao-dim-levantamento"
          data-material="<?= number_format($composicao_base, 2, '.', '') ?>"
          data-total-compra="<?= number_format($total_compra, 2, '.', '') ?>">
@@ -244,14 +244,27 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
 
     if (linhas.length <= 3) {
         wrap.style.maxHeight = 'none';
-        return;
+    } else {
+        var altura = cabecalho ? cabecalho.offsetHeight : 0;
+        altura += rodape ? rodape.offsetHeight : 0;
+        for (var i = 0; i < 3; i++) {
+            altura += linhas[i].offsetHeight;
+        }
+        wrap.style.maxHeight = altura + 'px';
     }
 
-    var altura = cabecalho ? cabecalho.offsetHeight : 0;
-    altura += rodape ? rodape.offsetHeight : 0;
-    for (var i = 0; i < 3; i++) {
-        altura += linhas[i].offsetHeight;
-    }
-    wrap.style.maxHeight = altura + 'px';
+    var form = document.getElementById('form-dim-composicao');
+    if (!form) { return; }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        var msg = 'Confirma Alteração do Registro?';
+        if (typeof window.confirmarSistema === 'function') {
+            window.confirmarSistema(msg, function () { form.submit(); });
+        } else if (window.confirm(msg)) {
+            form.submit();
+        }
+    });
 })();
 </script>

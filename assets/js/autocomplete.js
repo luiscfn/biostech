@@ -34,6 +34,9 @@
     function detalheItem(item) {
         var partes = [];
 
+        if (item.detalhe) {
+            partes.push(item.detalhe);
+        }
         if (item.cpf_cnpj) {
             partes.push(item.cpf_cnpj);
         }

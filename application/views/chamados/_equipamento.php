@@ -4,23 +4,31 @@ function _eq_valor($equipamento, $campo)
     return isset($equipamento[$campo]) ? (string) $equipamento[$campo] : '';
 }
 
-function _eq_check($equipamento, $campo)
-{
-    return isset($equipamento[$campo]) && bd_bool($equipamento[$campo]);
-}
+$cadastro = isset($equipamento_cadastro) && is_array($equipamento_cadastro) ? $equipamento_cadastro : array();
+$serie    = _eq_valor($equipamento, 'equipamento_serie');
 ?>
 <div class="painel-corpo">
-    <?= form_open('chamados/equipamento/' . $registro['numero']) ?>
+    <?= form_open('chamados/equipamento/' . $registro['numero'], array('data-confirmacao' => 'Confirma Alteração do Registro?')) ?>
 
         <h4 class="secao-titulo">Identificação</h4>
 
         <div class="form-grid">
-            <div class="campo">
-                <label for="equipamento_serie">Número de série</label>
-                <input type="text" name="equipamento_serie" id="equipamento_serie" value="<?= html_escape(_eq_valor($equipamento, 'equipamento_serie')) ?>" maxlength="30">
+            <div class="campo quarto">
+                <label for="equipamento_busca">Número de série</label>
+                <div class="autocomplete" id="autocomplete-equipamento" data-url="<?= site_url('chamados/buscar_equipamentos') ?>">
+                    <input type="text" id="equipamento_busca" class="autocomplete-busca"
+                           value="<?= html_escape($serie) ?>" autocomplete="off">
+                    <input type="hidden" name="equipamento_serie" id="equipamento_serie" value="<?= html_escape($serie) ?>">
+                    <div class="autocomplete-lista"></div>
+                </div>
             </div>
 
-            <div class="campo">
+            <div class="campo quarto">
+                <label for="equipamento_tipo">Tipo</label>
+                <input type="text" id="equipamento_tipo" value="<?= html_escape(isset($cadastro['tipo_nome']) ? $cadastro['tipo_nome'] : '') ?>" readonly>
+            </div>
+
+            <div class="campo quarto">
                 <label for="tipo_garantia_codigo">Tipo de garantia</label>
                 <select name="tipo_garantia_codigo" id="tipo_garantia_codigo">
                     <option value="">(não informado)</option>
@@ -30,122 +38,47 @@ function _eq_check($equipamento, $campo)
                 </select>
             </div>
 
-            <div class="campo">
-                <label for="patrimonio">Patrimonio</label>
-                <input type="text" name="patrimonio" id="patrimonio" value="<?= html_escape(_eq_valor($equipamento, 'patrimonio')) ?>" maxlength="25">
-            </div>
-
-            <div class="campo">
-                <label for="voltagem">Voltagem</label>
-                <input type="number" name="voltagem" id="voltagem" value="<?= html_escape(_eq_valor($equipamento, 'voltagem')) ?>">
-            </div>
-
-            <div class="campo">
-                <label for="voltagem_saida">Voltagem de saída</label>
-                <input type="number" name="voltagem_saida" id="voltagem_saida" value="<?= html_escape(_eq_valor($equipamento, 'voltagem_saida')) ?>">
-            </div>
-
-            <div class="campo">
-                <label for="autorizada">Autorizada</label>
-                <input type="number" name="autorizada" id="autorizada" value="<?= html_escape(_eq_valor($equipamento, 'autorizada')) ?>">
-            </div>
-
-            <div class="campo">
+            <div class="campo quarto">
                 <label for="nota_fiscal_chegada">Nota fiscal de chegada</label>
                 <input type="text" name="nota_fiscal_chegada" id="nota_fiscal_chegada" value="<?= html_escape(_eq_valor($equipamento, 'nota_fiscal_chegada')) ?>" maxlength="20">
             </div>
 
-            <div class="campo">
-                <label for="solicitante">Solicitante</label>
-                <input type="text" name="solicitante" id="solicitante" value="<?= html_escape(_eq_valor($equipamento, 'solicitante')) ?>" maxlength="50">
+            <div class="campo terco">
+                <label for="equipamento_configuracao">Configuração</label>
+                <textarea id="equipamento_configuracao" readonly><?= html_escape(isset($cadastro['configuracao']) ? $cadastro['configuracao'] : '') ?></textarea>
             </div>
 
-            <div class="campo">
-                <label for="contato">Contato</label>
-                <input type="text" name="contato" id="contato" value="<?= html_escape(_eq_valor($equipamento, 'contato')) ?>" maxlength="50">
-            </div>
-
-            <div class="campo full">
-                <label for="local_atendimento">Local de atendimento</label>
-                <input type="text" name="local_atendimento" id="local_atendimento" value="<?= html_escape(_eq_valor($equipamento, 'local_atendimento')) ?>" maxlength="50">
-            </div>
-
-            <div class="campo full">
-                <label for="acessorios">Acessórios</label>
-                <textarea name="acessorios" id="acessorios"><?= html_escape(_eq_valor($equipamento, 'acessorios')) ?></textarea>
-            </div>
-
-            <div class="campo full">
+            <div class="campo terco">
                 <label for="lista_equipamento">Lista de equipamentos</label>
                 <textarea name="lista_equipamento" id="lista_equipamento"><?= html_escape(_eq_valor($equipamento, 'lista_equipamento')) ?></textarea>
             </div>
 
-            <div class="campo full">
-                <label class="check">
-                    <input type="checkbox" name="recolhido" value="1" <?= _eq_check($equipamento, 'recolhido') ? 'checked' : '' ?>>
-                    Equipamento recolhido
-                </label>
-            </div>
-        </div>
-
-        <h4 class="secao-titulo">Checklist de bancada</h4>
-
-        <div class="form-grid">
             <div class="campo terco">
-                <label for="rede_fn">Rede FN</label>
-                <input type="text" name="rede_fn" id="rede_fn" value="<?= html_escape(_eq_valor($equipamento, 'rede_fn')) ?>" maxlength="15">
-            </div>
-            <div class="campo terco">
-                <label for="rede_ft">Rede FT</label>
-                <input type="text" name="rede_ft" id="rede_ft" value="<?= html_escape(_eq_valor($equipamento, 'rede_ft')) ?>" maxlength="15">
-            </div>
-            <div class="campo terco">
-                <label for="rede_nt">Rede NT</label>
-                <input type="text" name="rede_nt" id="rede_nt" value="<?= html_escape(_eq_valor($equipamento, 'rede_nt')) ?>" maxlength="15">
-            </div>
-
-            <div class="campo">
-                <label for="estab_marca">Estabilizador - marca</label>
-                <input type="text" name="estab_marca" id="estab_marca" value="<?= html_escape(_eq_valor($equipamento, 'estab_marca')) ?>" maxlength="20">
-            </div>
-            <div class="campo">
-                <label for="estab_potencia">Estabilizador - potência</label>
-                <input type="text" name="estab_potencia" id="estab_potencia" value="<?= html_escape(_eq_valor($equipamento, 'estab_potencia')) ?>" maxlength="10">
-            </div>
-            <div class="campo">
-                <label for="estab_kva">Estabilizador - KVA</label>
-                <input type="text" name="estab_kva" id="estab_kva" value="<?= html_escape(_eq_valor($equipamento, 'estab_kva')) ?>" maxlength="10">
-            </div>
-            <div class="campo">
-                <label for="def_outros">Outros defeitos</label>
-                <input type="text" name="def_outros" id="def_outros" value="<?= html_escape(_eq_valor($equipamento, 'def_outros')) ?>" maxlength="50">
-            </div>
-
-            <div class="campo full">
-                <div class="check-grid">
-                    <?php foreach (array(
-                        'estabilizador'       => 'Possui estabilizador',
-                        'def_virus'           => 'Vírus',
-                        'def_software'        => 'Defeito de software',
-                        'def_disquete'        => 'Drive de disquete',
-                        'def_cd_dvd'          => 'Drive de CD/DVD',
-                        'def_tensao_imp'      => 'Tensão imprecisa',
-                        'def_cabos_desc'      => 'Cabos desconectados',
-                        'def_nao_canc_chamado'=> 'Não cancelar chamado',
-                        'def_abert_equip'     => 'Equipamento aberto',
-                    ) as $campo => $rotulo): ?>
-                        <label class="check">
-                            <input type="checkbox" name="<?= $campo ?>" value="1" <?= _eq_check($equipamento, $campo) ? 'checked' : '' ?>>
-                            <?= html_escape($rotulo) ?>
-                        </label>
-                    <?php endforeach; ?>
-                </div>
+                <label for="acessorios">Acessórios</label>
+                <textarea name="acessorios" id="acessorios"><?= html_escape(_eq_valor($equipamento, 'acessorios')) ?></textarea>
             </div>
         </div>
 
         <div class="form-acoes">
             <button type="submit" class="botao">Salvar Equipamento</button>
+            <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
         </div>
 
     <?= form_close() ?>
 </div>
+
+<script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
+<script>
+(function () {
+    var box = document.getElementById('autocomplete-equipamento');
+    if (!box) { return; }
+
+    var tipo = document.getElementById('equipamento_tipo');
+    var configuracao = document.getElementById('equipamento_configuracao');
+
+    box.biostechAoSelecionar = function (item) {
+        if (tipo) { tipo.value = item.tipo_nome || ''; }
+        if (configuracao) { configuracao.value = item.configuracao || ''; }
+    };
+})();
+</script>

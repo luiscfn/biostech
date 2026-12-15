@@ -5,6 +5,51 @@ $tem_orcamento = ! empty($registro['orcamento_numero']);
 $total_venda = 0.0;
 foreach ($itens as $item) { $total_venda += (float) $item['total_venda']; }
 
+$itens_sem_valor = array();
+
+foreach ($itens as $item)
+{
+    if ((float) $item['valor_venda'] <= 0)
+    {
+        $itens_sem_valor[] = (int) $item['numero_item'];
+    }
+}
+
+$checklist_orcamento = array(
+    array(
+        'ok'      => ! empty($registro['cliente_id']),
+        'titulo'  => 'Cliente informado',
+        'detalhe' => ! empty($registro['cliente_id'])
+            ? $registro['cliente_nome']
+            : 'Informe o cliente na aba Dados (botão Editar).',
+    ),
+    array(
+        'ok'      => ! empty($itens),
+        'titulo'  => 'Pelo menos um item no dimensionamento',
+        'detalhe' => empty($itens)
+            ? 'Inclua produtos nas abas de classificação.'
+            : count($itens) . ' item(ns) incluído(s).',
+    ),
+    array(
+        'ok'      => $itens_sem_valor === array(),
+        'titulo'  => 'Todos os itens com valor de venda',
+        'detalhe' => $itens_sem_valor
+            ? 'Itens sem valor de venda: ' . implode(', ', array_slice($itens_sem_valor, 0, 10)) . '.'
+            : 'Valores de venda preenchidos.',
+    ),
+);
+
+$pode_gerar_orcamento = TRUE;
+
+foreach ($checklist_orcamento as $check)
+{
+    if ( ! $check['ok'])
+    {
+        $pode_gerar_orcamento = FALSE;
+        break;
+    }
+}
+
 $abas_rotulos = array(
     'dados'        => 'Dados',
     'servicos'     => 'Serviços',
@@ -40,10 +85,8 @@ $partial = isset($classificacoes[$aba])
                         data-url="<?= site_url('orcamentos/dimensionamento_editar/' . $registro['numero']) ?>?modal=1">Editar</button>
 
                 <?php if ( ! $tem_orcamento): ?>
-                    <?= form_open('orcamentos/dimensionamento_gerar_orcamento/' . $registro['numero'], array('style' => 'display:inline')) ?>
-                        <button type="submit" class="botao pequeno"
-                                title="Gera um orçamento comercial com os itens e serviços deste dimensionamento">Gerar Orçamento</button>
-                    <?= form_close() ?>
+                    <button type="button" class="botao pequeno" id="btn-gerar-orcamento-dim"
+                            title="Gera um orçamento comercial com os itens e serviços deste dimensionamento">Gerar Orçamento</button>
                 <?php endif; ?>
             <?php endif; ?>
 
@@ -126,15 +169,69 @@ $partial = isset($classificacoes[$aba])
     </div>
 </div>
 
+<?php if ($pode_editar && ! $tem_orcamento): ?>
+<div class="modal-confirmacao" id="modal-checklist-orcamento" role="dialog" aria-modal="true" aria-labelledby="modal-checklist-orcamento-titulo">
+    <div class="modal-confirmacao-caixa" style="width:min(560px, calc(100vw - 32px));">
+        <h4 id="modal-checklist-orcamento-titulo">Gerar Orçamento</h4>
+        <p style="margin-bottom:10px;">Check list para a geração do orçamento:</p>
+        <ul class="checklist-geracao">
+            <?php foreach ($checklist_orcamento as $check): ?>
+                <li>
+                    <span class="badge <?= $check['ok'] ? 'ok' : 'off' ?>"><?= $check['ok'] ? 'OK' : 'Pendente' ?></span>
+                    <strong><?= html_escape($check['titulo']) ?></strong>
+                    <div class="ajuda"><?= html_escape($check['detalhe']) ?></div>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <div class="modal-confirmacao-acoes">
+            <button type="button" class="botao pequeno" id="checklist-gerar-sim" <?= $pode_gerar_orcamento ? '' : 'disabled' ?>>Gerar Orçamento</button>
+            <button type="button" class="botao secundario pequeno" id="checklist-gerar-nao">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<?= form_open('orcamentos/dimensionamento_gerar_orcamento/' . $registro['numero'], array('id' => 'form-gerar-orcamento-dim', 'style' => 'display:none')) ?>
+<?= form_close() ?>
+
+<script>
+(function () {
+    var abrir = document.getElementById('btn-gerar-orcamento-dim');
+    var modal = document.getElementById('modal-checklist-orcamento');
+    var sim = document.getElementById('checklist-gerar-sim');
+    var nao = document.getElementById('checklist-gerar-nao');
+    var form = document.getElementById('form-gerar-orcamento-dim');
+    if (!abrir || !modal || !sim || !nao || !form) return;
+
+    function fechar() {
+        modal.classList.remove('visivel');
+    }
+
+    abrir.addEventListener('click', function () {
+        modal.classList.add('visivel');
+        nao.focus();
+    });
+
+    nao.addEventListener('click', fechar);
+    modal.addEventListener('click', function (e) { if (e.target === modal) fechar(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
+
+    sim.addEventListener('click', function () {
+        fechar();
+        form.submit();
+    });
+})();
+</script>
+<?php endif; ?>
+
 <?php if (!empty($pode_editar)): ?>
 <div class="modal-overlay" id="modal-editar-dimensionamento" aria-hidden="true">
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-editar-dim-titulo" style="max-width:1200px;width:96vw;max-height:94vh;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-editar-dim-titulo" style="max-width:1200px;width:96vw;">
         <div class="modal-topo" style="display:none;">
             <h4 id="modal-editar-dim-titulo">Editar dimensionamento</h4>
             <button type="button" class="modal-fechar" id="modal-editar-dim-fechar" aria-label="Fechar">&times;</button>
         </div>
         <div class="modal-conteudo" style="padding:0;">
-            <iframe id="modal-editar-dim-frame" src="about:blank" style="width:100%;height:88vh;border:0;display:block;background:#fff;"></iframe>
+            <iframe id="modal-editar-dim-frame" src="about:blank" style="width:100%;height:84vh;border:0;display:block;background:#fff;"></iframe>
         </div>
     </div>
 </div>

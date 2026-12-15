@@ -68,7 +68,7 @@ foreach ($pecas as $p)
 
         <h4 class="secao-titulo">Incluir peça</h4>
 
-        <?= form_open('chamados/pecas/' . $registro['numero']) ?>
+        <?= form_open('chamados/pecas/' . $registro['numero'], array('data-confirmacao' => 'Confirma Inclusão do Registro?')) ?>
             <div class="form-grid">
                 <div class="campo full">
                     <label for="produto_busca">Produto *</label>
@@ -98,6 +98,8 @@ foreach ($pecas as $p)
                         data-confirmar-exclusao="Baixar do estoque todas as peças pendentes?">
                     Baixar Estoque Pendente
                 </button>
+
+                <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
             </div>
         <?= form_close() ?>
     <?php endif; ?>

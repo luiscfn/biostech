@@ -295,7 +295,7 @@ CREATE INDEX IF NOT EXISTS biostech_chamado_atendimento_tecnico_idx
     ON {schema}.biostech_chamado_atendimento (tecnico_atendimento_id);
 
 -- -----------------------------------------------------------------------------
--- Intervencoes (origem: CHAMADO_05A) - APPEND-ONLY (RN-130..135)
+-- Intervencoes (origem: CHAMADO_05A) - editaveis na ficha do chamado
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS {schema}.biostech_chamado_intervencoes (
     id              bigserial   PRIMARY KEY,
@@ -304,7 +304,8 @@ CREATE TABLE IF NOT EXISTS {schema}.biostech_chamado_intervencoes (
     hora_movimento  time        NOT NULL,
     hora_inicio     time,
     hora_fim        time,
-    tecnico_id      integer     NOT NULL,                   -- CODIFUNC (usuario logado)
+    tecnico_id      integer     NOT NULL,                   -- executor do servico
+    usuario_cadastro varchar(50),                          -- quem registrou a intervencao
     descricao       text        NOT NULL,
     resolveu        boolean     NOT NULL DEFAULT false,
     created_at      timestamptz NOT NULL DEFAULT now(),
@@ -315,20 +316,16 @@ CREATE TABLE IF NOT EXISTS {schema}.biostech_chamado_intervencoes (
 CREATE INDEX IF NOT EXISTS biostech_chamado_intervencoes_chamado_idx
     ON {schema}.biostech_chamado_intervencoes (chamado_numero, data_movimento, hora_movimento);
 
-CREATE OR REPLACE FUNCTION {schema}.biostech_intervencao_imutavel()
-RETURNS trigger AS $$
-BEGIN
-    RAISE EXCEPTION 'Intervencao e imutavel (chamado %, id %)',
-        COALESCE(OLD.chamado_numero, NEW.chamado_numero),
-        COALESCE(OLD.id, NEW.id);
-END;
-$$ LANGUAGE plpgsql;
+-- Migracao para bancos criados antes da edicao de intervencoes:
+-- a coluna e a remocao do trigger sao idempotentes.
+ALTER TABLE {schema}.biostech_chamado_intervencoes
+    ADD COLUMN IF NOT EXISTS usuario_cadastro varchar(50);
 
 DROP TRIGGER IF EXISTS biostech_chamado_intervencoes_no_update
     ON {schema}.biostech_chamado_intervencoes;
-CREATE TRIGGER biostech_chamado_intervencoes_no_update
-    BEFORE UPDATE OR DELETE ON {schema}.biostech_chamado_intervencoes
-    FOR EACH ROW EXECUTE FUNCTION {schema}.biostech_intervencao_imutavel();
+DROP FUNCTION IF EXISTS {schema}.biostech_intervencao_imutavel();
+
+-- A tela permite editar/excluir intervencoes (nao mais append-only).
 
 -- -----------------------------------------------------------------------------
 -- Pecas aplicadas (origem: CHAMADO_06)

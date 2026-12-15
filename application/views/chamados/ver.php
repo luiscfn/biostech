@@ -9,12 +9,14 @@ $total = (float) $registro['valor_material'] + (float) $registro['valor_servico'
 
 $abas = array(
     'dados'        => 'Dados',
-    'equipamento'  => 'Equipamento',
+    'cliente'      => 'Cliente',
     'atendimento'  => 'Atendimento',
-    'intervencoes' => 'Intervenções (' . count($intervencoes) . ')',
-    'pecas'        => 'Peças (' . count($pecas) . ')',
-    'servicos'     => 'Serviços (' . count($servicos) . ')',
-    'contatos'     => 'Contatos (' . count($contatos) . ')',
+    'equipamento'  => 'Equipamento',
+    'defeitos'     => 'Defeitos',
+    'servicos'     => 'Serviços',
+    'intervencoes' => 'Intervenções',
+    'pecas'        => 'Peças',
+    'contatos'     => 'Contatos',
     'financeiro'   => 'Financeiro',
     'historico'    => 'Histórico',
 );
@@ -91,6 +93,7 @@ $abas = array(
         <?php $this->load->view('chamados/_' . $aba, array(
             'registro'      => $registro,
             'equipamento'   => $equipamento,
+            'equipamento_cadastro' => $equipamento_cadastro,
             'atendimento'   => $atendimento,
             'intervencoes'  => $intervencoes,
             'pecas'         => $pecas,
@@ -106,6 +109,10 @@ $abas = array(
             'status_opcoes' => $status_opcoes,
             'situacoes'     => $situacoes,
             'total_previsto'=> $total_previsto,
+            'cliente_impedimento' => $cliente_impedimento,
+            'usuario_logado' => $usuario,
         )); ?>
     </div>
 </div>
+
+<script src="<?= base_url('assets/js/chamados.js') ?>"></script>

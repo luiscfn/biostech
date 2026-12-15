@@ -27,7 +27,7 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
     <h4 class="secao-titulo">Plano de parcelas</h4>
 
     <?php if ( ! $encerrado): ?>
-        <?= form_open('chamados/financeiro/' . $registro['numero']) ?>
+        <?= form_open('chamados/financeiro/' . $registro['numero'], array('data-confirmacao' => 'Confirma Alteração do Registro?')) ?>
             <div class="form-grid">
                 <div class="campo">
                     <label for="valor_total">Valor total</label>
@@ -83,6 +83,7 @@ $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_p
 
             <div class="form-acoes">
                 <button type="submit" class="botao">Gerar Parcelas</button>
+                <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
             </div>
         <?= form_close() ?>
     <?php endif; ?>

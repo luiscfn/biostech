@@ -1,6 +1,69 @@
-<?php $encerrado = bd_bool($registro['encerrado']); ?>
-
+<?php
+$encerrado = bd_bool($registro['encerrado']);
+$concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5), TRUE);
+$usuario_nome = isset($usuario_logado['nome'])
+    ? $usuario_logado['nome']
+    : (isset($usuario_logado['login']) ? $usuario_logado['login'] : '');
+?>
 <div class="painel-corpo">
+    <?php if ( ! $encerrado): ?>
+        <div class="bloco-inclusao">
+            <h4 class="secao-titulo" id="titulo-form-intervencao">Nova intervenção</h4>
+
+            <?= form_open('chamados/intervencoes/' . $registro['numero'], array(
+                'id'               => 'form-intervencao',
+                'data-confirmacao' => 'Confirma Inclusão do Registro?',
+            )) ?>
+                <div class="form-grid">
+                    <div class="campo curto">
+                        <label for="data_movimento">Data *</label>
+                        <input type="date" name="data_movimento" id="data_movimento" value="<?= date('Y-m-d') ?>">
+                    </div>
+                    <div class="campo curto">
+                        <label for="hora_movimento">Hora *</label>
+                        <input type="time" name="hora_movimento" id="hora_movimento" value="<?= date('H:i') ?>">
+                    </div>
+                    <div class="campo">
+                        <label for="usuario_cadastrou">Usuário que cadastrou</label>
+                        <input type="text" id="usuario_cadastrou" value="<?= html_escape($usuario_nome) ?>" readonly>
+                    </div>
+                    <div class="campo">
+                        <label for="tecnico_executou_id">Técnico que executou o serviço</label>
+                        <select name="tecnico_executou_id" id="tecnico_executou_id">
+                            <option value="">(não informado)</option>
+                            <?php foreach ($tecnicos as $t): ?>
+                                <option value="<?= (int) $t['id'] ?>"><?= html_escape($t['nome']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="campo curto">
+                        <label for="hora_inicio">Hora inicial</label>
+                        <input type="time" name="hora_inicio" id="hora_inicio">
+                    </div>
+                    <div class="campo curto">
+                        <label for="hora_fim">Hora final</label>
+                        <input type="time" name="hora_fim" id="hora_fim">
+                    </div>
+
+                    <div class="campo oitavo">
+                        <label for="descricao">Descrição *</label>
+                        <textarea name="descricao" id="descricao" class="textarea-compacta" required></textarea>
+                    </div>
+                    <div class="campo quarto">
+                        <label class="check"><input type="checkbox" name="resolveu" id="resolveu" value="1"> Esta intervenção resolveu o problema</label>
+                    </div>
+                </div>
+
+                <div class="form-acoes">
+                    <button type="submit" class="botao" id="intervencao-submit">Registrar Intervenção</button>
+                    <button type="button" class="botao secundario" id="intervencao-cancelar">Cancelar</button>
+                </div>
+            <?= form_close() ?>
+        </div>
+
+        <hr class="divisor">
+    <?php endif; ?>
+
     <h4 class="secao-titulo">Intervenções registradas</h4>
 
     <div class="tabela-wrap">
@@ -9,32 +72,61 @@
                 <tr>
                     <th style="width:95px">Data</th>
                     <th style="width:70px">Hora</th>
+                    <th>Descrição</th>
                     <th style="width:110px">Início / Fim</th>
                     <th>Técnico</th>
-                    <th>Descrição</th>
-                    <th class="centro" style="width:100px">Resolveu</th>
+                    <th style="width:150px">Cadastro Intervenção</th>
+                    <th class="centro" style="width:90px">Resolveu</th>
+                    <th class="centro" style="width:170px">Ação</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($intervencoes)): ?>
-                    <tr><td colspan="6" class="vazio">Nenhuma intervenção registrada.</td></tr>
+                    <tr><td colspan="8" class="vazio">Nenhuma intervenção registrada.</td></tr>
                 <?php else: ?>
                     <?php foreach ($intervencoes as $i): ?>
                         <tr>
                             <td><?= data_br($i['data_movimento']) ?></td>
                             <td><?= html_escape(substr((string) $i['hora_movimento'], 0, 5)) ?></td>
+                            <td class="texto-longo"><?= nl2br(html_escape($i['descricao'])) ?></td>
                             <td>
                                 <?= $i['hora_inicio'] ? html_escape(substr((string) $i['hora_inicio'], 0, 5)) : '-' ?>
                                 /
                                 <?= $i['hora_fim'] ? html_escape(substr((string) $i['hora_fim'], 0, 5)) : '-' ?>
                             </td>
                             <td><?= html_escape($i['tecnico_nome'] ? $i['tecnico_nome'] : '-') ?></td>
-                            <td class="texto-longo"><?= nl2br(html_escape($i['descricao'])) ?></td>
+                            <td><?= data_hora_br($i['created_at']) ?></td>
                             <td class="centro">
                                 <?php if (bd_bool($i['resolveu'])): ?>
                                     <span class="badge ok">Sim</span>
                                 <?php else: ?>
                                     <span class="badge off">Não</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="centro">
+                                <?php if ( ! $concluido): ?>
+                                    <div class="acoes-linha">
+                                        <button type="button"
+                                                class="botao sucesso pequeno js-editar-intervencao"
+                                                data-data="<?= html_escape($i['data_movimento']) ?>"
+                                                data-hora="<?= html_escape(substr((string) $i['hora_movimento'], 0, 5)) ?>"
+                                                data-hora-inicio="<?= html_escape(substr((string) $i['hora_inicio'], 0, 5)) ?>"
+                                                data-hora-fim="<?= html_escape(substr((string) $i['hora_fim'], 0, 5)) ?>"
+                                                data-cadastrador="<?= html_escape($i['cadastrado_por_nome'] ? $i['cadastrado_por_nome'] : '') ?>"
+                                                data-tecnico-executou="<?= (int) $i['tecnico_id'] ?>"
+                                                data-descricao="<?= html_escape($i['descricao']) ?>"
+                                                data-resolveu="<?= bd_bool($i['resolveu']) ? '1' : '0' ?>"
+                                                data-action="<?= site_url('chamados/alterar_intervencao/' . $registro['numero'] . '/' . $i['id']) ?>">
+                                            Editar
+                                        </button>
+
+                                        <?= form_open('chamados/excluir_intervencao/' . $registro['numero'] . '/' . $i['id'], array('class' => 'inline')) ?>
+                                            <button type="submit" class="botao perigo pequeno"
+                                                    data-confirmar-exclusao="Confirma exclusão da intervenção?">Excluir</button>
+                                        <?= form_close() ?>
+                                    </div>
+                                <?php else: ?>
+                                    -
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -43,42 +135,65 @@
             </tbody>
         </table>
     </div>
-
-    <?php if ( ! $encerrado): ?>
-        <hr class="divisor">
-
-        <h4 class="secao-titulo">Nova intervenção</h4>
-
-        <?= form_open('chamados/intervencoes/' . $registro['numero']) ?>
-            <div class="form-grid">
-                <div class="campo">
-                    <label for="data_movimento">Data *</label>
-                    <input type="date" name="data_movimento" id="data_movimento" value="<?= date('Y-m-d') ?>">
-                </div>
-                <div class="campo">
-                    <label for="hora_movimento">Hora *</label>
-                    <input type="time" name="hora_movimento" id="hora_movimento" value="<?= date('H:i') ?>">
-                </div>
-                <div class="campo">
-                    <label for="hora_inicio">Hora inicial</label>
-                    <input type="time" name="hora_inicio" id="hora_inicio">
-                </div>
-                <div class="campo">
-                    <label for="hora_fim">Hora final</label>
-                    <input type="time" name="hora_fim" id="hora_fim">
-                </div>
-                <div class="campo full">
-                    <label for="descricao">Descrição *</label>
-                    <textarea name="descricao" id="descricao" required></textarea>
-                </div>
-                <div class="campo full">
-                    <label class="check"><input type="checkbox" name="resolveu" value="1"> Esta intervenção resolveu o problema</label>
-                </div>
-            </div>
-
-            <div class="form-acoes">
-                <button type="submit" class="botao">Registrar Intervenção</button>
-            </div>
-        <?= form_close() ?>
-    <?php endif; ?>
 </div>
+
+<?php if ( ! $encerrado): ?>
+<script>
+(function () {
+    var form = document.getElementById('form-intervencao');
+    if (!form) return;
+
+    var acaoIncluir = form.getAttribute('action');
+    var titulo = document.getElementById('titulo-form-intervencao');
+    var data = document.getElementById('data_movimento');
+    var hora = document.getElementById('hora_movimento');
+    var usuario = document.getElementById('usuario_cadastrou');
+    var executou = document.getElementById('tecnico_executou_id');
+    var inicio = document.getElementById('hora_inicio');
+    var fim = document.getElementById('hora_fim');
+    var descricao = document.getElementById('descricao');
+    var resolveu = document.getElementById('resolveu');
+    var submit = document.getElementById('intervencao-submit');
+    var cancelar = document.getElementById('intervencao-cancelar');
+    var usuarioAtual = usuario.value;
+
+    function modoIncluir() {
+        form.setAttribute('action', acaoIncluir);
+        form.setAttribute('data-confirmacao', 'Confirma Inclusão do Registro?');
+        titulo.textContent = 'Nova intervenção';
+        data.value = '<?= date('Y-m-d') ?>';
+        hora.value = '<?= date('H:i') ?>';
+        usuario.value = usuarioAtual;
+        executou.value = '';
+        inicio.value = '';
+        fim.value = '';
+        descricao.value = '';
+        resolveu.checked = false;
+        submit.textContent = 'Registrar Intervenção';
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.js-editar-intervencao');
+        if (!btn) return;
+
+        form.setAttribute('action', btn.getAttribute('data-action'));
+        form.setAttribute('data-confirmacao', 'Confirma Alteração do Registro?');
+        titulo.textContent = 'Editar intervenção';
+        data.value = btn.getAttribute('data-data') || '';
+        hora.value = btn.getAttribute('data-hora') || '';
+        usuario.value = btn.getAttribute('data-cadastrador') || '';
+        executou.value = btn.getAttribute('data-tecnico-executou') || '';
+        inicio.value = btn.getAttribute('data-hora-inicio') || '';
+        fim.value = btn.getAttribute('data-hora-fim') || '';
+        descricao.value = btn.getAttribute('data-descricao') || '';
+        resolveu.checked = btn.getAttribute('data-resolveu') === '1';
+        submit.textContent = 'Salvar Alterações';
+
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        descricao.focus();
+    });
+
+    cancelar.addEventListener('click', modoIncluir);
+})();
+</script>
+<?php endif; ?>

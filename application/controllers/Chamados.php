@@ -69,7 +69,7 @@ class Chamados extends MY_Controller
         }
 
         $aba = (string) $this->input->get('aba');
-        $abas = array('dados', 'equipamento', 'atendimento', 'intervencoes',
+        $abas = array('dados', 'cliente', 'equipamento', 'atendimento', 'defeitos', 'intervencoes',
                       'pecas', 'servicos', 'contatos', 'financeiro', 'historico');
 
         if ( ! in_array($aba, $abas, TRUE))
@@ -79,6 +79,9 @@ class Chamados extends MY_Controller
 
         $dados = $this->dados_ficha($registro);
         $dados['aba'] = $aba;
+        $dados['cliente_impedimento'] = $aba === 'cliente'
+            ? $this->chamado_model->pode_alterar_cliente($numero)
+            : NULL;
 
         $this->render('chamados/ver', $dados);
     }
@@ -91,10 +94,14 @@ class Chamados extends MY_Controller
     private function dados_ficha($registro)
     {
         $numero = $registro['numero'];
+        $equipamento = $this->chamado_model->equipamento($numero);
 
         return array(
             'registro'      => $registro,
-            'equipamento'   => $this->chamado_model->equipamento($numero),
+            'equipamento'   => $equipamento,
+            'equipamento_cadastro' => $this->chamado_model->equipamento_cadastro(
+                isset($equipamento['equipamento_serie']) ? $equipamento['equipamento_serie'] : NULL
+            ),
             'atendimento'   => $this->chamado_model->atendimento($numero),
             'intervencoes'  => $this->chamado_model->intervencoes($numero),
             'pecas'         => $this->chamado_model->pecas($numero),
@@ -126,6 +133,8 @@ class Chamados extends MY_Controller
             $this->form_validation->set_rules('categoria', 'Categoria', 'trim|required|in_list[Chamado,Ordem Serviço]');
             $this->form_validation->set_rules('cliente_id', 'Cliente', 'trim|required|integer');
             $this->form_validation->set_rules('data_abertura', 'Data de Abertura', 'trim|required');
+            $this->form_validation->set_rules('status_codigo', 'Status', 'trim|required|integer');
+            $this->form_validation->set_rules('situacao_codigo', 'Situação Atual', 'trim|required|integer');
 
             if ($this->form_validation->run())
             {
@@ -169,6 +178,8 @@ class Chamados extends MY_Controller
             $this->form_validation->set_rules('categoria', 'Categoria', 'trim|required|in_list[Chamado,Ordem Serviço]');
             $this->form_validation->set_rules('cliente_id', 'Cliente', 'trim|required|integer');
             $this->form_validation->set_rules('data_abertura', 'Data de Abertura', 'trim|required');
+            $this->form_validation->set_rules('status_codigo', 'Status', 'trim|required|integer');
+            $this->form_validation->set_rules('situacao_codigo', 'Situação Atual', 'trim|required|integer');
 
             if ($this->form_validation->run())
             {
@@ -179,9 +190,6 @@ class Chamados extends MY_Controller
                     // O formulario tambem edita equipamento e atendimento.
                     $this->chamado_model->salvar_equipamento($numero, array(
                         'equipamento_serie'    => $this->input->post('equipamento_serie'),
-                        'tipo_garantia_codigo' => $this->chamado_model->inteiro_ou_nulo($this->input->post('tipo_garantia_codigo')),
-                        'patrimonio'           => $this->input->post('patrimonio'),
-                        'nota_fiscal_chegada'  => $this->input->post('nota_fiscal_chegada'),
                         'solicitante'          => $this->input->post('solicitante'),
                         'contato'              => $this->input->post('contato'),
                         'local_atendimento'    => $this->input->post('local_atendimento'),
@@ -189,7 +197,6 @@ class Chamados extends MY_Controller
 
                     $this->chamado_model->salvar_atendimento($numero, array(
                         'prioridade_codigo' => $this->chamado_model->inteiro_ou_nulo($this->input->post('prioridade_codigo')),
-                        'segmento_codigo'   => $this->chamado_model->inteiro_ou_nulo($this->input->post('segmento_codigo')),
                         'solicitante'       => $this->input->post('solicitante'),
                         'contato'           => $this->input->post('contato'),
                         'local_atendimento' => $this->input->post('local_atendimento'),
@@ -234,23 +241,11 @@ class Chamados extends MY_Controller
         $dados = array();
 
         foreach (array(
-            'equipamento_serie', 'voltagem', 'tipo_garantia_codigo', 'autorizada',
-            'acessorios', 'lista_equipamento', 'patrimonio', 'solicitante',
-            'local_atendimento', 'voltagem_saida', 'nota_fiscal_chegada', 'contato',
-            'rede_fn', 'rede_ft', 'rede_nt', 'estab_marca', 'estab_potencia',
-            'estab_kva', 'def_outros',
+            'equipamento_serie', 'tipo_garantia_codigo', 'acessorios',
+            'lista_equipamento', 'patrimonio', 'nota_fiscal_chegada',
         ) as $campo)
         {
             $dados[$campo] = $this->input->post($campo);
-        }
-
-        foreach (array(
-            'recolhido', 'estabilizador', 'def_virus', 'def_software', 'def_disquete',
-            'def_cd_dvd', 'def_tensao_imp', 'def_cabos_desc', 'def_nao_canc_chamado',
-            'def_abert_equip',
-        ) as $campo)
-        {
-            $dados[$campo] = $this->input->post($campo) ? TRUE : FALSE;
         }
 
         $dados['equipamento_serie'] = $this->chamado_model->nullify($dados['equipamento_serie']);
@@ -266,7 +261,7 @@ class Chamados extends MY_Controller
 
     public function atendimento($numero)
     {
-        $this->_exigir_registro($numero);
+        $registro = $this->_exigir_registro($numero);
 
         if ( ! $this->eh_post())
         {
@@ -276,13 +271,12 @@ class Chamados extends MY_Controller
         $dados = array();
 
         foreach (array(
-            'previsao_data', 'previsao_hora', 'atendimento_data', 'atendimento_hora',
-            'atendimento_hora_fim', 'solucao_data', 'solucao_hora', 'devolucao_data',
+            'atendimento_data', 'atendimento_hora',
+            'solucao_data', 'solucao_hora', 'devolucao_data',
             'devolucao_hora', 'tecnico_atendimento_id', 'tecnico_abertura_id',
-            'tecnico_conclusao_id', 'responsavel_encerramento_id',
+            'tecnico_conclusao_id',
             'responsavel_entrega', 'responsavel_recebimento', 'quem_devolveu',
-            'quem_recebeu', 'prioridade_codigo', 'segmento_codigo',
-            'valor_recolhimento', 'valor_entrega', 'autorizada',
+            'quem_recebeu', 'prioridade_codigo',
             'contato', 'fone_contato', 'solicitante', 'fone_solicitante',
             'local_atendimento',
         ) as $campo)
@@ -290,29 +284,94 @@ class Chamados extends MY_Controller
             $dados[$campo] = $this->input->post($campo);
         }
 
-        foreach (array('pago_recolhimento', 'pago_entrega', 'garantia', 'recolhido') as $campo)
-        {
-            $dados[$campo] = $this->input->post($campo) ? TRUE : FALSE;
-        }
-
         foreach (array('tecnico_atendimento_id', 'tecnico_abertura_id', 'tecnico_conclusao_id',
-                       'responsavel_encerramento_id', 'responsavel_recebimento', 'quem_devolveu',
-                       'prioridade_codigo', 'segmento_codigo', 'autorizada') as $campo)
+                       'responsavel_recebimento', 'quem_devolveu',
+                       'prioridade_codigo') as $campo)
         {
             $dados[$campo] = $this->chamado_model->inteiro_ou_nulo($dados[$campo]);
         }
 
-        foreach (array('valor_recolhimento', 'valor_entrega') as $campo)
-        {
-            $dados[$campo] = trim((string) $dados[$campo]) === ''
-                ? NULL
-                : moeda_para_float($dados[$campo]);
-        }
-
         $ok = $this->chamado_model->salvar_atendimento($numero, $dados, $this->usuario);
+
+        // Data/hora de abertura editadas na aba Atendimento (tabela principal).
+        $data_abertura = trim((string) $this->input->post('data_abertura'));
+        $hora_abertura = trim((string) $this->input->post('hora_abertura'));
+
+        if ($data_abertura !== ''
+            && ($data_abertura !== (string) $registro['data_abertura']
+                || substr($hora_abertura, 0, 5) !== substr((string) $registro['hora_abertura'], 0, 5)))
+        {
+            $this->chamado_model->alterar($numero, array(
+                'data_abertura' => $data_abertura,
+                'hora_abertura' => $hora_abertura !== '' ? $hora_abertura : NULL,
+            ), $this->usuario);
+        }
 
         $this->flash($ok ? 'Atendimento atualizado.' : 'Não foi possível salvar o atendimento.', $ok ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=atendimento');
+    }
+
+    // ==================================================================
+    // Defeitos
+    // ==================================================================
+
+    public function defeitos($numero)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=defeitos');
+        }
+
+        $ok = $this->chamado_model->alterar($numero, array(
+            'defeito_relatado'   => $this->input->post('defeito_relatado'),
+            'defeito_constatado' => $this->input->post('defeito_constatado'),
+            'servico_executado'  => $this->input->post('servico_executado'),
+            'observacao'         => $this->input->post('observacao'),
+        ), $this->usuario);
+
+        $this->flash(
+            $ok ? 'Defeitos atualizados.' : 'Não foi possível salvar. Registro encerrado não pode ser alterado.',
+            $ok ? 'success' : 'danger'
+        );
+
+        redirect('chamados/ver/' . $numero . '?aba=defeitos');
+    }
+
+    // ==================================================================
+    // Cliente
+    // ==================================================================
+
+    public function alterar_cliente($numero)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=cliente');
+        }
+
+        $check = $this->chamado_model->pode_alterar_cliente($numero);
+
+        if ( ! $check['ok'])
+        {
+            $this->flash($check['motivo'], 'danger');
+            redirect('chamados/ver/' . $numero . '?aba=cliente');
+        }
+
+        $cliente_id = (int) $this->input->post('cliente_id');
+
+        if ($cliente_id <= 0 || ! $this->cliente_model->por_id($cliente_id))
+        {
+            $this->flash('Selecione um cliente válido.', 'danger');
+            redirect('chamados/ver/' . $numero . '?aba=cliente');
+        }
+
+        $ok = $this->chamado_model->alterar($numero, array('cliente_id' => $cliente_id), $this->usuario);
+
+        $this->flash($ok ? 'Cliente alterado.' : 'Não foi possível alterar o cliente.', $ok ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=cliente');
     }
 
     // ==================================================================
@@ -476,11 +535,54 @@ class Chamados extends MY_Controller
             'hora_movimento' => $this->input->post('hora_movimento'),
             'hora_inicio'    => $this->input->post('hora_inicio'),
             'hora_fim'       => $this->input->post('hora_fim'),
+            'tecnico_executou_id' => $this->input->post('tecnico_executou_id'),
             'descricao'      => $this->input->post('descricao'),
             'resolveu'       => $this->input->post('resolveu'),
         ), $this->usuario);
 
         $this->flash($r['ok'] ? 'Intervenção registrada.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=intervencoes');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function alterar_intervencao($numero, $id)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=intervencoes');
+        }
+
+        $r = $this->chamado_model->atualizar_intervencao($numero, (int) $id, array(
+            'data_movimento' => $this->input->post('data_movimento'),
+            'hora_movimento' => $this->input->post('hora_movimento'),
+            'hora_inicio'    => $this->input->post('hora_inicio'),
+            'hora_fim'       => $this->input->post('hora_fim'),
+            'tecnico_executou_id' => $this->input->post('tecnico_executou_id'),
+            'descricao'      => $this->input->post('descricao'),
+            'resolveu'       => $this->input->post('resolveu'),
+        ), $this->usuario);
+
+        $this->flash($r['ok'] ? 'Intervenção alterada.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=intervencoes');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function excluir_intervencao($numero, $id)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=intervencoes');
+        }
+
+        $r = $this->chamado_model->excluir_intervencao($numero, (int) $id, $this->usuario);
+
+        $this->flash($r['ok'] ? 'Intervenção excluída.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=intervencoes');
     }
 
@@ -566,9 +668,47 @@ class Chamados extends MY_Controller
             'descricao'      => $this->input->post('descricao'),
             'quantidade'     => $this->input->post('quantidade'),
             'valor_unitario' => $this->input->post('valor_unitario'),
+            'concluido'      => $this->input->post('concluido'),
         ), $this->usuario);
 
         $this->flash($r['ok'] ? 'Serviço incluído.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=servicos');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function alterar_servico($numero, $id)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=servicos');
+        }
+
+        $r = $this->chamado_model->atualizar_servico($numero, (int) $id, array(
+            'descricao' => $this->input->post('descricao'),
+            'concluido' => $this->input->post('concluido'),
+        ), $this->usuario);
+
+        $this->flash($r['ok'] ? 'Serviço alterado.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=servicos');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function excluir_servico($numero, $id)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=servicos');
+        }
+
+        $r = $this->chamado_model->excluir_servico($numero, (int) $id, $this->usuario);
+
+        $this->flash($r['ok'] ? 'Serviço excluído.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=servicos');
     }
 
@@ -692,6 +832,16 @@ class Chamados extends MY_Controller
 
     // ------------------------------------------------------------------
 
+    public function buscar_equipamentos()
+    {
+        $termo = trim((string) $this->input->get('termo'));
+        $lista = $termo === '' ? array() : $this->chamado_model->buscar_equipamentos($termo);
+
+        $this->_json($lista);
+    }
+
+    // ------------------------------------------------------------------
+
     public function buscar_produtos()
     {
         $termo   = trim((string) $this->input->get('termo'));
@@ -710,18 +860,15 @@ class Chamados extends MY_Controller
         return array(
             'categoria'            => $this->input->post('categoria'),
             'cliente_id'           => (int) $this->input->post('cliente_id'),
-            'numero_par'           => $this->input->post('numero_par'),
             'data_abertura'        => $this->input->post('data_abertura'),
             'hora_abertura'        => $this->input->post('hora_abertura'),
+            'status_codigo'        => (int) $this->input->post('status_codigo'),
+            'situacao_codigo'      => (int) $this->input->post('situacao_codigo'),
             'equipamento_serie'    => $this->input->post('equipamento_serie'),
-            'tipo_garantia_codigo' => $this->input->post('tipo_garantia_codigo'),
-            'patrimonio'           => $this->input->post('patrimonio'),
             'solicitante'          => $this->input->post('solicitante'),
             'local_atendimento'    => $this->input->post('local_atendimento'),
             'contato'              => $this->input->post('contato'),
-            'nota_fiscal_chegada'  => $this->input->post('nota_fiscal_chegada'),
             'prioridade_codigo'    => $this->input->post('prioridade_codigo'),
-            'segmento_codigo'      => $this->input->post('segmento_codigo'),
             'defeito_relatado'     => $this->input->post('defeito_relatado'),
             'observacao'           => $this->input->post('observacao'),
         );
