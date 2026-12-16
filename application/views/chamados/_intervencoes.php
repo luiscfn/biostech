@@ -23,11 +23,11 @@ $usuario_nome = isset($usuario_logado['nome'])
                         <label for="hora_movimento">Hora *</label>
                         <input type="time" name="hora_movimento" id="hora_movimento" value="<?= date('H:i') ?>">
                     </div>
-                    <div class="campo">
+                    <div class="campo terco">
                         <label for="usuario_cadastrou">Usuário que cadastrou</label>
                         <input type="text" id="usuario_cadastrou" value="<?= html_escape($usuario_nome) ?>" readonly>
                     </div>
-                    <div class="campo">
+                    <div class="campo terco">
                         <label for="tecnico_executou_id">Técnico que executou o serviço</label>
                         <select name="tecnico_executou_id" id="tecnico_executou_id">
                             <option value="">(não informado)</option>
@@ -45,12 +45,12 @@ $usuario_nome = isset($usuario_logado['nome'])
                         <input type="time" name="hora_fim" id="hora_fim">
                     </div>
 
-                    <div class="campo oitavo">
+                    <div class="campo longo">
                         <label for="descricao">Descrição *</label>
-                        <textarea name="descricao" id="descricao" class="textarea-compacta" required></textarea>
+                        <textarea name="descricao" id="descricao" class="textarea-linha" rows="1" required></textarea>
                     </div>
                     <div class="campo quarto">
-                        <label class="check"><input type="checkbox" name="resolveu" id="resolveu" value="1"> Esta intervenção resolveu o problema</label>
+                        <label class="check"><input type="checkbox" name="resolveu" id="resolveu" value="1"> Resolveu o problema?</label>
                     </div>
                 </div>
 

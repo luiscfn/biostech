@@ -6,6 +6,8 @@ function _eq_valor($equipamento, $campo)
 
 $cadastro = isset($equipamento_cadastro) && is_array($equipamento_cadastro) ? $equipamento_cadastro : array();
 $serie    = _eq_valor($equipamento, 'equipamento_serie');
+$concluido = bd_bool($registro['encerrado'])
+    || in_array((int) $registro['status_codigo'], array(4, 5), TRUE);
 ?>
 <div class="painel-corpo">
     <?= form_open('chamados/equipamento/' . $registro['numero'], array('data-confirmacao' => 'Confirma Alteração do Registro?')) ?>
@@ -62,9 +64,18 @@ $serie    = _eq_valor($equipamento, 'equipamento_serie');
         <div class="form-acoes">
             <button type="submit" class="botao">Salvar Equipamento</button>
             <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
+            <?php if ( ! $concluido && ! empty($equipamento)): ?>
+                <button type="submit" class="botao perigo" form="form-excluir-equipamento"
+                        data-confirmar-exclusao="Confirma Exclusão do Equipamento?">Excluir Equipamento</button>
+            <?php endif; ?>
         </div>
 
     <?= form_close() ?>
+
+    <?php if ( ! $concluido): ?>
+        <?= form_open('chamados/excluir_equipamento/' . $registro['numero'], array('id' => 'form-excluir-equipamento', 'class' => 'inline')) ?>
+        <?= form_close() ?>
+    <?php endif; ?>
 </div>
 
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>

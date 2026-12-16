@@ -259,6 +259,23 @@ class Chamados extends MY_Controller
 
     // ------------------------------------------------------------------
 
+    public function excluir_equipamento($numero)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=equipamento');
+        }
+
+        $r = $this->chamado_model->excluir_equipamento($numero, $this->usuario);
+
+        $this->flash($r['ok'] ? 'Equipamento excluído.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=equipamento');
+    }
+
+    // ------------------------------------------------------------------
+
     public function atendimento($numero)
     {
         $registro = $this->_exigir_registro($numero);
@@ -311,6 +328,23 @@ class Chamados extends MY_Controller
         redirect('chamados/ver/' . $numero . '?aba=atendimento');
     }
 
+    // ------------------------------------------------------------------
+
+    public function excluir_atendimento($numero)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=atendimento');
+        }
+
+        $r = $this->chamado_model->excluir_atendimento($numero, $this->usuario);
+
+        $this->flash($r['ok'] ? 'Atendimento excluído.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=atendimento');
+    }
+
     // ==================================================================
     // Defeitos
     // ==================================================================
@@ -336,6 +370,23 @@ class Chamados extends MY_Controller
             $ok ? 'success' : 'danger'
         );
 
+        redirect('chamados/ver/' . $numero . '?aba=defeitos');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function excluir_defeitos($numero)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=defeitos');
+        }
+
+        $r = $this->chamado_model->excluir_defeitos($numero, $this->usuario);
+
+        $this->flash($r['ok'] ? 'Defeitos excluídos.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
         redirect('chamados/ver/' . $numero . '?aba=defeitos');
     }
 
@@ -611,6 +662,27 @@ class Chamados extends MY_Controller
 
     // ------------------------------------------------------------------
 
+    public function alterar_peca($numero, $id)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=pecas');
+        }
+
+        $r = $this->chamado_model->atualizar_peca($numero, (int) $id, array(
+            'produto_id'     => $this->input->post('produto_id'),
+            'quantidade'     => $this->input->post('quantidade'),
+            'valor_unitario' => $this->input->post('valor_unitario'),
+        ), $this->usuario);
+
+        $this->flash($r['ok'] ? 'Peça alterada.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=pecas');
+    }
+
+    // ------------------------------------------------------------------
+
     public function excluir_peca($numero, $id)
     {
         $this->_exigir_registro($numero);
@@ -756,6 +828,48 @@ class Chamados extends MY_Controller
         redirect('chamados/ver/' . $numero . '?aba=contatos');
     }
 
+    // ------------------------------------------------------------------
+
+    public function alterar_contato($numero, $id)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=contatos');
+        }
+
+        $r = $this->chamado_model->atualizar_contato($numero, (int) $id, array(
+            'data_movimento'       => $this->input->post('data_movimento'),
+            'hora_movimento'       => $this->input->post('hora_movimento'),
+            'descricao'            => $this->input->post('descricao'),
+            'contato'              => $this->input->post('contato'),
+            'proximo_contato_data' => $this->input->post('proximo_contato_data'),
+            'proximo_contato_hora' => $this->input->post('proximo_contato_hora'),
+            'concluido'            => $this->input->post('concluido'),
+        ), $this->usuario);
+
+        $this->flash($r['ok'] ? 'Contato alterado.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=contatos');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function excluir_contato($numero, $id)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=contatos');
+        }
+
+        $r = $this->chamado_model->excluir_contato($numero, (int) $id, $this->usuario);
+
+        $this->flash($r['ok'] ? 'Contato excluído.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=contatos');
+    }
+
     // ==================================================================
     // Financeiro
     // ==================================================================
@@ -782,6 +896,40 @@ class Chamados extends MY_Controller
         ), $this->usuario);
 
         $this->flash($r['ok'] ? 'Plano de parcelas atualizado.' : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=financeiro');
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Custo final do servico (valores da aba Financeiro, exceto material).
+     */
+    public function custos($numero)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=financeiro');
+        }
+
+        $dados = array();
+
+        foreach (array('valor_servico', 'valor_mao_obra', 'material_fixacao',
+                       'acrescimo_custo', 'valor_imposto', 'valor_desconto') as $campo)
+        {
+            $dados[$campo] = $this->chamado_model->dinheiro(
+                moeda_para_float((string) $this->input->post($campo))
+            );
+        }
+
+        $ok = $this->chamado_model->alterar($numero, $dados, $this->usuario);
+
+        $this->flash(
+            $ok ? 'Custos atualizados.' : 'Não foi possível salvar. Registro encerrado não pode ser alterado.',
+            $ok ? 'success' : 'danger'
+        );
+
         redirect('chamados/ver/' . $numero . '?aba=financeiro');
     }
 

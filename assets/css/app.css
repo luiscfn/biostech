@@ -423,6 +423,9 @@ a:hover { text-decoration: underline; }
 
 .tabela-wrap { overflow-x: auto; }
 
+/* Espaco entre os botoes de acao de um formulario e a tabela de resultados */
+.tabela-espacada { margin-top: 26px; }
+
 /* Aba Itens do dimensionamento: 8 linhas visiveis, cabecalho e Total Geral fixos */
 .tabela-wrap-itens {
     max-height: 640px; /* ajustada via JS para exatamente 8 linhas */
@@ -615,6 +618,146 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 
 .fin-grade > .fin-composicao { flex: 1 1 620px; min-width: 0; }
 .fin-grade > .fin-totais { flex: 1 1 330px; min-width: 0; }
+
+/* Custo final do servico (aba Financeiro do chamado) - layout horizontal */
+.tabela-custo-final {
+    border: 2px solid #9aa9b8;
+    margin-bottom: 6px;
+}
+
+table.tabela-custo-final thead th {
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid #b3bfcb;
+    text-align: center;
+    padding: 10px 8px;
+    font-size: 12px;
+    white-space: normal;
+}
+
+table.tabela-custo-final thead tr:first-child th {
+    background: var(--azul-2);
+    color: #fff;
+    border-bottom: 2px solid #9aa9b8;
+    font-size: 13px;
+    letter-spacing: .6px;
+}
+
+table.tabela-custo-final tbody td {
+    border: 1px solid #b3bfcb;
+    padding: 10px 8px;
+    vertical-align: middle;
+}
+
+table.tabela-custo-final tbody tr:hover { background: transparent; }
+
+.tabela-custo-final input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 32px;
+    padding: 4px 6px;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: center;
+    background: #fff;
+    color: var(--texto);
+}
+
+.tabela-custo-final input[readonly] { background: #f2f4f6; }
+
+.tabela-custo-final td.coluna-total,
+.tabela-custo-final td.coluna-total input {
+    background: #d9f6fb;
+    font-weight: 700;
+}
+
+.tabela-custo-final .coluna-total { width: 110px; }
+
+.tabela-custo-final td.coluna-total input { max-width: 96px; }
+
+.form-custo-final .form-acoes {
+    margin-top: 12px;
+}
+
+/* Tabelas com 5 linhas visiveis e rolagem vertical */
+.tabela-wrap-5-linhas {
+    max-height: 236px;
+    overflow-y: auto;
+}
+
+.tabela-wrap-5-linhas thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+/* Parcelas geradas: 4 registros visiveis, o restante por rolagem */
+.tabela-wrap-parcelas-chamado {
+    max-height: 170px;
+    overflow-y: auto;
+}
+
+.tabela-wrap-parcelas-chamado thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+/* Parcelas e Contas a receber lado a lado, em tabelas compactas */
+.grade-tabelas-financeiro {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-top: 26px;
+}
+
+.grade-tabelas-financeiro > .coluna-tabela-fin {
+    flex: 1 1 50%;
+    min-width: 0;
+}
+
+.tabela-compacta-fin { font-size: 12px; }
+
+.tabela-compacta-fin thead th {
+    padding: 9px 8px;
+    font-size: 11px;
+    letter-spacing: .3px;
+}
+
+.tabela-compacta-fin tbody td {
+    padding: 8px;
+}
+
+/* Bordas realcadas nas tabelas de Parcelas e Contas a receber */
+.grade-tabelas-financeiro table.tabela {
+    border: 2px solid #9aa9b8;
+}
+
+.grade-tabelas-financeiro table.tabela thead th {
+    border: 1px solid #b3bfcb;
+    border-bottom: 2px solid #9aa9b8;
+    height: 30px;
+    padding: 6px 8px;
+    vertical-align: middle;
+}
+
+.grade-tabelas-financeiro table.tabela tbody td {
+    border: 1px solid #b3bfcb;
+    height: 34px;
+    padding: 6px 8px;
+    vertical-align: middle;
+}
+
+.grade-tabelas-financeiro table.tabela tbody tr:last-child td {
+    border-bottom: 1px solid #b3bfcb;
+}
+
+/* Parcelas: colunas com largura controlada (Vencimento menor) */
+.tabela-wrap-parcelas-chamado table.tabela {
+    table-layout: fixed;
+}
 
 .fin-tabela { margin-top: 4px; }
 .fin-tabela th { font-size: 12px; }
@@ -962,21 +1105,41 @@ table.tabela .vazio { text-align: center; color: var(--muted); padding: 30px; }
 .campo textarea { min-height: 92px; resize: vertical; }
 .campo textarea.contato-descricao { min-height: 38px; }
 .campo textarea.textarea-compacta { min-height: 60px; }
+.campo textarea.textarea-linha {
+    min-height: 38px;
+    height: 38px;
+    resize: vertical;
+}
 
 /* Datas e horas do atendimento do chamado em grade unica */
-.tabela-datas-atendimento { background: #f2f4f6; }
+.tabela-datas-atendimento {
+    background: transparent;
+    border: 2px solid #9aa9b8;
+}
 
 table.tabela-datas-atendimento thead th {
     background: transparent;
     color: var(--texto);
-    border: 1px solid #dde2e8;
+    border: 1px solid #b3bfcb;
     text-align: center;
     padding: 14px;
 }
 
-.tabela-datas-atendimento td {
+table.tabela-datas-atendimento thead tr:first-child th {
+    border-bottom: 2px solid #9aa9b8;
+}
+
+table.tabela-datas-atendimento tbody td {
     padding: 16px 8px;
-    border: 1px solid #dde2e8;
+    border: 1px solid #b3bfcb;
+}
+
+table.tabela-datas-atendimento tbody tr:last-child td {
+    border-bottom: 2px solid #9aa9b8;
+}
+
+table.tabela-datas-atendimento tbody tr:hover {
+    background: transparent;
 }
 
 .tabela-datas-atendimento input[type=date],

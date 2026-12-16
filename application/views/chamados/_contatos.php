@@ -1,6 +1,57 @@
-<?php $encerrado = bd_bool($registro['encerrado']); ?>
+<?php
+$encerrado = bd_bool($registro['encerrado']);
+$concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5), TRUE);
+?>
 
 <div class="painel-corpo">
+    <?php if ( ! $encerrado): ?>
+        <div class="bloco-inclusao">
+            <h4 class="secao-titulo" id="titulo-form-contato">Registrar contato</h4>
+
+            <?= form_open('chamados/contatos/' . $registro['numero'], array(
+                'id'               => 'form-contato-chamado',
+                'data-confirmacao' => 'Confirma Inclusão do Registro?',
+            )) ?>
+                <div class="form-grid">
+                    <div class="campo curto">
+                        <label for="data_movimento">Data *</label>
+                        <input type="date" name="data_movimento" id="data_movimento" value="<?= date('Y-m-d') ?>">
+                    </div>
+                    <div class="campo curto">
+                        <label for="hora_movimento">Hora *</label>
+                        <input type="time" name="hora_movimento" id="hora_movimento" value="<?= date('H:i') ?>">
+                    </div>
+                    <div class="campo terco">
+                        <label for="contato">Pessoa contatada</label>
+                        <input type="text" name="contato" id="contato" maxlength="50">
+                    </div>
+                    <div class="campo curto">
+                        <label for="proximo_contato_data">Próximo contato - data</label>
+                        <input type="date" name="proximo_contato_data" id="proximo_contato_data">
+                    </div>
+                    <div class="campo curto">
+                        <label for="proximo_contato_hora">Próximo contato - hora</label>
+                        <input type="time" name="proximo_contato_hora" id="proximo_contato_hora">
+                    </div>
+                    <div class="campo oitavo">
+                        <label for="descricao">Descrição *</label>
+                        <textarea name="descricao" id="descricao" required></textarea>
+                    </div>
+                    <div class="campo terco">
+                        <label class="check"><input type="checkbox" name="concluido" id="contato_concluido" value="1"> Contato concluído</label>
+                    </div>
+                </div>
+
+                <div class="form-acoes">
+                    <button type="submit" class="botao" id="contato-submit">Registrar Contato</button>
+                    <button type="button" class="botao secundario" id="contato-cancelar" data-cancelar-form>Cancelar</button>
+                </div>
+            <?= form_close() ?>
+        </div>
+
+        <hr class="divisor">
+    <?php endif; ?>
+
     <h4 class="secao-titulo">Contatos e follow-up</h4>
 
     <div class="tabela-wrap">
@@ -14,11 +65,12 @@
                     <th style="width:130px">Responsável</th>
                     <th style="width:150px">Próximo contato</th>
                     <th class="centro" style="width:90px">Concluído</th>
+                    <th class="centro" style="width:170px">Ação</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($contatos)): ?>
-                    <tr><td colspan="7" class="vazio">Nenhum contato registrado.</td></tr>
+                    <tr><td colspan="8" class="vazio">Nenhum contato registrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($contatos as $c): ?>
                         <tr>
@@ -38,53 +90,94 @@
                             <td class="centro">
                                 <?= bd_bool($c['concluido']) ? '<span class="badge ok">Sim</span>' : '<span class="badge alerta">Nao</span>' ?>
                             </td>
+                            <td class="centro">
+                                <?php if ( ! $concluido): ?>
+                                    <div class="acoes-linha">
+                                        <button type="button"
+                                                class="botao sucesso pequeno js-editar-contato-chamado"
+                                                data-data="<?= html_escape($c['data_movimento']) ?>"
+                                                data-hora="<?= html_escape(substr((string) $c['hora_movimento'], 0, 5)) ?>"
+                                                data-contato="<?= html_escape((string) $c['contato']) ?>"
+                                                data-proximo-data="<?= html_escape((string) $c['proximo_contato_data']) ?>"
+                                                data-proximo-hora="<?= html_escape(substr((string) $c['proximo_contato_hora'], 0, 5)) ?>"
+                                                data-descricao="<?= html_escape($c['descricao']) ?>"
+                                                data-concluido="<?= bd_bool($c['concluido']) ? '1' : '0' ?>"
+                                                data-action="<?= site_url('chamados/alterar_contato/' . $registro['numero'] . '/' . $c['id']) ?>">
+                                            Editar
+                                        </button>
+
+                                        <?= form_open('chamados/excluir_contato/' . $registro['numero'] . '/' . $c['id'], array('class' => 'inline')) ?>
+                                            <button type="submit" class="botao perigo pequeno"
+                                                    data-confirmar-exclusao="Confirma Exclusão do Contato?">Excluir</button>
+                                        <?= form_close() ?>
+                                    </div>
+                                <?php else: ?>
+                                    -
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </tbody>
         </table>
     </div>
-
-    <?php if ( ! $encerrado): ?>
-        <hr class="divisor">
-
-        <h4 class="secao-titulo">Registrar contato</h4>
-
-        <?= form_open('chamados/contatos/' . $registro['numero'], array('data-confirmacao' => 'Confirma Inclusão do Registro?')) ?>
-            <div class="form-grid">
-                <div class="campo">
-                    <label for="data_movimento">Data *</label>
-                    <input type="date" name="data_movimento" id="data_movimento" value="<?= date('Y-m-d') ?>">
-                </div>
-                <div class="campo">
-                    <label for="hora_movimento">Hora *</label>
-                    <input type="time" name="hora_movimento" id="hora_movimento" value="<?= date('H:i') ?>">
-                </div>
-                <div class="campo">
-                    <label for="contato">Pessoa contatada</label>
-                    <input type="text" name="contato" id="contato" maxlength="50">
-                </div>
-                <div class="campo">
-                    <label for="proximo_contato_data">Próximo contato - data</label>
-                    <input type="date" name="proximo_contato_data" id="proximo_contato_data">
-                </div>
-                <div class="campo">
-                    <label for="proximo_contato_hora">Próximo contato - hora</label>
-                    <input type="time" name="proximo_contato_hora" id="proximo_contato_hora">
-                </div>
-                <div class="campo full">
-                    <label for="descricao">Descrição *</label>
-                    <textarea name="descricao" id="descricao" required></textarea>
-                </div>
-                <div class="campo full">
-                    <label class="check"><input type="checkbox" name="concluido" value="1"> Contato concluído</label>
-                </div>
-            </div>
-
-            <div class="form-acoes">
-                <button type="submit" class="botao">Registrar Contato</button>
-                <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
-            </div>
-        <?= form_close() ?>
-    <?php endif; ?>
 </div>
+
+<?php if ( ! $encerrado): ?>
+<script>
+(function () {
+    var form = document.getElementById('form-contato-chamado');
+    if (!form) { return; }
+
+    var acaoIncluir = form.getAttribute('action');
+    var titulo = document.getElementById('titulo-form-contato');
+    var data = document.getElementById('data_movimento');
+    var hora = document.getElementById('hora_movimento');
+    var contato = document.getElementById('contato');
+    var proximoData = document.getElementById('proximo_contato_data');
+    var proximoHora = document.getElementById('proximo_contato_hora');
+    var descricao = document.getElementById('descricao');
+    var concluido = document.getElementById('contato_concluido');
+    var submit = document.getElementById('contato-submit');
+    var cancelar = document.getElementById('contato-cancelar');
+
+    function modoIncluir() {
+        form.setAttribute('action', acaoIncluir);
+        form.setAttribute('data-confirmacao', 'Confirma Inclusão do Registro?');
+        titulo.textContent = 'Registrar contato';
+        data.value = '<?= date('Y-m-d') ?>';
+        hora.value = '<?= date('H:i') ?>';
+        contato.value = '';
+        proximoData.value = '';
+        proximoHora.value = '';
+        descricao.value = '';
+        concluido.checked = false;
+        submit.textContent = 'Registrar Contato';
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.js-editar-contato-chamado');
+        if (!btn) { return; }
+
+        form.setAttribute('action', btn.getAttribute('data-action'));
+        form.setAttribute('data-confirmacao', 'Confirma Alteração do Registro?');
+        titulo.textContent = 'Editar contato';
+        data.value = btn.getAttribute('data-data') || '';
+        hora.value = btn.getAttribute('data-hora') || '';
+        contato.value = btn.getAttribute('data-contato') || '';
+        proximoData.value = btn.getAttribute('data-proximo-data') || '';
+        proximoHora.value = btn.getAttribute('data-proximo-hora') || '';
+        descricao.value = btn.getAttribute('data-descricao') || '';
+        concluido.checked = btn.getAttribute('data-concluido') === '1';
+        submit.textContent = 'Salvar Alterações';
+
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        descricao.focus();
+    });
+
+    if (cancelar) {
+        cancelar.addEventListener('click', modoIncluir);
+    }
+})();
+</script>
+<?php endif; ?>

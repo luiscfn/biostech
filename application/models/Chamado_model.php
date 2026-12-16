@@ -526,6 +526,93 @@ class Chamado_model extends MY_Model
         return $this->db->trans_status();
     }
 
+    // ------------------------------------------------------------------
+
+    public function excluir_atendimento($numero, $usuario)
+    {
+        $bloqueio = $this->_bloqueio_concluido($numero);
+
+        if ($bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $bloqueio);
+        }
+
+        if (empty($this->atendimento($numero)))
+        {
+            return array('ok' => FALSE, 'erro' => 'Atendimento não encontrado.');
+        }
+
+        $this->db->trans_start();
+
+        $this->db->query(
+            "DELETE FROM " . T_CHAMADO_ATENDIMENTO . " WHERE chamado_numero = ?",
+            array($numero)
+        );
+
+        $this->_evento($numero, 'atendimento', 'Atendimento excluído', $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function excluir_equipamento($numero, $usuario)
+    {
+        $bloqueio = $this->_bloqueio_concluido($numero);
+
+        if ($bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $bloqueio);
+        }
+
+        if (empty($this->equipamento($numero)))
+        {
+            return array('ok' => FALSE, 'erro' => 'Equipamento não encontrado.');
+        }
+
+        $this->db->trans_start();
+
+        $this->db->query(
+            "DELETE FROM " . T_CHAMADO_EQUIPAMENTO . " WHERE chamado_numero = ?",
+            array($numero)
+        );
+
+        $this->_evento($numero, 'equipamento', 'Equipamento excluído', $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
+    // ------------------------------------------------------------------
+
+    public function excluir_defeitos($numero, $usuario)
+    {
+        $bloqueio = $this->_bloqueio_concluido($numero);
+
+        if ($bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $bloqueio);
+        }
+
+        $this->db->trans_start();
+
+        $this->_update(T_CHAMADOS, 'numero', $numero, array(
+            'defeito_relatado'   => NULL,
+            'defeito_constatado' => NULL,
+            'servico_executado'  => NULL,
+            'observacao'         => NULL,
+        ));
+
+        $this->_evento($numero, 'defeitos', 'Defeitos excluídos', $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
     // ==================================================================
     // Status
     // ==================================================================
@@ -932,6 +1019,92 @@ class Chamado_model extends MY_Model
         return array('ok' => $this->db->trans_status(), 'erro' => NULL);
     }
 
+    public function atualizar_peca($numero, $id, $dados, $usuario)
+    {
+        $bloqueio = $this->_bloqueio_concluido($numero);
+
+        if ($bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $bloqueio);
+        }
+
+        $peca = $this->db->query(
+            "SELECT * FROM " . T_CHAMADO_PECAS . "
+              WHERE id = ? AND chamado_numero = ? AND excluido_em IS NULL",
+            array((int) $id, $numero)
+        )->row_array();
+
+        if (empty($peca))
+        {
+            return array('ok' => FALSE, 'erro' => 'Registro não encontrado.');
+        }
+
+        if (bd_bool($peca['saiu_estoque']))
+        {
+            return array('ok' => FALSE, 'erro' => 'Peça já baixada do estoque. Estorne a baixa antes de alterar.');
+        }
+
+        $produto_id = (int) $dados['produto_id'];
+        $qtd        = (int) $dados['quantidade'];
+
+        if ($produto_id <= 0)
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe o produto.');
+        }
+        if ($qtd <= 0)
+        {
+            return array('ok' => FALSE, 'erro' => 'Quantidade inválida.');
+        }
+
+        $produto = $this->db->query(
+            "SELECT id, descricao, valor_venda FROM " . T_PRODUTOS . " WHERE id = ?",
+            array($produto_id)
+        )->row_array();
+
+        if (empty($produto))
+        {
+            return array('ok' => FALSE, 'erro' => 'Produto inválido.');
+        }
+
+        $repetido = $this->db->query(
+            "SELECT 1 FROM " . T_CHAMADO_PECAS . "
+              WHERE chamado_numero = ? AND produto_id = ? AND excluido_em IS NULL AND id <> ?",
+            array($numero, $produto_id, (int) $id)
+        )->row_array();
+
+        if ($repetido)
+        {
+            return array('ok' => FALSE, 'erro' => 'Produto já cadastrado nesta Ordem de Serviço.');
+        }
+
+        $saldo = $this->saldo_produto($produto_id);
+
+        if ($saldo < $qtd)
+        {
+            return array('ok' => FALSE, 'erro' => 'Quantidade maior que a disponível no estoque. Estoque atual: ' . $saldo . '.');
+        }
+
+        $valor_unit = isset($dados['valor_unitario']) && $dados['valor_unitario'] !== ''
+            ? moeda_para_float($dados['valor_unitario'])
+            : (float) $peca['valor_unitario'];
+
+        $this->db->trans_start();
+
+        $this->_update(T_CHAMADO_PECAS, 'id', (int) $id, array(
+            'produto_id'        => $produto_id,
+            'descricao_produto' => $produto['descricao'],
+            'quantidade'        => $qtd,
+            'valor_unitario'    => $this->dinheiro($valor_unit),
+            'valor_total'       => $this->dinheiro($valor_unit * $qtd),
+        ));
+
+        $this->_evento($numero, 'peca', 'Peça alterada: ' . $produto['descricao'] . ' x' . $qtd, $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
     public function saldo_produto($produto_id)
     {
         $row = $this->db->query(
@@ -1165,6 +1338,98 @@ class Chamado_model extends MY_Model
         ));
 
         $this->_evento($numero, 'contato', 'Contato registrado', $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
+    public function atualizar_contato($numero, $id, $dados, $usuario)
+    {
+        $bloqueio = $this->_bloqueio_concluido($numero);
+
+        if ($bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $bloqueio);
+        }
+
+        $contato = $this->db->query(
+            "SELECT * FROM " . T_CHAMADO_CONTATOS . " WHERE id = ? AND chamado_numero = ?",
+            array((int) $id, $numero)
+        )->row_array();
+
+        if (empty($contato))
+        {
+            return array('ok' => FALSE, 'erro' => 'Contato não encontrado.');
+        }
+
+        if (empty($dados['data_movimento']) || empty($dados['hora_movimento']))
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe a Data e a Hora do contato.');
+        }
+
+        if (trim((string) $dados['descricao']) === '')
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe a descrição do contato.');
+        }
+
+        $existe = $this->db->query(
+            "SELECT 1 FROM " . T_CHAMADO_CONTATOS . "
+              WHERE chamado_numero = ? AND data_movimento = ? AND hora_movimento = ? AND id <> ?",
+            array($numero, $dados['data_movimento'], $dados['hora_movimento'], (int) $id)
+        )->row_array();
+
+        if ($existe)
+        {
+            return array('ok' => FALSE, 'erro' => 'Contato já cadastrado nesta Data e Hora.');
+        }
+
+        $this->db->trans_start();
+
+        $this->_update(T_CHAMADO_CONTATOS, 'id', (int) $id, array(
+            'data_movimento'       => $dados['data_movimento'],
+            'hora_movimento'       => $dados['hora_movimento'],
+            'descricao'            => trim($dados['descricao']),
+            'contato'              => $this->nullify($dados['contato']),
+            'proximo_contato_data' => $this->nullify($dados['proximo_contato_data']),
+            'proximo_contato_hora' => $this->nullify($dados['proximo_contato_hora']),
+            'concluido'            => ! empty($dados['concluido']),
+        ));
+
+        $this->_evento($numero, 'contato', 'Contato alterado', $usuario['login']);
+
+        $this->db->trans_complete();
+
+        return array('ok' => $this->db->trans_status(), 'erro' => NULL);
+    }
+
+    public function excluir_contato($numero, $id, $usuario)
+    {
+        $bloqueio = $this->_bloqueio_concluido($numero);
+
+        if ($bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $bloqueio);
+        }
+
+        $contato = $this->db->query(
+            "SELECT * FROM " . T_CHAMADO_CONTATOS . " WHERE id = ? AND chamado_numero = ?",
+            array((int) $id, $numero)
+        )->row_array();
+
+        if (empty($contato))
+        {
+            return array('ok' => FALSE, 'erro' => 'Contato não encontrado.');
+        }
+
+        $this->db->trans_start();
+
+        $this->db->query(
+            "DELETE FROM " . T_CHAMADO_CONTATOS . " WHERE id = ?",
+            array((int) $id)
+        );
+
+        $this->_evento($numero, 'contato', 'Contato excluído', $usuario['login']);
 
         $this->db->trans_complete();
 
@@ -1874,6 +2139,29 @@ class Chamado_model extends MY_Model
         }
 
         return $valores;
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Retorna a mensagem de bloqueio quando o registro esta concluido ou
+     * encerrado; NULL quando ainda pode ser alterado.
+     */
+    private function _bloqueio_concluido($numero)
+    {
+        $c = $this->por_numero($numero);
+
+        if (empty($c))
+        {
+            return 'Registro não encontrado.';
+        }
+
+        if (bd_bool($c['encerrado']) || in_array((int) $c['status_codigo'], array(4, 5), TRUE))
+        {
+            return 'Registro concluído/encerrado não pode ser alterado.';
+        }
+
+        return NULL;
     }
 
     // ------------------------------------------------------------------

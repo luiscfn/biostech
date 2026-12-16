@@ -30,6 +30,9 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
 
     return $html;
 }
+
+$concluido = bd_bool($registro['encerrado'])
+    || in_array((int) $registro['status_codigo'], array(4, 5), TRUE);
 ?>
 <div class="painel-corpo">
     <?= form_open('chamados/atendimento/' . $registro['numero'], array('class' => 'form-atendimento', 'data-confirmacao' => 'Confirma Alteração do Registro?')) ?>
@@ -70,7 +73,14 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
         </div>
 
         <div class="form-grid">
-            <div class="campo curto">
+            <div class="campo oitavo">
+                <label for="local_atendimento">Local de atendimento</label>
+                <input type="text" name="local_atendimento" id="local_atendimento" value="<?= html_escape(_at_valor($atendimento, 'local_atendimento')) ?>" maxlength="50">
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="campo quarto">
                 <label for="prioridade_codigo">Prioridade</label>
                 <select name="prioridade_codigo" id="prioridade_codigo">
                     <option value="">(não informada)</option>
@@ -79,22 +89,15 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="campo">
-                <label for="local_atendimento">Local de atendimento</label>
-                <input type="text" name="local_atendimento" id="local_atendimento" value="<?= html_escape(_at_valor($atendimento, 'local_atendimento')) ?>" maxlength="50">
-            </div>
-        </div>
-
-        <div class="form-grid">
-            <div class="campo terco">
+            <div class="campo quarto">
                 <label for="tecnico_abertura_id">Técnico que abriu</label>
                 <select name="tecnico_abertura_id" id="tecnico_abertura_id"><?= _at_tecnico($atendimento, 'tecnico_abertura_id', $tecnicos) ?></select>
             </div>
-            <div class="campo terco">
+            <div class="campo quarto">
                 <label for="tecnico_atendimento_id">Técnico do atendimento</label>
                 <select name="tecnico_atendimento_id" id="tecnico_atendimento_id"><?= _at_tecnico($atendimento, 'tecnico_atendimento_id', $tecnicos) ?></select>
             </div>
-            <div class="campo terco">
+            <div class="campo quarto">
                 <label for="tecnico_conclusao_id">Técnico que concluiu</label>
                 <select name="tecnico_conclusao_id" id="tecnico_conclusao_id"><?= _at_tecnico($atendimento, 'tecnico_conclusao_id', $tecnicos) ?></select>
             </div>
@@ -138,7 +141,16 @@ function _at_tecnico($atendimento, $campo, $tecnicos)
         <div class="form-acoes">
             <button type="submit" class="botao">Salvar Atendimento</button>
             <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
+            <?php if ( ! $concluido && ! empty($atendimento)): ?>
+                <button type="submit" class="botao perigo" form="form-excluir-atendimento"
+                        data-confirmar-exclusao="Confirma Exclusão do Atendimento?">Excluir Atendimento</button>
+            <?php endif; ?>
         </div>
 
     <?= form_close() ?>
+
+    <?php if ( ! $concluido): ?>
+        <?= form_open('chamados/excluir_atendimento/' . $registro['numero'], array('id' => 'form-excluir-atendimento', 'class' => 'inline')) ?>
+        <?= form_close() ?>
+    <?php endif; ?>
 </div>

@@ -20,23 +20,6 @@ function _cli_campo($rotulo, $valor, $classe = '', $id = '')
 }
 ?>
 <div class="painel-corpo">
-    <div class="form-grid">
-        <?php _cli_campo('Cliente', $registro['cliente_nome'], '', 'cli_nome') ?>
-        <?php _cli_campo('Telefone', $registro['telefone'], 'curto') ?>
-        <?php _cli_campo('Celular', $registro['celular'], 'curto') ?>
-        <?php _cli_campo('Contato', $registro['cliente_contato'], 'curto') ?>
-        <?php _cli_campo('Endereço', $registro['cliente_endereco'], 'oitavo') ?>
-        <?php _cli_campo('Nº', $registro['cliente_numero'], 'curto') ?>
-        <?php _cli_campo('Compl.', $registro['cliente_complemento'], 'curto') ?>
-        <?php _cli_campo('Bairro', $registro['cliente_bairro'], 'terco') ?>
-        <?php _cli_campo('Cidade', $registro['cliente_cidade'], 'longo') ?>
-        <?php _cli_campo('UF', $registro['cliente_uf'], 'micro') ?>
-        <?php _cli_campo('CEP', $registro['cliente_cep'], 'curto') ?>
-        <?php _cli_campo('Ponto Ref.', $registro['cliente_observacao'], 'full') ?>
-    </div>
-
-    <hr class="divisor">
-
     <h4 class="secao-titulo">Alterar cliente</h4>
 
     <?php if ( ! $impedimento['ok']): ?>
@@ -66,6 +49,25 @@ function _cli_campo($rotulo, $valor, $classe = '', $id = '')
             </div>
         </div>
     <?= form_close() ?>
+
+    <hr class="divisor">
+
+    <h4 class="secao-titulo">Dados do cliente</h4>
+
+    <div class="form-grid">
+        <?php _cli_campo('Cliente', $registro['cliente_nome'], '', 'cli_nome') ?>
+        <?php _cli_campo('Telefone', $registro['telefone'], 'curto') ?>
+        <?php _cli_campo('Celular', $registro['celular'], 'curto') ?>
+        <?php _cli_campo('Contato', $registro['cliente_contato'], 'curto') ?>
+        <?php _cli_campo('Endereço', $registro['cliente_endereco'], 'oitavo') ?>
+        <?php _cli_campo('Nº', $registro['cliente_numero'], 'curto') ?>
+        <?php _cli_campo('Compl.', $registro['cliente_complemento'], 'curto') ?>
+        <?php _cli_campo('Bairro', $registro['cliente_bairro'], 'terco') ?>
+        <?php _cli_campo('Cidade', $registro['cliente_cidade'], 'longo') ?>
+        <?php _cli_campo('UF', $registro['cliente_uf'], 'micro') ?>
+        <?php _cli_campo('CEP', $registro['cliente_cep'], 'curto') ?>
+        <?php _cli_campo('Ponto Ref.', $registro['cliente_observacao'], 'full') ?>
+    </div>
 
     <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
 </div>

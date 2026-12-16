@@ -20,7 +20,7 @@
 
     <h4 class="secao-titulo">Alterações campo a campo</h4>
 
-    <div class="tabela-wrap">
+    <div class="tabela-wrap tabela-wrap-5-linhas">
         <table class="tabela">
             <thead>
                 <tr>

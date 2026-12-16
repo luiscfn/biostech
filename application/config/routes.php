@@ -76,6 +76,7 @@ $route['chamados/servicos/(:any)']            = 'chamados/servicos/$1';
 $route['chamados/concluir_servico/(:any)/(:num)'] = 'chamados/concluir_servico/$1/$2';
 $route['chamados/contatos/(:any)']            = 'chamados/contatos/$1';
 $route['chamados/financeiro/(:any)']          = 'chamados/financeiro/$1';
+$route['chamados/custos/(:any)']               = 'chamados/custos/$1';
 $route['chamados/imprimir/(:any)']            = 'chamados/imprimir/$1';
 
 // Estoque

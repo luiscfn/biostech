@@ -1,5 +1,6 @@
 <?php
 $encerrado = bd_bool($registro['encerrado']);
+$concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5), TRUE);
 $total_pecas = 0;
 foreach ($pecas as $p)
 {
@@ -7,6 +8,51 @@ foreach ($pecas as $p)
 }
 ?>
 <div class="painel-corpo">
+    <?php if ( ! $encerrado): ?>
+        <div class="bloco-inclusao">
+            <h4 class="secao-titulo" id="titulo-form-peca">Incluir peça</h4>
+
+            <?= form_open('chamados/pecas/' . $registro['numero'], array(
+                'id'               => 'form-peca-chamado',
+                'data-confirmacao' => 'Confirma Inclusão do Registro?',
+            )) ?>
+                <div class="form-grid">
+                    <div class="campo oitavo">
+                        <label for="produto_busca">Produto *</label>
+                        <div class="autocomplete" data-url="<?= site_url('chamados/buscar_produtos' . ( ! empty($registro['cliente_id']) ? '?cliente=' . (int) $registro['cliente_id'] : '')) ?>" data-preco="valor_unitario">
+                            <input type="text" id="produto_busca" class="autocomplete-busca" placeholder="Digite o código ou a descrição do produto..." autocomplete="off">
+                            <input type="hidden" name="produto_id" id="produto_id">
+                            <div class="autocomplete-lista"></div>
+                        </div>
+                    </div>
+
+                    <div class="campo curto">
+                        <label for="quantidade">Quantidade *</label>
+                        <input type="number" name="quantidade" id="quantidade" value="1" min="1">
+                    </div>
+
+                    <div class="campo curto">
+                        <label for="valor_unitario">Valor unitário</label>
+                        <input type="text" name="valor_unitario" id="valor_unitario" placeholder="0,00">
+                    </div>
+                </div>
+
+                <div class="form-acoes">
+                    <button type="submit" class="botao" id="peca-submit">Incluir Peça</button>
+
+                    <button type="submit" class="botao secundario" formaction="<?= site_url('chamados/baixar_estoque/' . $registro['numero']) ?>" formmethod="post"
+                            data-confirmar-exclusao="Baixar do estoque todas as peças pendentes?">
+                        Baixar Estoque Pendente
+                    </button>
+
+                    <button type="button" class="botao secundario" id="peca-cancelar" data-cancelar-form>Cancelar</button>
+                </div>
+            <?= form_close() ?>
+        </div>
+
+        <hr class="divisor">
+    <?php endif; ?>
+
     <h4 class="secao-titulo">Peças aplicadas</h4>
 
     <div class="tabela-wrap">
@@ -19,7 +65,7 @@ foreach ($pecas as $p)
                     <th class="num" style="width:100px">Unitário</th>
                     <th class="num" style="width:100px">Total</th>
                     <th class="centro" style="width:100px">Estoque</th>
-                    <th class="centro" style="width:80px">Ação</th>
+                    <th class="centro" style="width:170px">Ação</th>
                 </tr>
             </thead>
             <tbody>
@@ -27,6 +73,7 @@ foreach ($pecas as $p)
                     <tr><td colspan="7" class="vazio">Nenhuma peça cadastrada.</td></tr>
                 <?php else: ?>
                     <?php foreach ($pecas as $p): ?>
+                        <?php $baixada = bd_bool($p['saiu_estoque']); ?>
                         <tr>
                             <td class="num"><?= (int) $p['numero_item'] ?></td>
                             <td><?= html_escape($p['descricao_produto'] ? $p['descricao_produto'] : '-') ?></td>
@@ -34,17 +81,29 @@ foreach ($pecas as $p)
                             <td class="num"><?= moeda_br($p['valor_unitario']) ?></td>
                             <td class="num"><?= moeda_br($p['valor_total']) ?></td>
                             <td class="centro">
-                                <?php if (bd_bool($p['saiu_estoque'])): ?>
+                                <?php if ($baixada): ?>
                                     <span class="badge ok">baixada</span>
                                 <?php else: ?>
                                     <span class="badge alerta">pendente</span>
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <?php if ( ! bd_bool($p['saiu_estoque']) && ! $encerrado): ?>
-                                    <?= form_open('chamados/excluir_peca/' . $registro['numero'] . '/' . $p['id'], array('class' => 'inline')) ?>
-                                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Peça <?= (int) $p['id'] ?> do Chamado <?= (int) $registro['numero'] ?>?">Excluir</button>
-                                    <?= form_close() ?>
+                                <?php if ( ! $concluido && ! $baixada): ?>
+                                    <div class="acoes-linha">
+                                        <button type="button"
+                                                class="botao sucesso pequeno js-editar-peca-chamado"
+                                                data-produto-id="<?= (int) $p['produto_id'] ?>"
+                                                data-produto="<?= html_escape($p['descricao_produto']) ?>"
+                                                data-quantidade="<?= (int) $p['quantidade'] ?>"
+                                                data-valor="<?= html_escape(moeda_br($p['valor_unitario'])) ?>"
+                                                data-action="<?= site_url('chamados/alterar_peca/' . $registro['numero'] . '/' . $p['id']) ?>">
+                                            Editar
+                                        </button>
+
+                                        <?= form_open('chamados/excluir_peca/' . $registro['numero'] . '/' . $p['id'], array('class' => 'inline')) ?>
+                                            <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Peça <?= (int) $p['id'] ?> do Chamado <?= (int) $registro['numero'] ?>?">Excluir</button>
+                                        <?= form_close() ?>
+                                    </div>
                                 <?php else: ?>
                                     -
                                 <?php endif; ?>
@@ -62,47 +121,56 @@ foreach ($pecas as $p)
             </tfoot>
         </table>
     </div>
-
-    <?php if ( ! $encerrado): ?>
-        <hr class="divisor">
-
-        <h4 class="secao-titulo">Incluir peça</h4>
-
-        <?= form_open('chamados/pecas/' . $registro['numero'], array('data-confirmacao' => 'Confirma Inclusão do Registro?')) ?>
-            <div class="form-grid">
-                <div class="campo full">
-                    <label for="produto_busca">Produto *</label>
-                    <div class="autocomplete" data-url="<?= site_url('chamados/buscar_produtos' . ( ! empty($registro['cliente_id']) ? '?cliente=' . (int) $registro['cliente_id'] : '')) ?>" data-preco="valor_unitario">
-                        <input type="text" id="produto_busca" class="autocomplete-busca" placeholder="Digite o código ou a descrição do produto..." autocomplete="off">
-                        <input type="hidden" name="produto_id" id="produto_id">
-                        <div class="autocomplete-lista"></div>
-                    </div>
-                    <div class="ajuda">Ao escolher o produto, o valor de venda e preenchido automaticamente.</div>
-                </div>
-
-                <div class="campo">
-                    <label for="quantidade">Quantidade *</label>
-                    <input type="number" name="quantidade" id="quantidade" value="1" min="1">
-                </div>
-
-                <div class="campo">
-                    <label for="valor_unitario">Valor unitário</label>
-                    <input type="text" name="valor_unitario" id="valor_unitario" placeholder="0,00">
-                </div>
-            </div>
-
-            <div class="form-acoes">
-                <button type="submit" class="botao">Incluir Peça</button>
-
-                <button type="submit" class="botao secundario" formaction="<?= site_url('chamados/baixar_estoque/' . $registro['numero']) ?>" formmethod="post"
-                        data-confirmar-exclusao="Baixar do estoque todas as peças pendentes?">
-                    Baixar Estoque Pendente
-                </button>
-
-                <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
-            </div>
-        <?= form_close() ?>
-    <?php endif; ?>
 </div>
+
+<?php if ( ! $encerrado): ?>
+<script>
+(function () {
+    var form = document.getElementById('form-peca-chamado');
+    if (!form) { return; }
+
+    var acaoIncluir = form.getAttribute('action');
+    var titulo = document.getElementById('titulo-form-peca');
+    var busca = document.getElementById('produto_busca');
+    var produtoId = document.getElementById('produto_id');
+    var quantidade = document.getElementById('quantidade');
+    var valor = document.getElementById('valor_unitario');
+    var submit = document.getElementById('peca-submit');
+    var cancelar = document.getElementById('peca-cancelar');
+
+    function modoIncluir() {
+        form.setAttribute('action', acaoIncluir);
+        form.setAttribute('data-confirmacao', 'Confirma Inclusão do Registro?');
+        titulo.textContent = 'Incluir peça';
+        busca.value = '';
+        produtoId.value = '';
+        quantidade.value = '1';
+        valor.value = '';
+        submit.textContent = 'Incluir Peça';
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.js-editar-peca-chamado');
+        if (!btn) { return; }
+
+        form.setAttribute('action', btn.getAttribute('data-action'));
+        form.setAttribute('data-confirmacao', 'Confirma Alteração do Registro?');
+        titulo.textContent = 'Editar peça';
+        busca.value = btn.getAttribute('data-produto') || '';
+        produtoId.value = btn.getAttribute('data-produto-id') || '';
+        quantidade.value = btn.getAttribute('data-quantidade') || '1';
+        valor.value = btn.getAttribute('data-valor') || '';
+        submit.textContent = 'Salvar Alterações';
+
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        busca.focus();
+    });
+
+    if (cancelar) {
+        cancelar.addEventListener('click', modoIncluir);
+    }
+})();
+</script>
+<?php endif; ?>
 
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>

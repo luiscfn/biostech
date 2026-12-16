@@ -1,4 +1,11 @@
-<?php $encerrado = bd_bool($registro['encerrado']); ?>
+<?php
+$encerrado = bd_bool($registro['encerrado']);
+$concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5), TRUE);
+$tem_defeitos = trim((string) $registro['defeito_relatado']) !== ''
+    || trim((string) $registro['defeito_constatado']) !== ''
+    || trim((string) $registro['servico_executado']) !== ''
+    || trim((string) $registro['observacao']) !== '';
+?>
 <div class="painel-corpo">
     <?= form_open('chamados/defeitos/' . $registro['numero'], array('data-confirmacao' => 'Confirma Inclusão/Alteração do Registro?')) ?>
 
@@ -28,8 +35,17 @@
             <div class="form-acoes">
                 <button type="submit" class="botao">Salvar Defeitos</button>
                 <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
+                <?php if ( ! $concluido && $tem_defeitos): ?>
+                    <button type="submit" class="botao perigo" form="form-excluir-defeitos"
+                            data-confirmar-exclusao="Confirma Exclusão dos Defeitos?">Excluir Defeitos</button>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 
     <?= form_close() ?>
+
+    <?php if ( ! $concluido): ?>
+        <?= form_open('chamados/excluir_defeitos/' . $registro['numero'], array('id' => 'form-excluir-defeitos', 'class' => 'inline')) ?>
+        <?= form_close() ?>
+    <?php endif; ?>
 </div>
