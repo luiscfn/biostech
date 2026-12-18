@@ -170,8 +170,5 @@ if ( ! function_exists('_estoque_tipo_badge'))
         if (formPendente) formPendente.submit();
         fechar();
     });
-    if (modal) modal.addEventListener('click', function (e) {
-        if (e.target === modal) fechar();
-    });
 })();
 </script>

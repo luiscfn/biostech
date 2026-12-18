@@ -33,6 +33,8 @@ function cp_situacao_texto($situacao)
 $totalParcelas = 0.0;
 
 foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
+
+$baixada = $edicao && (int) $registro['situacao'] === 2;
 ?>
 <style>
 .cabecalho-titulo h3 { margin:0; }
@@ -44,7 +46,12 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
 #form-cp input[readonly] { background:#f3f6fa; color:#41546a; }
 .fornecedor-filtro { margin-bottom:0; }
 .fornecedor-lista-campo { grid-column: span 9; }
-#form-cp .conta-parcelas-scroll { max-height: 165px; overflow-y: auto; }
+#form-cp .conta-parcelas-scroll { max-height: 136px; overflow-y: auto; }
+/* Parcelas da conta: 3 registros visiveis; linha de total fixa no rodape */
+#form-cp .conta-parcelas-scroll table.tabela-parcelas { line-height: 16px; }
+#form-cp .conta-parcelas-scroll table.tabela-parcelas thead th { padding: 6px; height: 30px; box-sizing: border-box; }
+#form-cp .conta-parcelas-scroll table.tabela-parcelas tbody td { padding: 4px 6px; height: 26px; box-sizing: border-box; }
+#form-cp .conta-parcelas-scroll table.tabela-parcelas tfoot td { padding: 5px 6px; height: 28px; box-sizing: border-box; border-top: 1px solid #9aa9b8; }
 .check-caixa { grid-column: span 9; padding-top:0; }
 .check-caixa .check {
     display: flex;
@@ -283,7 +290,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                     <?php if ($edicao): ?>
                     <div class="parcelas-campo" style="flex:1.15; min-width:0; display:flex; flex-direction:column;">
                         <div style="font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:11px; margin-bottom:6px;">Parcelas da conta</div>
-                        <div class="tabela-wrap tabela-wrap-parcelas conta-parcelas-scroll" style="flex:1; max-height:260px; overflow-y:auto; border:1px solid #c9d5e4; border-radius:6px; padding:8px;">
+                        <div class="tabela-wrap tabela-wrap-parcelas conta-parcelas-scroll" style="flex:1; overflow-y:auto; border:1px solid #c9d5e4; border-radius:6px;">
                             <table class="tabela tabela-itens tabela-parcelas" style="font-size:11px; width:100%; border-collapse:collapse;">
                                     <thead>
                                         <tr>
@@ -323,7 +330,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Salvar</button>
+                <button type="submit" class="botao"<?= $baixada ? ' disabled' : '' ?>>Salvar</button>
 
                 <?php if ($edicao): ?>
                     <a class="botao secundario" href="<?= site_url('financeiro/conta_pagar_comprovante/' . $registro['id']) ?>" target="_blank">Comprovante</a>
@@ -346,7 +353,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                     <button type="button" class="botao perigo" id="btn-cancelar-titulo-cp">Cancelar Título</button>
                 <?php elseif ($edicao && (int) $registro['situacao'] === 2): ?>
                     <button type="button" class="botao perigo" id="btn-cancelar-baixa-cp">Cancelar Baixa</button>
-                    <button type="button" class="botao perigo" id="btn-excluir-cp">Excluir</button>
+                    <button type="button" class="botao perigo" id="btn-excluir-cp" disabled>Excluir</button>
                 <?php endif; ?>
                 <?php if ($edicao): ?>
                     <button type="button" class="botao secundario pequeno" id="btn-ver-alteracoes">Ver Alterações</button>
@@ -360,11 +367,73 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
 
         <?= form_close() ?>
 
+        <?php if ($baixada): ?>
+            <script>
+            (function () {
+                var form = document.getElementById('form-cp');
+                if (!form) { return; }
+
+                form.querySelectorAll('input, select, textarea').forEach(function (el) {
+                    el.disabled = true;
+                });
+            })();
+            </script>
+        <?php endif; ?>
+
         <?php if ($edicao): ?>
             <hr class="divisor">
         <?php endif; ?>
     </div>
 </div>
+
+<div class="modal-confirmacao modal-fechamento" id="modal-confirmar-salvar-cp" role="dialog" aria-modal="true" aria-label="Confirmar salvar conta a pagar">
+    <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="max-width:420px;">
+        <h4 style="margin:0 0 10px;"><?= $edicao ? 'Confirma Alteração da Conta a Pagar?' : 'Confirma Inclusão da Conta a Pagar?' ?></h4>
+        <div class="modal-confirmacao-acoes" style="justify-content:flex-end; gap:10px;">
+            <button type="button" class="botao" id="btn-salvar-cp-sim">Sim</button>
+            <button type="button" class="botao secundario" id="btn-salvar-cp-nao">Não</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var form = document.getElementById('form-cp');
+    var modal = document.getElementById('modal-confirmar-salvar-cp');
+    var btnSim = document.getElementById('btn-salvar-cp-sim');
+    var btnNao = document.getElementById('btn-salvar-cp-nao');
+
+    if (!form || !modal || !btnSim || !btnNao) { return; }
+
+    form.addEventListener('submit', function (ev) {
+        if (form.getAttribute('data-confirmado') === '1') { return; }
+
+        ev.preventDefault();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        modal.classList.add('visivel');
+    });
+
+    btnSim.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        modal.classList.remove('visivel');
+        form.setAttribute('data-confirmado', '1');
+        form.submit();
+    });
+
+    btnNao.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        modal.classList.remove('visivel');
+    });
+document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modal.classList.contains('visivel')) { modal.classList.remove('visivel'); }
+    });
+})();
+</script>
 
 <?php if ($edicao && in_array((int) $registro['situacao'], array(1, 2), TRUE)): ?>
     <div class="modal-confirmacao modal-fechamento" id="modal-baixar-cp" role="dialog" aria-modal="true" aria-label="Baixar conta a pagar">
@@ -438,12 +507,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 ligarBotoes();
             });
         });
-
-        modal.addEventListener('click', function (ev) {
-            if (ev.target === modal) { fechar(); }
-        });
-
-        document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
             if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
         });
     })();
@@ -542,12 +606,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
         modal.querySelectorAll('[data-fechar-modal]').forEach(function (botao) {
             botao.addEventListener('click', fechar);
         });
-
-        modal.addEventListener('click', function (ev) {
-            if (ev.target === modal) { fechar(); }
-        });
-
-        document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
             if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
         });
     })();
@@ -580,6 +639,23 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             }
         }
 
+        function executarScripts(container) {
+            var scripts = container.querySelectorAll('script');
+
+            for (var i = 0; i < scripts.length; i++) {
+                var antigo = scripts[i];
+                var novo = document.createElement('script');
+
+                if (antigo.src) {
+                    novo.src = antigo.src;
+                } else {
+                    novo.textContent = antigo.textContent;
+                }
+
+                antigo.parentNode.replaceChild(novo, antigo);
+            }
+        }
+
         abrir.addEventListener('click', function () {
             corpo.innerHTML = '<p style="padding:20px">Carregando...</p>';
             modal.classList.add('visivel');
@@ -595,18 +671,14 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             .then(function (html) {
                 corpo.innerHTML = html;
                 ligarBotoes();
+                executarScripts(corpo);
             })
             .catch(function () {
                 corpo.innerHTML = '<p style="padding:20px">Não foi possível carregar a geração de parcelas.</p>';
                 ligarBotoes();
             });
         });
-
-        modal.addEventListener('click', function (ev) {
-            if (ev.target === modal) { fechar(); }
-        });
-
-        document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
             if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
         });
     })();
@@ -775,12 +847,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 window.avisoSistema('Não foi possível cancelar o título.');
             });
         });
-
-        modalCancelarTitulo.addEventListener('click', function (ev) {
-            if (ev.target === modalCancelarTitulo) { fecharCancelar(); }
-        });
-
-        document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
             if (ev.key === 'Escape' && modalCancelarTitulo.classList.contains('visivel')) { fecharCancelar(); }
         });
     }
@@ -832,12 +899,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             document.body.appendChild(form);
             form.submit();
         });
-
-        modalExcluir.addEventListener('click', function (ev) {
-            if (ev.target === modalExcluir) { fecharExcluir(); }
-        });
-
-        document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
             if (ev.key === 'Escape' && modalExcluir.classList.contains('visivel')) { fecharExcluir(); }
         });
     }

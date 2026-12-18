@@ -1,25 +1,78 @@
 <?php
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
 
-$tem_filtro = $filtros['busca'] !== '' || $filtros['situacao'] !== ''
-           || $filtros['centro_custo'] > 0 || $filtros['venc_de'] !== ''
-           || $filtros['venc_ate'] !== '' || $filtros['arquivada'] !== '';
+$tem_filtro = $filtros['cliente_nome'] !== '' || $filtros['situacao'] !== ''
+           || $filtros['forma_recebimento_codigo'] > 0
+           || $filtros['nota_fiscal'] !== '' || $filtros['chamado'] !== ''
+           || $filtros['banco'] !== '' || $filtros['agencia'] !== '' || $filtros['conta'] !== ''
+           || $filtros['ret_caixa'] !== ''
+           || $filtros['lancamento_de'] !== '' || $filtros['lancamento_ate'] !== ''
+           || $filtros['venc_de'] !== '' || $filtros['venc_ate'] !== ''
+           || $filtros['pagamento_de'] !== '' || $filtros['pagamento_ate'] !== ''
+           || $filtros['arquivada'] !== '';
 
 function cr_situacao_badge($situacao)
 {
-    if ($situacao === 'baixada')
-    {
-        return '<span class="badge ok">Baixada</span>';
-    }
-
-    if ($situacao === 'cancelada')
-    {
-        return '<span class="badge off">Cancelada</span>';
-    }
+    if ($situacao === 'baixada') { return '<span class="badge ok">Baixada</span>'; }
+    if ($situacao === 'cancelada') { return '<span class="badge off">Cancelada</span>'; }
 
     return '<span class="badge alerta">Aberta</span>';
 }
+
+$pag_extra = array(
+    'cliente_nome'             => $filtros['cliente_nome'],
+    'situacao'                 => $filtros['situacao'],
+    'forma_recebimento_codigo' => $filtros['forma_recebimento_codigo'] > 0 ? $filtros['forma_recebimento_codigo'] : '',
+    'nota_fiscal'              => $filtros['nota_fiscal'],
+    'chamado'                  => $filtros['chamado'],
+    'banco'                    => $filtros['banco'],
+    'agencia'                  => $filtros['agencia'],
+    'conta'                    => $filtros['conta'],
+    'ret_caixa'                => $filtros['ret_caixa'],
+    'lancamento_de'            => $filtros['lancamento_de'],
+    'lancamento_ate'           => $filtros['lancamento_ate'],
+    'venc_de'                  => $filtros['venc_de'],
+    'venc_ate'                 => $filtros['venc_ate'],
+    'pagamento_de'             => $filtros['pagamento_de'],
+    'pagamento_ate'            => $filtros['pagamento_ate'],
+    'arquivada'                => $filtros['arquivada'],
+);
 ?>
+<style>
+.cartoes { gap:10px; }
+.cartoes .cartao { padding:10px 12px; }
+.cartoes .cartao .rotulo { font-size:10px; }
+.cartoes .cartao .valor { font-size:18px; }
+.cartoes .cartao .detalhe { font-size:10px; margin-top:4px; }
+.filtros.cr-filtros { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); align-items:end; font-size:11px; gap:12px 16px; }
+.filtros.cr-filtros input, .filtros.cr-filtros select { height:32px; font-size:11px; width:100%; box-sizing:border-box; }
+.cr-filtros .filtro-item { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.cr-filtros .filtro-titulo { font-size:10px; color:#2c3e50; font-weight:700; text-transform:uppercase; letter-spacing:.2px; }
+.cr-filtros .filtro-acoes { display:flex; gap:10px; align-items:flex-end; }
+.cr-filtros .filtro-curto { max-width:150px; }
+.cr-filtros .filtros-cliente { grid-column: 1 / -1; display:grid; grid-template-columns: 2.4fr 0.8fr 0.9fr; gap: 8px 10px; align-items:end; font-size:10.5px; }
+.cr-filtros .filtros-acoes-linha { grid-column: 1 / -1; display:grid; grid-template-columns: 1fr 1.3fr 1fr auto; gap: 8px 10px; align-items:end; }
+.cr-filtros .filtros-cliente input, .cr-filtros .filtros-cliente select { height:32px; font-size:inherit; font-family:inherit; }
+.cr-filtros .filtros-cliente .filtro-titulo { font-size:9.5px; }
+@media (max-width: 1100px) { .cr-filtros .filtros-cliente { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px)  { .cr-filtros .filtros-cliente { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cr-filtros .filtros-datas { grid-column: 1 / -1; display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 10px; align-items:end; }
+.cr-filtros .filtros-datas input[type=date] { height:32px; font-size:10.5px; padding:0 3px; }
+.cr-filtros .filtros-datas .filtro-titulo { font-size:9.5px; }
+@media (max-width: 1100px) { .cr-filtros .filtros-datas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px)  { .cr-filtros .filtros-datas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .filtros.cr-filtros { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px)  { .filtros.cr-filtros { grid-template-columns:1fr; } }
+.cr-filtros .botao.limpar { background:#c6d2de; color:#2c3e50; border-color:#c6d2de; }
+.cr-filtros .botao.limpar:hover { background:#b6c2cf; }
+.tabela.cr-tabela { font-size:11px; }
+.tabela.cr-tabela thead th { padding:6px 8px; font-size:10px; }
+.tabela.cr-tabela tbody td { padding:5px 8px; }
+.cr-resultados { overflow:auto; }
+.cr-resultados thead th { position:sticky; top:0; z-index:2; }
+.tabela.cr-tabela td.descricao { min-width:280px; white-space:normal; }
+</style>
+
 <div class="cartoes">
     <div class="cartao verde">
         <div class="rotulo">Em aberto</div>
@@ -60,44 +113,146 @@ function cr_situacao_badge($situacao)
     </div>
 
     <div class="painel-corpo">
-        <form method="get" action="<?= site_url('financeiro/contas_receber') ?>" class="filtros">
-            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="Código, documento, histórico ou cliente...">
+        <form method="get" action="<?= site_url('financeiro/contas_receber') ?>" class="filtros cr-filtros">
+            <div class="filtros-cliente">
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Cliente</span>
+                    <input type="text" name="cliente_nome" value="<?= html_escape($filtros['cliente_nome']) ?>" placeholder="Nome do cliente...">
+                </label>
 
-            <select name="situacao">
-                <option value="">Situação</option>
-                <option value="aberta"    <?= $filtros['situacao'] === 'aberta' ? 'selected' : '' ?>>Aberta</option>
-                <option value="baixada"   <?= $filtros['situacao'] === 'baixada' ? 'selected' : '' ?>>Baixada</option>
-                <option value="cancelada" <?= $filtros['situacao'] === 'cancelada' ? 'selected' : '' ?>>Cancelada</option>
-            </select>
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Nota Fiscal</span>
+                    <input type="text" name="nota_fiscal" value="<?= html_escape($filtros['nota_fiscal']) ?>" placeholder="Nota fiscal...">
+                </label>
 
-            <select name="centro_custo">
-                <option value="">Centro de custo</option>
-                <?php foreach ($centros as $c): ?>
-                    <option value="<?= (int) $c['codigo'] ?>" <?= (int) $c['codigo'] === (int) $filtros['centro_custo'] ? 'selected' : '' ?>>
-                        <?= html_escape($c['nome']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Nº do Chamado</span>
+                    <input type="text" name="chamado" value="<?= html_escape($filtros['chamado']) ?>" placeholder="Chamado / OS...">
+                </label>
+            </div>
 
-            <select name="arquivada">
-                <option value="">Ativos e arquivados</option>
-                <option value="N" <?= $filtros['arquivada'] === 'N' ? 'selected' : '' ?>>Somente ativos</option>
-                <option value="S" <?= $filtros['arquivada'] === 'S' ? 'selected' : '' ?>>Somente arquivados</option>
-            </select>
+            <label class="filtro-item">
+                <span class="filtro-titulo">Banco</span>
+                <select name="banco">
+                    <option value="">Todos</option>
+                    <?php foreach ($bancos as $b): ?>
+                        <option value="<?= html_escape($b['codigo']) ?>" <?= (string) $b['codigo'] === $filtros['banco'] ? 'selected' : '' ?>>
+                            <?= html_escape($b['codigo'] . ' - ' . $b['nome']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
 
-            <input type="date" name="venc_de" value="<?= html_escape($filtros['venc_de']) ?>" title="Vencimento de">
-            <input type="date" name="venc_ate" value="<?= html_escape($filtros['venc_ate']) ?>" title="Vencimento até">
+            <label class="filtro-item">
+                <span class="filtro-titulo">Agência</span>
+                <select name="agencia">
+                    <option value="">Todas</option>
+                    <?php foreach ($agencias as $a): ?>
+                        <option value="<?= html_escape($a['agencia']) ?>" <?= (string) $a['agencia'] === $filtros['agencia'] ? 'selected' : '' ?>>
+                            <?= html_escape($a['agencia'] . ($a['nome'] ? ' - ' . $a['nome'] : '')) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
 
-            <button type="submit" class="botao secundario">Pesquisar</button>
+            <label class="filtro-item">
+                <span class="filtro-titulo">Conta</span>
+                <select name="conta">
+                    <option value="">Todas</option>
+                    <?php foreach ($contas as $c): ?>
+                        <option value="<?= html_escape($c['conta']) ?>" <?= (string) $c['conta'] === $filtros['conta'] ? 'selected' : '' ?>>
+                            <?= html_escape($c['conta'] . ($c['titular'] ? ' - ' . $c['titular'] : '')) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
 
-            <?php if ($tem_filtro): ?>
-                <a class="botao secundario" href="<?= site_url('financeiro/contas_receber') ?>">Limpar</a>
-            <?php endif; ?>
+            <label class="filtro-item filtro-curto">
+                <span class="filtro-titulo">Entrou no caixa</span>
+                <select name="ret_caixa">
+                    <option value="">Todos</option>
+                    <option value="1" <?= $filtros['ret_caixa'] === '1' ? 'selected' : '' ?>>Sim</option>
+                    <option value="0" <?= $filtros['ret_caixa'] === '0' ? 'selected' : '' ?>>Não</option>
+                </select>
+            </label>
+
+            <div class="filtros-datas">
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Lançamento de</span>
+                    <input type="date" name="lancamento_de" value="<?= html_escape($filtros['lancamento_de']) ?>">
+                </label>
+
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Lançamento até</span>
+                    <input type="date" name="lancamento_ate" value="<?= html_escape($filtros['lancamento_ate']) ?>">
+                </label>
+
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Vencimento de</span>
+                    <input type="date" name="venc_de" value="<?= html_escape($filtros['venc_de']) ?>">
+                </label>
+
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Vencimento até</span>
+                    <input type="date" name="venc_ate" value="<?= html_escape($filtros['venc_ate']) ?>">
+                </label>
+
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Pagamento de</span>
+                    <input type="date" name="pagamento_de" value="<?= html_escape($filtros['pagamento_de']) ?>">
+                </label>
+
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Pagamento até</span>
+                    <input type="date" name="pagamento_ate" value="<?= html_escape($filtros['pagamento_ate']) ?>">
+                </label>
+            </div>
+
+            <div class="filtros-acoes-linha">
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Situação</span>
+                    <select name="situacao">
+                        <option value="">Todas</option>
+                        <option value="aberta"    <?= $filtros['situacao'] === 'aberta' ? 'selected' : '' ?>>Aberta</option>
+                        <option value="vencido"   <?= $filtros['situacao'] === 'vencido' ? 'selected' : '' ?>>Aberta e vencida</option>
+                        <option value="baixada"   <?= $filtros['situacao'] === 'baixada' ? 'selected' : '' ?>>Baixada</option>
+                        <option value="cancelada" <?= $filtros['situacao'] === 'cancelada' ? 'selected' : '' ?>>Cancelada</option>
+                    </select>
+                </label>
+
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Forma de recebimento</span>
+                    <select name="forma_recebimento_codigo">
+                        <option value="">Todas</option>
+                        <?php foreach ($dominios['forma_recebimento'] as $d): ?>
+                            <option value="<?= (int) $d['codigo'] ?>" <?= (int) $d['codigo'] === (int) $filtros['forma_recebimento_codigo'] ? 'selected' : '' ?>>
+                                <?= html_escape($d['nome']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+
+                <label class="filtro-item">
+                    <span class="filtro-titulo">Arquivada</span>
+                    <select name="arquivada">
+                        <option value="">Ativos e arquivados</option>
+                        <option value="N" <?= $filtros['arquivada'] === 'N' ? 'selected' : '' ?>>Somente ativos</option>
+                        <option value="S" <?= $filtros['arquivada'] === 'S' ? 'selected' : '' ?>>Somente arquivados</option>
+                    </select>
+                </label>
+
+                <div class="filtro-acoes">
+                    <button type="submit" class="botao secundario">Pesquisar</button>
+                    <?php if ($tem_filtro): ?>
+                        <a class="botao secundario limpar" href="<?= site_url('financeiro/contas_receber') ?>">Limpar</a>
+                    <?php endif; ?>
+                </div>
+            </div>
         </form>
     </div>
 
-    <div class="tabela-wrap">
-        <table class="tabela">
+    <div class="tabela-wrap cr-resultados" id="cr-resultados">
+        <table class="tabela cr-tabela">
             <thead>
                 <tr>
                     <th style="width:95px">Título</th>
@@ -127,7 +282,7 @@ function cr_situacao_badge($situacao)
                                 <?php endif; ?>
                             </td>
                             <td><?= data_br($r['data_emissao']) ?></td>
-                            <td>
+                            <td class="descricao">
                                 <?= html_escape($r['cliente_nome'] ? $r['cliente_nome'] : 'Sem cliente') ?>
                                 <?php if ( ! empty($r['historico'])): ?>
                                     <div class="ajuda"><?= html_escape(mb_substr($r['historico'], 0, 60)) ?></div>
@@ -160,13 +315,39 @@ function cr_situacao_badge($situacao)
     <?php $this->load->view('layouts/paginacao', array(
         'pag'   => $pag,
         'base'  => site_url('financeiro/contas_receber'),
-        'busca' => $filtros['busca'],
-        'extra' => array(
-            'situacao'     => $filtros['situacao'],
-            'centro_custo' => $filtros['centro_custo'] > 0 ? $filtros['centro_custo'] : '',
-            'venc_de'      => $filtros['venc_de'],
-            'venc_ate'     => $filtros['venc_ate'],
-            'arquivada'    => $filtros['arquivada'],
-        ),
+        'extra' => $pag_extra,
     )); ?>
 </div>
+
+<script>
+(function () {
+    // Limita o resultado da pesquisa a 4 registros visiveis; o restante rola.
+    var wrap = document.getElementById('cr-resultados');
+    if (!wrap) { return; }
+
+    var tabela = wrap.querySelector('table');
+    var linhas = tabela ? tabela.querySelectorAll('tbody tr') : [];
+    var limite = 4;
+
+    function ajustar() {
+        if (!tabela || !linhas.length) { return; }
+
+        var thead = tabela.querySelector('thead');
+        var alturaHead = thead ? thead.getBoundingClientRect().height : 0;
+        var altura = alturaHead;
+        var count = 0;
+
+        for (var i = 0; i < linhas.length && count < limite; i++) {
+            altura += linhas[i].getBoundingClientRect().height;
+            count++;
+        }
+
+        if (count > 0) {
+            wrap.style.maxHeight = Math.ceil(altura + 2) + 'px';
+        }
+    }
+
+    ajustar();
+    window.addEventListener('resize', ajustar);
+})();
+</script>

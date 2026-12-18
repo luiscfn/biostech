@@ -432,12 +432,7 @@ $pagamento_extra = array(
             abrirBaixa(this.getAttribute('data-id'));
         });
     }
-
-    modal.addEventListener('click', function (ev) {
-        if (ev.target === modal) { fechar(); }
-    });
-
-    document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
     });
 })();

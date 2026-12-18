@@ -267,9 +267,12 @@ class Financeiro extends MY_Controller
             show_404();
         }
 
+        $parcelas = $this->financeiro_model->parcelas_conta_pagar($conta['numero']);
+
         $html = $this->load->view('financeiro/conta_pagar_gerar_parcelas', array(
             'registro'      => $conta,
-            'parcelas'      => $this->financeiro_model->parcelas_conta_pagar($conta['numero']),
+            'parcelas'      => $parcelas,
+            'bloqueado'     => $this->financeiro_model->conta_pagar_tem_baixas($conta['numero']),
             'modal'         => (bool) $this->input->get('modal'),
             'pedido_numero' => (int) $this->input->get('pedido'),
         ), TRUE);
@@ -289,8 +292,12 @@ class Financeiro extends MY_Controller
             show_404();
         }
 
+        $baixas = $this->financeiro_model->baixas_conta_pagar($id);
+        $baixa  = ! empty($baixas) ? $baixas[count($baixas) - 1] : NULL;
+
         $html = $this->load->view('financeiro/conta_pagar_baixar_modal', array(
             'registro'      => $conta,
+            'baixa'         => $baixa,
             'saldo_caixa'   => $this->financeiro_model->caixa_saldo_atual(),
             'saldo_conta'   => $this->_saldo_conta_titulo($conta),
             'modal'         => (bool) $this->input->get('modal'),
@@ -447,17 +454,27 @@ class Financeiro extends MY_Controller
     public function contas_receber()
     {
         $filtros = array(
-            'busca'        => trim((string) $this->input->get('busca')),
-            'situacao'     => trim((string) $this->input->get('situacao')),
-            'centro_custo' => (int) $this->input->get('centro_custo'),
-            'venc_de'      => trim((string) $this->input->get('venc_de')),
-            'venc_ate'     => trim((string) $this->input->get('venc_ate')),
-            'arquivada'    => trim((string) $this->input->get('arquivada')),
+            'cliente_nome'             => trim((string) $this->input->get('cliente_nome')),
+            'situacao'                 => trim((string) $this->input->get('situacao')),
+            'forma_recebimento_codigo' => (int) $this->input->get('forma_recebimento_codigo'),
+            'nota_fiscal'              => trim((string) $this->input->get('nota_fiscal')),
+            'chamado'                  => trim((string) $this->input->get('chamado')),
+            'banco'                    => trim((string) $this->input->get('banco')),
+            'agencia'                  => trim((string) $this->input->get('agencia')),
+            'conta'                    => trim((string) $this->input->get('conta')),
+            'ret_caixa'                => trim((string) $this->input->get('ret_caixa')),
+            'lancamento_de'            => trim((string) $this->input->get('lancamento_de')),
+            'lancamento_ate'           => trim((string) $this->input->get('lancamento_ate')),
+            'venc_de'                  => trim((string) $this->input->get('venc_de')),
+            'venc_ate'                 => trim((string) $this->input->get('venc_ate')),
+            'pagamento_de'             => trim((string) $this->input->get('pagamento_de')),
+            'pagamento_ate'            => trim((string) $this->input->get('pagamento_ate')),
+            'arquivada'                => trim((string) $this->input->get('arquivada')),
         );
 
         $pagina = (int) $this->input->get('pagina');
         $conta  = $this->financeiro_model->contar_contas_receber($filtros);
-        $pag    = $this->paginar($conta['total'], 30, $pagina);
+        $pag    = $this->paginar($conta['total'], 6, $pagina);
 
         $this->titulo = 'Financeiro - Contas a receber';
 
@@ -467,7 +484,10 @@ class Financeiro extends MY_Controller
             'pag'       => $pag,
             'total'     => $conta,
             'resumo'    => $this->financeiro_model->resumo(),
-            'centros'   => $this->financeiro_model->centros_custo(),
+            'bancos'    => $this->financeiro_model->bancos(),
+            'agencias'  => $this->financeiro_model->agencias(),
+            'contas'    => $this->financeiro_model->contas_bancarias(),
+            'dominios'  => $this->_dominios(),
         ));
     }
 

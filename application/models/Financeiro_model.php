@@ -577,6 +577,18 @@ class Financeiro_model extends MY_Model
 
     // ------------------------------------------------------------------
 
+    public function conta_pagar_tem_baixas($numero)
+    {
+        $row = $this->db->query(
+            "SELECT count(*) AS n FROM " . T_CONTAS_PAGAR_BAIXAS . " WHERE numero = ?",
+            array((int) $numero)
+        )->row_array();
+
+        return ! empty($row['n']);
+    }
+
+    // ------------------------------------------------------------------
+
     /**
      * Regera todas as parcelas de um titulo a partir da quantidade e do prazo
      * informados. Replica a logica do F_CONTAS_PAGAR_03 do Access: rateio com
@@ -596,12 +608,7 @@ class Financeiro_model extends MY_Model
             return $this->_erro('Somente titulos em aberto podem ter as parcelas regeradas.');
         }
 
-        $baixas = $this->db->query(
-            "SELECT count(*) AS n FROM " . T_CONTAS_PAGAR_BAIXAS . " WHERE numero = ?",
-            array($conta['numero'])
-        )->row_array();
-
-        if ( ! empty($baixas['n']))
+        if ($this->conta_pagar_tem_baixas($conta['numero']))
         {
             return $this->_erro('Este título já possui parcelas baixadas e não pode ser regerado.');
         }
@@ -1756,6 +1763,13 @@ class Financeiro_model extends MY_Model
             $params[] = $t;
         }
 
+        if ( ! empty($f['cliente_nome']))
+        {
+            $t = '%' . trim($f['cliente_nome']) . '%';
+            $where[] = "cl.nome ILIKE ?";
+            $params[] = $t;
+        }
+
         if ( ! empty($f['cliente']))
         {
             $where[] = "c.cliente_id = ?";
@@ -1776,12 +1790,76 @@ class Financeiro_model extends MY_Model
             {
                 $where[] = "c.cancelado";
             }
+            elseif ($f['situacao'] === 'vencido')
+            {
+                $where[] = "NOT c.cancelado AND NOT EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b WHERE b.conta_codigo = c.codigo) AND c.data_vencimento < CURRENT_DATE";
+            }
         }
 
         if ( ! empty($f['centro_custo']))
         {
             $where[] = "c.codigo_centro_custo = ?";
             $params[] = (int) $f['centro_custo'];
+        }
+
+        if ( ! empty($f['forma_recebimento_codigo']))
+        {
+            $where[] = "c.forma_recebimento_codigo = ?";
+            $params[] = (int) $f['forma_recebimento_codigo'];
+        }
+
+        if ( ! empty($f['tipo']))
+        {
+            $where[] = "c.tipo = ?";
+            $params[] = (int) $f['tipo'];
+        }
+
+        if ( ! empty($f['nota_fiscal']))
+        {
+            $where[] = "c.numero_nota_fiscal ILIKE ?";
+            $params[] = '%' . trim($f['nota_fiscal']) . '%';
+        }
+
+        if ( ! empty($f['chamado']))
+        {
+            $where[] = "c.chamado_numero ILIKE ?";
+            $params[] = '%' . trim($f['chamado']) . '%';
+        }
+
+        if ( ! empty($f['banco']))
+        {
+            $where[] = "c.banco = ?";
+            $params[] = $f['banco'];
+        }
+
+        if ( ! empty($f['agencia']))
+        {
+            $where[] = "c.agencia = ?";
+            $params[] = $f['agencia'];
+        }
+
+        if ( ! empty($f['conta']))
+        {
+            $where[] = "c.conta = ?";
+            $params[] = $f['conta'];
+        }
+
+        if (isset($f['ret_caixa']) && $f['ret_caixa'] !== '')
+        {
+            $where[] = "c.ret_caixa = ?";
+            $params[] = $f['ret_caixa'] === '1';
+        }
+
+        if ( ! empty($f['lancamento_de']))
+        {
+            $where[] = "c.data_emissao >= ?";
+            $params[] = $f['lancamento_de'];
+        }
+
+        if ( ! empty($f['lancamento_ate']))
+        {
+            $where[] = "c.data_emissao <= ?";
+            $params[] = $f['lancamento_ate'];
         }
 
         if ( ! empty($f['venc_de']))
@@ -1794,6 +1872,18 @@ class Financeiro_model extends MY_Model
         {
             $where[] = "c.data_vencimento <= ?";
             $params[] = $f['venc_ate'];
+        }
+
+        if ( ! empty($f['pagamento_de']))
+        {
+            $where[] = "EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b WHERE b.conta_codigo = c.codigo AND b.data_pagamento >= ?)";
+            $params[] = $f['pagamento_de'];
+        }
+
+        if ( ! empty($f['pagamento_ate']))
+        {
+            $where[] = "EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b WHERE b.conta_codigo = c.codigo AND b.data_pagamento <= ?)";
+            $params[] = $f['pagamento_ate'];
         }
 
         if ( ! empty($f['arquivada']))

@@ -784,16 +784,7 @@
                 aviso.classList.remove('visivel');
             });
         }
-
-        confirma.addEventListener('click', function (ev) {
-            if (ev.target === confirma) { fechar(); }
-        });
-
-        aviso.addEventListener('click', function (ev) {
-            if (ev.target === aviso) { aviso.classList.remove('visivel'); }
-        });
-
-        return abrir;
+return abrir;
     }
 
     function gerarParcelas(tabela, quantidade, campoQtd) {

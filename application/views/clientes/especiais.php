@@ -477,9 +477,7 @@ $especial = $quantidade > 0;
         fecharConfirmacao();
         if (typeof fn === 'function') fn();
     });
-    if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) fecharConfirmacao(); });
-
-    var formsAcao = document.querySelectorAll('.form-confirmar-acao');
+var formsAcao = document.querySelectorAll('.form-confirmar-acao');
     for (var j = 0; j < formsAcao.length; j++) {
         (function (f) {
             f.addEventListener('submit', function (e) {

@@ -609,8 +609,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
     });
     simSalvar.addEventListener('click', function(){ fecharSalvar(); formSalvar.submit(); });
     naoSalvar.addEventListener('click', fecharSalvar);
-    modalSalvar.addEventListener('click', function(ev){ if (ev.target === modalSalvar) { fecharSalvar(); } });
-    document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && modalSalvar.classList.contains('visivel')) { fecharSalvar(); } });
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && modalSalvar.classList.contains('visivel')) { fecharSalvar(); } });
   }
 })();
 
@@ -695,9 +694,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
     modalDepSim.addEventListener('click', function(){ fecharModalDep(); if (formDep) { formDep.submit(); } });
   }
   if (modalDepNao) { modalDepNao.addEventListener('click', fecharModalDep); }
-  if (modalDep) { modalDep.addEventListener('click', function(ev){ if (ev.target === modalDep) { fecharModalDep(); } }); }
-
-  Array.prototype.forEach.call(document.querySelectorAll('.rh-dep-editar'), function(btn){
+Array.prototype.forEach.call(document.querySelectorAll('.rh-dep-editar'), function(btn){
     btn.addEventListener('click', function(){
       if (depId) { depId.value = btn.getAttribute('data-id') || ''; }
       if (depNome) { depNome.value = btn.getAttribute('data-nome') || ''; }
@@ -722,9 +719,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
     modalExcluirDepSim.addEventListener('click', function(){ fecharModalExcluirDep(); if (formDepExcluir) { formDepExcluir.submit(); } });
   }
   if (modalExcluirDepNao) { modalExcluirDepNao.addEventListener('click', fecharModalExcluirDep); }
-  if (modalExcluirDep) { modalExcluirDep.addEventListener('click', function(ev){ if (ev.target === modalExcluirDep) { fecharModalExcluirDep(); } }); }
-
-  document.addEventListener('keydown', function(ev){
+document.addEventListener('keydown', function(ev){
     if (ev.key === 'Escape') { fecharModalDep(); fecharModalExcluirDep(); }
   });
 })();
@@ -799,9 +794,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
 
   if(modalFeriasSim){ modalFeriasSim.addEventListener('click', function(){ fecharModalFerias(); if(formFerias){ formFerias.submit(); } }); }
   if(modalFeriasNao){ modalFeriasNao.addEventListener('click', fecharModalFerias); }
-  if(modalFerias){ modalFerias.addEventListener('click', function(ev){ if(ev.target===modalFerias){ fecharModalFerias(); } }); }
-
-  Array.prototype.forEach.call(document.querySelectorAll('.rh-ferias-editar'), function(btn){
+Array.prototype.forEach.call(document.querySelectorAll('.rh-ferias-editar'), function(btn){
     btn.addEventListener('click', function(){
       set('ferias_editar_id', btn.getAttribute('data-id') || '');
       set('ferias_aquisitivo_inicio', btn.getAttribute('data-aquisitivo-inicio') || '');
@@ -826,9 +819,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
 
   if(modalExcluirFeriasSim){ modalExcluirFeriasSim.addEventListener('click', function(){ fecharModalExcluirFerias(); if(formFeriasExcluir){ formFeriasExcluir.submit(); } }); }
   if(modalExcluirFeriasNao){ modalExcluirFeriasNao.addEventListener('click', fecharModalExcluirFerias); }
-  if(modalExcluirFerias){ modalExcluirFerias.addEventListener('click', function(ev){ if(ev.target===modalExcluirFerias){ fecharModalExcluirFerias(); } }); }
-
-  document.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ fecharModalFerias(); fecharModalExcluirFerias(); } });
+document.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ fecharModalFerias(); fecharModalExcluirFerias(); } });
   if(window.location.hash === '#aba-rh-ferias'){ document.querySelector('[data-aba="aba-rh-ferias"]')?.click(); }
 })();
 </script>
@@ -897,9 +888,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
 
   if(modalAtestadoSim){ modalAtestadoSim.addEventListener('click', function(){ fecharModalAtestado(); if(formAtestado){ formAtestado.submit(); } }); }
   if(modalAtestadoNao){ modalAtestadoNao.addEventListener('click', fecharModalAtestado); }
-  if(modalAtestado){ modalAtestado.addEventListener('click', function(ev){ if(ev.target===modalAtestado){ fecharModalAtestado(); } }); }
-
-  Array.prototype.forEach.call(document.querySelectorAll('.rh-atestado-editar'), function(btn){
+Array.prototype.forEach.call(document.querySelectorAll('.rh-atestado-editar'), function(btn){
     btn.addEventListener('click', function(){
       set('atestado_editar_id', btn.getAttribute('data-id') || '');
       set('atestado_data_atestado', btn.getAttribute('data-data-atestado') || '');
@@ -921,9 +910,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
 
   if(modalExcluirAtestadoSim){ modalExcluirAtestadoSim.addEventListener('click', function(){ fecharModalExcluirAtestado(); if(formAtestadoExcluir){ formAtestadoExcluir.submit(); } }); }
   if(modalExcluirAtestadoNao){ modalExcluirAtestadoNao.addEventListener('click', fecharModalExcluirAtestado); }
-  if(modalExcluirAtestado){ modalExcluirAtestado.addEventListener('click', function(ev){ if(ev.target===modalExcluirAtestado){ fecharModalExcluirAtestado(); } }); }
-
-  document.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ fecharModalAtestado(); fecharModalExcluirAtestado(); } });
+document.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ fecharModalAtestado(); fecharModalExcluirAtestado(); } });
   if(window.location.hash === '#aba-rh-atestados'){ document.querySelector('[data-aba="aba-rh-atestados"]')?.click(); }
 })();
 </script>
@@ -1007,9 +994,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
 
   if(modalSalvarSim){ modalSalvarSim.addEventListener('click', function(){ fecharModal(modalSalvar); if(formSalvar){ formSalvar.submit(); } }); }
   if(modalSalvarNao){ modalSalvarNao.addEventListener('click', function(){ fecharModal(modalSalvar); }); }
-  if(modalSalvar){ modalSalvar.addEventListener('click', function(ev){ if(ev.target===modalSalvar){ fecharModal(modalSalvar); } }); }
-
-  Array.prototype.forEach.call(document.querySelectorAll('.rh-plano-func-editar'), function(btn){
+Array.prototype.forEach.call(document.querySelectorAll('.rh-plano-func-editar'), function(btn){
     btn.addEventListener('click', function(){
       set('plano_func_editar_id', btn.getAttribute('data-id') || '');
       if(selPlano){ selPlano.value = btn.getAttribute('data-plano') || ''; }
@@ -1040,9 +1025,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
 
   if(modalCancelarSim){ modalCancelarSim.addEventListener('click', function(){ fecharModal(modalCancelar); if(formCancelar){ formCancelar.submit(); } }); }
   if(modalCancelarNao){ modalCancelarNao.addEventListener('click', function(){ fecharModal(modalCancelar); }); }
-  if(modalCancelar){ modalCancelar.addEventListener('click', function(ev){ if(ev.target===modalCancelar){ fecharModal(modalCancelar); } }); }
-
-  Array.prototype.forEach.call(document.querySelectorAll('.rh-plano-func-excluir'), function(btn){
+Array.prototype.forEach.call(document.querySelectorAll('.rh-plano-func-excluir'), function(btn){
     btn.addEventListener('click', function(){
       set('plano_func_excluir_id', btn.getAttribute('data-id') || '');
       if(modalExcluir){ modalExcluir.classList.add('visivel'); }
@@ -1052,9 +1035,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
 
   if(modalExcluirSim){ modalExcluirSim.addEventListener('click', function(){ fecharModal(modalExcluir); if(formExcluir){ formExcluir.submit(); } }); }
   if(modalExcluirNao){ modalExcluirNao.addEventListener('click', function(){ fecharModal(modalExcluir); }); }
-  if(modalExcluir){ modalExcluir.addEventListener('click', function(ev){ if(ev.target===modalExcluir){ fecharModal(modalExcluir); } }); }
-
-  document.addEventListener('keydown', function(ev){
+document.addEventListener('keydown', function(ev){
     if(ev.key==='Escape'){ fecharModal(modalSalvar); fecharModal(modalCancelar); fecharModal(modalExcluir); }
   });
 

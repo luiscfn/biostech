@@ -243,9 +243,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
         });
     }
     if (btnFechar) btnFechar.addEventListener('click', function () { fechar(true); });
-    if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) fechar(true); });
-
-    window.addEventListener('message', function (e) {
+window.addEventListener('message', function (e) {
         if (e.data && e.data.type === 'fechar-modal-estoque') {
             fechar(true);
         }

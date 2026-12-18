@@ -209,8 +209,7 @@ $abas_rotulos = array(
         function fecharG() { modalGerar.classList.remove('visivel'); }
         formGerar.addEventListener('submit', function (e) { e.preventDefault(); modalGerar.classList.add('visivel'); });
         if (btnNaoG) btnNaoG.addEventListener('click', fecharG);
-        modalGerar.addEventListener('click', function (e) { if (e.target === modalGerar) fecharG(); });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharG(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharG(); });
         if (btnSimG) btnSimG.addEventListener('click', function () { fecharG(); formGerar.submit(); });
     }
 
@@ -227,8 +226,7 @@ $abas_rotulos = array(
     var btnCancelarStatusModalForm = document.getElementById('btn-cancelar-status-modal-form');
     if (btnCancelarStatusModalForm && modalStatusDados) btnCancelarStatusModalForm.addEventListener('click', fecharStatusDados);
     if (modalStatusDados) {
-        modalStatusDados.addEventListener('click', function (e) { if (e.target === modalStatusDados) fecharStatusDados(); });
-    }
+}
 
     // Editar dados modal
     var btnEditarDados = document.getElementById('btn-editar-dados');
@@ -245,8 +243,7 @@ $abas_rotulos = array(
         btnCancelarEditarDadosModal.addEventListener('click', function () { modalEditarDados.classList.remove('visivel'); });
     }
     if (modalEditarDados) {
-        modalEditarDados.addEventListener('click', function (e) { if (e.target === modalEditarDados) modalEditarDados.classList.remove('visivel'); });
-    }
+}
     if (formEditarDados) {
         formEditarDados.addEventListener('submit', function (e) {
             e.preventDefault();
@@ -257,8 +254,7 @@ $abas_rotulos = array(
         btnConfirmarDadosNao.addEventListener('click', function () { modalConfirmarDados.classList.remove('visivel'); });
     }
     if (modalConfirmarDados) {
-        modalConfirmarDados.addEventListener('click', function (e) { if (e.target === modalConfirmarDados) modalConfirmarDados.classList.remove('visivel'); });
-    }
+}
     if (btnConfirmarDadosSim && formEditarDados) {
         btnConfirmarDadosSim.addEventListener('click', function () {
             if (modalConfirmarDados) modalConfirmarDados.classList.remove('visivel');

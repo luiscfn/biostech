@@ -187,10 +187,7 @@
     }
 
     btnFechar.addEventListener('click', fecharModal);
-    modal.addEventListener('click', function (e) {
-        if (e.target === modal) fecharModal();
-    });
-    document.addEventListener('keydown', function (e) {
+document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && modal.classList.contains('aberto')) fecharModal();
     });
 

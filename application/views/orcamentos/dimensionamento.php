@@ -212,8 +212,7 @@ $partial = isset($classificacoes[$aba])
     });
 
     nao.addEventListener('click', fechar);
-    modal.addEventListener('click', function (e) { if (e.target === modal) fechar(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
 
     sim.addEventListener('click', function () {
         fechar();
@@ -267,13 +266,7 @@ $partial = isset($classificacoes[$aba])
     });
 
     // Bloqueia fechamento por clique fora (não faz nada)
-    modal.addEventListener('click', function (e) {
-        if (e.target === modal) {
-            e.stopPropagation();
-        }
-    });
-
-    window.addEventListener('message', function (e) {
+window.addEventListener('message', function (e) {
         var data = e.data || {};
         if (data.type === 'dimensionamento-salvo') {
             fechar();

@@ -144,9 +144,7 @@
 
   if(modalSalvarSim){ modalSalvarSim.addEventListener('click', function(){ fecharModalSalvar(); if(form){ form.submit(); } }); }
   if(modalSalvarNao){ modalSalvarNao.addEventListener('click', fecharModalSalvar); }
-  if(modalSalvar){ modalSalvar.addEventListener('click', function(ev){ if(ev.target===modalSalvar){ fecharModalSalvar(); } }); }
-
-  Array.prototype.forEach.call(document.querySelectorAll('.rh-plano-editar'), function(btn){
+Array.prototype.forEach.call(document.querySelectorAll('.rh-plano-editar'), function(btn){
     btn.addEventListener('click', function(){
       set('plano_codigo', btn.getAttribute('data-codigo') || '');
       set('plano_empresa', btn.getAttribute('data-empresa') || '');
@@ -174,9 +172,7 @@
 
   if(modalExcluirSim){ modalExcluirSim.addEventListener('click', function(){ fecharModalExcluir(); if(formExcluir){ formExcluir.submit(); } }); }
   if(modalExcluirNao){ modalExcluirNao.addEventListener('click', fecharModalExcluir); }
-  if(modalExcluir){ modalExcluir.addEventListener('click', function(ev){ if(ev.target===modalExcluir){ fecharModalExcluir(); } }); }
-
-  document.addEventListener('keydown', function(ev){
+document.addEventListener('keydown', function(ev){
     if(ev.key==='Escape'){ fecharModalSalvar(); fecharModalExcluir(); }
   });
 })();

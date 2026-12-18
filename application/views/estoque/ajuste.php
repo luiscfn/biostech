@@ -143,9 +143,6 @@ $modal         = ! empty($modal);
         fecharConfirmacao();
         if (form) form.submit();
     });
-    if (modal) modal.addEventListener('click', function (e) {
-        if (e.target === modal) fecharConfirmacao();
-    });
 })();
 </script>
 

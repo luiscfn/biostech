@@ -555,12 +555,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
             }
         });
     }
-
-    modalReplica.addEventListener('click', function (ev) {
-        if (ev.target === modalReplica) { fecharReplica(); }
-    });
-
-    document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape' && modalReplica.classList.contains('visivel')) { fecharReplica(); }
     });
 })();
@@ -766,12 +761,7 @@ window.BIOSTECH_ITENS = <?= json_encode(array_map(function ($i) {
             ligarBotoesFechar();
         });
     });
-
-    modal.addEventListener('click', function (ev) {
-        if (ev.target === modal) { fechar(); }
-    });
-
-    document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
     });
 })();
@@ -842,12 +832,7 @@ window.BIOSTECH_ITENS = <?= json_encode(array_map(function ($i) {
             ligarBotoesFechar();
         });
     });
-
-    modal.addEventListener('click', function (ev) {
-        if (ev.target === modal) { fechar(); }
-    });
-
-    document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
     });
 })();
@@ -896,12 +881,7 @@ window.BIOSTECH_ITENS = <?= json_encode(array_map(function ($i) {
             ligarBotoesFecharContas();
         });
     });
-
-    modalContas.addEventListener('click', function (ev) {
-        if (ev.target === modalContas) { fecharContas(); }
-    });
-
-    document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape' && modalContas.classList.contains('visivel')) { fecharContas(); }
     });
 })();

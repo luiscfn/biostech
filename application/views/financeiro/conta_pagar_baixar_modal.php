@@ -3,6 +3,7 @@ $valor = (float) $registro['valor'];
 $fechada = (int) $registro['situacao'] === 2;
 $saldo_caixa = isset($saldo_caixa) ? (float) $saldo_caixa : 0.0;
 $saldo_conta = isset($saldo_conta) ? (float) $saldo_conta : 0.0;
+$baixa = isset($baixa) && is_array($baixa) ? $baixa : NULL;
 
 $banco_texto = trim((string) $registro['banco']
     . ( ! empty($registro['banco_nome']) ? ' - ' . $registro['banco_nome'] : ''));
@@ -10,6 +11,11 @@ $agencia_texto = trim((string) $registro['agencia']
     . ( ! empty($registro['agencia_nome']) ? ' - ' . $registro['agencia_nome'] : ''));
 $conta_texto = trim((string) $registro['conta']
     . ( ! empty($registro['conta_titular']) ? ' - ' . $registro['conta_titular'] : ''));
+
+$data_pagamento = $baixa && ! empty($baixa['data_pagamento']) ? $baixa['data_pagamento'] : ($registro['data_baixa'] ?? NULL);
+$saldo_caixa_dia = $baixa && isset($baixa['saldo_caixa']) ? (float) $baixa['saldo_caixa'] : NULL;
+$saldo_conta_dia = $baixa && isset($baixa['saldo_conta']) ? (float) $baixa['saldo_conta'] : NULL;
+$saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa']);
 
 // Fragmento HTML para baixa de conta a pagar em modal.
 ?>
@@ -33,23 +39,66 @@ $conta_texto = trim((string) $registro['conta']
 
     <div class="painel-corpo">
         <div class="detalhes" style="margin-bottom:18px">
-            <div class="detalhe">
+            <div class="detalhe" style="flex:3; min-width:340px;">
                 <div class="rotulo">Fornecedor</div>
                 <div class="valor"><?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '-') ?></div>
             </div>
-            <div class="detalhe">
+            <div class="detalhe" style="flex:0 0 110px;">
                 <div class="rotulo">Vencimento</div>
                 <div class="valor"><?= data_br($registro['vencimento']) ?></div>
             </div>
-            <div class="detalhe">
+            <div class="detalhe" style="flex:0 0 120px;">
                 <div class="rotulo">Valor do título</div>
                 <div class="valor"><strong><?= moeda_br($valor) ?></strong></div>
             </div>
-            <div class="detalhe">
+            <div class="detalhe" style="flex:0 0 120px;">
                 <div class="rotulo">Documento</div>
                 <div class="valor"><?= html_escape($registro['documento'] ? $registro['documento'] : '-') ?></div>
             </div>
         </div>
+
+        <?php if ($fechada): ?>
+            <div class="detalhes" style="margin-bottom:18px">
+                <div class="detalhe">
+                    <div class="rotulo">Data da baixa</div>
+                    <div class="valor"><?= data_br($data_pagamento) ?></div>
+                </div>
+                <div class="detalhe" style="flex:2; min-width:220px;">
+                    <div class="rotulo">Banco</div>
+                    <div class="valor"><?= html_escape($banco_texto !== '' ? $banco_texto : '-') ?></div>
+                </div>
+                <div class="detalhe">
+                    <div class="rotulo">Agência</div>
+                    <div class="valor"><?= html_escape($agencia_texto !== '' ? $agencia_texto : '-') ?></div>
+                </div>
+                <div class="detalhe" style="flex:2; min-width:220px;">
+                    <div class="rotulo">Conta</div>
+                    <div class="valor"><?= html_escape($conta_texto !== '' ? $conta_texto : '-') ?></div>
+                </div>
+            </div>
+            <div class="detalhes" style="margin-bottom:18px">
+                <div class="detalhe">
+                    <div class="rotulo">Saldo no dia (conta)</div>
+                    <div class="valor"><?= $saldo_conta_dia !== NULL ? moeda_br($saldo_conta_dia) : '-' ?></div>
+                </div>
+                <div class="detalhe">
+                    <div class="rotulo">Saldo atual (conta)</div>
+                    <div class="valor"><?= moeda_br($saldo_conta) ?></div>
+                </div>
+                <div class="detalhe">
+                    <div class="rotulo">Saiu do caixa</div>
+                    <div class="valor"><?= $saiu_caixa ? 'Sim' : 'Não' ?></div>
+                </div>
+                <div class="detalhe">
+                    <div class="rotulo">Saldo no dia (caixa)</div>
+                    <div class="valor"><?= $saldo_caixa_dia !== NULL ? moeda_br($saldo_caixa_dia) : '-' ?></div>
+                </div>
+                <div class="detalhe">
+                    <div class="rotulo">Saldo atual (caixa)</div>
+                    <div class="valor"><?= moeda_br($saldo_caixa) ?></div>
+                </div>
+            </div>
+        <?php endif; ?>
 
         <?php if ( ! $fechada): ?>
         <?= form_open('financeiro/conta_pagar_baixar/' . $registro['id'], array('id' => 'form-baixa-cp')) ?>

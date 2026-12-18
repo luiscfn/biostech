@@ -637,17 +637,11 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
                 });
 
                 modalNao.addEventListener('click', fecharModal);
-                modal.addEventListener('click', function (ev) {
-                    if (ev.target === modal) { fecharModal(); }
-                });
-            }
+}
 
             if (aviso && avisoOk) {
                 avisoOk.addEventListener('click', fecharAviso);
-                aviso.addEventListener('click', function (ev) {
-                    if (ev.target === aviso) { fecharAviso(); }
-                });
-                document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
                     if (ev.key === 'Escape' && aviso.classList.contains('visivel')) {
                         fecharAviso();
                     }
@@ -737,12 +731,7 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
             });
 
             nao.addEventListener('click', fechar);
-
-            modal.addEventListener('click', function (ev) {
-                if (ev.target === modal) { fechar(); }
-            });
-
-            document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
                 if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
             });
         })();

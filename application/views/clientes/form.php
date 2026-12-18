@@ -253,9 +253,7 @@ $cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('
         fecharModal('modal-aviso-cliente');
         if (nome) nome.focus();
     });
-    if (modalAviso) modalAviso.addEventListener('click', function (e) { if (e.target === modalAviso) { fecharModal('modal-aviso-cliente'); if (nome) nome.focus(); } });
-
-    document.getElementById('modal-confirmar-cliente-nao').addEventListener('click', function () {
+document.getElementById('modal-confirmar-cliente-nao').addEventListener('click', function () {
         fecharModal('modal-confirmar-cliente');
     });
     document.getElementById('modal-confirmar-cliente-sim').addEventListener('click', function () {
@@ -263,9 +261,7 @@ $cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('
         fecharModal('modal-confirmar-cliente');
         if (form) form.submit();
     });
-    if (modalConfirmar) modalConfirmar.addEventListener('click', function (e) { if (e.target === modalConfirmar) fecharModal('modal-confirmar-cliente'); });
-
-    if (form) {
+if (form) {
         form.addEventListener('submit', function (e) {
             if (confirmado) return true;
             var nomeVal = nome ? nome.value.trim() : '';

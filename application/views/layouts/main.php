@@ -334,14 +334,12 @@
         }
 
         ok.addEventListener('click', fecharAviso);
-        aviso.addEventListener('click', function (ev) { if (ev.target === aviso) { fecharAviso(); } });
-        document.addEventListener('keydown', esc);
+document.addEventListener('keydown', esc);
         ok.focus();
     };
 
     btnNao.addEventListener('click', fechar);
-    modal.addEventListener('click', function (ev) { if (ev.target === modal) { fechar(); } });
-    document.addEventListener('keydown', function (ev) {
+document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
     });
 
