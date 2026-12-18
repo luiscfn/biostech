@@ -171,7 +171,7 @@ class Financeiro_model extends MY_Model
         $termo = '%' . str_replace(array('%', '_'), array('\%', '\_'), trim((string) $termo)) . '%';
 
         return $this->db->query(
-            "SELECT codigo, razao_social AS nome, cnpj
+            "SELECT codigo AS id, razao_social AS nome, cnpj, cidade, uf, contato, fone
                FROM " . T_FORNECEDORES . "
               WHERE ativo AND (razao_social ILIKE ? OR nome_fantasia ILIKE ? OR cnpj ILIKE ? OR codigo::text ILIKE ?)
               ORDER BY razao_social
@@ -513,6 +513,7 @@ class Financeiro_model extends MY_Model
     {
         return $this->db->query(
             "SELECT p.*, f.razao_social AS fornecedor_nome, f.cnpj AS fornecedor_cnpj,
+                    f.cidade AS fornecedor_cidade, f.contato AS fornecedor_contato,
                     f.fone AS fornecedor_fone, c.nome AS centro_custo_nome,
                     bk.nome AS banco_nome, ag.nome AS agencia_nome,
                     cb.titular AS conta_titular, cb.id AS conta_bancaria_id

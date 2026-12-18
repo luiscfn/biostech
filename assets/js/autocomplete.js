@@ -204,7 +204,7 @@
 
             [['data-cidade', 'cidade'], ['data-uf', 'uf'], ['data-endereco', 'endereco'],
              ['data-bairro', 'bairro'], ['data-numero', 'endereco_numero'],
-             ['data-cep', 'cep'], ['data-fone', 'fone']].forEach(function (par) {
+             ['data-cep', 'cep'], ['data-fone', 'fone'], ['data-contato', 'contato']].forEach(function (par) {
                 var alvo = acharCampo(box, box.getAttribute(par[0]));
                 if (alvo) { alvo.value = item[par[1]] || ''; }
             });

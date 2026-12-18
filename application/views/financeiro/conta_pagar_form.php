@@ -41,6 +41,7 @@ foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
 #form-cp input[type=text],
 #form-cp input[type=number] { height:34px; box-sizing:border-box; font-size:12px; }
 #form-cp select { height:34px; box-sizing:border-box; font-size:11px; padding:0 6px; line-height:32px; }
+#form-cp input[readonly] { background:#f3f6fa; color:#41546a; }
 .fornecedor-filtro { margin-bottom:0; }
 .fornecedor-lista-campo { grid-column: span 9; }
 #form-cp .conta-parcelas-scroll { max-height: 165px; overflow-y: auto; }
@@ -68,6 +69,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
 .form-grid .campo.longo { grid-column: 1 / -1; }
 .form-grid .campo.meio { grid-column: span 2; min-width:0; }
 .form-grid .campo.um { grid-column: span 1; min-width:0; }
+.form-grid .campo.quatro { grid-column: span 4; min-width:0; }
 </style>
 <div class="painel">
     <div class="painel-cabecalho">
@@ -117,9 +119,10 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             <?php endif; ?>
 
             <div class="form-grid">
-                <div class="campo full">
+                <div class="campo quatro">
                     <label for="fornecedor_busca">Fornecedor</label>
-                    <div class="autocomplete" data-url="<?= site_url('financeiro/buscar_fornecedores') ?>">
+                    <div class="autocomplete" data-url="<?= site_url('financeiro/buscar_fornecedores') ?>"
+                         data-cidade="#fornecedor_cidade" data-contato="#fornecedor_contato">
                         <input type="text" id="fornecedor_busca" class="autocomplete-busca"
                                value="<?= $edicao ? html_escape($registro['fornecedor_nome']) : '' ?>"
                                placeholder="Digite o nome, código ou CNPJ..." autocomplete="off">
@@ -127,6 +130,18 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                                value="<?= $edicao ? (int) $registro['fornecedor_codigo'] : '' ?>">
                         <div class="autocomplete-lista"></div>
                     </div>
+                </div>
+
+                <div class="campo um">
+                    <label for="fornecedor_cidade">Cidade</label>
+                    <input type="text" id="fornecedor_cidade" readonly tabindex="-1"
+                           value="<?= $edicao && isset($registro['fornecedor_cidade']) ? html_escape($registro['fornecedor_cidade']) : '' ?>">
+                </div>
+
+                <div class="campo um">
+                    <label for="fornecedor_contato">Contato</label>
+                    <input type="text" id="fornecedor_contato" readonly tabindex="-1"
+                           value="<?= $edicao && isset($registro['fornecedor_contato']) ? html_escape($registro['fornecedor_contato']) : '' ?>">
                 </div>
 
                 <!-- Linha 1: Emissão, Lançamento, Vencimento Base, Data do caixa, Valor total *, Efetua pagamento -->

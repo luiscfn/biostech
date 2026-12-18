@@ -28,7 +28,7 @@ foreach ($pecas as $p)
 
                     <div class="campo curto">
                         <label for="quantidade">Quantidade *</label>
-                        <input type="number" name="quantidade" id="quantidade" value="1" min="1">
+                        <input type="number" name="quantidade" id="quantidade" class="sem-setas" min="1" required>
                     </div>
 
                     <div class="campo curto">
@@ -55,13 +55,13 @@ foreach ($pecas as $p)
 
     <h4 class="secao-titulo">Peças aplicadas</h4>
 
-    <div class="tabela-wrap">
+    <div class="tabela-wrap tabela-wrap-pecas-chamado" id="pecas-tabela-wrap">
         <table class="tabela">
             <thead>
                 <tr>
                     <th style="width:55px" class="num">Item</th>
                     <th>Produto</th>
-                    <th class="num" style="width:70px">Qtd</th>
+                    <th class="centro" style="width:70px">Qtd</th>
                     <th class="num" style="width:100px">Unitário</th>
                     <th class="num" style="width:100px">Total</th>
                     <th class="centro" style="width:100px">Estoque</th>
@@ -77,7 +77,7 @@ foreach ($pecas as $p)
                         <tr>
                             <td class="num"><?= (int) $p['numero_item'] ?></td>
                             <td><?= html_escape($p['descricao_produto'] ? $p['descricao_produto'] : '-') ?></td>
-                            <td class="num"><?= (int) $p['quantidade'] ?></td>
+                            <td class="centro"><?= (int) $p['quantidade'] ?></td>
                             <td class="num"><?= moeda_br($p['valor_unitario']) ?></td>
                             <td class="num"><?= moeda_br($p['valor_total']) ?></td>
                             <td class="centro">
@@ -144,7 +144,7 @@ foreach ($pecas as $p)
         titulo.textContent = 'Incluir peça';
         busca.value = '';
         produtoId.value = '';
-        quantidade.value = '1';
+        quantidade.value = '';
         valor.value = '';
         submit.textContent = 'Incluir Peça';
     }
@@ -158,7 +158,7 @@ foreach ($pecas as $p)
         titulo.textContent = 'Editar peça';
         busca.value = btn.getAttribute('data-produto') || '';
         produtoId.value = btn.getAttribute('data-produto-id') || '';
-        quantidade.value = btn.getAttribute('data-quantidade') || '1';
+        quantidade.value = btn.getAttribute('data-quantidade') || '';
         valor.value = btn.getAttribute('data-valor') || '';
         submit.textContent = 'Salvar Alterações';
 
@@ -172,5 +172,45 @@ foreach ($pecas as $p)
 })();
 </script>
 <?php endif; ?>
+
+<script>
+(function () {
+    // Mostra 4 pecas aplicadas por vez; o restante fica na rolagem vertical.
+    var VISIVEIS = 4;
+    var wrap = document.getElementById('pecas-tabela-wrap');
+    if (!wrap) { return; }
+
+    var linhas = wrap.querySelectorAll('tbody tr');
+    if (linhas.length <= VISIVEIS) { return; }
+
+    function ajustar() {
+        var pos = wrap.scrollTop;
+        wrap.scrollTop = 0;
+        wrap.style.maxHeight = '';
+
+        var topo   = wrap.getBoundingClientRect().top;
+        var fim    = linhas[VISIVEIS - 1].getBoundingClientRect().bottom;
+        var rodape = wrap.querySelector('tfoot').getBoundingClientRect().height;
+
+        var alvo = Math.ceil(fim - topo + rodape + 1);
+        wrap.style.maxHeight = alvo + 'px';
+
+        // A barra de rolagem horizontal reduz a altura util: compensa para a
+        // ultima linha nao ficar sob o rodape.
+        var celula = wrap.querySelector('tfoot td');
+        var sobra  = linhas[VISIVEIS - 1].getBoundingClientRect().bottom - celula.getBoundingClientRect().top;
+
+        if (sobra > 0) {
+            wrap.style.maxHeight = (alvo + Math.ceil(sobra) + 1) + 'px';
+        }
+
+        wrap.scrollTop = pos;
+    }
+
+    ajustar();
+    window.addEventListener('load', ajustar);
+    window.addEventListener('resize', ajustar);
+})();
+</script>
 
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>

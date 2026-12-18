@@ -42,7 +42,7 @@ class Chamados extends MY_Controller
 
         $pagina = (int) $this->input->get('pagina');
         $total  = $this->chamado_model->total($filtros);
-        $pag    = $this->paginar($total, 8, $pagina);
+        $pag    = $this->paginar($total, 6, $pagina);
 
         $dados = array(
             'registros'  => $this->chamado_model->listar($filtros, $pag['por_pagina'], $pag['offset']),
@@ -171,6 +171,8 @@ class Chamados extends MY_Controller
             show_404();
         }
 
+        $modal = $this->input->get_post('modal') === '1';
+
         if ($this->eh_post())
         {
             $dados = $this->_post_chamado();
@@ -203,7 +205,7 @@ class Chamados extends MY_Controller
                     ), $this->usuario);
 
                     $this->flash('Dados atualizados.');
-                    redirect('chamados/ver/' . $numero);
+                    redirect($modal ? 'chamados/editar/' . $numero . '?modal=1' : 'chamados/ver/' . $numero);
                 }
 
                 $this->flash('Registro encerrado não pode ser alterado.', 'danger');
@@ -222,6 +224,7 @@ class Chamados extends MY_Controller
             'dominios'  => $this->mosaico_dominios(),
             'tecnicos'  => $this->tecnicos(),
             'categorias'=> array('Chamado', 'Ordem Serviço'),
+            'modal'     => $modal,
         ));
     }
 

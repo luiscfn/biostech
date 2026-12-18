@@ -60,9 +60,42 @@ class Numeracao
             $ts = time();
         }
 
-        $seq = $this->proximo('OS', date('Y-m', $ts));
+        $competencia = date('Y-m', $ts);
+
+        // Os numeros antigos vieram do Access (ETL) e podem ja existir sem
+        // contador: sincroniza antes de gerar para nao repetir o numero.
+        $this->_sincronizar_os($competencia);
+
+        $seq = $this->proximo('OS', $competencia);
 
         return date('Y', $ts) . date('m', $ts) . str_pad($seq, 4, '0', STR_PAD_LEFT);
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Garante que o contador da competencia nao fique atras do maior numero
+     * ja gravado em biostech_chamados (dados importados do Access).
+     */
+    private function _sincronizar_os($competencia)
+    {
+        $prefixo = str_replace('-', '', $competencia);
+
+        $sql = "INSERT INTO " . T_NUMERACAO . " (tipo, competencia, ultimo)
+                SELECT 'OS', $1, COALESCE(MAX(SUBSTRING(numero FROM 7)::integer), 0)
+                  FROM " . T_CHAMADOS . "
+                 WHERE numero ~ '^[0-9]{10}$'
+                   AND SUBSTRING(numero FROM 1 FOR 6) = $2
+                ON CONFLICT (tipo, competencia)
+                DO UPDATE SET ultimo = GREATEST(biostech_numeracao.ultimo, EXCLUDED.ultimo),
+                              updated_at = now()";
+
+        $res = pg_query_params($this->CI->db->conn_id, $sql, array($competencia, $prefixo));
+
+        if ($res === FALSE)
+        {
+            log_message('error', 'Numeracao OS: ' . pg_last_error($this->CI->db->conn_id));
+        }
     }
 
     // ------------------------------------------------------------------

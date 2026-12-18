@@ -43,18 +43,21 @@ $pagamento_extra = array(
 .cartoes .cartao .rotulo { font-size:10px; }
 .cartoes .cartao .valor { font-size:18px; }
 .cartoes .cartao .detalhe { font-size:10px; margin-top:4px; }
-.filtros.cp-filtros { font-size:11px; gap:8px; }
-.filtros.cp-filtros input, .filtros.cp-filtros select { height:32px; font-size:11px; }
-.cp-filtros .filtro-item { display:flex; flex-direction:column; gap:3px; }
+.filtros.cp-filtros { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); align-items:end; font-size:11px; gap:12px 16px; }
+.filtros.cp-filtros input, .filtros.cp-filtros select { height:32px; font-size:11px; width:100%; box-sizing:border-box; }
+.cp-filtros .filtro-item { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .cp-filtros .filtro-titulo { font-size:10px; color:#2c3e50; font-weight:700; text-transform:uppercase; letter-spacing:.2px; }
-.cp-filtros input[name=fornecedor_nome] { width:300px; }
-.cp-filtros select[name=situacao], .cp-filtros select[name=ret_caixa] { width:140px; }
-.cp-filtros .filtro-acoes { display:flex; gap:10px; align-items:flex-end; margin-left:26px; }
+.cp-filtros .filtro-acoes { display:flex; gap:10px; align-items:flex-end; }
+@media (max-width: 1100px) { .filtros.cp-filtros { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px)  { .filtros.cp-filtros { grid-template-columns:1fr; } }
 .cp-filtros .botao.limpar { background:#c6d2de; color:#2c3e50; border-color:#c6d2de; }
 .cp-filtros .botao.limpar:hover { background:#b6c2cf; }
 .tabela.cp-tabela { font-size:11px; }
 .tabela.cp-tabela thead th { padding:6px 8px; font-size:10px; }
 .tabela.cp-tabela tbody td { padding:5px 8px; }
+/* Resultado da pesquisa: 4 registros visiveis, o restante por rolagem (altura ajustada no script) */
+.cp-resultados { overflow:auto; }
+.cp-resultados thead th { position:sticky; top:0; z-index:2; }
 .tabela.cp-tabela td + td { padding-left:10px; }
 .tabela.cp-tabela td.descricao { min-width:320px; white-space:normal; }
 .tabela.cp-tabela td.cp-acoes { text-align:left; vertical-align:top; }
@@ -261,7 +264,7 @@ $pagamento_extra = array(
         </form>
     </div>
 
-    <div class="tabela-wrap">
+    <div class="tabela-wrap cp-resultados" id="cp-resultados">
         <table class="tabela cp-tabela">
             <thead>
                 <tr>
@@ -323,6 +326,32 @@ $pagamento_extra = array(
         'extra' => $pagamento_extra,
     )); ?>
 </div>
+
+<script>
+(function () {
+    // Limita o resultado da pesquisa a 4 registros visiveis; o restante rola.
+    var wrap = document.getElementById('cp-resultados');
+    if (!wrap) { return; }
+
+    var tabela = wrap.querySelector('table');
+    var linhas = tabela.querySelectorAll('tbody tr');
+    var limite = 4;
+
+    function ajustar() {
+        wrap.style.maxHeight = '';
+
+        if (linhas.length <= limite) { return; }
+
+        var altura = tabela.querySelector('thead').offsetHeight;
+        for (var i = 0; i < limite; i++) { altura += linhas[i].offsetHeight; }
+
+        wrap.style.maxHeight = (altura + 1) + 'px';
+    }
+
+    ajustar();
+    window.addEventListener('resize', ajustar);
+})();
+</script>
 
 <!-- Modal de baixa (mesmo modal da conta a pagar) -->
 <div class="modal-confirmacao modal-fechamento" id="modal-baixar-cp" role="dialog" aria-modal="true" aria-label="Baixar conta a pagar">

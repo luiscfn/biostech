@@ -412,6 +412,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS biostech_contas_receber_baixas_conta_parcela_u
 DELETE FROM {schema}.biostech_dominios WHERE tipo = 'documento';
 
 INSERT INTO {schema}.biostech_dominios (tipo, codigo, nome, ordem) VALUES
+    ('forma_recebimento', 1, 'DINHEIRO',           1),
+    ('forma_recebimento', 2, 'CHEQUE DO DIA',      2),
+    ('forma_recebimento', 3, 'CHEQUE PRE-DATADO',  3),
+    ('forma_recebimento', 4, 'COBRANCA BANCARIA',  4),
+    ('forma_recebimento', 5, 'DEPOSITO BANCARIO',  5),
+    ('forma_recebimento', 6, 'CARTAO DE CREDITO',  6),
+    ('forma_recebimento', 7, 'CARTAO DE DEBITO',   7),
+    ('forma_recebimento', 8, 'SEM VALOR A RECEBER',8)
+ON CONFLICT (tipo, codigo) DO UPDATE
+    SET nome = EXCLUDED.nome, ordem = EXCLUDED.ordem;
+
+INSERT INTO {schema}.biostech_dominios (tipo, codigo, nome, ordem) VALUES
     ('documento', 1,  'BOLETO - C.N',        1),
     ('documento', 4,  'RECIBO - C.N',        4),
     ('documento', 5,  'CORTESIA',            5),

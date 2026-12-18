@@ -123,7 +123,58 @@
                 <a class="item sub <?= $menu_ativo === 'chamados' ? 'ativo' : '' ?>" href="<?= site_url('chamados') ?>">Chamados e O.S</a>
             </div>
 
-            <a class="item <?= $menu_ativo === 'financeiro' ? 'ativo' : '' ?>" href="<?= site_url('financeiro') ?>">Financeiro</a>
+            <?php
+                $financeiro_aberto = ($menu_ativo === 'financeiro');
+                $fin_seg  = (string) $this->uri->segment(2);
+                $fin_item = '';
+
+                foreach (array(
+                    'contas_pagar'   => array('contas_pagar', 'conta_pagar'),
+                    'contas_receber' => array('contas_receber', 'conta_receber'),
+                    'movimentos'     => array('movimentos', 'movimento'),
+                    'caixa'          => array('caixa'),
+                    'cheques'        => array('cheques', 'cheque'),
+                    'balanco'        => array('balanco'),
+                    'cadastros'      => array('cadastros', 'cadastro'),
+                    'relatorios'     => array('relatorios'),
+                ) as $fin_chave => $fin_prefixos)
+                {
+                    foreach ($fin_prefixos as $fin_prefixo)
+                    {
+                        if ($fin_seg === $fin_prefixo || strpos($fin_seg, $fin_prefixo . '_') === 0)
+                        {
+                            $fin_item = $fin_chave;
+                            break 2;
+                        }
+                    }
+                }
+
+                $fin_pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
+            ?>
+
+            <button type="button" class="item submenu-toggle <?= $financeiro_aberto ? 'ativo aberto' : '' ?>"
+                    aria-expanded="<?= $financeiro_aberto ? 'true' : 'false' ?>"
+                    aria-controls="submenu-financeiro">
+                <span>Financeiro</span>
+                <span class="seta" aria-hidden="true"></span>
+            </button>
+
+            <div class="submenu <?= $financeiro_aberto ? 'aberto' : '' ?>" id="submenu-financeiro">
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === '') ? 'ativo' : '' ?>" href="<?= site_url('financeiro') ?>">Visão Geral</a>
+                <a class="item sub <?= ($fin_item === 'contas_pagar' && $fin_seg !== 'conta_pagar_novo') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/contas_pagar') ?>">Contas A Pagar</a>
+                <a class="item sub <?= ($fin_item === 'contas_receber' && $fin_seg !== 'conta_receber_novo') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/contas_receber') ?>">Contas A Receber</a>
+                <a class="item sub <?= $fin_item === 'movimentos' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/movimentos') ?>">Movimentos</a>
+                <a class="item sub <?= $fin_item === 'caixa' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/caixa') ?>">Caixa</a>
+                <a class="item sub <?= $fin_item === 'cheques' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/cheques') ?>">Cheques</a>
+                <a class="item sub <?= $fin_item === 'balanco' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/balanco') ?>">Balanço</a>
+                <a class="item sub <?= $fin_item === 'cadastros' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/cadastros') ?>">Cadastros</a>
+                <a class="item sub <?= $fin_item === 'relatorios' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorios') ?>">Relatórios</a>
+
+                <?php if ($fin_pode_editar): ?>
+                    <a class="item sub <?= $fin_item === 'contas_pagar' && $fin_seg === 'conta_pagar_novo' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Conta A Pagar</a>
+                    <a class="item sub <?= $fin_item === 'contas_receber' && $fin_seg === 'conta_receber_novo' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Conta A Receber</a>
+                <?php endif; ?>
+            </div>
 
             <div class="grupo">Consultas</div>
             <a class="item <?= $menu_ativo === 'consulta_os' ? 'ativo' : '' ?>" href="<?= site_url('clientes/ordens') ?>">OS do Cliente</a>

@@ -792,6 +792,7 @@ INSERT INTO {schema}.biostech_dominios (tipo, codigo, nome, ordem) VALUES
     ('situacao_os', 13, 'CONFIRMAR ORÇAMENTO',       13),
     ('situacao_os', 14, 'APROVADO',                  14),
     ('situacao_os', 15, 'CONCLUIDA',                 15),
+    ('situacao_os', 16, 'ABERTO',                    16),
 
     ('status_equipamento', 2,  'PENDENTE',                      2),
     ('status_equipamento', 3,  'AGUARDA APROVACAO ORCAMENTO',  3),

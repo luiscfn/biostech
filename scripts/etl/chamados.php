@@ -1290,6 +1290,26 @@ $pdo->commit();
 printf("%-14s %6d  (campos alterados: %d | sem chamado: %d)\n",
     'log', $gravados, $campos, $ignorados);
 
+// ------------------------------------------------------------ numeracao OS
+
+// Mantem o contador da OS por competencia igual ao maior numero importado,
+// para que a aplicacao nao gere um numero ja existente.
+$st = $pdo->prepare(
+    "INSERT INTO $schema.biostech_numeracao (tipo, competencia, ultimo, updated_at)
+     SELECT 'OS',
+            SUBSTRING(numero FROM 1 FOR 4) || '-' || SUBSTRING(numero FROM 5 FOR 2),
+            MAX(SUBSTRING(numero FROM 7)::integer),
+            now()
+       FROM $schema.biostech_chamados
+      WHERE numero ~ '^[0-9]{10}$'
+      GROUP BY SUBSTRING(numero FROM 1 FOR 4) || '-' || SUBSTRING(numero FROM 5 FOR 2)
+     ON CONFLICT (tipo, competencia) DO UPDATE SET
+        ultimo = GREATEST($schema.biostech_numeracao.ultimo, EXCLUDED.ultimo),
+        updated_at = now()"
+);
+$st->execute();
+echo "[ok] numeracao OS sincronizada com os chamados importados\n";
+
 // ------------------------------------------------------------------ resumo
 
 echo "\n== resumo ==\n";

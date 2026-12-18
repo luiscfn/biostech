@@ -35,7 +35,7 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
                     </div>
                     <div class="campo oitavo">
                         <label for="descricao">Descrição *</label>
-                        <textarea name="descricao" id="descricao" required></textarea>
+                        <textarea name="descricao" id="descricao" class="contato-descricao" rows="1" required></textarea>
                     </div>
                     <div class="campo terco">
                         <label class="check"><input type="checkbox" name="concluido" id="contato_concluido" value="1"> Contato concluído</label>

@@ -1,5 +1,6 @@
 <?php
 $editando = ! empty($registro);
+$modal = ! empty($modal);
 
 function _chamado_valor($registro, $campo, $padrao = '')
 {
@@ -20,7 +21,18 @@ $hora_abertura = _chamado_valor($registro, 'hora_abertura', date('H:i'));
 $status_codigo = _chamado_valor($registro, 'status_codigo', '1');
 $situacao_codigo = _chamado_valor($registro, 'situacao_codigo', '11');
 $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_url('chamados');
+$form_action = $editando ? 'chamados/editar/' . $registro['numero'] : 'chamados/novo';
+if ($modal)
+{
+    $form_action .= '?modal=1';
+}
 ?>
+<?php if ($modal): ?>
+<style>
+    .modal-topo,
+    .painel-cabecalho { display: none; }
+</style>
+<?php endif; ?>
 <div class="painel">
     <div class="painel-cabecalho">
         <h3><?= $editando ? 'Editar ' . html_escape($registro['categoria']) . ' ' . html_escape($registro['numero']) : 'Novo chamado / OS' ?></h3>
@@ -30,7 +42,7 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
     </div>
 
     <div class="painel-corpo">
-        <?= form_open($editando ? 'chamados/editar/' . $registro['numero'] : 'chamados/novo') ?>
+        <?= form_open($form_action, array('id' => 'form-chamado')) ?>
 
             <div class="form-grid">
                 <div class="campo quarto">
@@ -98,12 +110,12 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
                     <input type="text" name="contato" id="contato" value="<?= html_escape(_chamado_valor($registro, 'contato')) ?>" maxlength="50">
                 </div>
 
-                <div class="campo">
-                    <label for="equipamento_serie">Número de série do equipamento</label>
-                    <input type="text" name="equipamento_serie" id="equipamento_serie" value="<?= html_escape(_chamado_valor($registro, 'equipamento_serie')) ?>" maxlength="30">
+                <div class="campo terco">
+                    <label for="solicitante">Solicitante</label>
+                    <input type="text" name="solicitante" id="solicitante" value="<?= html_escape(_chamado_valor($registro, 'solicitante')) ?>" maxlength="50">
                 </div>
 
-                <div class="campo">
+                <div class="campo terco">
                     <label for="prioridade_codigo">Prioridade</label>
                     <select name="prioridade_codigo" id="prioridade_codigo">
                         <option value="">(não informada)</option>
@@ -115,9 +127,9 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
                     </select>
                 </div>
 
-                <div class="campo">
-                    <label for="solicitante">Solicitante</label>
-                    <input type="text" name="solicitante" id="solicitante" value="<?= html_escape(_chamado_valor($registro, 'solicitante')) ?>" maxlength="50">
+                <div class="campo terco">
+                    <label for="equipamento_serie">Número de série do equipamento</label>
+                    <input type="text" name="equipamento_serie" id="equipamento_serie" value="<?= html_escape(_chamado_valor($registro, 'equipamento_serie')) ?>" maxlength="30">
                 </div>
 
                 <div class="campo full">
@@ -138,7 +150,12 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
 
             <div class="form-acoes">
                 <button type="submit" class="botao"><?= $editando ? 'Salvar Alterações' : 'Abrir Chamado / OS' ?></button>
-                <a class="botao secundario" href="<?= $cancelar ?>">Cancelar</a>
+                <?php if ($modal): ?>
+                    <button type="button" class="botao secundario" id="btn-cancelar-chamado"
+                            onclick="if (window.parent && window.parent !== window) { window.parent.postMessage({type:'fechar-modal-estoque'}, '*'); } else { window.location.href = '<?= $cancelar ?>'; }">Cancelar</button>
+                <?php else: ?>
+                    <a class="botao secundario" href="<?= $cancelar ?>">Cancelar</a>
+                <?php endif; ?>
             </div>
 
         <?= form_close() ?>
@@ -146,3 +163,28 @@ $cancelar = $editando ? site_url('chamados/ver/' . $registro['numero']) : site_u
 </div>
 
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
+<script>
+(function () {
+    var form = document.getElementById('form-chamado');
+    if (!form) { return; }
+
+    var mensagem = <?= json_encode($editando ? 'Confirma Alteração deste dados do Chamado/OS?' : 'Confirma Inclusão do Chamado/OS?') ?>;
+    var confirmado = false;
+
+    form.addEventListener('submit', function (ev) {
+        if (confirmado) { return; }
+        ev.preventDefault();
+
+        function enviar() {
+            confirmado = true;
+            form.submit();
+        }
+
+        if (typeof window.confirmarSistema === 'function') {
+            window.confirmarSistema(mensagem, enviar);
+        } else if (window.confirm(mensagem)) {
+            enviar();
+        }
+    });
+})();
+</script>

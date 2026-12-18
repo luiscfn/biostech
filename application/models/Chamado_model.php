@@ -909,7 +909,15 @@ class Chamado_model extends MY_Model
 
     public function pecas($numero)
     {
-        $sql = "SELECT p.*, pr.descricao AS produto_descricao
+        $sql = "SELECT p.id, p.chamado_numero, p.numero_item, p.produto_id,
+                       COALESCE(NULLIF(TRIM(p.descricao_produto), ''), pr.descricao) AS descricao_produto,
+                       pr.descricao AS produto_descricao,
+                       p.quantidade, p.valor_unitario, p.valor_total,
+                       p.valor_mao_obra, p.valor_desconto,
+                       p.quantidade_atendida, p.quantidade_excessiva,
+                       p.quantidade_excessiva_atendida,
+                       p.saiu_estoque, p.data_baixa, p.movimento_id,
+                       p.excluido_em, p.excluido_por, p.created_at
                   FROM " . T_CHAMADO_PECAS . " p
                   LEFT JOIN " . T_PRODUTOS . " pr ON pr.id = p.produto_id
                  WHERE p.chamado_numero = ? AND p.excluido_em IS NULL

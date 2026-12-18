@@ -20,35 +20,37 @@ function _cli_campo($rotulo, $valor, $classe = '', $id = '')
 }
 ?>
 <div class="painel-corpo">
-    <h4 class="secao-titulo">Alterar cliente</h4>
+    <div class="bloco-inclusao">
+        <h4 class="secao-titulo">Alterar cliente</h4>
 
-    <?php if ( ! $impedimento['ok']): ?>
-        <div class="flash erro" style="margin-bottom:12px"><?= html_escape($impedimento['motivo']) ?></div>
-    <?php endif; ?>
+        <?php if ( ! $impedimento['ok']): ?>
+            <div class="flash erro" style="margin-bottom:12px"><?= html_escape($impedimento['motivo']) ?></div>
+        <?php endif; ?>
 
-    <?= form_open('chamados/alterar_cliente/' . $registro['numero'], array('data-confirmacao' => 'Confirma Alteração do cliente?')) ?>
-        <div class="form-grid">
-            <div class="campo oitavo">
-                <label for="cliente_novo_busca">Novo cliente</label>
-                <div class="autocomplete" data-url="<?= site_url('chamados/buscar_clientes') ?>" data-codigo="cliente_novo_codigo">
-                    <input type="text" id="cliente_novo_busca" class="autocomplete-busca"
-                           placeholder="Digite o nome ou CPF/CNPJ do cliente..." autocomplete="off">
-                    <input type="hidden" name="cliente_id" id="cliente_novo_id">
-                    <div class="autocomplete-lista"></div>
+        <?= form_open('chamados/alterar_cliente/' . $registro['numero'], array('data-confirmacao' => 'Confirma Alteração do cliente?')) ?>
+            <div class="form-grid">
+                <div class="campo oitavo">
+                    <label for="cliente_novo_busca">Novo cliente</label>
+                    <div class="autocomplete" data-url="<?= site_url('chamados/buscar_clientes') ?>" data-codigo="cliente_novo_codigo">
+                        <input type="text" id="cliente_novo_busca" class="autocomplete-busca"
+                               placeholder="Digite o nome ou CPF/CNPJ do cliente..." autocomplete="off">
+                        <input type="hidden" name="cliente_id" id="cliente_novo_id">
+                        <div class="autocomplete-lista"></div>
+                    </div>
+                </div>
+                <div class="campo curto">
+                    <label for="cliente_novo_codigo">Código do cliente</label>
+                    <input type="text" id="cliente_novo_codigo" readonly>
+                </div>
+                <div class="campo curto" style="align-self:end">
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <button type="submit" class="botao" <?= $impedimento['ok'] ? '' : 'disabled' ?>>Alterar</button>
+                        <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
+                    </div>
                 </div>
             </div>
-            <div class="campo curto">
-                <label for="cliente_novo_codigo">Código do cliente</label>
-                <input type="text" id="cliente_novo_codigo" readonly>
-            </div>
-            <div class="campo curto" style="align-self:end">
-                <div style="display:flex; gap:8px; align-items:center;">
-                    <button type="submit" class="botao" <?= $impedimento['ok'] ? '' : 'disabled' ?>>Alterar</button>
-                    <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
-                </div>
-            </div>
-        </div>
-    <?= form_close() ?>
+        <?= form_close() ?>
+    </div>
 
     <hr class="divisor">
 

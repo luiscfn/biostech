@@ -34,7 +34,8 @@ $abas = array(
 
         <div class="acoes-ficha">
             <?php if ( ! $encerrado): ?>
-                <a class="botao secundario pequeno" href="<?= site_url('chamados/editar/' . $registro['numero']) ?>">Editar</a>
+                <button type="button" class="botao sucesso pequeno" id="btn-editar-chamado"
+                        data-url="<?= site_url('chamados/editar/' . $registro['numero']) ?>?modal=1">Editar</button>
                 <a class="botao secundario pequeno" href="<?= site_url('chamados/status/' . $registro['numero']) ?>">Mudar Status</a>
                 <?php if (empty($registro['numero_gerado'])): ?>
                     <?= form_open('chamados/gerar/' . $registro['numero'], array('class' => 'inline', 'data-confirmar-exclusao' => 'Gerar o par Chamado/OS para este registro?')) ?>
@@ -50,7 +51,7 @@ $abas = array(
     </div>
 
     <div class="painel-corpo">
-        <div class="detalhes" style="grid-template-columns: minmax(320px, 2fr) minmax(180px, 1fr) minmax(180px, 1fr);">
+        <div class="detalhes detalhes-cabecalho" style="grid-template-columns: minmax(320px, 2fr) minmax(180px, 1fr) minmax(180px, 1fr);">
             <div class="detalhe">
                 <div class="rotulo">Cliente</div>
                 <div class="valor">
@@ -114,5 +115,57 @@ $abas = array(
         )); ?>
     </div>
 </div>
+
+<div class="modal-overlay" id="modal-editar-chamado" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-editar-chamado-titulo" style="max-width:1200px;width:96vw;">
+        <div class="modal-topo">
+            <h4 id="modal-editar-chamado-titulo" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                Editar <?= html_escape($registro['categoria']) ?> <?= html_escape($registro['numero']) ?>
+                <span class="badge ok"><?= html_escape($status_nome) ?></span>
+            </h4>
+            <button type="button" class="botao secundario pequeno" id="modal-editar-chamado-fechar">Fechar</button>
+        </div>
+        <div class="modal-conteudo">
+            <iframe id="modal-editar-chamado-frame" src="about:blank" title="Editar chamado / OS" style="width:100%;height:80vh;border:0;display:block;background:#fff;"></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var btn = document.getElementById('btn-editar-chamado');
+    var modal = document.getElementById('modal-editar-chamado');
+    var fecharBtn = document.getElementById('modal-editar-chamado-fechar');
+    var frame = document.getElementById('modal-editar-chamado-frame');
+    if (!btn || !modal || !fecharBtn || !frame) return;
+
+    function abrir() {
+        var url = btn.getAttribute('data-url');
+        if (url) frame.src = url;
+        modal.classList.add('aberto');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function fechar(recarregar) {
+        modal.classList.remove('aberto');
+        modal.setAttribute('aria-hidden', 'true');
+        frame.src = 'about:blank';
+        if (recarregar) window.location.reload();
+    }
+
+    btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        abrir();
+    });
+    fecharBtn.addEventListener('click', function () { fechar(false); });
+    // Fecha somente pelo botao Fechar ou pelo botao Cancelar do formulario.
+    window.addEventListener('message', function (e) {
+        var data = e.data || {};
+        if (data.type === 'fechar-modal-estoque') {
+            fechar(!!data.saved);
+        }
+    });
+})();
+</script>
 
 <script src="<?= base_url('assets/js/chamados.js') ?>"></script>

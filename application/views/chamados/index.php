@@ -4,7 +4,7 @@
         <a class="botao" href="<?= site_url('chamados/novo') ?>">+ Novo Chamado / OS</a>
     </div>
 
-    <div class="painel-corpo" style="padding-top:0;">
+    <div class="painel-corpo" style="padding-top:16px;">
         <form method="get" action="<?= site_url('chamados') ?>" class="filtros" style="align-items:flex-end;">
             <div class="campo" style="min-width:280px; flex:1 1 320px;">
                 <label>Cliente</label>

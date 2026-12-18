@@ -147,7 +147,8 @@ try {
     $npar=0; foreach($parentescos as $r){ $id=inteiro(isset($r['CODATEN'])?$r['CODATEN']:null); $n=txt(isset($r['DESATEN'])?$r['DESATEN']:null,80); if(!$id||!$n) continue; $st->execute(array($id,$n)); $npar++; }
     ok("parentescos: $npar");
 
-    // departamentos adm    $depsAdm = ler_json($dados.'/rh_depadm_01.json');
+    // departamentos adm
+    $depsAdm = ler_json($dados.'/rh_depadm_01.json');
     $st=$pdo->prepare("INSERT INTO {$T}biostech_rh_departamentos_adm (codigo,nome,ativo) VALUES (?,?,true) ON CONFLICT (codigo) DO UPDATE SET nome=EXCLUDED.nome");
     $nda=0; foreach($depsAdm as $r){ $id=inteiro($r['COD_DEPADM']); $n=txt($r['NOM_DEPADM'],120); if(!$id||!$n) continue; $st->execute(array($id,$n)); $nda++; }
     ok("departamentos adm: $nda");
