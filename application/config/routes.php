@@ -208,6 +208,7 @@ $route['financeiro/conta_receber_novo']               = 'financeiro/conta_recebe
 $route['financeiro/conta_receber_editar/(:num)']      = 'financeiro/conta_receber_editar/$1';
 $route['financeiro/conta_receber_ver/(:num)']         = 'financeiro/conta_receber_ver/$1';
 $route['financeiro/conta_receber_baixar/(:num)']      = 'financeiro/conta_receber_baixar/$1';
+$route['financeiro/conta_receber_baixar_modal/(:num)'] = 'financeiro/conta_receber_baixar_modal/$1';
 $route['financeiro/conta_receber_estornar/(:num)']    = 'financeiro/conta_receber_estornar/$1';
 $route['financeiro/conta_receber_cancelar/(:num)']    = 'financeiro/conta_receber_cancelar/$1';
 $route['financeiro/conta_receber_excluir/(:num)']     = 'financeiro/conta_receber_excluir/$1';

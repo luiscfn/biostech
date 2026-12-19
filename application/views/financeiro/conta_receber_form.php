@@ -1,113 +1,185 @@
 <?php
 $edicao = ! empty($registro['codigo']);
 $hoje   = date('Y-m-d');
+$parcelas = ! empty($parcelas) ? $parcelas : array();
+
+$situacao  = $edicao ? (int) $registro['situacao'] : 1;
+$baixada   = $situacao === 2;
+$cancelada = $situacao === 3;
+$bloqueada = $baixada || $cancelada;
 
 $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
-    if ( ! $edicao)
-    {
-        return $default;
-    }
+    if ( ! $edicao) { return $default; }
 
     return isset($registro[$campo]) ? $registro[$campo] : $default;
 };
+
+$formaNomes = array();
+
+foreach ($dominios['forma_recebimento'] as $d) { $formaNomes[(int) $d['codigo']] = $d['nome']; }
+
+$documentoNomes = array();
+
+foreach ($dominios['documento'] as $d) { $documentoNomes[(int) $d['codigo']] = $d['nome']; }
+
+if ( ! function_exists('cr_situacao_texto'))
+{
+    function cr_situacao_texto($situacao)
+    {
+        if ((int) $situacao === 2) { return 'Recebido'; }
+        if ((int) $situacao === 3) { return 'Cancelado'; }
+
+        return 'Aberto';
+    }
+}
+
+$totalParcelas = 0.0;
+
+foreach ($parcelas as $p) { $totalParcelas += (float) $p['valor']; }
+
+$totalTitulo = $edicao ? max(1, (int) $registro['num_parcelas']) : 1;
+$cidadeCliente = $edicao
+    ? trim((string) $registro['cliente_cidade'] . ( ! empty($registro['cliente_uf']) ? '/' . $registro['cliente_uf'] : ''))
+    : '';
 ?>
+<style>
+.cabecalho-titulo h3 { margin:0; }
+#form-cr input[type=date],
+#form-cr input[type=text],
+#form-cr input[type=number] { height:34px; box-sizing:border-box; font-size:12px; }
+#form-cr select { height:34px; box-sizing:border-box; font-size:11px; padding:0 6px; line-height:32px; }
+#form-cr input[readonly] { background:#f3f6fa; color:#41546a; }
+#form-cr .conta-parcelas-scroll { max-height: 136px; overflow-y: auto; }
+#form-cr .conta-parcelas-scroll table.tabela-parcelas { line-height: 16px; }
+#form-cr .conta-parcelas-scroll table.tabela-parcelas thead th { padding: 6px; height: 30px; box-sizing: border-box; }
+#form-cr .conta-parcelas-scroll table.tabela-parcelas tbody td { padding: 4px 6px; height: 26px; box-sizing: border-box; }
+#form-cr .conta-parcelas-scroll table.tabela-parcelas tfoot td { padding: 5px 6px; height: 28px; box-sizing: border-box; border-top: 1px solid #9aa9b8; }
+.check-caixa { padding-top:0; }
+.check-caixa .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    white-space: nowrap;
+}
+.check-caixa input[type=checkbox] { width:16px; height:16px; margin:0; }
+
+.posicao-select { height:28px; padding:2px 6px; font-size:11px; border:1px solid #b8c2d1; border-radius:3px; background:#eef1f6; }
+
+.rotulo { font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:10px; letter-spacing:.2px; }
+label { font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:11px; letter-spacing:.2px; }
+h3 { font-weight:800; color:#123; }
+
+a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
+
+.form-grid { display:grid; grid-template-columns: repeat(6, 1fr); gap:10px 12px; align-items:start; }
+.form-grid .campo.full { grid-column: 1 / -1; }
+.form-grid .campo.metade { grid-column: span 3; min-width:0; }
+.form-grid .campo.longo { grid-column: 1 / -1; }
+.form-grid .campo.meio { grid-column: span 2; min-width:0; }
+.form-grid .campo.um { grid-column: span 1; min-width:0; }
+.form-grid .campo.quatro { grid-column: span 4; min-width:0; }
+</style>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>
-            <?= $edicao ? 'Editar conta a receber ' . (int) $registro['codigo'] . '/' . (int) $registro['parcela'] : 'Nova conta a receber' ?>
-        </h3>
-
-        <div class="acoes-ficha">
-            <?php if ($edicao): ?>
-                <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_receber_ver/' . $registro['codigo']) ?>">Ver Ficha</a>
-            <?php endif; ?>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Voltar</a>
+        <div class="cabecalho-titulo">
+            <h3>
+                <?= $edicao
+                    ? 'Conta a Receber ' . (int) $registro['codigo'] . '/' . (int) $registro['parcela']
+                    : 'Nova Conta a Receber' ?>
+            </h3>
         </div>
+
+        <div class="acoes-ficha"></div>
     </div>
 
     <div class="painel-corpo">
+        <div class="detalhes">
+            <div class="detalhe">
+                <div class="rotulo">Número</div>
+                <div class="valor"><?= $edicao ? (int) $registro['codigo'] : '' ?></div>
+            </div>
+            <div class="detalhe">
+                <div class="rotulo">Parcela</div>
+                <div class="valor"><?= $edicao ? (int) $registro['parcela'] . ' de ' . $totalTitulo : '1 de 1' ?></div>
+            </div>
+            <div class="detalhe">
+                <div class="rotulo">Valor</div>
+                <div class="valor"><strong><?= moeda_br($edicao ? $registro['valor'] : 0) ?></strong></div>
+            </div>
+            <div class="detalhe">
+                <div class="rotulo">Posição</div>
+                <div class="valor">
+                    <select class="posicao-select" disabled>
+                        <option value="1"<?= ! $edicao || $situacao === 1 ? ' selected' : '' ?>>ABERTO</option>
+                        <option value="2"<?= $edicao && $situacao === 2 ? ' selected' : '' ?>>RECEBIDO</option>
+                        <option value="3"<?= $edicao && $situacao === 3 ? ' selected' : '' ?>>CANCELADO</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
         <?= form_open($edicao ? 'financeiro/conta_receber_editar/' . $registro['codigo'] : 'financeiro/conta_receber_novo', array('id' => 'form-cr')) ?>
 
             <div class="form-grid">
-                <div class="campo full">
+                <div class="campo quatro">
                     <label for="cliente_busca">Cliente</label>
-                    <div class="autocomplete" data-url="<?= site_url('financeiro/buscar_clientes') ?>">
+                    <div class="autocomplete" data-url="<?= site_url('financeiro/buscar_clientes') ?>"
+                         data-cidade="#cliente_cidade" data-contato="#cliente_contato">
                         <input type="text" id="cliente_busca" class="autocomplete-busca"
-                               placeholder="Digite o nome, fantasia ou CPF/CNPJ..."
-                               value="<?= $edicao ? html_escape($registro['cliente_nome']) : '' ?>" autocomplete="off">
+                               value="<?= $edicao && ! empty($registro['cliente_nome']) ? html_escape($registro['cliente_nome']) : '' ?>"
+                               placeholder="Digite o nome, fantasia ou CPF/CNPJ..." autocomplete="off">
                         <input type="hidden" name="cliente_id" id="cliente_id"
-                               value="<?= $edicao ? (int) $registro['cliente_id'] : '' ?>">
+                               value="<?= $edicao && ! empty($registro['cliente_id']) ? (int) $registro['cliente_id'] : '' ?>">
                         <div class="autocomplete-lista"></div>
                     </div>
-                    <?php if ($edicao && ! empty($registro['cliente_id'])): ?>
-                        <div class="ajuda">
-                            <?= html_escape($registro['cliente_id'] . ' - ' . $registro['cliente_nome']) ?>
-                            <?= $registro['cliente_cnpj'] ? ' | CPF/CNPJ ' . html_escape($registro['cliente_cnpj']) : '' ?>
-                        </div>
-                    <?php endif; ?>
                 </div>
 
-                <div class="campo terco">
+                <div class="campo um">
+                    <label for="cliente_cidade">Cidade</label>
+                    <input type="text" id="cliente_cidade" readonly tabindex="-1" value="<?= html_escape($cidadeCliente) ?>">
+                </div>
+
+                <div class="campo um">
+                    <label for="cliente_contato">Contato</label>
+                    <input type="text" id="cliente_contato" readonly tabindex="-1"
+                           value="<?= $edicao && isset($registro['cliente_contato']) ? html_escape($registro['cliente_contato']) : '' ?>">
+                </div>
+
+                <!-- Linha 1: Emissão, Vencimento, Valor total, Nota fiscal, Nº do documento, OS/Chamado -->
+                <div class="campo um">
                     <label for="data_emissao">Emissão</label>
                     <input type="date" name="data_emissao" id="data_emissao" value="<?= html_escape($valor('data_emissao', $hoje)) ?>">
                 </div>
-
-                <div class="campo terco">
-                    <label for="data_vencimento">1o vencimento *</label>
-                    <input type="date" name="data_vencimento" id="data_vencimento" value="<?= html_escape($valor('data_vencimento', $hoje)) ?>" required>
+                <div class="campo um">
+                    <label for="data_vencimento">Vencimento *</label>
+                    <input type="date" name="data_vencimento" id="data_vencimento"
+                           value="<?= html_escape($valor('data_vencimento', $hoje)) ?>" required>
                 </div>
-
-                <div class="campo terco">
+                <div class="campo um">
                     <label for="valor">Valor total *</label>
                     <input type="text" name="valor" id="valor" inputmode="decimal"
-                           value="<?= $edicao ? number_format((float) $registro['valor'], 2, ',', '') : '' ?>" required
+                           value="<?= $edicao ? number_format((float) $registro['valor'], 2, ',', '.') : '' ?>" required
                            data-calculo="cr">
                 </div>
-
-                <?php if ( ! $edicao): ?>
-                    <div class="campo terco">
-                        <label for="parcelas">Parcelas</label>
-                        <input type="number" name="parcelas" id="parcelas" min="1" max="12" step="1" value="1">
-                    </div>
-
-                    <div class="campo terco">
-                        <label for="intervalo_dias">Intervalo entre parcelas (dias)</label>
-                        <input type="number" name="intervalo_dias" id="intervalo_dias" min="1" step="1" value="30">
-                    </div>
-                <?php endif; ?>
-
-                <div class="campo terco">
+                <div class="campo um">
+                    <label for="numero_nota_fiscal">Nota fiscal</label>
+                    <input type="text" name="numero_nota_fiscal" id="numero_nota_fiscal" maxlength="30"
+                           value="<?= html_escape($valor('numero_nota_fiscal', '')) ?>">
+                </div>
+                <div class="campo um">
+                    <label for="numero_documento">Nº do documento</label>
+                    <input type="text" name="numero_documento" id="numero_documento" maxlength="20"
+                           value="<?= html_escape($valor('numero_documento', '')) ?>">
+                </div>
+                <div class="campo um">
                     <label for="chamado_numero">OS / Chamado</label>
                     <input type="text" name="chamado_numero" id="chamado_numero" maxlength="16"
                            value="<?= html_escape($valor('chamado_numero', '')) ?>">
                 </div>
 
-                <div class="campo terco">
-                    <label for="numero_documento">Número do documento</label>
-                    <input type="text" name="numero_documento" id="numero_documento" maxlength="20"
-                           value="<?= html_escape($valor('numero_documento', '')) ?>">
-                </div>
-
-                <div class="campo terco">
-                    <label for="numero_nota_fiscal">Nota fiscal</label>
-                    <input type="text" name="numero_nota_fiscal" id="numero_nota_fiscal" maxlength="30"
-                           value="<?= html_escape($valor('numero_nota_fiscal', '')) ?>">
-                </div>
-
-                <div class="campo terco">
-                    <label for="tipo">Tipo de pagamento</label>
-                    <select name="tipo" id="tipo">
-                        <option value="">-</option>
-                        <?php foreach ($dominios['tipo_pagamento'] as $d): ?>
-                            <option value="<?= (int) $d['codigo'] ?>"
-                                <?= $edicao && (int) $registro['tipo'] === (int) $d['codigo'] ? 'selected' : '' ?>>
-                                <?= html_escape($d['nome']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
-                <div class="campo terco">
+                <!-- Linha 2: Forma de recebimento, Tipo de documento, Centro de custos -->
+                <div class="campo meio">
                     <label for="forma_recebimento_codigo">Forma de recebimento</label>
                     <select name="forma_recebimento_codigo" id="forma_recebimento_codigo">
                         <option value="">-</option>
@@ -119,9 +191,8 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                         <?php endforeach; ?>
                     </select>
                 </div>
-
-                <div class="campo terco">
-                    <label for="documento_codigo">Documento</label>
+                <div class="campo meio">
+                    <label for="documento_codigo">Tipo de documento</label>
                     <select name="documento_codigo" id="documento_codigo">
                         <option value="">-</option>
                         <?php foreach ($dominios['documento'] as $d): ?>
@@ -132,15 +203,8 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                         <?php endforeach; ?>
                     </select>
                 </div>
-
-                <div class="campo terco">
-                    <label for="dias">Dias</label>
-                    <input type="number" name="dias" id="dias" min="0" step="1"
-                           value="<?= $edicao && $registro['dias'] !== NULL ? (int) $registro['dias'] : '' ?>">
-                </div>
-
-                <div class="campo terco">
-                    <label for="codigo_centro_custo">Centro de custo</label>
+                <div class="campo meio">
+                    <label for="codigo_centro_custo">Centro de custos</label>
                     <select name="codigo_centro_custo" id="codigo_centro_custo">
                         <option value="">-</option>
                         <?php foreach ($centros as $c): ?>
@@ -152,41 +216,8 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                     </select>
                 </div>
 
-                <div class="campo terco">
-                    <label for="desconto_especial">Desconto</label>
-                    <input type="text" name="desconto_especial" id="desconto_especial" inputmode="decimal"
-                           value="<?= $edicao ? number_format((float) $registro['desconto_especial'], 2, ',', '') : '0,00' ?>"
-                           data-calculo="cr">
-                </div>
-
-                <div class="campo terco">
-                    <label for="vdesp">Despesas</label>
-                    <input type="text" name="vdesp" id="vdesp" inputmode="decimal"
-                           value="<?= $edicao ? number_format((float) $registro['vdesp'], 2, ',', '') : '0,00' ?>"
-                           data-calculo="cr">
-                </div>
-
-                <div class="campo terco">
-                    <label for="aliq_issqn">Aliquota ISSQN (%)</label>
-                    <input type="text" name="aliq_issqn" id="aliq_issqn" inputmode="decimal"
-                           value="<?= $edicao && $registro['aliq_issqn'] !== NULL ? number_format((float) $registro['aliq_issqn'], 4, ',', '') : '' ?>"
-                           data-calculo="cr">
-                </div>
-
-                <div class="campo terco">
-                    <label for="viss">ISS</label>
-                    <input type="text" name="viss" id="viss" inputmode="decimal"
-                           value="<?= $edicao ? number_format((float) $registro['viss'], 2, ',', '') : '0,00' ?>"
-                           data-calculo="cr">
-                </div>
-
-                <div class="campo terco">
-                    <label for="vliq">Valor líquido</label>
-                    <input type="text" name="vliq" id="vliq" inputmode="decimal"
-                           value="<?= $edicao ? number_format((float) $registro['vliq'], 2, ',', '') : '' ?>">
-                </div>
-
-                <div class="campo terco">
+                <!-- Linha 3: Banco, Agência, Conta -->
+                <div class="campo meio">
                     <label for="banco">Banco</label>
                     <select name="banco" id="banco">
                         <option value="">-</option>
@@ -198,47 +229,653 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
                         <?php endforeach; ?>
                     </select>
                 </div>
-
-                <div class="campo terco">
+                <div class="campo meio">
                     <label for="agencia">Agência</label>
-                    <input type="text" name="agencia" id="agencia" maxlength="25"
-                           value="<?= html_escape($valor('agencia', '')) ?>">
+                    <select name="agencia" id="agencia">
+                        <option value="">-</option>
+                        <?php foreach ($agencias as $a): ?>
+                            <option value="<?= html_escape($a['agencia']) ?>"
+                                    data-banco="<?= html_escape($a['banco_codigo']) ?>"
+                                    <?= $edicao && (string) $registro['agencia'] === (string) $a['agencia'] ? 'selected' : '' ?>>
+                                <?= html_escape($a['agencia'] . ($a['nome'] ? ' - ' . $a['nome'] : '')) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
-
-                <div class="campo terco">
+                <div class="campo meio">
                     <label for="conta">Conta</label>
-                    <input type="text" name="conta" id="conta" maxlength="20"
-                           value="<?= html_escape($valor('conta', '')) ?>">
+                    <select name="conta" id="conta">
+                        <option value="">-</option>
+                        <?php foreach ($contas as $c): ?>
+                            <option value="<?= html_escape($c['conta']) ?>"
+                                    data-banco="<?= html_escape($c['banco_codigo']) ?>"
+                                    data-agencia="<?= html_escape($c['agencia']) ?>"
+                                    <?= $edicao && (string) $registro['conta'] === (string) $c['conta'] ? 'selected' : '' ?>>
+                                <?= html_escape($c['conta'] . ($c['titular'] ? ' - ' . $c['titular'] : '')) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
 
-                <div class="campo terco">
+                <!-- Linha 4: Tipo de pagamento, Portador, Dias, Recebimento pelo caixa -->
+                <div class="campo meio">
+                    <label for="tipo">Tipo de pagamento</label>
+                    <select name="tipo" id="tipo">
+                        <option value="">-</option>
+                        <?php foreach ($dominios['tipo_pagamento'] as $d): ?>
+                            <option value="<?= (int) $d['codigo'] ?>"
+                                <?= $edicao && (int) $registro['tipo'] === (int) $d['codigo'] ? 'selected' : '' ?>>
+                                <?= html_escape($d['nome']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="campo um">
                     <label for="portador_codigo">Portador</label>
                     <input type="number" name="portador_codigo" id="portador_codigo" min="0" step="1"
                            value="<?= $edicao && $registro['portador_codigo'] !== NULL ? (int) $registro['portador_codigo'] : '' ?>">
                 </div>
-
-                <div class="campo full">
-                    <label for="historico">Histórico</label>
-                    <textarea name="historico" id="historico" rows="3"><?= html_escape($valor('historico', '')) ?></textarea>
+                <div class="campo um">
+                    <label for="dias">Dias</label>
+                    <input type="number" name="dias" id="dias" min="0" step="1"
+                           value="<?= $edicao && $registro['dias'] !== NULL ? (int) $registro['dias'] : '' ?>">
                 </div>
-
-                <div class="campo">
+                <div class="campo meio check-caixa">
                     <label class="check">
                         <input type="checkbox" name="ret_caixa" value="1"
                             <?= $edicao && bd_bool($registro['ret_caixa']) ? 'checked' : '' ?>>
-                        Recebimento pelo caixa
+                        Efetua recebimento no caixa diário (S/N)
                     </label>
+                </div>
+
+                <!-- Linha 5: Desconto, Despesas, Alíquota, ISS, Valor líquido -->
+                <div class="campo um">
+                    <label for="desconto_especial">Desconto</label>
+                    <input type="text" name="desconto_especial" id="desconto_especial" inputmode="decimal"
+                           value="<?= $edicao ? number_format((float) $registro['desconto_especial'], 2, ',', '.') : '0,00' ?>"
+                           data-calculo="cr">
+                </div>
+                <div class="campo um">
+                    <label for="vdesp">Despesas</label>
+                    <input type="text" name="vdesp" id="vdesp" inputmode="decimal"
+                           value="<?= $edicao ? number_format((float) $registro['vdesp'], 2, ',', '.') : '0,00' ?>"
+                           data-calculo="cr">
+                </div>
+                <div class="campo um">
+                    <label for="aliq_issqn">Alíquota ISSQN (%)</label>
+                    <input type="text" name="aliq_issqn" id="aliq_issqn" inputmode="decimal" data-casas="4"
+                           value="<?= $edicao && $registro['aliq_issqn'] !== NULL ? number_format((float) $registro['aliq_issqn'], 4, ',', '.') : '' ?>"
+                           data-calculo="cr">
+                </div>
+                <div class="campo um">
+                    <label for="viss">ISS</label>
+                    <input type="text" name="viss" id="viss" inputmode="decimal"
+                           value="<?= $edicao ? number_format((float) $registro['viss'], 2, ',', '.') : '0,00' ?>"
+                           data-calculo="cr">
+                </div>
+                <div class="campo um">
+                    <label for="vliq">Valor líquido</label>
+                    <input type="text" name="vliq" id="vliq" inputmode="decimal"
+                           value="<?= $edicao ? number_format((float) $registro['vliq'], 2, ',', '.') : '' ?>">
+                </div>
+                <div class="campo um">
+                    <label for="data_caixa">Data do caixa</label>
+                    <input type="date" name="data_caixa" id="data_caixa" value="<?= html_escape($valor('data_caixa', '')) ?>">
+                </div>
+
+                <?php if ( ! $edicao): ?>
+                    <div class="campo um">
+                        <label for="parcelas">Parcelas</label>
+                        <input type="number" name="parcelas" id="parcelas" min="1" max="12" step="1" value="1">
+                    </div>
+                    <div class="campo um">
+                        <label for="intervalo_dias">Intervalo (dias)</label>
+                        <input type="number" name="intervalo_dias" id="intervalo_dias" min="1" step="1" value="30">
+                    </div>
+                <?php endif; ?>
+
+                <!-- Linha 6: Discriminação + Parcelas do título -->
+                <div class="campo full">
+                    <div style="display:flex; gap:20px; align-items:flex-start; margin-top:12px; border-top:1px solid #c9d5e4; padding-top:12px;">
+                        <div class="campo metade" style="flex:0.85; min-width:0;">
+                            <label for="historico">Discriminação da receita</label>
+                            <textarea name="historico" id="historico" rows="6" style="width:100%; box-sizing:border-box; font-size:12px; border:1px solid #7f90a8; border-radius:3px; padding:6px 8px; resize:vertical; min-height:140px;"><?= html_escape($valor('historico', '')) ?></textarea>
+                        </div>
+
+                        <?php if ($edicao): ?>
+                            <div style="flex:1.15; min-width:0; display:flex; flex-direction:column;">
+                                <div style="font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:11px; margin-bottom:6px;">Parcelas da conta</div>
+                                <div class="tabela-wrap tabela-wrap-parcelas conta-parcelas-scroll" style="flex:1; overflow-y:auto; border:1px solid #c9d5e4; border-radius:6px;">
+                                    <table class="tabela tabela-itens tabela-parcelas" style="font-size:11px; width:100%; border-collapse:collapse;">
+                                        <thead>
+                                            <tr>
+                                                <th class="num" style="width:60px">Parcela</th>
+                                                <th>Forma de recebimento</th>
+                                                <th>Tipo de documento</th>
+                                                <th class="num" style="width:110px">Valor</th>
+                                                <th style="width:130px">Vencimento</th>
+                                                <th class="centro" style="width:90px">Posição</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php foreach ($parcelas as $p): ?>
+                                                <tr class="linha-item">
+                                                    <td class="num"><?= (int) $p['parcela'] ?></td>
+                                                    <td><?= html_escape(isset($formaNomes[(int) $p['forma_recebimento_codigo']]) ? $formaNomes[(int) $p['forma_recebimento_codigo']] : '-') ?></td>
+                                                    <td><?= html_escape(isset($documentoNomes[(int) $p['documento_codigo']]) ? $documentoNomes[(int) $p['documento_codigo']] : '-') ?></td>
+                                                    <td class="num valor-parcela"><?= moeda_br($p['valor']) ?></td>
+                                                    <td><?= data_br($p['data_vencimento']) ?></td>
+                                                    <td class="centro"><?= cr_situacao_texto($p['situacao']) ?></td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="3" class="num"><strong>Total das Parcelas</strong></td>
+                                                <td class="num total-parcelas"><strong><?= moeda_br($totalParcelas) ?></strong></td>
+                                                <td colspan="2"></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Criar Título' ?></button>
+                <button type="submit" class="botao"<?= $bloqueada ? ' disabled' : '' ?>>Salvar</button>
+
+                <?php if ($edicao): ?>
+                    <a class="botao secundario" href="<?= site_url('financeiro/conta_receber_comprovante/' . $registro['codigo']) ?>" target="_blank">Comprovante</a>
+                    <a class="botao secundario" href="<?= ! empty($anterior_id) ? site_url('financeiro/conta_receber_editar/' . $anterior_id) : '#' ?>" id="btn-anterior-cr" <?= empty($anterior_id) ? 'disabled style="opacity:.5;pointer-events:none"' : '' ?>>Anterior</a>
+                    <a class="botao secundario" href="<?= ! empty($proxima_id) ? site_url('financeiro/conta_receber_editar/' . $proxima_id) : '#' ?>" id="btn-proxima-cr" <?= empty($proxima_id) ? 'disabled style="opacity:.5;pointer-events:none"' : '' ?>>Próxima</a>
+                <?php endif; ?>
+
                 <a class="botao secundario" href="<?= site_url('financeiro/contas_receber') ?>">Cancelar</a>
+
+                <?php if ($edicao && $situacao === 1): ?>
+                    <button type="button" class="botao" id="btn-baixar-cr">Receber</button>
+                    <button type="button" class="botao perigo" id="btn-cancelar-titulo-cr">Cancelar Título</button>
+                <?php elseif ($edicao && $situacao === 2): ?>
+                    <button type="button" class="botao perigo" id="btn-cancelar-baixa-cr">Cancelar Baixa</button>
+                <?php endif; ?>
+
+                <?php if ($edicao): ?>
+                    <button type="button" class="botao perigo" id="btn-excluir-cr"<?= $baixada ? ' disabled' : '' ?>>Excluir</button>
+                    <button type="button" class="botao secundario pequeno" id="btn-ver-alteracoes">Ver Alterações</button>
+                    <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Voltar</a>
+                <?php endif; ?>
             </div>
 
         <?= form_close() ?>
+
+        <?php if ($bloqueada): ?>
+            <script>
+            (function () {
+                var form = document.getElementById('form-cr');
+                if (!form) { return; }
+
+                form.querySelectorAll('input, select, textarea').forEach(function (el) {
+                    el.disabled = true;
+                });
+            })();
+            </script>
+        <?php endif; ?>
+
+        <?php if ($edicao): ?>
+            <hr class="divisor">
+        <?php endif; ?>
     </div>
 </div>
 
-<script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
+<div class="modal-confirmacao modal-fechamento" id="modal-confirmar-salvar-cr" role="dialog" aria-modal="true" aria-label="Confirmar salvar conta a receber">
+    <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="max-width:420px;">
+        <h4 style="margin:0 0 10px;"><?= $edicao ? 'Confirma Alteração da Conta a Receber?' : 'Confirma Inclusão da Conta a Receber?' ?></h4>
+        <div class="modal-confirmacao-acoes" style="justify-content:flex-end; gap:10px;">
+            <button type="button" class="botao" id="btn-salvar-cr-sim">Sim</button>
+            <button type="button" class="botao secundario" id="btn-salvar-cr-nao">Não</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var form = document.getElementById('form-cr');
+    var modal = document.getElementById('modal-confirmar-salvar-cr');
+    var btnSim = document.getElementById('btn-salvar-cr-sim');
+    var btnNao = document.getElementById('btn-salvar-cr-nao');
+
+    if (!form || !modal || !btnSim || !btnNao) { return; }
+
+    form.addEventListener('submit', function (ev) {
+        if (form.getAttribute('data-confirmado') === '1') { return; }
+
+        ev.preventDefault();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        modal.classList.add('visivel');
+    });
+
+    btnSim.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        modal.classList.remove('visivel');
+        form.setAttribute('data-confirmado', '1');
+        form.submit();
+    });
+
+    btnNao.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        modal.classList.remove('visivel');
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modal.classList.contains('visivel')) { modal.classList.remove('visivel'); }
+    });
+})();
+</script>
+
+<?php if ($edicao && in_array($situacao, array(1, 2), TRUE)): ?>
+    <div class="modal-confirmacao modal-fechamento" id="modal-baixar-cr" role="dialog" aria-modal="true" aria-label="Receber conta a receber">
+        <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden">
+            <div id="modal-baixar-cr-conteudo"></div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var abrir = document.getElementById('btn-baixar-cr') || document.getElementById('btn-cancelar-baixa-cr');
+        var modal = document.getElementById('modal-baixar-cr');
+        var corpo = document.getElementById('modal-baixar-cr-conteudo');
+
+        if (!abrir || !modal || !corpo) { return; }
+
+        function fechar() { modal.classList.remove('visivel'); }
+
+        function ligarBotoes() {
+            var botoes = corpo.querySelectorAll('[data-fechar-modal]');
+
+            for (var i = 0; i < botoes.length; i++) {
+                botoes[i].addEventListener('click', fechar);
+            }
+        }
+
+        function executarScripts(container) {
+            var scripts = container.querySelectorAll('script');
+
+            for (var i = 0; i < scripts.length; i++) {
+                var antigo = scripts[i];
+                var novo = document.createElement('script');
+
+                if (antigo.src) {
+                    novo.src = antigo.src;
+                } else {
+                    novo.textContent = antigo.textContent;
+                }
+
+                antigo.parentNode.replaceChild(novo, antigo);
+            }
+        }
+
+        abrir.addEventListener('click', function () {
+            corpo.innerHTML = '<p style="padding:20px">Carregando...</p>';
+            modal.classList.add('visivel');
+
+            fetch('<?= site_url('financeiro/conta_receber_baixar_modal/' . $registro['codigo']) ?>', {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function (resposta) {
+                if (!resposta.ok) { throw new Error('erro'); }
+                return resposta.text();
+            })
+            .then(function (html) {
+                corpo.innerHTML = html;
+                ligarBotoes();
+                executarScripts(corpo);
+
+                if (typeof window.moedaLigar === 'function') {
+                    window.moedaLigar(corpo);
+                }
+
+                if (typeof window.financeiroLigar === 'function') {
+                    window.financeiroLigar();
+                }
+            })
+            .catch(function () {
+                corpo.innerHTML = '<p style="padding:20px">Não foi possível carregar o recebimento da conta a receber.</p>';
+                ligarBotoes();
+            });
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
+        });
+    })();
+    </script>
+<?php endif; ?>
+
+<?php if ($edicao): ?>
+    <div class="modal-confirmacao modal-fechamento" id="modal-historico-cr" role="dialog" aria-modal="true"
+         aria-label="Histórico de alterações">
+        <div class="modal-confirmacao-caixa modal-fechamento-caixa">
+            <div class="painel">
+                <div class="painel-cabecalho">
+                    <h3>Histórico de alterações (<?= count($log) ?>)</h3>
+
+                    <div class="acoes-ficha">
+                        <button type="button" class="botao secundario pequeno" data-fechar-modal>Fechar</button>
+                    </div>
+                </div>
+
+                <div class="painel-corpo">
+                    <?php if (empty($log)): ?>
+                        <p>Nenhuma alteração registrada.</p>
+                    <?php else: ?>
+                        <div class="tabela-wrap">
+                            <table class="tabela">
+                                <thead>
+                                    <tr>
+                                        <th style="width:140px">Data</th>
+                                        <th style="width:110px">Usuário</th>
+                                        <th style="width:60px">Tipo</th>
+                                        <th>Alterações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($log as $l): ?>
+                                        <tr>
+                                            <td><?= data_hora_br($l['data']) ?></td>
+                                            <td><?= html_escape($l['usuario'] ? $l['usuario'] : '') ?></td>
+                                            <td><?= html_escape($l['tipo_mov'] ? $l['tipo_mov'] : '') ?></td>
+                                            <td>
+                                                <?php
+                                                $dados = $l['dados'];
+
+                                                if (is_string($dados)) { $dados = json_decode($dados, TRUE); }
+
+                                                if (empty($dados) || ! is_array($dados))
+                                                {
+                                                    echo '';
+                                                }
+                                                else
+                                                {
+                                                    echo '<ul class="lista-eventos">';
+
+                                                    foreach ($dados as $campo => $par)
+                                                    {
+                                                        if (is_array($par) && array_key_exists(0, $par))
+                                                        {
+                                                            $antes  = $par[0];
+                                                            $depois = array_key_exists(1, $par) ? $par[1] : '';
+                                                        }
+                                                        else
+                                                        {
+                                                            $antes  = '';
+                                                            $depois = $par;
+                                                        }
+
+                                                        if (is_bool($antes))  { $antes = $antes ? 'Sim' : 'Não'; }
+                                                        if (is_bool($depois)) { $depois = $depois ? 'Sim' : 'Não'; }
+
+                                                        if (is_array($antes) || is_array($depois))
+                                                        {
+                                                            $antes  = json_encode($antes, JSON_UNESCAPED_UNICODE);
+                                                            $depois = json_encode($depois, JSON_UNESCAPED_UNICODE);
+                                                        }
+
+                                                        echo '<li><span class="quem">' . html_escape($campo) . ':</span> '
+                                                            . html_escape((string) $antes) . ' -> '
+                                                            . html_escape((string) $depois) . '</li>';
+                                                    }
+
+                                                    echo '</ul>';
+                                                }
+                                                ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var abrir = document.getElementById('btn-ver-alteracoes');
+        var modal = document.getElementById('modal-historico-cr');
+
+        if (!abrir || !modal) { return; }
+
+        function fechar() { modal.classList.remove('visivel'); }
+
+        abrir.addEventListener('click', function () { modal.classList.add('visivel'); });
+
+        modal.querySelectorAll('[data-fechar-modal]').forEach(function (botao) {
+            botao.addEventListener('click', fechar);
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && modal.classList.contains('visivel')) { fechar(); }
+        });
+    })();
+    </script>
+<?php endif; ?>
+
+<script>
+(function () {
+    var banco = document.getElementById('banco');
+    var agencia = document.getElementById('agencia');
+    var conta = document.getElementById('conta');
+
+    if (!banco || !agencia || !conta) { return; }
+
+    function selecionarAtual(sel, valor) {
+        for (var i = 0; i < sel.options.length; i++) {
+            sel.options[i].hidden = false;
+        }
+
+        if (valor) { sel.value = valor; }
+    }
+
+    function filtrarAgencias() {
+        var codigo = banco.value;
+        var atual = agencia.value;
+        var disponiveis = [];
+
+        agencia.value = '';
+
+        for (var i = 0; i < agencia.options.length; i++) {
+            var op = agencia.options[i];
+
+            op.hidden = codigo !== '' && op.getAttribute('data-banco') !== codigo;
+
+            if (!op.hidden) {
+                disponiveis.push(op.value);
+
+                if (op.value === atual) { agencia.value = atual; }
+            }
+        }
+
+        if (!agencia.value && disponiveis.length === 1) {
+            agencia.value = disponiveis[0];
+        }
+
+        filtrarContas();
+    }
+
+    function filtrarContas() {
+        var codigo = banco.value;
+        var ag = agencia.value;
+        var atual = conta.value;
+        var disponiveis = [];
+
+        conta.value = '';
+
+        for (var i = 0; i < conta.options.length; i++) {
+            var op = conta.options[i];
+
+            op.hidden = (codigo !== '' && op.getAttribute('data-banco') !== codigo)
+                     || (ag !== '' && op.getAttribute('data-agencia') !== ag);
+
+            if (!op.hidden) {
+                disponiveis.push(op.value);
+
+                if (op.value === atual) { conta.value = atual; }
+            }
+        }
+
+        if (!conta.value && disponiveis.length === 1) {
+            conta.value = disponiveis[0];
+        }
+    }
+
+    banco.addEventListener('change', filtrarAgencias);
+    agencia.addEventListener('change', filtrarContas);
+
+    selecionarAtual(agencia, '<?= htmlspecialchars((string) $valor('agencia', ''), ENT_QUOTES, 'UTF-8') ?>');
+    selecionarAtual(conta, '<?= htmlspecialchars((string) $valor('conta', ''), ENT_QUOTES, 'UTF-8') ?>');
+    filtrarAgencias();
+})();
+</script>
+
 <script src="<?= base_url('assets/js/financeiro.js') ?>"></script>
+<script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
+
+<?php if ($edicao && $situacao === 1): ?>
+<div class="modal-confirmacao modal-fechamento" id="modal-cancelar-titulo-cr" role="dialog" aria-modal="true" aria-label="Cancelar título">
+    <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="max-width:520px;">
+        <h4 style="margin:0 0 10px;">Confirma Cancelamento da Conta a Receber</h4>
+        <div style="margin-bottom:18px;">
+            <label style="display:block; font-weight:700; font-size:11px; margin-bottom:6px;">Motivo do cancelamento</label>
+            <input type="text" name="motivo_cancelar_cr" id="motivo_cancelar_cr" maxlength="200"
+                   placeholder="Informe o motivo do cancelamento"
+                   style="width:100%; box-sizing:border-box; height:32px; font-size:12px; border:1px solid #7f90a8; border-radius:3px; padding:4px 6px;">
+        </div>
+        <div class="modal-confirmacao-acoes" style="justify-content:flex-end; gap:10px;">
+            <button type="button" class="botao secundario" id="btn-cancelar-titulo-nao">Não</button>
+            <button type="button" class="botao perigo" id="btn-cancelar-titulo-sim">Sim</button>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ($edicao): ?>
+<div class="modal-confirmacao modal-fechamento" id="modal-excluir-cr" role="dialog" aria-modal="true" aria-label="Excluir título">
+    <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="max-width:520px;">
+        <h4 style="margin:0 0 10px;">Confirma Exclusão</h4>
+        <p style="margin-bottom:18px;">Confirma a exclusão do título <strong><?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></strong>?</p>
+        <div class="modal-confirmacao-acoes" style="justify-content:flex-end; gap:10px;">
+            <button type="button" class="botao secundario" id="btn-excluir-cr-nao">Não</button>
+            <button type="button" class="botao perigo" id="btn-excluir-cr-sim">Sim</button>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ($edicao): ?>
+<script>
+(function () {
+    // Modal Cancelar Título
+    var btnCancelarTitulo = document.getElementById('btn-cancelar-titulo-cr');
+    var modalCancelarTitulo = document.getElementById('modal-cancelar-titulo-cr');
+    var btnSimCancelar = document.getElementById('btn-cancelar-titulo-sim');
+    var btnNaoCancelar = document.getElementById('btn-cancelar-titulo-nao');
+
+    if (btnCancelarTitulo && modalCancelarTitulo && btnSimCancelar && btnNaoCancelar) {
+        function fecharCancelar() { modalCancelarTitulo.classList.remove('visivel'); }
+
+        btnCancelarTitulo.addEventListener('click', function () {
+            modalCancelarTitulo.classList.add('visivel');
+            document.getElementById('motivo_cancelar_cr').focus();
+        });
+
+        btnNaoCancelar.addEventListener('click', fecharCancelar);
+
+        btnSimCancelar.addEventListener('click', function () {
+            var motivo = document.getElementById('motivo_cancelar_cr').value.trim();
+            if (motivo === '') {
+                document.getElementById('motivo_cancelar_cr').focus();
+                return;
+            }
+
+            var fd = new FormData();
+            fd.append('motivo', motivo);
+
+            var csrf = document.querySelector('input[name="biostech_csrf"]');
+            if (csrf) { fd.append(csrf.name, csrf.value); }
+
+            fetch('<?= site_url('financeiro/conta_receber_cancelar/' . $registro['codigo']) ?>', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: fd
+            })
+            .then(function (resposta) {
+                if (!resposta.ok) { throw new Error('erro'); }
+                return resposta.text();
+            })
+            .then(function () {
+                modalCancelarTitulo.classList.remove('visivel');
+                window.location.reload();
+            })
+            .catch(function () {
+                window.avisoSistema('Não foi possível cancelar o título.');
+            });
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && modalCancelarTitulo.classList.contains('visivel')) { fecharCancelar(); }
+        });
+    }
+
+    // Modal Excluir
+    var btnExcluir = document.getElementById('btn-excluir-cr');
+    var modalExcluir = document.getElementById('modal-excluir-cr');
+    var btnSimExcluir = document.getElementById('btn-excluir-cr-sim');
+    var btnNaoExcluir = document.getElementById('btn-excluir-cr-nao');
+
+    if (btnExcluir && modalExcluir && btnSimExcluir && btnNaoExcluir) {
+        function fecharExcluir() { modalExcluir.classList.remove('visivel'); }
+
+        btnExcluir.addEventListener('click', function () {
+            modalExcluir.classList.add('visivel');
+        });
+
+        btnNaoExcluir.addEventListener('click', fecharExcluir);
+
+        btnSimExcluir.addEventListener('click', function () {
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '<?= site_url('financeiro/conta_receber_excluir/' . $registro['codigo']) ?>';
+            form.style.display = 'none';
+
+            var csrf = document.querySelector('input[name="biostech_csrf"]');
+            if (csrf) {
+                var campoCsrf = document.createElement('input');
+                campoCsrf.type = 'hidden';
+                campoCsrf.name = csrf.name;
+                campoCsrf.value = csrf.value;
+                form.appendChild(campoCsrf);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && modalExcluir.classList.contains('visivel')) { fecharExcluir(); }
+        });
+    }
+})();
+</script>
+<?php endif; ?>

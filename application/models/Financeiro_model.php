@@ -185,7 +185,8 @@ class Financeiro_model extends MY_Model
         $termo = '%' . str_replace(array('%', '_'), array('\%', '\_'), trim((string) $termo)) . '%';
 
         return $this->db->query(
-            "SELECT id AS codigo, nome, cpf_cnpj AS cnpj
+            "SELECT id, id AS codigo, nome, cpf_cnpj AS cnpj, cidade, uf, contato,
+                    COALESCE(NULLIF(telefone, ''), celular) AS fone
                FROM " . T_CLIENTES . "
               WHERE nome ILIKE ? OR fantasia ILIKE ? OR cpf_cnpj ILIKE ?
               ORDER BY nome
@@ -1137,6 +1138,12 @@ class Financeiro_model extends MY_Model
             $params[] = '%' . trim($f['fornecedor_nome']) . '%';
         }
 
+        if ( ! empty($f['numero']))
+        {
+            $where[] = "p.numero = ?";
+            $params[] = (int) $f['numero'];
+        }
+
         if (isset($f['situacao']) && $f['situacao'] !== '' && $f['situacao'] !== NULL)
         {
             if (is_numeric($f['situacao']))
@@ -1443,10 +1450,23 @@ class Financeiro_model extends MY_Model
     {
         return $this->db->query(
             "SELECT c.*, cl.nome AS cliente_nome, cl.cpf_cnpj AS cliente_cnpj,
-                    cl.telefone AS cliente_fone, cc.nome AS centro_custo_nome
+                    cl.telefone AS cliente_fone, cl.cidade AS cliente_cidade,
+                    cl.uf AS cliente_uf, cl.contato AS cliente_contato,
+                    cc.nome AS centro_custo_nome,
+                    bk.nome AS banco_nome, ag.nome AS agencia_nome,
+                    cb.titular AS conta_titular, cb.id AS conta_bancaria_id,
+                    CASE WHEN c.cancelado THEN 3
+                         WHEN EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b
+                                       WHERE b.conta_codigo = c.codigo) THEN 2
+                         ELSE 1 END AS situacao
                FROM " . T_CONTAS_RECEBER . " c
                LEFT JOIN " . T_CLIENTES . " cl ON cl.id = c.cliente_id
                LEFT JOIN " . T_FIN_CENTROS_CUSTO . " cc ON cc.codigo = c.codigo_centro_custo
+               LEFT JOIN " . T_FIN_BANCOS . " bk ON bk.codigo = c.banco
+               LEFT JOIN " . T_FIN_AGENCIAS . " ag ON ag.banco_codigo = c.banco AND ag.agencia = c.agencia
+               LEFT JOIN " . T_FIN_CONTAS . " cb ON cb.banco_codigo = c.banco
+                                              AND cb.agencia = c.agencia
+                                              AND cb.conta = c.conta
               WHERE c.codigo = ?",
             array($codigo)
         )->row_array();
@@ -1470,11 +1490,24 @@ class Financeiro_model extends MY_Model
                     return $this->_erro('Título não encontrado.', $transacao);
                 }
 
+                if ((int) $antes['situacao'] === 2)
+                {
+                    return $this->_erro('Título baixado não pode ser alterado.', $transacao);
+                }
+
+                if ((int) $antes['situacao'] === 3)
+                {
+                    return $this->_erro('Título cancelado não pode ser alterado.', $transacao);
+                }
+
                 $registro = $this->_campos_cr($dados);
-                $this->_atualizar(T_CONTAS_RECEBER, $codigo, $registro, 'codigo');
+                unset($registro['num_parcelas'], $registro['posicao']);
+
+                $alteracoes = $this->_alteracoes_cr($antes, $registro);
+                $this->_atualizar_cr($codigo, $registro, $usuario);
 
                 if ($transacao) { $this->db->trans_commit(); }
-                return $this->_ok('Título atualizado.', array('codigo' => $codigo));
+                return $this->_ok('Título atualizado.', array('codigo' => $codigo, 'alteracoes' => $alteracoes));
             }
 
             $valor = $this->_dec($this->_v($dados, 'valor'));
@@ -1534,6 +1567,72 @@ class Financeiro_model extends MY_Model
         }
     }
 
+    private function _atualizar_cr($codigo, array $dados, $usuario)
+    {
+        $sets = array();
+
+        foreach (array_keys($dados) as $coluna)
+        {
+            $sets[] = $coluna . ' = ?';
+        }
+
+        $params = $this->_normalizar($dados);
+        $sets[] = 'usuario_alteracao = ?';
+        $params[] = isset($usuario['login']) ? $usuario['login'] : NULL;
+        $sets[] = 'data_alteracao = now()';
+        $params[] = $codigo;
+
+        $this->db->query(
+            "UPDATE " . T_CONTAS_RECEBER . " SET " . implode(', ', $sets) . " WHERE codigo = ?",
+            $params
+        );
+    }
+
+    private function _alteracoes_cr($antes, $depois)
+    {
+        $rotulos = array(
+            'cliente_id' => 'cliente', 'data_emissao' => 'emissao',
+            'data_vencimento' => 'vencimento', 'valor' => 'valor',
+            'chamado_numero' => 'chamado', 'numero_documento' => 'documento',
+            'tipo' => 'tipo', 'forma_recebimento_codigo' => 'forma_recebimento',
+            'documento_codigo' => 'documento_recebimento', 'dias' => 'dias',
+            'desconto_especial' => 'desconto', 'vdesp' => 'despesas',
+            'aliq_issqn' => 'aliq_issqn', 'viss' => 'iss', 'vliq' => 'valor_liquido',
+            'banco' => 'banco', 'agencia' => 'agencia', 'conta' => 'conta',
+            'portador_codigo' => 'portador', 'historico' => 'historico',
+            'codigo_centro_custo' => 'centro_custo', 'ret_caixa' => 'ret_caixa',
+            'numero_nota_fiscal' => 'nota_fiscal',
+        );
+
+        $mudancas = array();
+
+        foreach ($depois as $campo => $novo)
+        {
+            $velho = $this->_v($antes, $campo);
+
+            if ($campo === 'ret_caixa')
+            {
+                $mudou = $this->_bool($velho) !== $this->_bool($novo);
+            }
+            elseif (is_numeric($velho) && is_numeric($novo))
+            {
+                $mudou = (float) $velho !== (float) $novo;
+            }
+            else
+            {
+                $mudou = (string) $velho !== (string) $novo;
+            }
+
+            if ($mudou)
+            {
+                $chave = isset($rotulos[$campo]) ? $rotulos[$campo] : $campo;
+                $mudancas[$chave] = array($velho, $novo);
+            }
+        }
+
+        return $mudancas;
+    }
+
     public function baixar_conta_receber($codigo, $dados, $usuario, $transacao = TRUE)
     {
         if ($transacao)
@@ -1550,7 +1649,12 @@ class Financeiro_model extends MY_Model
                 return $this->_erro('Título não encontrado.', $transacao);
             }
 
-            if ($this->_bool($this->_v($conta, 'cancelado')))
+            if ((int) $conta['situacao'] === 2)
+            {
+                return $this->_erro('Título já está baixado.', $transacao);
+            }
+
+            if ((int) $conta['situacao'] === 3 || $this->_bool($this->_v($conta, 'cancelado')))
             {
                 return $this->_erro('Título cancelado não pode ser baixado.', $transacao);
             }
@@ -1628,9 +1732,31 @@ class Financeiro_model extends MY_Model
                 }
             }
 
+            if ( ! empty($dados['gerar_caixa']) && $valor_recebido > 0)
+            {
+                $r = $this->salvar_caixa_movimento(array(
+                    'data' => $data_pagamento,
+                    'historico' => 'RECEBIMENTO DA CONTA A RECEBER ' . $codigo . '/' . $conta['parcela'],
+                    'valor_entrada' => $valor_recebido,
+                    'documento' => $this->_v($conta, 'numero_documento'),
+                    'chamado_numero' => $this->_v($conta, 'chamado_numero'),
+                    'forma_recebimento' => $this->_v($conta, 'forma_recebimento_codigo'),
+                    'documento_recebimento' => $this->_v($conta, 'documento_codigo'),
+                ), $usuario, NULL, FALSE);
+
+                if ( ! $r['ok'])
+                {
+                    if ($transacao) { $this->db->trans_rollback(); }
+                    return $r;
+                }
+            }
+
             if ($transacao) { $this->db->trans_commit(); }
 
-            return $this->_ok('Título recebido.');
+            return $this->_ok('Título recebido.', array(
+                'valor_recebido' => $valor_recebido,
+                'data_pagamento' => $data_pagamento,
+            ));
         }
         catch (Exception $e)
         {
@@ -1653,14 +1779,44 @@ class Financeiro_model extends MY_Model
             return $this->_erro('Título não encontrado.', $transacao);
         }
 
-        $n = (int) $this->db->query(
-            "SELECT count(*) AS n FROM " . T_CONTAS_RECEBER_BAIXAS . " WHERE conta_codigo = ?",
+        $baixas = $this->db->query(
+            "SELECT * FROM " . T_CONTAS_RECEBER_BAIXAS . " WHERE conta_codigo = ?",
             array($codigo)
-        )->row()->n;
+        )->result_array();
 
-        if ($n === 0)
+        if (empty($baixas))
         {
             return $this->_erro('Título não possui baixa para estornar.', $transacao);
+        }
+
+        // Reverte movimento bancario gerado pela baixa, se existir.
+        $parcela = (int) $conta['parcela'];
+
+        $this->db->query(
+            "DELETE FROM " . T_FIN_MOVIMENTOS . "
+              WHERE conta_receber_codigo = ? AND conta_receber_parcela = ?",
+            array((int) $codigo, $parcela)
+        );
+
+        // Reverte entrada no caixa gerada pela baixa, se existir.
+        $historico_caixa = 'RECEBIMENTO DA CONTA A RECEBER ' . $codigo . '/' . $parcela;
+
+        foreach ($baixas as $baixa)
+        {
+            if (empty($baixa['data_pagamento']) || (float) $baixa['valor_recebido'] <= 0)
+            {
+                continue;
+            }
+
+            $data_pagamento = $baixa['data_pagamento'];
+
+            $this->db->query(
+                "DELETE FROM " . T_FIN_CAIXA_MOVIMENTOS . "
+                  WHERE data = ? AND historico = ? AND valor_entrada = ?",
+                array($data_pagamento, $historico_caixa, (float) $baixa['valor_recebido'])
+            );
+
+            $this->recalcular_caixa($data_pagamento);
         }
 
         $this->db->query(
@@ -1693,6 +1849,17 @@ class Financeiro_model extends MY_Model
         if (empty($conta))
         {
             return $this->_erro('Título não encontrado.', $transacao);
+        }
+
+        if ($this->_bool($this->_v($conta, 'cancelado')))
+        {
+            if ($transacao) { $this->db->trans_commit(); }
+            return $this->_ok('Título já estava cancelado.');
+        }
+
+        if ((int) $conta['situacao'] === 2)
+        {
+            return $this->_erro('Estorne a baixa antes de cancelar o título.', $transacao);
         }
 
         $this->db->query(
@@ -1749,6 +1916,89 @@ class Financeiro_model extends MY_Model
         )->result_array();
     }
 
+    /**
+     * Parcelas do mesmo titulo. Como cada parcela de conta a receber tem
+     * codigo proprio, o agrupamento usa a nota fiscal (mesmo criterio da
+     * tela de notas do cliente) e, sem nota, o chamado + emissao.
+     */
+    public function parcelas_conta_receber($conta)
+    {
+        list($where, $params) = $this->_grupo_cr($conta);
+
+        return $this->db->query(
+            "SELECT c.codigo, c.parcela, c.num_parcelas, c.posicao, c.valor, c.vliq,
+                    c.data_vencimento, c.forma_recebimento_codigo,
+                    c.documento_codigo, c.cancelado,
+                    CASE WHEN c.cancelado THEN 3
+                         WHEN EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b
+                                       WHERE b.conta_codigo = c.codigo) THEN 2
+                         ELSE 1 END AS situacao
+               FROM " . T_CONTAS_RECEBER . " c
+              WHERE " . $where . "
+              ORDER BY c.data_vencimento NULLS LAST, c.parcela, c.codigo",
+            $params
+        )->result_array();
+    }
+
+    public function vizinhas_conta_receber($conta)
+    {
+        $parcelas = $this->parcelas_conta_receber($conta);
+        $anterior = NULL;
+        $proxima  = NULL;
+
+        foreach ($parcelas as $i => $p)
+        {
+            if ((int) $p['codigo'] !== (int) $conta['codigo'])
+            {
+                continue;
+            }
+
+            if ($i > 0)
+            {
+                $anterior = (int) $parcelas[$i - 1]['codigo'];
+            }
+
+            if ($i < count($parcelas) - 1)
+            {
+                $proxima = (int) $parcelas[$i + 1]['codigo'];
+            }
+
+            break;
+        }
+
+        return array('anterior' => $anterior, 'proxima' => $proxima);
+    }
+
+    private function _grupo_cr($conta)
+    {
+        if (empty($conta['cliente_id']))
+        {
+            return array('c.codigo = ?', array((int) $conta['codigo']));
+        }
+
+        $nota = trim((string) $this->_v($conta, 'numero_nota_fiscal'));
+
+        if ($nota !== '')
+        {
+            return array(
+                'c.cliente_id = ? AND btrim(c.numero_nota_fiscal) = ?',
+                array((int) $conta['cliente_id'], $nota),
+            );
+        }
+
+        $chamado = trim((string) $this->_v($conta, 'chamado_numero'));
+
+        if ($chamado !== '' && ! empty($conta['data_emissao']))
+        {
+            return array(
+                'c.cliente_id = ? AND c.chamado_numero = ? AND c.data_emissao = ?',
+                array((int) $conta['cliente_id'], $chamado, $conta['data_emissao']),
+            );
+        }
+
+        return array('c.codigo = ?', array((int) $conta['codigo']));
+    }
+
     private function _where_cr($f, &$params)
     {
         $where = array('1=1');
@@ -1768,6 +2018,12 @@ class Financeiro_model extends MY_Model
             $t = '%' . trim($f['cliente_nome']) . '%';
             $where[] = "cl.nome ILIKE ?";
             $params[] = $t;
+        }
+
+        if ( ! empty($f['numero']))
+        {
+            $where[] = "c.codigo = ?";
+            $params[] = (int) $f['numero'];
         }
 
         if ( ! empty($f['cliente']))
@@ -1928,6 +2184,7 @@ class Financeiro_model extends MY_Model
             'codigo_centro_custo' => $this->_int($this->_v($dados, 'codigo_centro_custo')),
             'ret_caixa' => empty($dados['ret_caixa']) ? 'false' : 'true',
             'numero_nota_fiscal' => $this->_texto($this->_v($dados, 'numero_nota_fiscal'), 30),
+            'data_caixa' => $this->_data($this->_v($dados, 'data_caixa')),
         );
     }
 

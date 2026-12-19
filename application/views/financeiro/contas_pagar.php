@@ -1,7 +1,8 @@
 <?php
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
 
-$tem_filtro = $filtros['fornecedor_nome'] !== '' || $filtros['situacao'] !== ''
+$tem_filtro = $filtros['numero'] > 0
+           || $filtros['fornecedor_nome'] !== '' || $filtros['situacao'] !== ''
            || $filtros['centro_custo'] > 0
            || $filtros['forma_recebimento'] > 0 || $filtros['documento_recebimento'] > 0
            || $filtros['portador_setor'] > 0
@@ -21,6 +22,7 @@ function cp_situacao_badge($situacao)
 }
 
 $pagamento_extra = array(
+    'numero'                => $filtros['numero'] > 0 ? $filtros['numero'] : '',
     'fornecedor_nome'       => $filtros['fornecedor_nome'],
     'situacao'              => $filtros['situacao'],
     'centro_custo'          => $filtros['centro_custo'] > 0 ? $filtros['centro_custo'] : '',
@@ -131,6 +133,11 @@ $pagamento_extra = array(
             <label class="filtro-item">
                 <span class="filtro-titulo">Fornecedor</span>
                 <input type="text" name="fornecedor_nome" value="<?= html_escape($filtros['fornecedor_nome']) ?>" placeholder="Fornecedor...">
+            </label>
+
+            <label class="filtro-item">
+                <span class="filtro-titulo">Nº da Conta a Pagar</span>
+                <input type="text" name="numero" inputmode="numeric" value="<?= $filtros['numero'] > 0 ? (int) $filtros['numero'] : '' ?>" placeholder="Nº da conta...">
             </label>
 
             <label class="filtro-item">

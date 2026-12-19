@@ -295,13 +295,14 @@ caixa e **97** balanços.
   `(conta_codigo, parcela)`, atualiza `usuario_baixa`/`data_baixa`.
 - Opções da tela: gerar movimento bancário tipo `C` (crédito) e/ou entrada no
   caixa do dia, com vínculo ao chamado, forma e documento de recebimento.
-- O estorno remove a baixa e limpa `usuario_baixa`/`data_baixa`, sem apagar
-  movimentos bancários ou de caixa gerados (mesma decisão do CP).
+- O estorno remove a baixa, os movimentos bancários e de caixa gerados por ela,
+  recalcula o caixa do dia e limpa `usuario_baixa`/`data_baixa` (mesma decisão
+  do CP).
 
 ### 4.4 Cancelamento e exclusão
 
 - Cancelamento (admin/gestor, POST): grava `cancelado = true`, usuário e data;
-  não altera baixas.
+  não altera baixas. O motivo informado fica registrado na auditoria.
 - Exclusão (admin/gestor, POST): bloqueada se existir baixa; remove o título.
 - Título cancelado continua visível para consulta e relatórios, mas não pode ser
   baixado.

@@ -1,4 +1,6 @@
 <?php
+$pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
+$link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta_receber_ver/';
 $emissao    = NULL;
 $primeiro   = NULL;
 $ultimo     = NULL;
@@ -140,7 +142,7 @@ else
                     ?>
                     <tr>
                         <td>
-                            <a href="<?= site_url('financeiro/conta_receber_ver/' . (int) $p['codigo']) ?>">
+                            <a href="<?= site_url($link_cr . (int) $p['codigo']) ?>">
                                 <strong><?= (int) $p['codigo'] ?>/<?= (int) $p['parcela'] ?></strong>
                             </a>
                             <?php if (bd_bool($p['arquivada'])): ?>
@@ -156,7 +158,7 @@ else
                         <td class="centro"><span class="badge <?= $classe ?>"><?= $rotulo ?></span></td>
                         <td class="centro">
                             <a class="botao sucesso pequeno"
-                               href="<?= site_url('financeiro/conta_receber_ver/' . (int) $p['codigo']) ?>">Abrir</a>
+                               href="<?= site_url($link_cr . (int) $p['codigo']) ?>">Abrir</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

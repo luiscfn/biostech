@@ -6,7 +6,7 @@ $valor = (float) $registro['vliq'] > 0 ? (float) $registro['vliq'] : (float) $re
         <h3>Receber conta a receber <?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></h3>
 
         <div class="acoes-ficha">
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_receber_ver/' . $registro['codigo']) ?>">Voltar</a>
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_receber_editar/' . $registro['codigo']) ?>">Voltar</a>
         </div>
     </div>
 
@@ -78,7 +78,7 @@ $valor = (float) $registro['vliq'] > 0 ? (float) $registro['vliq'] : (float) $re
 
             <div class="form-acoes">
                 <button type="submit" class="botao">Confirmar Recebimento</button>
-                <a class="botao secundario" href="<?= site_url('financeiro/conta_receber_ver/' . $registro['codigo']) ?>">Cancelar</a>
+                <a class="botao secundario" href="<?= site_url('financeiro/conta_receber_editar/' . $registro['codigo']) ?>">Cancelar</a>
             </div>
 
         <?= form_close() ?>

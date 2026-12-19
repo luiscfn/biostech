@@ -1,5 +1,6 @@
 <?php
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
+$link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta_receber_ver/';
 $saldo_bancos = 0.0;
 
 foreach ($posicao as $p)
@@ -219,7 +220,7 @@ foreach ($posicao as $p)
                     <?php else: ?>
                         <?php foreach ($recebendo as $r): $total_recebendo += (float) $r['valor']; ?>
                             <tr>
-                                <td><a href="<?= site_url('financeiro/conta_receber_ver/' . $r['codigo']) ?>"><?= (int) $r['codigo'] ?>/<?= (int) $r['parcela'] ?></a></td>
+                                <td><a href="<?= site_url($link_cr . $r['codigo']) ?>"><?= (int) $r['codigo'] ?>/<?= (int) $r['parcela'] ?></a></td>
                                 <td><?= html_escape($r['cliente_nome'] ? $r['cliente_nome'] : '-') ?></td>
                                 <td><?= data_br($r['data_vencimento']) ?></td>
                                 <td class="num"><?= moeda_br($r['valor']) ?></td>

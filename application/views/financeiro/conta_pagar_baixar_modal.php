@@ -31,6 +31,33 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
     color: var(--texto);
     box-sizing: border-box;
 }
+#modal-baixar-cp .detalhes .detalhe .rotulo {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2a3a55;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-bottom: 6px;
+}
+#modal-baixar-cp .detalhes .detalhe .valor {
+    padding: 10px 12px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--texto);
+    font-size: 13.5px;
+    line-height: 1.2;
+    min-height: 38px;
+    box-sizing: border-box;
+    word-break: break-word;
+}
+#modal-baixar-cp .detalhes.detalhes-cinza .valor {
+    background: #eef1f6;
+    font-size: 12px;
+}
+@media (max-width: 760px) {
+    .detalhes.cp-detalhes-fornecedor { grid-template-columns: 1fr !important; }
+}
 </style>
 <div style="max-height:calc(90vh - 38px); overflow-y:auto; padding-right:4px;">
     <div class="painel-cabecalho" style="padding-top:0;">
@@ -38,20 +65,31 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
     </div>
 
     <div class="painel-corpo">
-        <div class="detalhes" style="margin-bottom:18px">
-            <div class="detalhe" style="flex:3; min-width:340px;">
+        <div class="detalhes detalhes-cinza cp-detalhes-fornecedor" style="grid-template-columns:minmax(0, 1fr) 220px 170px; margin-bottom:18px;">
+            <div class="detalhe">
                 <div class="rotulo">Fornecedor</div>
                 <div class="valor"><?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '-') ?></div>
             </div>
-            <div class="detalhe" style="flex:0 0 110px;">
+            <div class="detalhe">
+                <div class="rotulo">Cidade</div>
+                <div class="valor"><?= html_escape( ! empty($registro['fornecedor_cidade']) ? $registro['fornecedor_cidade'] : '-') ?></div>
+            </div>
+            <div class="detalhe">
+                <div class="rotulo">CNPJ</div>
+                <div class="valor"><?= html_escape( ! empty($registro['fornecedor_cnpj']) ? $registro['fornecedor_cnpj'] : '-') ?></div>
+            </div>
+        </div>
+
+        <div class="detalhes detalhes-cinza" style="margin-bottom:18px">
+            <div class="detalhe">
                 <div class="rotulo">Vencimento</div>
                 <div class="valor"><?= data_br($registro['vencimento']) ?></div>
             </div>
-            <div class="detalhe" style="flex:0 0 120px;">
+            <div class="detalhe">
                 <div class="rotulo">Valor do título</div>
                 <div class="valor"><strong><?= moeda_br($valor) ?></strong></div>
             </div>
-            <div class="detalhe" style="flex:0 0 120px;">
+            <div class="detalhe">
                 <div class="rotulo">Documento</div>
                 <div class="valor"><?= html_escape($registro['documento'] ? $registro['documento'] : '-') ?></div>
             </div>
@@ -109,31 +147,7 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
             <?php endif; ?>
 
             <div class="form-grid">
-                <!-- Linha 1: Data do pagamento, Multa, Juros, Desconto, Valor pago -->
-                <div class="campo meio">
-                    <label for="data_pagamento">Data do pagamento *</label>
-                    <input type="date" name="data_pagamento" id="data_pagamento" value="<?= date('Y-m-d') ?>" required>
-                </div>
-                <div class="campo um">
-                    <label for="multa">Multa</label>
-                    <input type="text" name="multa" id="multa" inputmode="decimal" value="" data-calculo="baixa">
-                </div>
-                <div class="campo um">
-                    <label for="juros">Juros</label>
-                    <input type="text" name="juros" id="juros" inputmode="decimal" value="" data-calculo="baixa">
-                </div>
-                <div class="campo um">
-                    <label for="desconto">Desconto</label>
-                    <input type="text" name="desconto" id="desconto" inputmode="decimal" value="" data-calculo="baixa">
-                </div>
-                <div class="campo um">
-                    <label for="valor_pago">Valor pago *</label>
-                    <input type="text" name="valor_pago" id="valor_pago" inputmode="decimal"
-                           value="<?= number_format($valor, 2, ',', '.') ?>" required
-                           data-valor-base="<?= number_format($valor, 2, '.', '') ?>" disabled>
-                </div>
-
-                <!-- Linha 2: Banco, Agência, Conta (espelho da conta, somente leitura) -->
+                <!-- Linha 1: Banco, Agência, Conta (espelho da conta, somente leitura) -->
                 <div class="campo meio">
                     <label for="banco">Banco</label>
                     <input type="text" name="banco" id="banco" disabled
@@ -154,7 +168,7 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
                     <input type="hidden" name="conta_codigo" value="<?= (int) $registro['conta_bancaria_id'] ?>">
                 </div>
 
-                <!-- Linha 3: Saldo em caixa, Saldo na conta e opções de movimento -->
+                <!-- Linha 2: Saldo em caixa, Saldo na conta e opções de movimento -->
                 <div class="campo meio">
                     <label for="saldo_caixa">Saldo em caixa</label>
                     <input type="text" name="saldo_caixa" id="saldo_caixa" inputmode="decimal" disabled
@@ -177,6 +191,30 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
                         <input type="checkbox" name="gerar_caixa" value="1" <?= bd_bool($registro['ret_caixa']) ? 'checked' : '' ?>>
                         Lançar saída no caixa
                     </label>
+                </div>
+
+                <!-- Linha 3: Data do pagamento, Multa, Juros, Desconto, Valor pago -->
+                <div class="campo meio">
+                    <label for="data_pagamento">Data do pagamento *</label>
+                    <input type="date" name="data_pagamento" id="data_pagamento" value="<?= date('Y-m-d') ?>" required>
+                </div>
+                <div class="campo um">
+                    <label for="multa">Multa</label>
+                    <input type="text" name="multa" id="multa" inputmode="decimal" value="" data-calculo="baixa">
+                </div>
+                <div class="campo um">
+                    <label for="juros">Juros</label>
+                    <input type="text" name="juros" id="juros" inputmode="decimal" value="" data-calculo="baixa">
+                </div>
+                <div class="campo um">
+                    <label for="desconto">Desconto</label>
+                    <input type="text" name="desconto" id="desconto" inputmode="decimal" value="" data-calculo="baixa">
+                </div>
+                <div class="campo um">
+                    <label for="valor_pago">Valor pago *</label>
+                    <input type="text" name="valor_pago" id="valor_pago" inputmode="decimal"
+                           value="<?= number_format($valor, 2, ',', '.') ?>" required
+                           data-valor-base="<?= number_format($valor, 2, '.', '') ?>" disabled>
                 </div>
             </div>
 

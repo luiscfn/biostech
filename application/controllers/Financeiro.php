@@ -79,6 +79,7 @@ class Financeiro extends MY_Controller
     {
         $filtros = array(
             'fornecedor_nome'      => trim((string) $this->input->get('fornecedor_nome')),
+            'numero'               => (int) $this->input->get('numero'),
             'situacao'             => trim((string) $this->input->get('situacao')),
             'centro_custo'         => (int) $this->input->get('centro_custo'),
             'forma_recebimento'    => (int) $this->input->get('forma_recebimento'),
@@ -455,6 +456,7 @@ class Financeiro extends MY_Controller
     {
         $filtros = array(
             'cliente_nome'             => trim((string) $this->input->get('cliente_nome')),
+            'numero'                   => (int) $this->input->get('numero'),
             'situacao'                 => trim((string) $this->input->get('situacao')),
             'forma_recebimento_codigo' => (int) $this->input->get('forma_recebimento_codigo'),
             'nota_fiscal'              => trim((string) $this->input->get('nota_fiscal')),
@@ -542,9 +544,10 @@ class Financeiro extends MY_Controller
                 redirect('financeiro/conta_receber_editar/' . $codigo);
             }
 
-            $this->auditoria->registrar('alterar', 'conta_receber', $codigo);
+            $this->auditoria->registrar('alterar', 'conta_receber', $codigo,
+                ! empty($r['alteracoes']) ? $r['alteracoes'] : NULL);
             $this->flash($r['mensagem']);
-            redirect('financeiro/conta_receber_ver/' . $codigo);
+            redirect('financeiro/conta_receber_editar/' . $codigo);
         }
 
         $this->titulo = 'Financeiro - Editar conta a receber';
@@ -598,25 +601,16 @@ class Financeiro extends MY_Controller
             if ( ! $r['ok'])
             {
                 $this->flash($r['erro'], 'erro');
-                redirect('financeiro/conta_receber_baixar/' . $codigo);
+                redirect('financeiro/conta_receber_editar/' . $codigo);
             }
 
-            if ( ! empty($dados['gerar_caixa']) && $r['ok'])
-            {
-                $this->financeiro_model->salvar_caixa_movimento(array(
-                    'data'        => $dados['data_pagamento'],
-                    'historico'   => 'RECEBIMENTO DA CONTA A RECEBER ' . $codigo . '/' . $conta['parcela'],
-                    'valor_entrada' => $this->_post('valor_recebido'),
-                    'documento'   => $conta['numero_documento'],
-                    'chamado_numero' => $conta['chamado_numero'],
-                    'forma_recebimento' => $conta['forma_recebimento_codigo'],
-                    'documento_recebimento' => $conta['documento_codigo'],
-                ), $this->usuario, NULL, FALSE);
-            }
-
-            $this->auditoria->registrar('alterar', 'conta_receber', $codigo, array('baixa' => TRUE));
+            $this->auditoria->registrar('alterar', 'conta_receber', $codigo, array(
+                'baixa'          => TRUE,
+                'data_pagamento' => ! empty($r['data_pagamento']) ? $r['data_pagamento'] : $dados['data_pagamento'],
+                'valor_recebido' => ! empty($r['valor_recebido']) ? $r['valor_recebido'] : $dados['valor_recebido'],
+            ));
             $this->flash($r['mensagem']);
-            redirect('financeiro/conta_receber_ver/' . $codigo);
+            redirect('financeiro/conta_receber_editar/' . $codigo);
         }
 
         $this->titulo = 'Financeiro - Receber conta a receber';
@@ -626,18 +620,65 @@ class Financeiro extends MY_Controller
         ));
     }
 
+    public function conta_receber_baixar_modal($codigo)
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        $codigo = (int) $codigo;
+        $conta  = $this->financeiro_model->conta_receber($codigo);
+
+        if (empty($conta) || ! in_array((int) $conta['situacao'], array(1, 2), TRUE))
+        {
+            show_404();
+        }
+
+        $baixas = $this->financeiro_model->baixas_conta_receber($codigo);
+        $baixa  = ! empty($baixas) ? $baixas[count($baixas) - 1] : NULL;
+
+        $data_pagamento  = $baixa && ! empty($baixa['data_pagamento']) ? $baixa['data_pagamento'] : NULL;
+        $saldo_caixa_dia = NULL;
+        $saldo_conta_dia = NULL;
+
+        if ($data_pagamento !== NULL)
+        {
+            $dia = $this->financeiro_model->caixa_dia($data_pagamento);
+            $saldo_caixa_dia = ! empty($dia) ? (float) $dia['saldo_atual'] : NULL;
+
+            if ( ! empty($conta['banco']) && ! empty($conta['conta']))
+            {
+                $saldo_conta_dia = $this->financeiro_model->saldo_conta(
+                    $conta['banco'], $conta['conta'], $data_pagamento);
+            }
+        }
+
+        $html = $this->load->view('financeiro/conta_receber_baixar_modal', array(
+            'registro'        => $conta,
+            'baixa'           => $baixa,
+            'saldo_caixa'     => $this->financeiro_model->caixa_saldo_atual(),
+            'saldo_conta'     => $this->_saldo_conta_titulo($conta),
+            'saldo_caixa_dia' => $saldo_caixa_dia,
+            'saldo_conta_dia' => $saldo_conta_dia,
+        ), TRUE);
+
+        $this->output->set_content_type('text/html')->set_output($html);
+    }
+
     public function conta_receber_estornar($codigo)
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
         $this->_exigir_post();
 
         $codigo = (int) $codigo;
+        $motivo = trim((string) $this->_post('motivo'));
         $r = $this->financeiro_model->estornar_baixa_receber($codigo, $this->usuario);
 
         $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
-        $this->auditoria->registrar('alterar', 'conta_receber', $codigo, array('estorno' => TRUE));
+        $this->auditoria->registrar('alterar', 'conta_receber', $codigo, array(
+            'estorno_baixa' => TRUE,
+            'motivo'        => $motivo,
+        ));
 
-        redirect('financeiro/conta_receber_ver/' . $codigo);
+        redirect('financeiro/conta_receber_editar/' . $codigo);
     }
 
     public function conta_receber_cancelar($codigo)
@@ -652,7 +693,7 @@ class Financeiro extends MY_Controller
         $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
         $this->auditoria->registrar('alterar', 'conta_receber', $codigo, array('cancelamento' => $motivo));
 
-        redirect('financeiro/conta_receber_ver/' . $codigo);
+        redirect('financeiro/conta_receber_editar/' . $codigo);
     }
 
     public function conta_receber_excluir($codigo)
@@ -671,7 +712,7 @@ class Financeiro extends MY_Controller
             redirect('financeiro/contas_receber');
         }
 
-        redirect('financeiro/conta_receber_ver/' . $codigo);
+        redirect('financeiro/conta_receber_editar/' . $codigo);
     }
 
     public function conta_receber_comprovante($codigo)
@@ -1409,13 +1450,43 @@ class Financeiro extends MY_Controller
 
     private function _dados_form_cr($registro)
     {
+        $vizinhas = ! empty($registro['codigo'])
+            ? $this->financeiro_model->vizinhas_conta_receber($registro)
+            : array('anterior' => NULL, 'proxima' => NULL);
+
         return array(
-            'registro' => $registro,
+            'registro'    => $registro,
+            'parcelas'    => ! empty($registro['codigo'])
+                            ? $this->financeiro_model->parcelas_conta_receber($registro)
+                            : array(),
+            'anterior_id' => $vizinhas['anterior'],
+            'proxima_id'  => $vizinhas['proxima'],
+            'log'         => ! empty($registro['codigo'])
+                            ? $this->_log_cr((int) $registro['codigo'])
+                            : array(),
             'bancos'   => $this->financeiro_model->bancos(),
             'centros'  => $this->financeiro_model->centros_custo(),
+            'agencias' => $this->financeiro_model->agencias(),
             'contas'   => $this->financeiro_model->contas_bancarias(),
             'dominios' => $this->_dominios(),
         );
+    }
+
+    private function _log_cr($codigo)
+    {
+        $log = array();
+
+        foreach ($this->auditoria->por_entidade('conta_receber', (string) $codigo, 200) as $a)
+        {
+            $log[] = array(
+                'data'     => $a['created_at'],
+                'usuario'  => $a['usuario_login'],
+                'tipo_mov' => strtoupper(substr((string) $a['acao'], 0, 1)),
+                'dados'    => $a['detalhe'],
+            );
+        }
+
+        return $log;
     }
 
     private function _post_cp()
@@ -1471,6 +1542,7 @@ class Financeiro extends MY_Controller
             'codigo_centro_custo'    => $this->_post('codigo_centro_custo'),
             'ret_caixa'              => $this->_post('ret_caixa'),
             'numero_nota_fiscal'     => $this->_post('numero_nota_fiscal'),
+            'data_caixa'             => $this->_post('data_caixa'),
         );
     }
 

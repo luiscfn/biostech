@@ -34,7 +34,7 @@ foreach ($baixas as $b)
             <?php endif; ?>
 
             <?php if ($aberta): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_baixar/' . $registro['codigo']) ?>">Receber</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_editar/' . $registro['codigo']) ?>">Receber</a>
             <?php endif; ?>
 
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_receber_comprovante/' . $registro['codigo']) ?>" target="_blank">Comprovante</a>

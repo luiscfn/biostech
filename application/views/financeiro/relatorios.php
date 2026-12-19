@@ -7,9 +7,14 @@ $tipos = array(
     'balanco' => 'Balanço',
 );
 $emissao = date('d/m/Y H:i');
+$pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
+$link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta_receber_ver/';
 ?>
 <style>
     .relatorio-print-header, .relatorio-print-footer { display: none; }
+    /* Relatorio de contas a pagar: 10 registros visiveis, o restante por rolagem (altura ajustada no script) */
+    .relatorio-cp-resultados { overflow: auto; }
+    .relatorio-cp-resultados thead th { position: sticky; top: 0; z-index: 2; }
     @page {
         margin: 18mm 12mm 18mm 12mm;
         @bottom-left { content: "Emissão: <?= $emissao ?>"; font-size: 10px; color: #444; }
@@ -19,6 +24,7 @@ $emissao = date('d/m/Y H:i');
         .relatorio-print-header { display: block; text-align: center; margin-bottom: 12px; border-bottom: 1px solid #999; padding-bottom: 8px; }
         .relatorio-print-header .empresa { font-size: 16px; font-weight: bold; margin-bottom: 2px; }
         .relatorio-print-header .titulo-relatorio { font-size: 14px; font-weight: bold; }
+        .relatorio-cp-resultados { max-height: none !important; overflow: visible !important; }
     }
 </style>
 <div class="relatorio-print-header">
@@ -75,7 +81,7 @@ $emissao = date('d/m/Y H:i');
         </div>
     </div>
 
-    <div class="tabela-wrap">
+    <div class="tabela-wrap<?= $tipo === 'cp' ? ' relatorio-cp-resultados' : '' ?>">
         <?php if ($tipo === 'posicao'): ?>
             <table class="tabela">
                 <thead>
@@ -210,7 +216,7 @@ $emissao = date('d/m/Y H:i');
                         <?php foreach ($registros as $r): ?>
                             <tr>
                                 <td>
-                                    <a href="<?= site_url('financeiro/conta_receber_ver/' . $r['codigo']) ?>">
+                                    <a href="<?= site_url($link_cr . $r['codigo']) ?>">
                                         <?= (int) $r['codigo'] ?>/<?= (int) $r['parcela'] ?>
                                     </a>
                                 </td>
@@ -297,3 +303,34 @@ $emissao = date('d/m/Y H:i');
         <?php endif; ?>
     </div>
 </div>
+
+<?php if ($tipo === 'cp'): ?>
+<script>
+(function () {
+    // Limita o relatorio de contas a pagar a 10 registros visiveis; o restante rola.
+    var wrap = document.querySelector('.relatorio-cp-resultados');
+    if (!wrap) { return; }
+
+    var tabela = wrap.querySelector('table');
+    if (!tabela) { return; }
+
+    var linhas = tabela.querySelectorAll('tbody tr');
+    var limite = 10;
+
+    function ajustar() {
+        wrap.style.maxHeight = '';
+
+        if (linhas.length <= limite) { return; }
+
+        var cabecalho = tabela.querySelector('thead');
+        var altura = cabecalho ? cabecalho.offsetHeight : 0;
+        for (var i = 0; i < limite; i++) { altura += linhas[i].offsetHeight; }
+
+        wrap.style.maxHeight = (altura + 1) + 'px';
+    }
+
+    ajustar();
+    window.addEventListener('resize', ajustar);
+})();
+</script>
+<?php endif; ?>
