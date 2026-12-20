@@ -18,10 +18,10 @@ function situacao_cp($row) {
 }
 function situacao_cr($row) {
     if (!empty($row['cancelado'])) return 'Cancelado';
-    $s = (int) $row['situacao'];
-    if ($s === 2) return 'Recebido';
-    if ($s === 1) return 'Aberto';
-    return (string)$row['situacao'];
+    $s = $row['situacao'];
+    if ($s === 'Baixada' || $s === 'Recebido' || (int) $s === 2) return 'Baixada';
+    if ($s === 'Aberto' || (int) $s === 1) return 'Aberto';
+    return (string)$s;
 }
 ?>
 

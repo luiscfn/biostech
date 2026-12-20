@@ -1,9 +1,20 @@
 <?php
-$valor = (float) $registro['vliq'] > 0 ? (float) $registro['vliq'] : (float) $registro['valor'];
+$valor_titulo = (float) $registro['valor'];
+$valor_liquido = isset($registro['vliq']) && $registro['vliq'] !== NULL ? (float) $registro['vliq'] : 0.0;
+$valor = $valor_liquido > 0 ? $valor_liquido : $valor_titulo;
+
+$pendencias = array();
+
+if (trim((string) $registro['banco']) === '') { $pendencias[] = 'Banco'; }
+if (trim((string) $registro['agencia']) === '') { $pendencias[] = 'Agência'; }
+if (trim((string) $registro['conta']) === '') { $pendencias[] = 'Conta'; }
+if (empty($registro['ret_caixa']) || ! bd_bool($registro['ret_caixa'])) { $pendencias[] = 'Efetua recebimento no caixa diário'; }
+
+$pode_baixar = empty($pendencias);
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Receber conta a receber <?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></h3>
+        <h3>Baixar conta a receber <?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></h3>
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_receber_editar/' . $registro['codigo']) ?>">Voltar</a>
@@ -21,14 +32,26 @@ $valor = (float) $registro['vliq'] > 0 ? (float) $registro['vliq'] : (float) $re
                 <div class="valor"><?= data_br($registro['data_vencimento']) ?></div>
             </div>
             <div class="detalhe">
-                <div class="rotulo">Valor líquido</div>
-                <div class="valor"><strong><?= moeda_br($valor) ?></strong></div>
+                <div class="rotulo">Valor do título</div>
+                <div class="valor">
+                    <strong><?= moeda_br($valor_titulo) ?></strong>
+                    <?php if (abs($valor - $valor_titulo) >= 0.005): ?>
+                        <div class="ajuda">líquido <?= moeda_br($valor) ?></div>
+                    <?php endif; ?>
+                </div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Documento</div>
                 <div class="valor"><?= html_escape($registro['numero_documento'] ? $registro['numero_documento'] : '-') ?></div>
             </div>
         </div>
+
+        <?php if ( ! $pode_baixar): ?>
+            <div class="alert alert-warning" style="margin-bottom:14px">
+                Não é possível baixar o título. Verifique: <strong><?= html_escape(implode(', ', $pendencias)) ?></strong>.
+                <a href="<?= site_url('financeiro/conta_receber_editar/' . $registro['codigo']) ?>">Editar título</a>
+            </div>
+        <?php endif; ?>
 
         <?= form_open('financeiro/conta_receber_baixar/' . $registro['codigo'], array('id' => 'form-baixa-cr')) ?>
 
@@ -56,28 +79,19 @@ $valor = (float) $registro['vliq'] > 0 ? (float) $registro['vliq'] : (float) $re
                 <div class="campo terco">
                     <label for="valor_recebido">Valor recebido *</label>
                     <input type="text" name="valor_recebido" id="valor_recebido" inputmode="decimal"
-                           value="<?= number_format($valor, 2, ',', '') ?>" required
+                           value="<?= number_format($valor, 2, ',', '.') ?>" required readonly
                            data-valor-base="<?= number_format($valor, 2, '.', '') ?>">
                 </div>
 
-                <div class="campo terco">
-                    <label class="check">
-                        <input type="checkbox" name="gerar_movimento" value="1"
-                            <?= ! empty($registro['banco']) && ! empty($registro['conta']) ? 'checked' : '' ?>>
-                        Gerar movimento bancario (crédito)
-                    </label>
-                </div>
-
-                <div class="campo terco">
-                    <label class="check">
-                        <input type="checkbox" name="gerar_caixa" value="1" <?= bd_bool($registro['ret_caixa']) ? 'checked' : '' ?>>
-                        Lancar entrada no caixa
-                    </label>
+                <div class="campo full">
+                    <div class="ajuda">
+                        Ao confirmar, será gerado um crédito na conta bancária e uma entrada no caixa diário no valor recebido.
+                    </div>
                 </div>
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Confirmar Recebimento</button>
+                <button type="submit" class="botao" id="btn-confirmar-baixa"<?= $pode_baixar ? '' : ' disabled' ?>>Confirmar Recebimento</button>
                 <a class="botao secundario" href="<?= site_url('financeiro/conta_receber_editar/' . $registro['codigo']) ?>">Cancelar</a>
             </div>
 
@@ -86,3 +100,23 @@ $valor = (float) $registro['vliq'] > 0 ? (float) $registro['vliq'] : (float) $re
 </div>
 
 <script src="<?= base_url('assets/js/financeiro.js') ?>"></script>
+<script>
+(function () {
+    var formBaixa = document.getElementById('form-baixa-cr');
+
+    if (!formBaixa) { return; }
+
+    formBaixa.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+
+        if (!formBaixa.checkValidity()) {
+            formBaixa.reportValidity();
+            return;
+        }
+
+        window.confirmarSistema('Confirma Baixa e Recebimento da da Conta?', function () {
+            formBaixa.submit();
+        });
+    });
+})();
+</script>

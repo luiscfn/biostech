@@ -52,14 +52,20 @@ $pag_extra = array(
 .cr-filtros .filtro-item { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .cr-filtros .filtro-titulo { font-size:10px; color:#2c3e50; font-weight:700; text-transform:uppercase; letter-spacing:.2px; }
 .cr-filtros .filtro-acoes { display:flex; gap:10px; align-items:flex-end; }
-.cr-filtros .filtro-curto { max-width:150px; }
 .cr-filtros .filtros-cliente { grid-column: 1 / -1; display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 16px; align-items:end; font-size:10.5px; }
 .cr-filtros .filtros-cliente .filtro-cliente { grid-column: span 3; min-width: 0; }
+.cr-filtros .filtros-bancos { grid-column: 1 / -1; display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px 16px; align-items:end; font-size:10.5px; }
+.cr-filtros .filtros-bancos .filtro-banco,
+.cr-filtros .filtros-bancos .filtro-agencia { grid-column: span 3; min-width: 0; }
+.cr-filtros .filtros-bancos .filtro-conta { grid-column: span 4; min-width: 0; }
+.cr-filtros .filtros-bancos .filtro-entrou { grid-column: span 2; min-width: 0; }
+.cr-filtros .filtros-bancos input, .cr-filtros .filtros-bancos select { height:32px; font-size:inherit; font-family:inherit; }
+.cr-filtros .filtros-bancos .filtro-titulo { font-size:9.5px; }
 .cr-filtros .filtros-acoes-linha { grid-column: 1 / -1; display:grid; grid-template-columns: 1fr 1.3fr 1fr auto; gap: 8px 10px; align-items:end; }
 .cr-filtros .filtros-cliente input, .cr-filtros .filtros-cliente select { height:32px; font-size:inherit; font-family:inherit; }
 .cr-filtros .filtros-cliente .filtro-titulo { font-size:9.5px; }
-@media (max-width: 1100px) { .cr-filtros .filtros-cliente { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 600px)  { .cr-filtros .filtros-cliente { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cr-filtros .filtros-cliente .filtro-cliente { grid-column: span 2; } }
+@media (max-width: 1100px) { .cr-filtros .filtros-cliente { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cr-filtros .filtros-bancos { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cr-filtros .filtros-bancos .filtro-banco, .cr-filtros .filtros-bancos .filtro-agencia, .cr-filtros .filtros-bancos .filtro-entrou { grid-column: span 1; } .cr-filtros .filtros-bancos .filtro-conta { grid-column: span 2; } }
+@media (max-width: 600px)  { .cr-filtros .filtros-cliente { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cr-filtros .filtros-cliente .filtro-cliente { grid-column: span 2; } .cr-filtros .filtros-bancos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cr-filtros .filtros-bancos .filtro-conta { grid-column: span 2; } }
 .cr-filtros .filtros-datas { grid-column: 1 / -1; display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 16px; align-items:end; }
 .cr-filtros .filtros-datas input[type=date] { height:32px; font-size:10.5px; padding:0 3px; }
 .cr-filtros .filtros-datas .filtro-titulo { font-size:9.5px; }
@@ -145,50 +151,52 @@ $pag_extra = array(
                 </label>
             </div>
 
-            <label class="filtro-item">
-                <span class="filtro-titulo">Banco</span>
-                <select name="banco">
-                    <option value="">Todos</option>
-                    <?php foreach ($bancos as $b): ?>
-                        <option value="<?= html_escape($b['codigo']) ?>" <?= (string) $b['codigo'] === $filtros['banco'] ? 'selected' : '' ?>>
-                            <?= html_escape($b['codigo'] . ' - ' . $b['nome']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
+            <div class="filtros-bancos">
+                <label class="filtro-item filtro-banco">
+                    <span class="filtro-titulo">Banco</span>
+                    <select name="banco">
+                        <option value="">Todos</option>
+                        <?php foreach ($bancos as $b): ?>
+                            <option value="<?= html_escape($b['codigo']) ?>" <?= (string) $b['codigo'] === $filtros['banco'] ? 'selected' : '' ?>>
+                                <?= html_escape($b['codigo'] . ' - ' . $b['nome']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
 
-            <label class="filtro-item">
-                <span class="filtro-titulo">Agência</span>
-                <select name="agencia">
-                    <option value="">Todas</option>
-                    <?php foreach ($agencias as $a): ?>
-                        <option value="<?= html_escape($a['agencia']) ?>" <?= (string) $a['agencia'] === $filtros['agencia'] ? 'selected' : '' ?>>
-                            <?= html_escape($a['agencia'] . ($a['nome'] ? ' - ' . $a['nome'] : '')) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
+                <label class="filtro-item filtro-agencia">
+                    <span class="filtro-titulo">Agência</span>
+                    <select name="agencia">
+                        <option value="">Todas</option>
+                        <?php foreach ($agencias as $a): ?>
+                            <option value="<?= html_escape($a['agencia']) ?>" <?= (string) $a['agencia'] === $filtros['agencia'] ? 'selected' : '' ?>>
+                                <?= html_escape($a['agencia'] . ($a['nome'] ? ' - ' . $a['nome'] : '')) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
 
-            <label class="filtro-item">
-                <span class="filtro-titulo">Conta</span>
-                <select name="conta">
-                    <option value="">Todas</option>
-                    <?php foreach ($contas as $c): ?>
-                        <option value="<?= html_escape($c['conta']) ?>" <?= (string) $c['conta'] === $filtros['conta'] ? 'selected' : '' ?>>
-                            <?= html_escape($c['conta'] . ($c['titular'] ? ' - ' . $c['titular'] : '')) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
+                <label class="filtro-item filtro-conta">
+                    <span class="filtro-titulo">Conta</span>
+                    <select name="conta">
+                        <option value="">Todas</option>
+                        <?php foreach ($contas as $c): ?>
+                            <option value="<?= html_escape($c['conta']) ?>" <?= (string) $c['conta'] === $filtros['conta'] ? 'selected' : '' ?>>
+                                <?= html_escape($c['conta'] . ($c['titular'] ? ' - ' . $c['titular'] : '')) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
 
-            <label class="filtro-item filtro-curto">
-                <span class="filtro-titulo">Entrou no caixa</span>
-                <select name="ret_caixa">
-                    <option value="">Todos</option>
-                    <option value="1" <?= $filtros['ret_caixa'] === '1' ? 'selected' : '' ?>>Sim</option>
-                    <option value="0" <?= $filtros['ret_caixa'] === '0' ? 'selected' : '' ?>>Não</option>
-                </select>
-            </label>
+                <label class="filtro-item filtro-entrou">
+                    <span class="filtro-titulo">Entrou no caixa</span>
+                    <select name="ret_caixa">
+                        <option value="">Todos</option>
+                        <option value="1" <?= $filtros['ret_caixa'] === '1' ? 'selected' : '' ?>>Sim</option>
+                        <option value="0" <?= $filtros['ret_caixa'] === '0' ? 'selected' : '' ?>>Não</option>
+                    </select>
+                </label>
+            </div>
 
             <div class="filtros-datas">
                 <label class="filtro-item">
@@ -316,7 +324,7 @@ $pag_extra = array(
                             <td class="centro">
                                 <a class="botao sucesso pequeno" href="<?= site_url($link_cr . $r['codigo']) ?>">Abrir</a>
                                 <?php if ($r['situacao'] === 'aberta' && $pode_editar): ?>
-                                    <button type="button" class="botao pequeno btn-baixar-cr-lista" data-id="<?= (int) $r['codigo'] ?>">Receber</button>
+                                    <button type="button" class="botao pequeno btn-baixar-cr-lista" data-id="<?= (int) $r['codigo'] ?>">Baixar Conta</button>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -366,8 +374,8 @@ $pag_extra = array(
 })();
 </script>
 
-<!-- Modal de recebimento (mesmo modal da conta a receber) -->
-<div class="modal-confirmacao modal-fechamento" id="modal-baixar-cr" role="dialog" aria-modal="true" aria-label="Receber conta a receber">
+<!-- Modal de baixa (mesmo modal da conta a receber) -->
+<div class="modal-confirmacao modal-fechamento" id="modal-baixar-cr" role="dialog" aria-modal="true" aria-label="Baixar conta a receber">
     <div class="modal-confirmacao-caixa modal-fechamento-caixa" style="overflow:hidden">
         <div id="modal-baixar-cr-conteudo"></div>
     </div>

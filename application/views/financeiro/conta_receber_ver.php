@@ -10,6 +10,17 @@ foreach ($baixas as $b)
 {
     $total_recebido += (float) $b['valor_recebido'];
 }
+
+$segmentoNomes = array();
+
+foreach (isset($dominios['segmento']) ? $dominios['segmento'] : array() as $d)
+{
+    $segmentoNomes[(int) $d['codigo']] = $d['nome'];
+}
+
+$segmentoNome = isset($segmentoNomes[(int) $registro['segmento_codigo']])
+    ? $segmentoNomes[(int) $registro['segmento_codigo']]
+    : '-';
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
@@ -34,7 +45,7 @@ foreach ($baixas as $b)
             <?php endif; ?>
 
             <?php if ($aberta): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_editar/' . $registro['codigo']) ?>">Receber</a>
+                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_baixar/' . $registro['codigo']) ?>">Baixar Conta</a>
             <?php endif; ?>
 
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/conta_receber_comprovante/' . $registro['codigo']) ?>" target="_blank">Comprovante</a>
@@ -105,10 +116,21 @@ foreach ($baixas as $b)
             </div>
 
             <div class="detalhe">
-                <div class="rotulo">Desconto / Despesas</div>
+                <div class="rotulo">Desconto Especial / Despesas</div>
                 <div class="valor">
-                    <?= moeda_br($registro['desconto_especial']) ?> / <?= moeda_br($registro['vdesp']) ?>
+                    <?= moeda_br($registro['desconto_especial']) ?>
+                    <div class="ajuda"><?= number_format((float) (isset($registro['desconto_especial_perc']) ? $registro['desconto_especial_perc'] : 0), 2, ',', '') ?>% · despesas <?= moeda_br($registro['vdesp']) ?></div>
                 </div>
+            </div>
+
+            <div class="detalhe">
+                <div class="rotulo">Segmento</div>
+                <div class="valor"><?= html_escape($segmentoNome) ?></div>
+            </div>
+
+            <div class="detalhe">
+                <div class="rotulo">Cliente da Nota Fiscal</div>
+                <div class="valor"><?= html_escape( ! empty($registro['cliente_nota_nome']) ? $registro['cliente_nota_nome'] : '-') ?></div>
             </div>
 
             <div class="detalhe">

@@ -1,5 +1,7 @@
 <?php
-$valor = (float) $registro['valor'];
+$valor_titulo = (float) $registro['valor'];
+$valor_liquido = isset($registro['vliq']) && $registro['vliq'] !== NULL ? (float) $registro['vliq'] : 0.0;
+$valor = $valor_liquido > 0 ? $valor_liquido : $valor_titulo;
 $fechada = (int) $registro['situacao'] === 2;
 $saldo_caixa = isset($saldo_caixa) ? (float) $saldo_caixa : 0.0;
 $saldo_conta = isset($saldo_conta) ? (float) $saldo_conta : 0.0;
@@ -16,6 +18,15 @@ $conta_texto = trim((string) $registro['conta']
 
 $data_pagamento = $baixa && ! empty($baixa['data_pagamento']) ? $baixa['data_pagamento'] : (isset($registro['data_baixa']) ? $registro['data_baixa'] : NULL);
 $entrou_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa']);
+
+$pendencias = array();
+
+if (trim((string) $registro['banco']) === '') { $pendencias[] = 'Banco'; }
+if (trim((string) $registro['agencia']) === '') { $pendencias[] = 'Agência'; }
+if (trim((string) $registro['conta']) === '') { $pendencias[] = 'Conta'; }
+if ( ! $entrou_caixa) { $pendencias[] = 'Efetua recebimento no caixa diário'; }
+
+$pode_baixar = empty($pendencias);
 ?>
 <style>
 #form-baixa-cr input[type=date] {
@@ -59,7 +70,7 @@ $entrou_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'
 </style>
 <div style="max-height:calc(90vh - 38px); overflow-y:auto; padding-right:4px;">
     <div class="painel-cabecalho" style="padding-top:0;">
-        <h3>Receber conta a receber <?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></h3>
+        <h3>Baixar conta a receber <?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></h3>
     </div>
 
     <div class="painel-corpo">
@@ -85,7 +96,12 @@ $entrou_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'
             </div>
             <div class="detalhe">
                 <div class="rotulo">Valor do título</div>
-                <div class="valor"><strong><?= moeda_br($valor) ?></strong></div>
+                <div class="valor">
+                    <strong><?= moeda_br($valor_titulo) ?></strong>
+                    <?php if (abs($valor - $valor_titulo) >= 0.005): ?>
+                        <div class="ajuda">líquido <?= moeda_br($valor) ?></div>
+                    <?php endif; ?>
+                </div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Documento</div>
@@ -137,6 +153,12 @@ $entrou_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'
         <?php endif; ?>
 
         <?php if ( ! $fechada): ?>
+        <?php if ( ! $pode_baixar): ?>
+            <div class="alert alert-warning" style="margin-bottom:14px">
+                Não é possível baixar o título. Verifique: <strong><?= html_escape(implode(', ', $pendencias)) ?></strong>.
+                <a href="<?= site_url('financeiro/conta_receber_editar/' . $registro['codigo']) ?>">Editar título</a>
+            </div>
+        <?php endif; ?>
         <?= form_open('financeiro/conta_receber_baixar/' . $registro['codigo'], array('id' => 'form-baixa-cr')) ?>
 
             <div class="form-grid">
@@ -160,7 +182,7 @@ $entrou_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'
                            style="background:#eef1f6;">
                 </div>
 
-                <!-- Linha 2: Saldo em caixa, Saldo na conta e opções de movimento -->
+                <!-- Linha 2: Saldo em caixa e Saldo na conta -->
                 <div class="campo meio">
                     <label for="saldo_caixa">Saldo em caixa</label>
                     <input type="text" name="saldo_caixa" id="saldo_caixa" inputmode="decimal" disabled
@@ -173,16 +195,10 @@ $entrou_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'
                            value="<?= number_format($saldo_conta, 2, ',', '.') ?>"
                            style="background:#eef1f6; text-align:left;">
                 </div>
-                <div class="campo meio" style="display:flex; flex-direction:column; gap:8px; padding-top:20px;">
-                    <label class="check" style="margin-top:0; white-space:nowrap;">
-                        <input type="checkbox" name="gerar_movimento" value="1"
-                            <?= ! empty($registro['banco']) && ! empty($registro['conta']) ? 'checked' : '' ?>>
-                        Gerar movimento bancário (crédito)
-                    </label>
-                    <label class="check" style="margin-top:0; white-space:nowrap;">
-                        <input type="checkbox" name="gerar_caixa" value="1" <?= bd_bool($registro['ret_caixa']) ? 'checked' : '' ?>>
-                        Lançar entrada no caixa
-                    </label>
+                <div class="campo meio" style="display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:8px;">
+                    <div class="ajuda" style="line-height:1.45;">
+                        Ao confirmar, será gerado um crédito na conta bancária e uma entrada no caixa diário no valor recebido.
+                    </div>
                 </div>
 
                 <!-- Linha 3: Data do recebimento, Multa, Juros, Desconto, Valor recebido -->
@@ -205,13 +221,13 @@ $entrou_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'
                 <div class="campo um">
                     <label for="valor_recebido">Valor recebido *</label>
                     <input type="text" name="valor_recebido" id="valor_recebido" inputmode="decimal"
-                           value="<?= number_format($valor, 2, ',', '.') ?>" required
-                           data-valor-base="<?= number_format($valor, 2, '.', '') ?>" disabled>
+                           value="<?= number_format($valor, 2, ',', '.') ?>" required readonly
+                           data-valor-base="<?= number_format($valor, 2, '.', '') ?>">
                 </div>
             </div>
 
             <div class="form-acoes" style="gap:10px">
-                <button type="submit" class="botao" id="btn-confirmar-baixa">Confirmar Recebimento</button>
+                <button type="submit" class="botao" id="btn-confirmar-baixa"<?= $pode_baixar ? '' : ' disabled' ?>>Confirmar Recebimento</button>
                 <button type="button" class="botao perigo" id="btn-cancelar-baixa-modal" disabled>Cancelar Baixa</button>
                 <button type="button" class="botao secundario" data-fechar-modal>Fechar</button>
             </div>
@@ -246,6 +262,23 @@ $entrou_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'
     var fechada = <?= $fechada ? 'true' : 'false' ?>;
 
     if (!btnConfirmar || !btnCancelarBaixa || !corpo) { return; }
+
+    var formBaixa = document.getElementById('form-baixa-cr');
+
+    if (formBaixa) {
+        formBaixa.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+
+            if (!formBaixa.checkValidity()) {
+                formBaixa.reportValidity();
+                return;
+            }
+
+            window.confirmarSistema('Confirma Baixa e Recebimento da da Conta?', function () {
+                formBaixa.submit();
+            });
+        });
+    }
 
     btnCancelarBaixa.addEventListener('click', function () {
         if (fechada) {

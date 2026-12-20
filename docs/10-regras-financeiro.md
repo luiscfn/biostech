@@ -73,7 +73,8 @@ relatórios e painel.
   renumeradas a partir do maior código existente (6 linhas renumeradas, a partir
   de 33.719). As baixas são remapeadas pelo par `(codigo, parcela)`.
 - `cancelado` é derivado de usuário/data de cancelamento.
-- `vliq` é preservado; quando nulo, a aplicação calcula `valor - desconto + vdesp`.
+- `vliq` legado é preservado na carga; ao salvar, a aplicação recalcula
+  `valor - desconto especial - ISS` (ver 4.2).
 - A FK de `chamado_numero` e o índice único `(chamado_numero, parcela)` foram
   removidos: o legado tem títulos sem chamado e mais de um título por chamado.
 
@@ -228,10 +229,11 @@ caixa e **97** balanços.
 - Reabre como `situacao = 1`, exceto se o título estiver cancelado, quando volta
   para `situacao = 3`.
 - Registra log `A` com `estorno_baixa` e usuário.
-- O estorno **não** remove automaticamente movimento bancário ou de caixa
-  gerados na baixa; esses lançamentos devem ser estornados/excluídos nas telas
-  próprias (decisão consciente para não apagar movimentos financeiros sem
-  rastro).
+- O estorno remove a(s) baixa(s) do título, limpa `valor_baixado`, `data_baixa`
+  e `usuario_baixa`, remove o movimento bancário (`conta_pagar_numero`/`parcela`)
+  deslocando os saldos dos movimentos posteriores da mesma conta e remove a
+  saída correspondente no caixa, recalculando o dia. Registra log `A` com
+  `estorno_baixa` e usuário.
 
 ### 3.6 Cancelamento
 
@@ -272,32 +274,59 @@ caixa e **97** balanços.
 
 ### 4.2 Criação e parcelamento
 
-- Campos: cliente, data de emissão, primeiro vencimento, valor, número de
+- Campos: cliente, cidade/contato (somente leitura, preenchidos pelo
+  autocomplete do cliente), **cliente da nota fiscal** (`cliente_nota_id`,
+  autocomplete próprio), data de emissão, primeiro vencimento, valor, número de
   parcelas, intervalo em dias, documento, chamado/OS, tipo, forma e documento de
-  recebimento, banco/agência/conta, portador, centro de custo, histórico,
-  desconto especial, despesas (`vdesp`), alíquota e valor do ISS, líquido,
-  retenção de caixa e número da nota fiscal.
+  recebimento, banco/agência/conta, **segmento** (`segmento_codigo`), centro de
+  custo, histórico, **desconto especial** (percentual e valor), despesas
+  (`vdesp`), alíquota ISSQN (%) e ISS (R$), líquido, retenção de caixa e número
+  da nota fiscal.
+- O antigo campo "Portador" foi substituído por **Segmento** (domínio
+  `segmento`: 1 INFORMÁTICA, 2 SEGURANÇA). `portador_codigo` é mantido apenas
+  como espelho legado de `segmento_codigo`.
 - `parcelas` é limitado a **1..12**; `intervalo_dias` padrão **30**.
 - Rateio idêntico ao CP: base truncada em centavos e última parcela com a
   diferença.
-- `vliq` padrão = `valor - desconto + vdesp`.
+- **Desconto Especial**: percentual (`desconto_especial_perc`) e valor
+  (`desconto_especial`) são recíprocos e incidem sobre o valor bruto. Informar o
+  percentual calcula o valor; informar o valor calcula o percentual.
+- **ISS**: alíquota (`aliq_issqn`, 4 casas) e valor (`viss`) são recíprocos e
+  incidem sobre `valor bruto - desconto especial`.
+- **Valor líquido**: `vliq = valor - desconto especial - ISS` (limitado a
+  `>= 0`; `vdesp` é apenas informativo e não entra na fórmula).
+- O servidor recalcula desconto, percentual, ISS, alíquota e líquido em
+  `_campos_cr`, independentemente dos valores enviados pelo formulário; o campo
+  `vliq` é somente leitura na tela.
 - `data_emissao` assume a data corrente quando ausente.
 - Cada parcela recebe `codigo` novo, `parcela`, `num_parcelas`, `posicao` e
-  vencimento deslocado.
+  vencimento deslocado; os percentuais são preservados e os valores monetários
+  (desconto, ISS e líquido) são recalculados sobre o valor de cada parcela.
 
 ### 4.3 Baixa e estorno
 
 - Pré-condições: título existe, não está cancelado e ainda não possui baixa.
+- **Bloqueio de baixa**: exige banco, agência e conta preenchidos e
+  "Efetua recebimento no caixa diário" (`ret_caixa`) marcado. Faltando algum,
+  a baixa é recusada com a lista de pendências (mesma validação na tela e no
+  servidor).
 - Multa, juros e desconto `>= 0`; `valor_atualizado = valor + multa + juros`.
-- `valor_recebido` padrão = `valor + multa + juros - desconto`, limitado a
-  `>= 0`.
+- `valor_recebido` padrão = líquido (`vliq`, quando > 0) ou valor do título,
+  `+ multa + juros - desconto`, limitado a `>= 0`; no modal é somente leitura.
 - Grava a baixa em `biostech_contas_receber_baixas` com
-  `(conta_codigo, parcela)`, atualiza `usuario_baixa`/`data_baixa`.
-- Opções da tela: gerar movimento bancário tipo `C` (crédito) e/ou entrada no
-  caixa do dia, com vínculo ao chamado, forma e documento de recebimento.
-- O estorno remove a baixa, os movimentos bancários e de caixa gerados por ela,
-  recalcula o caixa do dia e limpa `usuario_baixa`/`data_baixa` (mesma decisão
-  do CP).
+  `(conta_codigo, parcela)`, atualiza `usuario_baixa`/`data_baixa`. A situação
+  derivada do título baixado é exibida como **"Baixada"**.
+- A baixa **sempre** gera o movimento bancário tipo `C` (crédito) na conta do
+  título, com histórico "Baixa da conta a receber N/P", vínculo
+  `conta_receber_codigo`/`conta_receber_parcela` e deslocamento dos saldos dos
+  movimentos posteriores da mesma conta; e **sempre** lança a entrada no caixa
+  do dia (`valor_recebido`), com histórico
+  "RECEBIMENTO DA CONTA A RECEBER N/P", vínculo ao chamado, forma e documento de
+  recebimento, recalculando o caixa diário. Tudo roda na mesma transação: se o
+  movimento bancário ou o caixa falhar, a baixa é desfeita.
+- O estorno remove a baixa, o movimento bancário gerado (com deslocamento
+  inverso dos saldos posteriores) e a entrada correspondente no caixa,
+  recalcula o caixa do dia e limpa `usuario_baixa`/`data_baixa`.
 
 ### 4.4 Cancelamento e exclusão
 
@@ -334,9 +363,13 @@ caixa e **97** balanços.
 - Valor deve ser maior que zero; banco e conta são textuais.
 - Vínculos opcionais com CP (`conta_pagar_numero`/`parcela`) e CR
   (`conta_receber_codigo`/`parcela`).
-- A edição preserva o `saldo_anterior` gravado; não recalcula em cascata os
-  movimentos posteriores. Ao corrigir valores, os saldos seguintes devem ser
-  reexaminados (limitação consciente; o ETL trouxe os saldos do legado).
+- Inclusão e exclusão de movimento deslocam os saldos dos movimentos
+  posteriores da mesma conta (ordenados por data/numero/id) pelo delta,
+  preservando eventuais quebras históricas da cadeia legada.
+- A edição preserva o `saldo_anterior` gravado e recalcula apenas o
+  `saldo_atual` do próprio movimento; os movimentos seguintes não são
+  deslocados. Ao corrigir valores, os saldos seguintes devem ser reexaminados
+  (limitação consciente; o ETL trouxe os saldos do legado).
 - Exclusão é definitiva e exige admin/gestor + POST.
 - A lista permite busca por número/histórico e filtros por banco, conta, tipo e
   período.
@@ -545,7 +578,10 @@ Mostra:
 
 ## 12. Tabelas e DDL
 
-- DDL: `scripts/sql/07-financeiro.sql`.
+- DDL: `scripts/sql/07-financeiro.sql` e migrações incrementais em
+  `scripts/sql/` (a de contas a receber é
+  `12-financeiro-contas-receber.sql`: `segmento_codigo` com backfill de
+  `portador_codigo` e `desconto_especial_perc`).
 - Domínios: `scripts/sql/03-dominios-financeiro.sql` e o bloco de correção em
   `07-financeiro.sql` (documento, status, natureza e periodicidade).
 - Constantes: `application/config/constants.php` (`T_CONTAS_*`, `T_FIN_*`).
@@ -554,7 +590,8 @@ Mostra:
 - `biostech_contas_pagar` recebeu colunas para banco/agência/conta, portador,
   posição, retenção de caixa, faturamento, cancelamento e baixa.
 - `biostech_contas_receber` recebeu `arquivada`, `total_arquivada`,
-  `cliente_nota_id`, `fechafin`, `baixa_conta` e campos de baixa/cancelamento.
+  `cliente_nota_id`, `fechafin`, `baixa_conta`, `segmento_codigo`,
+  `desconto_especial_perc` e campos de baixa/cancelamento.
 - `biostech_contas_receber_baixas` usa `arquivada` para separar baixas de
   títulos ativos e arquivados.
 
@@ -569,8 +606,12 @@ Mostra:
   2. listas, filtros, buscas e paginação de CP e CR;
   3. criação de CP com 2 parcelas, edição, baixa, estorno, cancelamento e
      exclusão;
-  4. criação de CR com 2 parcelas (**códigos distintos**), baixa (parcela 1),
-     comprovante, estorno, cancelamento e exclusão das duas parcelas;
+  4. criação de CR com 2 parcelas (**códigos distintos**, segmento e cliente da
+     nota fiscal), bloqueio de baixa sem banco/agência/conta/`ret_caixa`,
+     fórmulas de desconto especial/ISS/líquido (percentual → valor e valor →
+     percentual), baixa com movimento bancário e entrada no caixa, comprovante,
+     estorno (remoção dos lançamentos e restauração do saldo do caixa),
+     cancelamento e exclusão das duas parcelas;
   5. banco, agência, conta bancária, movimentos bancários (crédito/débito,
      edição e exclusão);
   6. caixa (lançamento, edição, fechamento, reabertura, exclusão);
@@ -579,7 +620,7 @@ Mostra:
   9. cadastros: bancos, centros, naturezas, status, periodicidades, cartões,
      agências e despesas fixas (inclusão, alteração e exclusão);
   10. limpeza dos dados de teste.
-- Resultado atual: **201 verificações ok, 0 falhas**.
+- Resultado atual: **244 verificações ok, 0 falhas**.
 - `php -l` nos 27 arquivos do módulo: **0 erros**.
 - `scripts/diag.php`: **20 verificações ok, 0 problemas**.
 - `scripts/test/smoke.php`: **todas as verificações ok**.
@@ -598,12 +639,18 @@ Mostra:
    `situacao = 20`.
 4. **Baixa idempotente**: `ON CONFLICT (numero, parcela)` atualiza a baixa em vez
    de duplicar, cobrindo reprocessamentos.
-5. **Estorno não apaga movimento bancário/caixa**: a baixa é desfeita, mas os
-   lançamentos gerados precisam ser estornados nas telas próprias. Isso evita
-   perda silenciosa de rastro financeiro.
-6. **Movimento bancário editado não recalcula em cascata** os saldos seguintes;
-   o `saldo_anterior` gravado é preservado. Correções em massa devem ser feitas
-   com conferência dos saldos.
+5. **Estorno desfaz os lançamentos da baixa**: no CP e no CR o estorno remove o
+   movimento bancário e a entrada/saída de caixa gerados pela baixa (quando
+   existirem), desloca os saldos bancários posteriores e recalcula o caixa do
+   dia. No CR a baixa sempre gera os dois lançamentos; no CP eles continuam
+   opcionais na tela de baixa.
+6. **Movimentos bancários e saldos**: inclusão e exclusão deslocam os saldos
+   posteriores da mesma conta pelo delta, sem recalcular a cadeia legada
+   inteira (preserva quebras históricas). A edição de movimento não desloca os
+   seguintes; o `saldo_anterior` gravado é preservado. Correções em massa devem
+   ser feitas com conferência dos saldos. O recálculo de um dia de caixa também
+   propaga a diferença de fechamento aos dias seguintes, preservando quebras
+   manuais de abertura.
 7. **Caixa calculado**: `saldo_atual` é fechamento recalculado, não o valor
    bruto do Access. A regra da linha "SALDO ANTERIOR" preserva o resultado
    legado.

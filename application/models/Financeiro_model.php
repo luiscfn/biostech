@@ -955,15 +955,36 @@ class Financeiro_model extends MY_Model
             return $this->_erro('Título não possui baixa para estornar.', $transacao);
         }
 
-        // Reverte movimento bancario gerado pela baixa, se existir.
+        // Reverte movimento bancario gerado pela baixa, se existir, e desloca
+        // os saldos dos movimentos posteriores da mesma conta.
         $numero = (int) $conta['numero'];
         $parcela = (int) $conta['parcela'];
 
-        $this->db->query(
-            "DELETE FROM " . T_FIN_MOVIMENTOS . "
+        $movimentos = $this->db->query(
+            "SELECT id, numero, data, banco_codigo, conta, tipo, valor
+               FROM " . T_FIN_MOVIMENTOS . "
               WHERE conta_pagar_numero = ? AND conta_pagar_parcela = ?",
             array($numero, $parcela)
-        );
+        )->result_array();
+
+        foreach ($movimentos as $mov)
+        {
+            $this->db->query(
+                "DELETE FROM " . T_FIN_MOVIMENTOS . " WHERE id = ?",
+                array((int) $mov['id'])
+            );
+
+            $delta = ((string) $mov['tipo'] === 'C' ? 1 : -1) * (float) $mov['valor'];
+
+            $this->_deslocar_saldos_movimentos(
+                $mov['banco_codigo'],
+                $mov['conta'],
+                $this->_data($mov['data']),
+                (int) $mov['numero'],
+                (int) $mov['id'],
+                -$delta
+            );
+        }
 
         // Reverte saida no caixa gerada pela baixa, se existir.
         $historico_caixa = 'BAIXA DE CONTA A PAGAR RELATIVA A ' . $numero . '/' . $parcela;
@@ -1452,6 +1473,7 @@ class Financeiro_model extends MY_Model
             "SELECT c.*, cl.nome AS cliente_nome, cl.cpf_cnpj AS cliente_cnpj,
                     cl.telefone AS cliente_fone, cl.cidade AS cliente_cidade,
                     cl.uf AS cliente_uf, cl.contato AS cliente_contato,
+                    cn.nome AS cliente_nota_nome, cn.cpf_cnpj AS cliente_nota_cnpj,
                     cc.nome AS centro_custo_nome,
                     bk.nome AS banco_nome, ag.nome AS agencia_nome,
                     cb.titular AS conta_titular, cb.id AS conta_bancaria_id,
@@ -1461,6 +1483,7 @@ class Financeiro_model extends MY_Model
                          ELSE 1 END AS situacao
                FROM " . T_CONTAS_RECEBER . " c
                LEFT JOIN " . T_CLIENTES . " cl ON cl.id = c.cliente_id
+               LEFT JOIN " . T_CLIENTES . " cn ON cn.id = c.cliente_nota_id
                LEFT JOIN " . T_FIN_CENTROS_CUSTO . " cc ON cc.codigo = c.codigo_centro_custo
                LEFT JOIN " . T_FIN_BANCOS . " bk ON bk.codigo = c.banco
                LEFT JOIN " . T_FIN_AGENCIAS . " ag ON ag.banco_codigo = c.banco AND ag.agencia = c.agencia
@@ -1528,6 +1551,12 @@ class Financeiro_model extends MY_Model
             $base = floor(($valor * 100) / $parcelas) / 100;
             $codigos = array();
 
+            // Percentuais do titulo: cada parcela recalcula os valores
+            // monetarios de desconto/ISS/liquido sobre o proprio valor.
+            $campos_base = $this->_campos_cr($dados);
+            $perc_desconto = (float) $campos_base['desconto_especial_perc'];
+            $aliquota_iss = (float) $campos_base['aliq_issqn'];
+
             for ($i = 1; $i <= $parcelas; $i++)
             {
                 // No legado cada parcela de conta a receber e um titulo com
@@ -1535,14 +1564,31 @@ class Financeiro_model extends MY_Model
                 $codigo = (int) $this->numeracao->proximo('CR');
                 $codigos[] = $codigo;
 
-                $reg = $this->_campos_cr($dados);
+                $valor_parcela = ($i === $parcelas)
+                    ? round($valor - ($base * ($parcelas - 1)), 2)
+                    : $base;
+
+                // Em titulo de parcela unica aproveita os valores exatos
+                // calculados por _campos_cr (evita diferenca de centavos ao
+                // reconstruir o desconto a partir do percentual arredondado).
+                $reg = $campos_base;
                 $reg['codigo'] = $codigo;
                 $reg['parcela'] = $i;
                 $reg['num_parcelas'] = $parcelas;
                 $reg['posicao'] = $i;
-                $reg['valor'] = ($i === $parcelas)
-                    ? round($valor - ($base * ($parcelas - 1)), 2)
-                    : $base;
+                $reg['valor'] = $valor_parcela;
+
+                if ($parcelas > 1)
+                {
+                    $desconto_parcela = round($valor_parcela * $perc_desconto / 100, 2);
+                    $base_iss = max(0, $valor_parcela - $desconto_parcela);
+                    $viss_parcela = round($base_iss * $aliquota_iss / 100, 2);
+
+                    $reg['desconto_especial'] = $desconto_parcela;
+                    $reg['viss'] = $viss_parcela;
+                    $reg['vliq'] = max(0, round($valor_parcela - $desconto_parcela - $viss_parcela, 2));
+                }
+
                 $reg['data_vencimento'] = date('Y-m-d', strtotime($vencimento . ' +' . (($i - 1) * $intervalo) . ' days'));
                 $reg['data_emissao'] = $reg['data_emissao'] !== NULL ? $reg['data_emissao'] : date('Y-m-d');
                 $reg['usuario_cadastro'] = $usuario['login'];
@@ -1591,15 +1637,18 @@ class Financeiro_model extends MY_Model
     private function _alteracoes_cr($antes, $depois)
     {
         $rotulos = array(
-            'cliente_id' => 'cliente', 'data_emissao' => 'emissao',
+            'cliente_id' => 'cliente', 'cliente_nota_id' => 'cliente_nota',
+            'data_emissao' => 'emissao',
             'data_vencimento' => 'vencimento', 'valor' => 'valor',
             'chamado_numero' => 'chamado', 'numero_documento' => 'documento',
             'tipo' => 'tipo', 'forma_recebimento_codigo' => 'forma_recebimento',
             'documento_codigo' => 'documento_recebimento', 'dias' => 'dias',
-            'desconto_especial' => 'desconto', 'vdesp' => 'despesas',
+            'desconto_especial' => 'desconto_especial',
+            'desconto_especial_perc' => 'desconto_especial_perc',
+            'vdesp' => 'despesas',
             'aliq_issqn' => 'aliq_issqn', 'viss' => 'iss', 'vliq' => 'valor_liquido',
             'banco' => 'banco', 'agencia' => 'agencia', 'conta' => 'conta',
-            'portador_codigo' => 'portador', 'historico' => 'historico',
+            'segmento_codigo' => 'segmento', 'historico' => 'historico',
             'codigo_centro_custo' => 'centro_custo', 'ret_caixa' => 'ret_caixa',
             'numero_nota_fiscal' => 'nota_fiscal',
         );
@@ -1608,6 +1657,12 @@ class Financeiro_model extends MY_Model
 
         foreach ($depois as $campo => $novo)
         {
+            // portador_codigo e apenas espelho legado de segmento_codigo.
+            if ($campo === 'portador_codigo')
+            {
+                continue;
+            }
+
             $velho = $this->_v($antes, $campo);
 
             if ($campo === 'ret_caixa')
@@ -1670,17 +1725,56 @@ class Financeiro_model extends MY_Model
                 return $this->_erro('Título já está baixado.', $transacao);
             }
 
+            // A baixa exige dados bancarios completos e recebimento no caixa
+            // diario; sem isso a conta bancaria/caixa nao seriam atualizados.
+            $faltando = array();
+
+            if ($this->_vazio($this->_v($conta, 'banco')))
+            {
+                $faltando[] = 'Banco';
+            }
+
+            if ($this->_vazio($this->_v($conta, 'agencia')))
+            {
+                $faltando[] = 'Agência';
+            }
+
+            if ($this->_vazio($this->_v($conta, 'conta')))
+            {
+                $faltando[] = 'Conta';
+            }
+
+            if ( ! $this->_bool($this->_v($conta, 'ret_caixa')))
+            {
+                $faltando[] = 'Efetua recebimento no caixa diário';
+            }
+
+            if ( ! empty($faltando))
+            {
+                return $this->_erro(
+                    'Não é possível baixar o título. Verifique: ' . implode(', ', $faltando) . '.',
+                    $transacao
+                );
+            }
+
             $multa = max(0, (float) $this->_dec($this->_v($dados, 'multa')));
             $juros = max(0, (float) $this->_dec($this->_v($dados, 'juros')));
             $desconto = max(0, (float) $this->_dec($this->_v($dados, 'desconto')));
             $data_pagamento = $this->_data($this->_v($dados, 'data_pagamento'));
             $data_pagamento = $data_pagamento !== NULL ? $data_pagamento : date('Y-m-d');
 
+            $valor_base = (float) $conta['valor'];
+
+            if (isset($conta['vliq']) && $conta['vliq'] !== NULL && (float) $conta['vliq'] > 0)
+            {
+                $valor_base = (float) $conta['vliq'];
+            }
+
             $valor_recebido = $this->_dec($this->_v($dados, 'valor_recebido'));
 
             if ($valor_recebido === NULL)
             {
-                $valor_recebido = (float) $conta['valor'] + $multa + $juros - $desconto;
+                $valor_recebido = $valor_base + $multa + $juros - $desconto;
             }
 
             $valor_recebido = max(0, $valor_recebido);
@@ -1710,29 +1804,28 @@ class Financeiro_model extends MY_Model
                 array($usuario['login'], $data_pagamento, $usuario['login'], $codigo)
             );
 
-            if ( ! empty($dados['gerar_movimento']) && ! $this->_vazio($this->_v($conta, 'banco'))
-                && ! $this->_vazio($this->_v($conta, 'conta')))
-            {
-                $r = $this->salvar_movimento_bancario(array(
-                    'data' => $data_pagamento,
-                    'banco_codigo' => $conta['banco'],
-                    'agencia' => $conta['agencia'],
-                    'conta' => $conta['conta'],
-                    'tipo' => 'C',
-                    'valor' => $valor_recebido,
-                    'historico' => 'Baixa da conta a receber ' . $codigo . '/' . $conta['parcela'],
-                    'conta_receber_codigo' => (int) $codigo,
-                    'conta_receber_parcela' => (int) $conta['parcela'],
-                ), $usuario, NULL, FALSE);
+            // A baixa sempre atualiza a conta bancaria (credito) e o caixa
+            // diario (entrada); as pre-condicoes acima garantem que os dados
+            // bancarios e o ret_caixa estao preenchidos.
+            $r = $this->salvar_movimento_bancario(array(
+                'data' => $data_pagamento,
+                'banco_codigo' => $conta['banco'],
+                'agencia' => $conta['agencia'],
+                'conta' => $conta['conta'],
+                'tipo' => 'C',
+                'valor' => $valor_recebido,
+                'historico' => 'Baixa da conta a receber ' . $codigo . '/' . $conta['parcela'],
+                'conta_receber_codigo' => (int) $codigo,
+                'conta_receber_parcela' => (int) $conta['parcela'],
+            ), $usuario, NULL, FALSE);
 
-                if ( ! $r['ok'])
-                {
-                    if ($transacao) { $this->db->trans_rollback(); }
-                    return $r;
-                }
+            if ( ! $r['ok'])
+            {
+                if ($transacao) { $this->db->trans_rollback(); }
+                return $r;
             }
 
-            if ( ! empty($dados['gerar_caixa']) && $valor_recebido > 0)
+            if ($valor_recebido > 0)
             {
                 $r = $this->salvar_caixa_movimento(array(
                     'data' => $data_pagamento,
@@ -1753,7 +1846,7 @@ class Financeiro_model extends MY_Model
 
             if ($transacao) { $this->db->trans_commit(); }
 
-            return $this->_ok('Título recebido.', array(
+            return $this->_ok('Título baixado.', array(
                 'valor_recebido' => $valor_recebido,
                 'data_pagamento' => $data_pagamento,
             ));
@@ -1789,14 +1882,35 @@ class Financeiro_model extends MY_Model
             return $this->_erro('Título não possui baixa para estornar.', $transacao);
         }
 
-        // Reverte movimento bancario gerado pela baixa, se existir.
+        // Reverte movimento bancario gerado pela baixa, se existir, e desloca
+        // os saldos dos movimentos posteriores da mesma conta.
         $parcela = (int) $conta['parcela'];
 
-        $this->db->query(
-            "DELETE FROM " . T_FIN_MOVIMENTOS . "
+        $movimentos = $this->db->query(
+            "SELECT id, numero, data, banco_codigo, conta, tipo, valor
+               FROM " . T_FIN_MOVIMENTOS . "
               WHERE conta_receber_codigo = ? AND conta_receber_parcela = ?",
             array((int) $codigo, $parcela)
-        );
+        )->result_array();
+
+        foreach ($movimentos as $mov)
+        {
+            $this->db->query(
+                "DELETE FROM " . T_FIN_MOVIMENTOS . " WHERE id = ?",
+                array((int) $mov['id'])
+            );
+
+            $delta = ((string) $mov['tipo'] === 'C' ? 1 : -1) * (float) $mov['valor'];
+
+            $this->_deslocar_saldos_movimentos(
+                $mov['banco_codigo'],
+                $mov['conta'],
+                $this->_data($mov['data']),
+                (int) $mov['numero'],
+                (int) $mov['id'],
+                -$delta
+            );
+        }
 
         // Reverte entrada no caixa gerada pela baixa, se existir.
         $historico_caixa = 'RECEBIMENTO DA CONTA A RECEBER ' . $codigo . '/' . $parcela;
@@ -1808,13 +1922,26 @@ class Financeiro_model extends MY_Model
                 continue;
             }
 
-            $data_pagamento = $baixa['data_pagamento'];
+            $data_pagamento = $this->_data($baixa['data_pagamento']);
 
-            $this->db->query(
-                "DELETE FROM " . T_FIN_CAIXA_MOVIMENTOS . "
+            $caixa_movs = $this->db->query(
+                "SELECT id FROM " . T_FIN_CAIXA_MOVIMENTOS . "
                   WHERE data = ? AND historico = ? AND valor_entrada = ?",
                 array($data_pagamento, $historico_caixa, (float) $baixa['valor_recebido'])
-            );
+            )->result_array();
+
+            if (empty($caixa_movs))
+            {
+                continue;
+            }
+
+            foreach ($caixa_movs as $cm)
+            {
+                $this->db->query(
+                    "DELETE FROM " . T_FIN_CAIXA_MOVIMENTOS . " WHERE id = ?",
+                    array((int) $cm['id'])
+                );
+            }
 
             $this->recalcular_caixa($data_pagamento);
         }
@@ -1928,7 +2055,7 @@ class Financeiro_model extends MY_Model
         return $this->db->query(
             "SELECT c.codigo, c.parcela, c.num_parcelas, c.posicao, c.valor, c.vliq,
                     c.data_vencimento, c.forma_recebimento_codigo,
-                    c.documento_codigo, c.cancelado,
+                    c.documento_codigo, c.chamado_numero, c.cancelado,
                     CASE WHEN c.cancelado THEN 3
                          WHEN EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b
                                        WHERE b.conta_codigo = c.codigo) THEN 2
@@ -2153,8 +2280,48 @@ class Financeiro_model extends MY_Model
     private function _campos_cr($dados)
     {
         $valor = $this->_dec($this->_v($dados, 'valor'));
-        $desconto = (float) $this->_dec($this->_v($dados, 'desconto_especial'));
+        $valor_num = (float) $valor;
+        $desconto = $this->_dec($this->_v($dados, 'desconto_especial'));
+        $desconto_perc = $this->_dec($this->_v($dados, 'desconto_especial_perc'));
         $vdesp = (float) $this->_dec($this->_v($dados, 'vdesp'));
+        $aliquota_raw = $this->_dec($this->_v($dados, 'aliq_issqn'));
+        $aliquota = (float) $aliquota_raw;
+        $viss_informado = $this->_dec($this->_v($dados, 'viss'));
+        $segmento = $this->_int($this->_v($dados, 'segmento_codigo'));
+
+        // Desconto Especial: percentual e valor monetario sao reciprocos e
+        // incidem sobre o valor bruto do titulo.
+        if ($desconto_perc !== NULL && $desconto_perc > 0 && ($desconto === NULL || $desconto <= 0))
+        {
+            $desconto = round($valor_num * $desconto_perc / 100, 2);
+        }
+        elseif (($desconto_perc === NULL || $desconto_perc <= 0) && $desconto !== NULL && $desconto > 0 && $valor_num > 0)
+        {
+            $desconto_perc = round($desconto / $valor_num * 100, 2);
+        }
+
+        $desconto = max(0, (float) $desconto);
+        $desconto_perc = max(0, (float) $desconto_perc);
+
+        // O ISS incide sobre o valor bruto menos o desconto especial e o
+        // valor liquido e o bruto menos o desconto especial e o ISS.
+        // Aliquota e ISS sao reciprocos: sem aliquota, deriva-a do ISS
+        // informado; com aliquota, recalcula o ISS.
+        $base_iss = max(0, $valor_num - $desconto);
+        $viss_informado = max(0, (float) $viss_informado);
+
+        if ($aliquota <= 0 && $viss_informado > 0 && $base_iss > 0)
+        {
+            $aliquota = round($viss_informado / $base_iss * 100, 4);
+            $aliquota_raw = $aliquota;
+            $viss = $viss_informado;
+        }
+        else
+        {
+            $viss = round($base_iss * $aliquota / 100, 2);
+        }
+
+        $vliq = max(0, round($valor_num - $desconto - $viss, 2));
 
         return array(
             'data_emissao' => $this->_data($this->_v($dados, 'data_emissao')),
@@ -2167,22 +2334,23 @@ class Financeiro_model extends MY_Model
             'data_vencimento' => $this->_data($this->_v($dados, 'data_vencimento')),
             'valor' => $valor,
             'desconto_especial' => $desconto,
+            'desconto_especial_perc' => $desconto_perc,
             'vdesp' => $vdesp,
-            'aliq_issqn' => $this->_dec($this->_v($dados, 'aliq_issqn')),
-            'viss' => (float) $this->_dec($this->_v($dados, 'viss')),
-            'vliq' => $this->_dec($this->_v($dados, 'vliq')) !== NULL
-                ? $this->_dec($this->_v($dados, 'vliq'))
-                : max(0, (float) $valor - $desconto + $vdesp),
+            'aliq_issqn' => $aliquota_raw,
+            'viss' => $viss,
+            'vliq' => $vliq,
             'banco' => $this->_texto($this->_v($dados, 'banco'), 50),
             'agencia' => $this->_texto($this->_v($dados, 'agencia'), 25),
             'conta' => $this->_texto($this->_v($dados, 'conta'), 20),
             'cliente_id' => $this->_int($this->_v($dados, 'cliente_id')),
-            'portador_codigo' => $this->_int($this->_v($dados, 'portador_codigo')),
+            'cliente_nota_id' => $this->_int($this->_v($dados, 'cliente_nota_id')),
+            'segmento_codigo' => $segmento,
+            'portador_codigo' => $segmento,
             'num_parcelas' => $this->_int($this->_v($dados, 'num_parcelas')) ?: 1,
             'posicao' => $this->_int($this->_v($dados, 'posicao')) ?: 1,
             'historico' => $this->_texto($this->_v($dados, 'historico')),
             'codigo_centro_custo' => $this->_int($this->_v($dados, 'codigo_centro_custo')),
-            'ret_caixa' => empty($dados['ret_caixa']) ? 'false' : 'true',
+            'ret_caixa' => $this->_bool($this->_v($dados, 'ret_caixa')) ? 'true' : 'false',
             'numero_nota_fiscal' => $this->_texto($this->_v($dados, 'numero_nota_fiscal'), 30),
             'data_caixa' => $this->_data($this->_v($dados, 'data_caixa')),
         );
@@ -2284,6 +2452,13 @@ class Financeiro_model extends MY_Model
                 );
 
                 $this->_inserir(T_FIN_MOVIMENTOS, $registro);
+
+                $novo_id = (int) $this->db->insert_id();
+                $delta = ($tipo === 'C' ? 1 : -1) * $valor;
+
+                $this->_deslocar_saldos_movimentos(
+                    $banco, $conta, $data, $numero, $novo_id, $delta
+                );
             }
             else
             {
@@ -2332,8 +2507,59 @@ class Financeiro_model extends MY_Model
 
     public function excluir_movimento_bancario($id)
     {
-        $this->db->query("DELETE FROM " . T_FIN_MOVIMENTOS . " WHERE id = ?", array($id));
+        $mov = $this->movimento_bancario($id);
+
+        if (empty($mov))
+        {
+            return $this->_erro('Movimento não encontrado.');
+        }
+
+        $this->db->query("DELETE FROM " . T_FIN_MOVIMENTOS . " WHERE id = ?", array((int) $id));
+
+        $delta = ((string) $mov['tipo'] === 'C' ? 1 : -1) * (float) $mov['valor'];
+
+        $this->_deslocar_saldos_movimentos(
+            $mov['banco_codigo'],
+            $mov['conta'],
+            $this->_data($mov['data']),
+            (int) $mov['numero'],
+            (int) $mov['id'],
+            -$delta
+        );
+
         return $this->_ok('Movimento excluído.');
+    }
+
+    /**
+     * Desloca os saldos dos movimentos posteriores da mesma conta bancaria.
+     *
+     * Ao incluir/excluir um movimento, os movimentos seguintes (ordenados por
+     * data/numero/id) recebem o delta. Isso mantem a cadeia coerente a partir
+     * do ponto afetado sem recalcular todo o historico legado, preservando
+     * eventuais quebras antigas de saldo.
+     */
+    private function _deslocar_saldos_movimentos($banco, $conta, $data, $numero, $id, $delta)
+    {
+        if (abs((float) $delta) < 0.005)
+        {
+            return;
+        }
+
+        $this->db->query(
+            "UPDATE " . T_FIN_MOVIMENTOS . "
+                SET saldo_anterior = saldo_anterior + ?,
+                    saldo_atual = saldo_atual + ?
+              WHERE banco_codigo IS NOT DISTINCT FROM ?
+                AND conta IS NOT DISTINCT FROM ?
+                AND (data > ? OR (data = ? AND (COALESCE(numero, 0) > ?
+                     OR (COALESCE(numero, 0) = ? AND id > ?))))
+                AND saldo_atual IS NOT NULL",
+            array(
+                (float) $delta, (float) $delta,
+                $banco, $conta,
+                $data, $data, (int) $numero, (int) $numero, (int) $id,
+            )
+        );
     }
 
     public function saldo_conta($banco, $conta, $ate = NULL)
@@ -2348,7 +2574,7 @@ class Financeiro_model extends MY_Model
             $params[] = $ate;
         }
 
-        $row = $this->db->query($sql . " ORDER BY data DESC, numero DESC LIMIT 1", $params)->row_array();
+        $row = $this->db->query($sql . " ORDER BY data DESC, numero DESC, id DESC LIMIT 1", $params)->row_array();
 
         if ( ! empty($row) && $row['saldo_atual'] !== NULL)
         {
@@ -2656,6 +2882,23 @@ class Financeiro_model extends MY_Model
                         total_saidas = ?, updated_at = now()
                   WHERE data = ?",
                 array($abertura, $fechamento, $entradas, $saidas, $data)
+            );
+        }
+
+        // Propaga a diferenca de fechamento para os dias seguintes. O ajuste
+        // preserva eventuais quebras manuais de abertura entre um dia e outro.
+        $fechamento_anterior = empty($dia) ? $abertura : (float) $dia['saldo_atual'];
+        $delta = round((float) $fechamento - $fechamento_anterior, 2);
+
+        if (abs($delta) >= 0.005)
+        {
+            $this->db->query(
+                "UPDATE " . T_FIN_CAIXA_DIARIO . "
+                    SET saldo_anterior = saldo_anterior + ?,
+                        saldo_atual = saldo_atual + ?,
+                        updated_at = now()
+                  WHERE data > ?",
+                array($delta, $delta, $data)
             );
         }
     }

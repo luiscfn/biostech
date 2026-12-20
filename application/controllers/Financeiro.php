@@ -536,6 +536,20 @@ class Financeiro extends MY_Controller
         if ($this->eh_post())
         {
             $dados = $this->_post_cr();
+
+            // O campo Centro de custos saiu da tela; preserva o valor gravado na edicao.
+            if (($dados['codigo_centro_custo'] === NULL || $dados['codigo_centro_custo'] === '')
+                && isset($conta['codigo_centro_custo']))
+            {
+                $dados['codigo_centro_custo'] = $conta['codigo_centro_custo'];
+            }
+
+            // O campo Tipo de pagamento saiu da tela; preserva o valor gravado na edicao.
+            if (($dados['tipo'] === NULL || $dados['tipo'] === '') && isset($conta['tipo']))
+            {
+                $dados['tipo'] = $conta['tipo'];
+            }
+
             $r = $this->financeiro_model->salvar_conta_receber($dados, $this->usuario, $codigo);
 
             if ( ! $r['ok'])
@@ -571,6 +585,7 @@ class Financeiro extends MY_Controller
             'registro' => $conta,
             'baixas'   => $this->financeiro_model->baixas_conta_receber($codigo),
             'contas'   => $this->financeiro_model->contas_bancarias(),
+            'dominios' => $this->_dominios(),
         ));
     }
 
@@ -592,8 +607,6 @@ class Financeiro extends MY_Controller
                 'juros'           => $this->_post('juros'),
                 'desconto'        => $this->_post('desconto'),
                 'valor_recebido'  => $this->_post('valor_recebido'),
-                'gerar_movimento' => $this->_post('gerar_movimento'),
-                'gerar_caixa'     => $this->_post('gerar_caixa'),
             );
 
             $r = $this->financeiro_model->baixar_conta_receber($codigo, $dados, $this->usuario);
@@ -613,7 +626,7 @@ class Financeiro extends MY_Controller
             redirect('financeiro/conta_receber_editar/' . $codigo);
         }
 
-        $this->titulo = 'Financeiro - Receber conta a receber';
+        $this->titulo = 'Financeiro - Baixar conta a receber';
 
         $this->render('financeiro/conta_receber_baixar', array(
             'registro' => $conta,
@@ -1399,6 +1412,7 @@ class Financeiro extends MY_Controller
             'documento'         => $this->financeiro_model->dominios('documento'),
             'condicao_pagamento'=> $this->financeiro_model->dominios('condicao_pagamento'),
             'tipo_pagamento'    => $this->financeiro_model->dominios('tipo_pagamento'),
+            'segmento'          => $this->financeiro_model->dominios('segmento'),
         );
     }
 
@@ -1530,6 +1544,7 @@ class Financeiro extends MY_Controller
             'documento_codigo'       => $this->_post('documento_codigo'),
             'dias'                   => $this->_post('dias'),
             'desconto_especial'      => $this->_post('desconto_especial'),
+            'desconto_especial_perc' => $this->_post('desconto_especial_perc'),
             'vdesp'                  => $this->_post('vdesp'),
             'aliq_issqn'             => $this->_post('aliq_issqn'),
             'viss'                   => $this->_post('viss'),
@@ -1537,7 +1552,8 @@ class Financeiro extends MY_Controller
             'banco'                  => $this->_post('banco'),
             'agencia'                => $this->_post('agencia'),
             'conta'                  => $this->_post('conta'),
-            'portador_codigo'        => $this->_post('portador_codigo'),
+            'segmento_codigo'        => $this->_post('segmento_codigo'),
+            'cliente_nota_id'        => $this->_post('cliente_nota_id'),
             'historico'              => $this->_post('historico'),
             'codigo_centro_custo'    => $this->_post('codigo_centro_custo'),
             'ret_caixa'              => $this->_post('ret_caixa'),

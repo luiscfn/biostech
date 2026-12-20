@@ -91,7 +91,7 @@ class Dashboard extends MY_Controller
         $contas_receber = $this->db->query(
             "SELECT r.codigo, r.numero_documento, r.data_vencimento, r.valor, r.cancelado,
                     CASE WHEN r.cancelado THEN 'Cancelado'
-                         WHEN EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b WHERE b.conta_codigo = r.codigo) THEN 'Recebido'
+                         WHEN EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b WHERE b.conta_codigo = r.codigo) THEN 'Baixada'
                          ELSE 'Aberto' END AS situacao,
                     cl.nome AS cliente_nome
                FROM " . T_CONTAS_RECEBER . " r

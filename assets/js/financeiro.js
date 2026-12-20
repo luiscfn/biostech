@@ -116,31 +116,115 @@
     }
 
     // ------------------------------------------------------------------
-    // Conta a receber (ISS e valor liquido)
+    // Conta a receber (desconto especial, ISS e valor liquido)
+    //
+    // - Desconto Especial (%) e (R$) sao reciprocos e incidem sobre o valor
+    //   bruto.
+    // - Aliquota ISSQN (%) e ISS (R$) sao reciprocos; o ISS incide sobre
+    //   (valor bruto - desconto especial).
+    // - Valor liquido = valor bruto - desconto especial - ISS.
     // ------------------------------------------------------------------
 
-    function recalcularContaReceber(form) {
-        var valor = paraNumero((form.querySelector('#valor') || {}).value || 0);
-        var desconto = paraNumero((form.querySelector('#desconto_especial') || {}).value || 0);
-        var despesas = paraNumero((form.querySelector('#vdesp') || {}).value || 0);
-        var aliquota = paraNumero((form.querySelector('#aliq_issqn') || {}).value || 0);
-
+    function recalcularContaReceber(form, origem) {
+        var campoValor = form.querySelector('#valor');
+        var campoPerc = form.querySelector('#desconto_especial_perc');
+        var campoDesconto = form.querySelector('#desconto_especial');
+        var campoAliq = form.querySelector('#aliq_issqn');
         var campoIss = form.querySelector('#viss');
         var campoLiquido = form.querySelector('#vliq');
 
-        var iss = campoIss ? paraNumero(campoIss.value) : 0;
+        if (!campoValor || !campoLiquido) {
+            return;
+        }
 
-        if (aliquota > 0) {
-            iss = arredondar(valor * aliquota / 100, 2);
+        var id = origem && origem.id ? origem.id : '';
+
+        var valor = paraNumero(campoValor.value);
+        var perc = campoPerc ? paraNumero(campoPerc.value) : 0;
+        var desconto = campoDesconto ? paraNumero(campoDesconto.value) : 0;
+        var aliq = campoAliq ? paraNumero(campoAliq.value) : 0;
+        var iss = campoIss ? paraNumero(campoIss.value) : 0;
+        var recalcularIss = true;
+
+        if (id === 'desconto_especial_perc') {
+            desconto = arredondar(valor * perc / 100, 2);
+
+            if (campoDesconto) {
+                campoDesconto.value = formatar(desconto, 2);
+            }
+
+            form.setAttribute('data-cr-desconto-modo', 'perc');
+        } else if (id === 'desconto_especial') {
+            perc = valor > 0 ? arredondar(desconto / valor * 100, 2) : 0;
+
+            if (campoPerc) {
+                campoPerc.value = formatar(perc, 2);
+            }
+
+            form.setAttribute('data-cr-desconto-modo', 'valor');
+        } else if (id === 'valor') {
+            var modo = form.getAttribute('data-cr-desconto-modo') || (perc > 0 ? 'perc' : 'valor');
+
+            if (modo === 'perc') {
+                desconto = arredondar(valor * perc / 100, 2);
+
+                if (campoDesconto) {
+                    campoDesconto.value = formatar(desconto, 2);
+                }
+            } else {
+                perc = valor > 0 ? arredondar(desconto / valor * 100, 2) : 0;
+
+                if (campoPerc) {
+                    campoPerc.value = formatar(perc, 2);
+                }
+            }
+        } else if (id === 'viss') {
+            var baseIss = Math.max(0, valor - desconto);
+            aliq = baseIss > 0 ? arredondar(iss / baseIss * 100, 4) : 0;
+
+            if (campoAliq) {
+                campoAliq.value = formatar(aliq, 4);
+            }
+
+            recalcularIss = false;
+        } else if (id !== 'aliq_issqn') {
+            // Carga inicial ou blur: mantem os pares coerentes sem trocar o
+            // modo de edicao do desconto.
+            var baseAtual = Math.max(0, valor - desconto);
+
+            if (aliq <= 0 && iss > 0 && baseAtual > 0) {
+                aliq = arredondar(iss / baseAtual * 100, 4);
+
+                if (campoAliq) {
+                    campoAliq.value = formatar(aliq, 4);
+                }
+
+                recalcularIss = false;
+            } else if (perc > 0 && desconto <= 0) {
+                desconto = arredondar(valor * perc / 100, 2);
+
+                if (campoDesconto) {
+                    campoDesconto.value = formatar(desconto, 2);
+                }
+            } else if (perc <= 0 && desconto > 0 && valor > 0) {
+                perc = arredondar(desconto / valor * 100, 2);
+
+                if (campoPerc) {
+                    campoPerc.value = formatar(perc, 2);
+                }
+            }
+        }
+
+        if (recalcularIss) {
+            var base = Math.max(0, valor - desconto);
+            iss = arredondar(base * aliq / 100, 2);
 
             if (campoIss) {
                 campoIss.value = formatar(iss, 2);
             }
         }
 
-        if (campoLiquido) {
-            campoLiquido.value = formatar(arredondar(valor - desconto + despesas - iss, 2), 2);
-        }
+        campoLiquido.value = formatar(Math.max(0, arredondar(valor - desconto - iss, 2)), 2);
     }
 
     // ------------------------------------------------------------------
@@ -216,7 +300,7 @@
                     form.querySelectorAll('[data-calculo="cr"]'),
                     function (campo) {
                         campo.addEventListener('input', function () {
-                            recalcularContaReceber(form);
+                            recalcularContaReceber(form, campo);
                         });
 
                         campo.addEventListener('blur', function () {
@@ -225,6 +309,8 @@
                         });
                     }
                 );
+
+                recalcularContaReceber(form);
             }
         });
     }

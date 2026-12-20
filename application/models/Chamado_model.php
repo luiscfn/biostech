@@ -1700,6 +1700,7 @@ class Chamado_model extends MY_Model
                         'vliq'            => $this->dinheiro($p['valor']),
                         'cliente_id'      => (int) $c['cliente_id'],
                         'portador_codigo' => $portador,
+                        'segmento_codigo' => $portador,
                         'num_parcelas'    => $qtd,
                         'posicao'         => 1,
                         'historico'       => $historico,
