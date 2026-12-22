@@ -2,7 +2,7 @@
 
 **Projeto:** BIOSTECH web (CodeIgniter 2.1.2 · PHP 7.4.33 · PostgreSQL 16)
 **Módulo:** Financeiro — contas a pagar, contas a receber, baixas e estornos,
-movimentos bancários, caixa diário, cheques, balanço, cadastros de apoio,
+movimentos bancários, caixa diário, cheques, balanço e relatórios,
 relatórios e painel.
 **Origem:** `SISBIOSD_01.mdb` / `BIOSTECH_A2003H.mdb` (Access 2003).
 
@@ -402,6 +402,13 @@ caixa e **97** balanços.
   `fechado`, `cheque` e `dinheiro`.
 - A tela `caixa_dia/{data}` abre mesmo sem registro, permitindo lançar o
   primeiro movimento; a abertura é o fechamento do dia anterior (ou zero).
+- **Abrir Caixa** (tela `caixa`, em modal): informa a data de abertura (padrão
+  hoje, editável) e mostra a data e o valor do último movimento anterior
+  (somente leitura). A confirmação é Sim/Não e o modal só fecha pelo botão
+  Fechar. A abertura lança uma entrada com o saldo do dia anterior, setor
+  `DESPESAS BIOSTECH` e histórico
+  `ENTRADA REFERENTE A SALDO ANTERIOR DO DIA {data do último movimento}`;
+  o mesmo dia não pode ser aberto duas vezes.
 
 ### 6.2 Lançamentos
 
@@ -416,20 +423,27 @@ caixa e **97** balanços.
 ### 6.3 Fechamento e reabertura
 
 - **Fechar** (operador liberado, POST) recalcula os totais e grava
-  `fechado = true`.
+  `fechado = true`. Se já houver caixa cadastrado no dia seguinte, apenas marca
+  o dia e não propaga o fechamento; se não houver, abre o caixa do dia
+  seguinte (entrada com o saldo anterior, como o botão Abrir Caixa).
 - **Reabrir** (admin/gestor, POST) grava `fechado = false`.
+- A abertura também fecha a data anterior mais próxima com cadastro, quando
+  ainda estiver aberta.
+- Se existir caixa aberto em data posterior, o dia fica bloqueado: campos
+  desabilitados, sem lançamento nem reabertura (validado também no servidor).
 - Fechar e reabrir pedem confirmação (Sim/Não) com o texto
   "Confirma Fechamento/Reabertura do Caixa do dia : {data}".
-- Tela `caixa` lista os dias com filtros por período e situação (aberto/fechado)
-  e mostra o saldo atual (último `saldo_atual`); a coluna Data é compacta e o
-  botão de acesso ao dia é "Editar".
+- Tela `caixa` lista os dias com filtros por período e situação (aberto/fechado),
+  exibindo 8 dias por página, e mostra o saldo atual (último `saldo_atual`); a
+  coluna Data é compacta e o botão de acesso ao dia é "Editar".
 - Na tela do dia, o formulário de lançamento fica acima da tabela de
   movimentos. Os campos são compactos: setor, forma de recebimento e tipo de
   documento na primeira linha; documento, chamado/OS, valor da entrada e
   valor da saída na segunda. O histórico tem altura fixa, sem
   redimensionamento, com rolagem, e os botões ficam na mesma linha dele. A
   tabela mostra Forma antes de Documento (com a descrição da forma, não o
-  código) e apenas a ação Editar (verde).
+  código), apenas a ação Editar (verde) e exibe 3 linhas, rolando para as
+  demais.
 
 ### 6.4 Fórmula do fechamento
 
@@ -447,16 +461,12 @@ fechamento   = tem_abertura
 
 ---
 
-## 7. Cheques
+## 7. Cheques (telas removidas)
 
-- Situação: `1` emitido (em aberto) e `2` compensado.
-- Campos: número, banco, agência, conta, valor, favorecido, emissão,
-  vencimento, compensação e observação.
-- Cadastro/edição/exclusão exigem admin/gestor; exclusão exige POST.
-- **Compensar** grava `situacao = 2` e `data_compensacao` (admin/gestor, POST).
-- Lista com busca por número/favorecido e filtros por situação e banco.
-- A tabela legada `PAGTO_CHEQUES_01` estava vazia; os cheques existentes são os
-  cadastrados na aplicação.
+- As telas de cheques (lista, cadastro, compensação e exclusão) foram retiradas
+  da aplicação a pedido; o menu não exibe mais a opção.
+- A tabela `biostech_fin_cheques` e as funções do model permanecem por
+  compatibilidade com os dados legados (`PAGTO_CHEQUES_01`, vazia no Access).
 
 ---
 
@@ -489,46 +499,14 @@ fechamento   = tem_abertura
 
 ---
 
-## 9. Cadastros de apoio
+## 9. Cadastros de apoio (telas removidas)
 
-| Tipo na URL | Tabela | Chave | Campos editáveis |
-|---|---|---|---|
-| `bancos` | `biostech_fin_bancos` | `codigo` **texto** | código, nome |
-| `agencias` | `biostech_fin_agencias` | `id` | banco, agência, nome, endereço, bairro, CEP, cidade, UF, telefones, fax, contato |
-| `contas` | `biostech_fin_contas` | `id` | banco, agência, conta, titular, valor limite, valor real |
-| `cartoes` | `biostech_fin_cartoes` | `codigo` inteiro | código, nome |
-| `centros` | `biostech_fin_centros_custo` | `codigo` inteiro | código, nome |
-| `naturezas` | `biostech_fin_naturezas_operacao` | `codigo` inteiro | código, nome |
-| `status` | `biostech_fin_status_pagamento` | `codigo` inteiro | código, nome |
-| `periodicidades` | `biostech_fin_periodicidades` | `codigo` inteiro | código, nome |
-| `despesas` | `biostech_fin_despesas_fixas` | `codigo` inteiro | código, nome, natureza, periodicidade, centro de custo, fornecedor, valor, dia de vencimento, observação, ativo |
-
-Regras comuns:
-
-- `bancos.codigo` é **textual** no legado (`dm`, `DMINS`, `237`, `237/2`); a
-  comparação usa `codigo::text = ?` e o formulário usa campo texto.
-- Os demais códigos são inteiros; o formulário usa `type=number`.
-- Criação faz *upsert*: se a chave já existe, atualiza; senão insere.
-- Em edição a chave é somente leitura e não é alterada.
-- Valores monetários são convertidos de `1.234,56` para `1234.56`; booleanos
-  (`ativo`) são convertidos para `true`/`false`.
-- `agencias` e `contas` usam chave serial; os demais usam o código informado.
-- Exclusão verifica uso e é bloqueada com mensagem específica quando o registro
-  está referenciado:
-
-| Cadastro | Bloqueia se usado em |
-|---|---|
-| `bancos` | agência, conta bancária, movimento, cheque |
-| `contas` | movimento, cheque |
-| `centros` | conta a pagar, conta a receber, despesa fixa |
-| `naturezas` | despesa fixa |
-| `periodicidades` | despesa fixa |
-| `status` | — (sem referências no módulo) |
-| `cartoes` | — |
-| `agencias` / `despesas` | validação direta de referências |
-
-- Todas as operações de cadastro exigem admin/gestor; exclusão exige POST.
-- `cadastros` lista os tipos com contagem de registros.
+- As telas de cadastros do financeiro (`/financeiro/cadastros` e
+  `/financeiro/cadastro/{tipo}`) foram retiradas da aplicação a pedido; o menu
+  não exibe mais a opção.
+- As tabelas de apoio (`biostech_fin_bancos`, `_agencias`, `_contas`,
+  `_cartoes`, `_centros_custo`, `_naturezas_operacao`, `_status_pagamento`,
+  `_periodicidades`, `_despesas_fixas`) e as funções do model permanecem.
 
 ---
 
@@ -570,7 +548,6 @@ Mostra:
 - Movimentos: busca por número/histórico; filtros por banco, agência, conta,
   tipo, vínculo e período.
 - Caixa: filtros por período e fechado/aberto.
-- Cheques: busca por número/favorecido; filtros por situação e banco.
 
 ---
 
@@ -588,9 +565,7 @@ Mostra:
 | Criar/editar/excluir movimentos bancários | sim | sim | não |
 | Excluir/editar movimento de caixa | sim | sim | não |
 | Reabrir caixa | sim | sim | não |
-| Criar/editar/excluir/compensar cheques | sim | sim | não |
 | Gerar/excluir balanço | sim | sim | não |
-| Cadastros de apoio | sim | sim | não |
 
 - Ações destrutivas e de escrita usam POST + token CSRF (`biostech_csrf`).
 - `MY_Controller::eh_post()` é usado porque `input->post('token')` pode retornar
@@ -641,12 +616,9 @@ Mostra:
   5. banco, agência, conta bancária, movimentos bancários (crédito/débito,
      edição e exclusão);
   6. caixa (lançamento, edição, fechamento, reabertura, exclusão);
-  7. cheques (emissão, compensação, exclusão);
-  8. balanço (geração e exclusão);
-  9. cadastros: bancos, centros, naturezas, status, periodicidades, cartões,
-     agências e despesas fixas (inclusão, alteração e exclusão);
-  10. limpeza dos dados de teste.
-- Resultado atual: **265 verificações ok, 0 falhas**.
+  7. balanço (geração e exclusão);
+  8. limpeza dos dados de teste.
+- Resultado atual: **221 verificações ok, 0 falhas**.
 - `php -l` nos 27 arquivos do módulo: **0 erros**.
 - `scripts/diag.php`: **20 verificações ok, 0 problemas**.
 - `scripts/test/smoke.php`: **todas as verificações ok**.
@@ -682,8 +654,8 @@ Mostra:
    bruto do Access. A regra da linha "SALDO ANTERIOR" preserva o resultado
    legado.
 8. **MOVICAIXA3 ignorada**: a abertura já está em `MOVICAIXA1.SALDOATUAL`.
-9. **Cheques legados vazios**: a tabela foi criada e o CRUD está disponível, mas
-   não havia dados para importar.
+9. **Cheques legados vazios**: a tabela foi criada, mas as telas de cheques
+   foram removidas da aplicação; não havia dados para importar.
 10. **Balanço**: campos de multa/juros em aberto não são alimentados pelo
     gerador (legado também não os separava); `valor_princ_pagar = bruto_pagar`.
 11. **Faturamento/NF não faz parte deste módulo**: os campos legados foram

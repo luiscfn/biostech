@@ -49,9 +49,7 @@ foreach ($posicao as $p)
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Contas A Receber</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/movimentos') ?>">Movimentos</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Caixa</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/cheques') ?>">Cheques</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/balanco') ?>">Balan&ccedil;o</a>
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/cadastros') ?>">Cadastros</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios') ?>">Relat&oacute;rios</a>
 
             <?php if ($pode_editar): ?>

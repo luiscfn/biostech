@@ -133,9 +133,7 @@
                     'contas_receber' => array('contas_receber', 'conta_receber'),
                     'movimentos'     => array('movimentos', 'movimento'),
                     'caixa'          => array('caixa'),
-                    'cheques'        => array('cheques', 'cheque'),
                     'balanco'        => array('balanco'),
-                    'cadastros'      => array('cadastros', 'cadastro'),
                     'relatorios'     => array('relatorios'),
                 ) as $fin_chave => $fin_prefixos)
                 {
@@ -148,8 +146,6 @@
                         }
                     }
                 }
-
-                $fin_pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
             ?>
 
             <button type="button" class="item submenu-toggle <?= $financeiro_aberto ? 'ativo aberto' : '' ?>"
@@ -165,15 +161,9 @@
                 <a class="item sub <?= ($fin_item === 'contas_receber' && $fin_seg !== 'conta_receber_novo') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/contas_receber') ?>">Contas A Receber</a>
                 <a class="item sub <?= $fin_item === 'movimentos' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/movimentos') ?>">Movimentos</a>
                 <a class="item sub <?= $fin_item === 'caixa' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/caixa') ?>">Caixa</a>
-                <a class="item sub <?= $fin_item === 'cheques' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/cheques') ?>">Cheques</a>
                 <a class="item sub <?= $fin_item === 'balanco' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/balanco') ?>">Balanço</a>
-                <a class="item sub <?= $fin_item === 'cadastros' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/cadastros') ?>">Cadastros</a>
                 <a class="item sub <?= $fin_item === 'relatorios' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorios') ?>">Relatórios</a>
 
-                <?php if ($fin_pode_editar): ?>
-                    <a class="item sub <?= $fin_item === 'contas_pagar' && $fin_seg === 'conta_pagar_novo' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/conta_pagar_novo') ?>">+ Conta A Pagar</a>
-                    <a class="item sub <?= $fin_item === 'contas_receber' && $fin_seg === 'conta_receber_novo' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Conta A Receber</a>
-                <?php endif; ?>
             </div>
 
             <div class="grupo">Consultas</div>

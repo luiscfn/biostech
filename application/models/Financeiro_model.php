@@ -2844,7 +2844,11 @@ class Financeiro_model extends MY_Model
 
     public function fechar_caixa($data, $usuario)
     {
-        $this->recalcular_caixa($data);
+        $proximo_data = date('Y-m-d', strtotime($data . ' +1 day'));
+        $proximo      = $this->caixa_dia($proximo_data);
+
+        // Com caixa já cadastrado no dia seguinte, não propaga o fechamento.
+        $this->recalcular_caixa($data, empty($proximo));
 
         $this->db->query(
             "UPDATE " . T_FIN_CAIXA_DIARIO . "
@@ -2853,9 +2857,18 @@ class Financeiro_model extends MY_Model
             array($data)
         );
 
-        $dia = $this->caixa_dia($data);
+        $mensagem = 'Caixa fechado.';
 
-        return $this->_ok('Caixa fechado.', $dia);
+        if (empty($proximo))
+        {
+            $r = $this->abrir_caixa($proximo_data, $usuario);
+
+            $mensagem .= $r['ok']
+                ? ' Caixa do dia seguinte aberto.'
+                : ' Não foi possível abrir o caixa do dia seguinte: ' . $r['erro'];
+        }
+
+        return $this->_ok($mensagem);
     }
 
     public function reabrir_caixa($data)
@@ -2870,7 +2883,7 @@ class Financeiro_model extends MY_Model
         return $this->_ok('Caixa reaberto.');
     }
 
-    public function recalcular_caixa($data)
+    public function recalcular_caixa($data, $propagar = TRUE)
     {
         $dia = $this->caixa_dia($data);
 
@@ -2930,7 +2943,7 @@ class Financeiro_model extends MY_Model
         $fechamento_anterior = empty($dia) ? $abertura : (float) $dia['saldo_atual'];
         $delta = round((float) $fechamento - $fechamento_anterior, 2);
 
-        if (abs($delta) >= 0.005)
+        if ($propagar && abs($delta) >= 0.005)
         {
             $this->db->query(
                 "UPDATE " . T_FIN_CAIXA_DIARIO . "
@@ -2950,6 +2963,97 @@ class Financeiro_model extends MY_Model
         )->row_array();
 
         return empty($row) ? 0.0 : (float) $row['saldo_atual'];
+    }
+
+    /**
+     * Indica se existe dia de caixa aberto em data posterior.
+     */
+    public function caixa_posterior_aberto($data)
+    {
+        $row = $this->db->query(
+            "SELECT 1 AS existe FROM " . T_FIN_CAIXA_DIARIO . "
+              WHERE data > ? AND fechado = false LIMIT 1",
+            array($data)
+        )->row_array();
+
+        return ! empty($row);
+    }
+
+    /**
+     * Ultimo dia de caixa anterior a data: data e saldo (valor) do ultimo movimento.
+     */
+    public function caixa_ultimo_movimento($data)
+    {
+        $row = $this->db->query(
+            "SELECT data, saldo_atual, fechado FROM " . T_FIN_CAIXA_DIARIO . "
+              WHERE data < ? ORDER BY data DESC LIMIT 1",
+            array($data)
+        )->row_array();
+
+        if ( ! empty($row))
+        {
+            return array(
+                'data'    => $row['data'],
+                'valor'   => (float) $row['saldo_atual'],
+                'fechado' => bd_bool($row['fechado']),
+            );
+        }
+
+        return array('data' => NULL, 'valor' => 0.0, 'fechado' => FALSE);
+    }
+
+    /**
+     * Abertura do caixa: lanca entrada com o saldo do dia anterior.
+     */
+    public function abrir_caixa($data, $usuario)
+    {
+        $dia = $this->caixa_dia($data);
+
+        if ( ! empty($dia) && bd_bool($dia['fechado']))
+        {
+            return $this->_erro('O caixa deste dia está fechado. Reabra antes de lançar a abertura.');
+        }
+
+        $ja = $this->db->query(
+            "SELECT count(*) AS total FROM " . T_FIN_CAIXA_MOVIMENTOS . "
+              WHERE data = ? AND historico ILIKE 'ENTRADA REFERENTE A SALDO ANTERIOR%'",
+            array($data)
+        )->row_array();
+
+        if ((int) $ja['total'] > 0)
+        {
+            return $this->_erro('O caixa deste dia já foi aberto.');
+        }
+
+        $ultimo = $this->caixa_ultimo_movimento($data);
+
+        if ($ultimo['data'] === NULL || $ultimo['valor'] <= 0)
+        {
+            return $this->_erro('Não há saldo anterior em caixa para realizar a abertura.');
+        }
+
+        // A data anterior mais próxima com cadastro fica fechada pela abertura.
+        if ( ! $ultimo['fechado'])
+        {
+            $this->db->query(
+                "UPDATE " . T_FIN_CAIXA_DIARIO . "
+                    SET fechado = true, updated_at = now()
+                  WHERE data = ?",
+                array($ultimo['data'])
+            );
+        }
+
+        $setor = $this->db->query(
+            "SELECT id FROM " . T_SETORES . " WHERE nome = ? AND ativo ORDER BY id LIMIT 1",
+            array('DESPESAS BIOSTECH')
+        )->row_array();
+
+        return $this->salvar_caixa_movimento(array(
+            'data'          => $data,
+            'setor'         => empty($setor) ? NULL : $setor['id'],
+            'historico'     => 'ENTRADA REFERENTE A SALDO ANTERIOR DO DIA ' . data_br($ultimo['data']),
+            'valor_entrada' => $ultimo['valor'],
+        ), $usuario);
     }
 
     private function _where_caixa($f, &$params)

@@ -4,7 +4,7 @@
  *
  * Percorre todas as telas do modulo e exercita contas a pagar, contas a
  * receber, baixas, estornos, cancelamentos, movimentos bancarios, caixa,
- * cheques, balanco, cadastros de apoio e relatorios. Ao final remove os
+ * balanco e relatorios. Ao final remove os
  * dados de teste.
  *
  * Uso:
@@ -23,7 +23,6 @@ $marca  = 'TESTE FINANCEIRO ' . date('YmdHis');
 $criados = array(
     'cp_numeros'   => array(),
     'cr_codigos'   => array(),
-    'cheques'      => array(),
     'movimentos'   => array(),
     'balancos'     => array(),
     'conta_id'     => NULL,
@@ -224,17 +223,13 @@ checar('movimentos lista 5 registros por pagina', $linhas_mov === 5, (string) $l
 paginar('/financeiro/caixa', array('Caixa diário', 'Saldo atual do caixa'));
 
 list($status, $corpo) = req($base . '/financeiro/caixa');
-checar('lista de caixa com fonte maior nas datas e rotulo Editar',
+$dias_caixa = substr_count($corpo, '>Editar</a>');
+checar('lista de caixa com fonte maior nas datas, rotulo Editar e 8 por pagina',
     erro_pagina($corpo) === NULL
     && strpos($corpo, 'caixa-filtros') !== FALSE
-    && strpos($corpo, '>Editar</a>') !== FALSE
-    && strpos($corpo, 'col-data') !== FALSE);
-paginar('/financeiro/cheques', array('Cheques', 'Situação'));
+    && strpos($corpo, 'col-data') !== FALSE
+    && $dias_caixa === 8, (string) $dias_caixa);
 paginar('/financeiro/balanco', array('Balanço por período'));
-paginar('/financeiro/cadastros', array('Cadastros do financeiro', 'Bancos'));
-paginar('/financeiro/cadastro/bancos', array('Cadastro de bancos'));
-paginar('/financeiro/cadastro/centros', array('Cadastro de centros de custo'));
-paginar('/financeiro/cadastro/contas', array('Cadastro de contas bancarias'));
 paginar('/financeiro/relatorios?tipo=cp', array('Contas a pagar'));
 paginar('/financeiro/relatorios?tipo=cr', array('Contas a receber'));
 paginar('/financeiro/relatorios?tipo=fluxo', array('Fluxo de caixa'));
@@ -382,56 +377,40 @@ checar('titulos excluidos',
     (int) valor("SELECT count(*) FROM {$schema}.biostech_contas_pagar WHERE numero = ?", array($cp_numero)) === 0);
 
 // ---------------------------------------------------------------------
-// 2b. Cadastros de apoio: banco e conta bancaria de teste
+// 2b. Banco e conta bancaria de teste (insercao direta: as telas de
+//     cadastros do financeiro foram removidas)
 // ---------------------------------------------------------------------
 
-$banco_codigo = 'TSTFIN';
+$banco_codigo  = 'TSTFIN';
+$agencia_teste = 'T001';
+$conta_teste   = 'T999999';
+
 $banco_existia = (int) valor(
     "SELECT count(*) FROM {$schema}.biostech_fin_bancos WHERE codigo = ?",
     array($banco_codigo)
 ) > 0;
 
-$token = token('/financeiro/cadastro/bancos');
+if ( ! $banco_existia)
+{
+    db("INSERT INTO {$schema}.biostech_fin_bancos (codigo, nome, ativo) VALUES (?, ?, true)",
+        array($banco_codigo, 'BANCO TESTE FINANCEIRO'));
+}
 
-list($status, $corpo) = req($base . '/financeiro/cadastro/bancos', array(
-    'biostech_csrf' => $token,
-    'codigo'        => $banco_codigo,
-    'nome'          => 'BANCO TESTE FINANCEIRO',
-));
-
-checar('salvar banco sem erro', erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
-checar('banco gravado',
-    (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_bancos WHERE codigo = ?", array($banco_codigo)) === 1);
 $criados['banco_novo'] = ! $banco_existia;
 
-// Atualiza o nome (upsert) para exercitar a edicao.
-$token = token('/financeiro/cadastro/bancos/' . $banco_codigo);
+$conta_existia = (int) valor(
+    "SELECT count(*) FROM {$schema}.biostech_fin_contas
+      WHERE banco_codigo = ? AND agencia = ? AND conta = ?",
+    array($banco_codigo, $agencia_teste, $conta_teste)
+) > 0;
 
-req($base . '/financeiro/cadastro/bancos/' . $banco_codigo, array(
-    'biostech_csrf' => $token,
-    'codigo'        => $banco_codigo,
-    'nome'          => 'BANCO TESTE FINANCEIRO',
-));
-
-checar('banco editado sem erro',
-    valor("SELECT nome FROM {$schema}.biostech_fin_bancos WHERE codigo = ?", array($banco_codigo)) === 'BANCO TESTE FINANCEIRO');
-
-$agencia_teste = 'T001';
-$conta_teste   = 'T999999';
-
-$token = token('/financeiro/cadastro/contas');
-
-list($status, $corpo) = req($base . '/financeiro/cadastro/contas', array(
-    'biostech_csrf' => $token,
-    'banco_codigo'  => $banco_codigo,
-    'agencia'       => $agencia_teste,
-    'conta'         => $conta_teste,
-    'titular'       => 'CONTA TESTE FINANCEIRO',
-    'valor_limite'  => '0,00',
-    'valor_real'    => '0,00',
-));
-
-checar('salvar conta bancaria sem erro', erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
+if ( ! $conta_existia)
+{
+    db("INSERT INTO {$schema}.biostech_fin_contas
+            (banco_codigo, agencia, conta, titular, valor_limite, valor_real, ativo)
+        VALUES (?, ?, ?, ?, 0, 0, true)",
+        array($banco_codigo, $agencia_teste, $conta_teste, 'CONTA TESTE FINANCEIRO'));
+}
 
 $conta_id = (int) valor(
     "SELECT id FROM {$schema}.biostech_fin_contas
@@ -439,9 +418,9 @@ $conta_id = (int) valor(
     array($banco_codigo, $agencia_teste, $conta_teste)
 );
 
-checar('conta bancaria gravada', $conta_id > 0, (string) $conta_id);
+checar('conta bancaria de teste disponivel', $conta_id > 0, (string) $conta_id);
 $criados['conta_id']   = $conta_id;
-$criados['conta_nova'] = $conta_id > 0;
+$criados['conta_nova'] = ! $conta_existia;
 
 // ---------------------------------------------------------------------
 // 3. Contas a receber: criar, bloquear baixa, formulas, baixar, estornar,
@@ -1086,8 +1065,10 @@ checar('tela do caixa com cadastro acima da tabela e acoes na mesma linha',
     && strpos($corpo, 'Tipo de Documento') !== FALSE
     && strpos($corpo, 'Valor da Entrada') !== FALSE
     && strpos($corpo, 'Valor da Saída') !== FALSE
-    && strpos($corpo, 'acoes-historico') !== FALSE
+    && strpos($corpo, 'acoes-historico-caixa') !== FALSE
     && strpos($corpo, '<th>Histórico</th>') < strpos($corpo, '<th>Totais</th>')
+    && strpos($corpo, 'linhas.length <= 3') !== FALSE
+    && strpos($corpo, 'tfoot th.num { text-align:right; }') !== FALSE
     && strpos($corpo, 'Confirma Fechamento do Caixa do dia') !== FALSE
     && strpos($corpo, 'Confirma Reabertura do Caixa do dia') !== FALSE
     && strpos($corpo, 'Confirma Exclusão do Registro Movimento de Caixa') === FALSE);
@@ -1113,9 +1094,93 @@ checar('total de saidas 40,00', $dia_db && abs((float) $dia_db['total_saidas'] -
 checar('saldo do dia = anterior + 60',
     $dia_db && abs((float) $dia_db['saldo_atual'] - ((float) $dia_db['saldo_anterior'] + 60.0)) < 0.001);
 
-// Fechar e reabrir.
+// Abertura de caixa pelo modal da pesquisa (fecha o dia anterior mais proximo).
+$data_abertura = '2099-12-31';
+
+db("DELETE FROM {$schema}.biostech_fin_caixa_movimentos WHERE data IN (?, ?)", array($data_abertura, '2100-01-01'));
+db("DELETE FROM {$schema}.biostech_fin_caixa_diario WHERE data IN (?, ?)", array($data_abertura, '2100-01-01'));
+
+list($status, $corpo) = req($base . '/financeiro/caixa');
+checar('tela de caixa com Limpar e Abrir Caixa sempre visiveis',
+    erro_pagina($corpo) === NULL
+    && strpos($corpo, 'id="modal-abrir-caixa"') !== FALSE
+    && strpos($corpo, 'Realizar Abertura') !== FALSE
+    && strpos($corpo, '>Limpar</a>') !== FALSE);
+
+list($status, $corpo) = req($base . '/financeiro/caixa_ultimo_movimento/' . $data_abertura);
+$json_abertura = json_decode($corpo, TRUE);
+checar('consulta do ultimo movimento do caixa',
+    is_array($json_abertura) && isset($json_abertura['data'], $json_abertura['valor'], $json_abertura['valor_br']),
+    $corpo);
+
+$token = token('/financeiro/caixa');
+req($base . '/financeiro/caixa_abrir', array(
+    'biostech_csrf' => $token,
+    'data_abertura' => $data_abertura,
+));
+
+$abertura = db(
+    "SELECT * FROM {$schema}.biostech_fin_caixa_movimentos
+      WHERE data = ? AND historico ILIKE 'ENTRADA REFERENTE A SALDO ANTERIOR%'",
+    array($data_abertura)
+)->fetch(PDO::FETCH_ASSOC);
+
+$setor_despesas = (int) valor("SELECT id FROM {$schema}.biostech_setores WHERE nome = ?", array('DESPESAS BIOSTECH'));
+
+checar('abertura de caixa lancada', ! empty($abertura));
+checar('abertura no setor DESPESAS BIOSTECH', $abertura && (int) $abertura['setor'] === $setor_despesas,
+    $abertura ? (string) $abertura['setor'] : '');
+checar('abertura com o saldo do dia anterior',
+    $abertura && abs((float) $abertura['valor_entrada'] - (float) $json_abertura['valor']) < 0.001,
+    $abertura ? (string) $abertura['valor_entrada'] : '');
+
+$fechado_anterior = valor("SELECT fechado FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?", array($dia));
+checar('abertura fecha o dia anterior mais proximo', $fechado_anterior === TRUE || $fechado_anterior === 't');
+
+$token = token('/financeiro/caixa');
+req($base . '/financeiro/caixa_abrir', array(
+    'biostech_csrf' => $token,
+    'data_abertura' => $data_abertura,
+));
+
+checar('segunda abertura do mesmo dia bloqueada',
+    (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_caixa_movimentos
+                  WHERE data = ? AND historico ILIKE 'ENTRADA REFERENTE A SALDO ANTERIOR%'",
+        array($data_abertura)) === 1);
+
+// Com caixa aberto em data posterior, a edicao fica bloqueada.
+list($status, $corpo) = req($base . '/financeiro/caixa_dia/' . $dia);
+checar('edicao do caixa bloqueada com data posterior aberta',
+    strpos($corpo, 'Existe caixa aberto em data posterior') !== FALSE
+    && preg_match('/id="valor_entrada"[^>]*disabled/', $corpo) === 1);
+
+$token = token('/financeiro/caixa_dia/' . $dia);
+req($base . '/financeiro/caixa_movimento_salvar', array(
+    'biostech_csrf' => $token,
+    'data'          => $dia,
+    'historico'     => $marca . ' CAIXA BLOQUEADO',
+    'valor_entrada' => '10,00',
+));
+
+checar('lancamento bloqueado com data posterior aberta',
+    (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_caixa_movimentos WHERE historico = ?",
+        array($marca . ' CAIXA BLOQUEADO')) === 0);
+
+// Fechar e reabrir (com o dia seguinte ja cadastrado: nao propaga).
+$proximo_antes = db(
+    "SELECT saldo_anterior, saldo_atual FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?",
+    array($data_abertura)
+)->fetch(PDO::FETCH_ASSOC);
+
 $token = token('/financeiro/caixa_dia/' . $dia);
 req($base . '/financeiro/caixa_fechar/' . $dia, array('biostech_csrf' => $token));
+
+$proximo_depois = db(
+    "SELECT saldo_anterior, saldo_atual FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?",
+    array($data_abertura)
+)->fetch(PDO::FETCH_ASSOC);
+
+checar('fechar caixa nao propaga para o dia seguinte existente', $proximo_antes == $proximo_depois);
 
 checar('caixa fechado',
     valor("SELECT fechado FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?", array($dia)) === TRUE
@@ -1124,9 +1189,8 @@ checar('caixa fechado',
 $token = token('/financeiro/caixa_dia/' . $dia);
 req($base . '/financeiro/caixa_reabrir/' . $dia, array('biostech_csrf' => $token));
 
-checar('caixa reaberto',
-    valor("SELECT fechado FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?", array($dia)) === FALSE
-    || valor("SELECT fechado FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?", array($dia)) === 'f');
+$fechado_reabrir = valor("SELECT fechado FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?", array($dia));
+checar('reabertura bloqueada com data posterior aberta', $fechado_reabrir === TRUE || $fechado_reabrir === 't');
 
 // Excluir os movimentos de caixa.
 $movs_caixa = db(
@@ -1143,61 +1207,18 @@ foreach ($movs_caixa as $m)
 checar('movimentos de caixa excluidos',
     (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_caixa_movimentos WHERE data = ?", array($dia)) === 0);
 
-// ---------------------------------------------------------------------
-// 6. Cheques: emitir, compensar, excluir
-// ---------------------------------------------------------------------
+// Fechar um dia sem caixa no dia seguinte: cria a abertura do proximo dia.
+$token = token('/financeiro/caixa_dia/' . $data_abertura);
+req($base . '/financeiro/caixa_fechar/' . $data_abertura, array('biostech_csrf' => $token));
 
-$cheque_numero = 'TST-' . date('His');
+checar('fechar sem dia seguinte cria a abertura do proximo dia',
+    (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?", array('2100-01-01')) === 1
+    && (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_caixa_movimentos
+                     WHERE data = ? AND historico ILIKE 'ENTRADA REFERENTE A SALDO ANTERIOR%'", array('2100-01-01')) === 1);
 
-$token = token('/financeiro/cheque_novo');
-
-list($status, $corpo) = req($base . '/financeiro/cheque_novo', array(
-    'biostech_csrf'  => $token,
-    'numero'         => $cheque_numero,
-    'banco_codigo'   => $banco_codigo,
-    'agencia'        => $agencia_teste,
-    'conta'          => $conta_teste,
-    'valor'          => '150,00',
-    'favorecido'     => $marca . ' CHEQUE',
-    'data_emissao'   => date('Y-m-d'),
-    'data_vencimento'=> date('Y-m-d', strtotime('+15 days')),
-    'situacao'       => '1',
-));
-
-checar('criar cheque sem erro', erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
-
-$cheque = db(
-    "SELECT * FROM {$schema}.biostech_fin_cheques WHERE numero = ? ORDER BY id DESC LIMIT 1",
-    array($cheque_numero)
-)->fetch(PDO::FETCH_ASSOC);
-
-checar('cheque gravado', ! empty($cheque));
-$criados['cheques'][] = $cheque ? (int) $cheque['id'] : 0;
-
-if ($cheque)
-{
-    checar('cheque emitido (situacao 1)', (int) $cheque['situacao'] === 1);
-    paginar('/financeiro/cheques?busca=' . $cheque_numero, array('Cheques', $cheque_numero));
-
-    $token = token('/financeiro/cheques');
-    req($base . '/financeiro/cheque_compensar/' . $cheque['id'], array(
-        'biostech_csrf'     => $token,
-        'data_compensacao'  => date('Y-m-d'),
-    ));
-
-    $cheque_db = db("SELECT * FROM {$schema}.biostech_fin_cheques WHERE id = ?", array($cheque['id']))->fetch(PDO::FETCH_ASSOC);
-    checar('cheque compensado (situacao 2)', (int) $cheque_db['situacao'] === 2, (string) $cheque_db['situacao']);
-    checar('data de compensacao gravada', ! empty($cheque_db['data_compensacao']));
-
-    $token = token('/financeiro/cheques');
-    req($base . '/financeiro/cheque_excluir/' . $cheque['id'], array('biostech_csrf' => $token));
-
-    checar('cheque excluido',
-        (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_cheques WHERE id = ?", array($cheque['id'])) === 0);
-}
 
 // ---------------------------------------------------------------------
-// 7. Balanco: gerar e excluir
+// 6. Balanco: gerar e excluir
 // ---------------------------------------------------------------------
 
 $inicio = date('Y-m-01');
@@ -1238,115 +1259,7 @@ if ($balanco_id > 0)
 }
 
 // ---------------------------------------------------------------------
-// 8. Cadastros de apoio: demais catalogos e despesas fixas
-// ---------------------------------------------------------------------
-
-$codigo_cad = (int) date('His') + 900000;
-
-$catalogos = array(
-    'centros'        => array('codigo' => $codigo_cad, 'nome' => $marca . ' CENTRO'),
-    'naturezas'      => array('codigo' => $codigo_cad, 'nome' => $marca . ' NATUREZA'),
-    'status'         => array('codigo' => $codigo_cad, 'nome' => $marca . ' STATUS'),
-    'periodicidades' => array('codigo' => $codigo_cad, 'nome' => $marca . ' PERIODICIDADE'),
-    'cartoes'        => array('codigo' => $codigo_cad, 'nome' => $marca . ' CARTAO'),
-);
-
-$tabelas_cad = array(
-    'centros'        => 'biostech_fin_centros_custo',
-    'naturezas'      => 'biostech_fin_naturezas_operacao',
-    'status'         => 'biostech_fin_status_pagamento',
-    'periodicidades' => 'biostech_fin_periodicidades',
-    'cartoes'        => 'biostech_fin_cartoes',
-);
-
-foreach ($catalogos as $tipo => $dados)
-{
-    $token = token('/financeiro/cadastro/' . $tipo);
-
-    list($status, $corpo) = req($base . '/financeiro/cadastro/' . $tipo, array_merge(
-        array('biostech_csrf' => $token),
-        $dados
-    ));
-
-    checar('salvar cadastro de ' . $tipo . ' sem erro', erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
-    checar('cadastro de ' . $tipo . ' gravado',
-        (int) valor("SELECT count(*) FROM {$schema}." . $tabelas_cad[$tipo] . " WHERE codigo = ?", array($dados['codigo'])) === 1);
-
-    $token = token('/financeiro/cadastro/' . $tipo);
-    req($base . '/financeiro/cadastro_excluir/' . $tipo . '/' . $dados['codigo'], array('biostech_csrf' => $token));
-
-    checar('cadastro de ' . $tipo . ' excluido',
-        (int) valor("SELECT count(*) FROM {$schema}." . $tabelas_cad[$tipo] . " WHERE codigo = ?", array($dados['codigo'])) === 0);
-}
-
-// Agencia do banco de teste.
-$agencia_cad = 'T' . date('His');
-
-$token = token('/financeiro/cadastro/agencias');
-list($status, $corpo) = req($base . '/financeiro/cadastro/agencias', array(
-    'biostech_csrf' => $token,
-    'banco_codigo'  => $banco_codigo,
-    'agencia'       => $agencia_cad,
-    'nome'          => $marca . ' AGENCIA',
-    'cidade'        => 'FORTALEZA',
-    'uf'            => 'CE',
-));
-
-checar('salvar agencia sem erro', erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
-
-$agencia_id = (int) valor(
-    "SELECT id FROM {$schema}.biostech_fin_agencias WHERE banco_codigo = ? AND agencia = ?",
-    array($banco_codigo, $agencia_cad)
-);
-
-checar('agencia gravada', $agencia_id > 0, (string) $agencia_id);
-
-$token = token('/financeiro/cadastro/agencias');
-req($base . '/financeiro/cadastro_excluir/agencias/' . $agencia_id, array('biostech_csrf' => $token));
-
-checar('agencia excluida', $agencia_id > 0 &&
-    (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_agencias WHERE id = ?", array($agencia_id)) === 0);
-
-// Despesa fixa.
-$nat_cod = valor("SELECT codigo FROM {$schema}.biostech_fin_naturezas_operacao ORDER BY codigo LIMIT 1");
-$per_cod = valor("SELECT codigo FROM {$schema}.biostech_fin_periodicidades ORDER BY codigo LIMIT 1");
-$cen_cod = valor("SELECT codigo FROM {$schema}.biostech_fin_centros_custo ORDER BY codigo LIMIT 1");
-
-$token = token('/financeiro/cadastro/despesas');
-list($status, $corpo) = req($base . '/financeiro/cadastro/despesas', array(
-    'biostech_csrf'    => $token,
-    'codigo'           => $codigo_cad,
-    'nome'             => $marca . ' DESPESA',
-    'natureza_codigo'  => $nat_cod,
-    'periodicidade'    => $per_cod,
-    'centro_custo'     => $cen_cod,
-    'valor'            => '10,00',
-    'dia_vencimento'   => '5',
-    'observacao'       => 'TESTE AUTOMATICO',
-    'ativo'            => '1',
-));
-
-checar('salvar despesa fixa sem erro', erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
-
-$despesa = db(
-    "SELECT * FROM {$schema}.biostech_fin_despesas_fixas WHERE codigo = ?",
-    array($codigo_cad)
-)->fetch(PDO::FETCH_ASSOC);
-
-checar('despesa fixa gravada', ! empty($despesa));
-checar('valor da despesa fixa 10,00', $despesa && abs((float) $despesa['valor'] - 10.0) < 0.001,
-    $despesa ? $despesa['valor'] : '');
-checar('dia de vencimento gravado', $despesa && (int) $despesa['dia_vencimento'] === 5);
-checar('despesa fixa ativa', $despesa && ($despesa['ativo'] === TRUE || $despesa['ativo'] === 't'));
-
-$token = token('/financeiro/cadastro/despesas');
-req($base . '/financeiro/cadastro_excluir/despesas/' . $codigo_cad, array('biostech_csrf' => $token));
-
-checar('despesa fixa excluida',
-    (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_despesas_fixas WHERE codigo = ?", array($codigo_cad)) === 0);
-
-// ---------------------------------------------------------------------
-// 9. Limpeza
+// 7. Limpeza
 // ---------------------------------------------------------------------
 
 echo "\nLimpando dados de teste...\n";
@@ -1370,14 +1283,6 @@ try
         db("DELETE FROM {$schema}.biostech_contas_receber WHERE codigo = ?", array($c));
     }
 
-    foreach ($criados['cheques'] as $id)
-    {
-        if ($id > 0)
-        {
-            db("DELETE FROM {$schema}.biostech_fin_cheques WHERE id = ?", array($id));
-        }
-    }
-
     foreach ($criados['movimentos'] as $id)
     {
         if ($id > 0)
@@ -1397,6 +1302,13 @@ try
     // Caixa do dia de teste.
     db("DELETE FROM {$schema}.biostech_fin_caixa_movimentos WHERE data = ?", array($criados['caixa_data']));
     db("DELETE FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?", array($criados['caixa_data']));
+
+    // Caixa da abertura de teste.
+    if (isset($data_abertura))
+    {
+        db("DELETE FROM {$schema}.biostech_fin_caixa_movimentos WHERE data IN (?, ?)", array($data_abertura, '2100-01-01'));
+        db("DELETE FROM {$schema}.biostech_fin_caixa_diario WHERE data IN (?, ?)", array($data_abertura, '2100-01-01'));
+    }
 
     // Cadastros de teste.
     if ($criados['conta_nova'] && $criados['conta_id'])

@@ -225,21 +225,12 @@ $route['financeiro/caixa_movimento_salvar']           = 'financeiro/caixa_movime
 $route['financeiro/caixa_movimento_excluir/(:num)']   = 'financeiro/caixa_movimento_excluir/$1';
 $route['financeiro/caixa_fechar/(:any)']              = 'financeiro/caixa_fechar/$1';
 $route['financeiro/caixa_reabrir/(:any)']             = 'financeiro/caixa_reabrir/$1';
-
-$route['financeiro/cheques']                          = 'financeiro/cheques';
-$route['financeiro/cheque_novo']                      = 'financeiro/cheque_novo';
-$route['financeiro/cheque_editar/(:num)']             = 'financeiro/cheque_editar/$1';
-$route['financeiro/cheque_excluir/(:num)']            = 'financeiro/cheque_excluir/$1';
-$route['financeiro/cheque_compensar/(:num)']          = 'financeiro/cheque_compensar/$1';
+$route['financeiro/caixa_abrir']                      = 'financeiro/caixa_abrir';
+$route['financeiro/caixa_ultimo_movimento/(:any)']    = 'financeiro/caixa_ultimo_movimento/$1';
 
 $route['financeiro/balanco']                          = 'financeiro/balanco';
 $route['financeiro/balanco_gerar']                    = 'financeiro/balanco_gerar';
 $route['financeiro/balanco_excluir/(:num)']           = 'financeiro/balanco_excluir/$1';
-
-$route['financeiro/cadastros']                        = 'financeiro/cadastros';
-$route['financeiro/cadastro/(:any)']                  = 'financeiro/cadastro/$1';
-$route['financeiro/cadastro/(:any)/(:any)']           = 'financeiro/cadastro/$1/$2';
-$route['financeiro/cadastro_excluir/(:any)/(:any)']   = 'financeiro/cadastro_excluir/$1/$2';
 
 $route['financeiro/relatorios']                       = 'financeiro/relatorios';
 $route['financeiro/buscar_fornecedores']              = 'financeiro/buscar_fornecedores';

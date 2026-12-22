@@ -1,7 +1,7 @@
 <?php
 /**
  * Financeiro - contas a pagar/receber, baixas, movimentos bancarios, caixa,
- * cheques, balanco, cadastros de apoio e relatorios.
+ * balanco e relatorios.
  *
  * Regras principais (ver docs/10-regras-financeiro.md):
  *  - titulos de contas a pagar usam numeracao CP; contas a receber usam CR;
@@ -16,12 +16,6 @@
  */
 class Financeiro extends MY_Controller
 {
-    /** cadastros de apoio aceitos */
-    private $tipos_cadastro = array(
-        'bancos', 'agencias', 'contas', 'cartoes', 'centros',
-        'naturezas', 'status', 'periodicidades', 'despesas',
-    );
-
     public function __construct()
     {
         parent::__construct();
@@ -889,7 +883,7 @@ class Financeiro extends MY_Controller
 
         $pagina = (int) $this->input->get('pagina');
         $total  = $this->financeiro_model->contar_caixa_dias($filtros);
-        $pag    = $this->paginar($total, 30, $pagina);
+        $pag    = $this->paginar($total, 8, $pagina);
 
         $this->titulo = 'Financeiro - Caixa';
 
@@ -898,6 +892,7 @@ class Financeiro extends MY_Controller
             'filtros'   => $filtros,
             'pag'       => $pag,
             'saldo'     => $this->financeiro_model->caixa_saldo_atual(),
+            'ultimo_movimento' => $this->financeiro_model->caixa_ultimo_movimento(date('Y-m-d')),
         ));
     }
 
@@ -941,6 +936,7 @@ class Financeiro extends MY_Controller
             'mov_edicao' => $mov_edicao,
             'setores'   => $this->financeiro_model->setores(),
             'dominios'  => $this->_dominios(),
+            'posterior_aberto' => $this->financeiro_model->caixa_posterior_aberto($dia),
             'total_entradas' => $this->_soma_caixa($dia, 'valor_entrada'),
             'total_saidas'   => $this->_soma_caixa($dia, 'valor_saida'),
         ));
@@ -952,6 +948,15 @@ class Financeiro extends MY_Controller
 
         $id     = (int) $this->_post('id');
         $data   = $this->_post('data');
+
+        $dia_mov = $this->_data_url($data);
+
+        if ($dia_mov !== NULL && $this->financeiro_model->caixa_posterior_aberto($dia_mov))
+        {
+            $this->flash('Existe caixa aberto em data posterior: este dia não pode ser alterado.', 'erro');
+            redirect('financeiro/caixa_dia/' . $dia_mov);
+        }
+
         $dados  = array(
             'data'                  => $data,
             'setor'                 => $this->_post('setor'),
@@ -1006,118 +1011,52 @@ class Financeiro extends MY_Controller
         $this->_exigir_post();
 
         $dia = $this->_data_url($data);
+
+        if ($dia !== NULL && $this->financeiro_model->caixa_posterior_aberto($dia))
+        {
+            $this->flash('Existe caixa aberto em data posterior: não é possível reabrir este dia.', 'erro');
+            redirect('financeiro/caixa_dia/' . $dia);
+        }
+
         $r   = $this->financeiro_model->reabrir_caixa($dia);
 
         $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
         redirect('financeiro/caixa_dia/' . $dia);
     }
 
-    // ==================================================================
-    // Cheques
-    // ==================================================================
-
-    public function cheques()
+    /**
+     * Consulta (JSON) do ultimo movimento de caixa antes da data informada.
+     */
+    public function caixa_ultimo_movimento($data = NULL)
     {
-        $filtros = array(
-            'busca'    => trim((string) $this->input->get('busca')),
-            'situacao' => trim((string) $this->input->get('situacao')),
-            'banco'    => trim((string) $this->input->get('banco')),
-        );
+        $dia = $this->_data_url($data);
+        $u   = $dia === NULL
+            ? array('data' => NULL, 'valor' => 0.0)
+            : $this->financeiro_model->caixa_ultimo_movimento($dia);
 
-        $pagina = (int) $this->input->get('pagina');
-        $conta  = $this->financeiro_model->contar_cheques($filtros);
-        $pag    = $this->paginar($conta['total'], 30, $pagina);
-
-        $this->titulo = 'Financeiro - Cheques';
-
-        $this->render('financeiro/cheques', array(
-            'registros' => $this->financeiro_model->cheques($filtros, $pag['pagina'], $pag['por_pagina']),
-            'filtros'   => $filtros,
-            'pag'       => $pag,
-            'total'     => $conta,
-            'bancos'    => $this->financeiro_model->bancos(),
+        $this->_json(array(
+            'data'     => $u['data'] !== NULL ? data_br($u['data']) : '-',
+            'valor'    => $u['valor'],
+            'valor_br' => moeda_br($u['valor']),
         ));
     }
 
-    public function cheque_novo()
+    public function caixa_abrir()
     {
-        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
-
-        if ($this->eh_post())
-        {
-            $r = $this->financeiro_model->salvar_cheque($this->_post_cheque());
-
-            $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
-            redirect('financeiro/cheques');
-        }
-
-        $this->titulo = 'Financeiro - Novo cheque';
-
-        $this->render('financeiro/cheque_form', array(
-            'registro' => array(),
-            'bancos'   => $this->financeiro_model->bancos(),
-            'contas'   => $this->financeiro_model->contas_bancarias(),
-        ));
-    }
-
-    public function cheque_editar($id)
-    {
-        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
-
-        $id  = (int) $id;
-        $reg = $this->financeiro_model->cheque($id);
-
-        if (empty($reg))
-        {
-            show_404();
-        }
-
-        if ($this->eh_post())
-        {
-            $r = $this->financeiro_model->salvar_cheque($this->_post_cheque(), $id);
-
-            $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
-            redirect('financeiro/cheques');
-        }
-
-        $this->titulo = 'Financeiro - Editar cheque';
-
-        $this->render('financeiro/cheque_form', array(
-            'registro' => $reg,
-            'bancos'   => $this->financeiro_model->bancos(),
-            'contas'   => $this->financeiro_model->contas_bancarias(),
-        ));
-    }
-
-    public function cheque_excluir($id)
-    {
-        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
         $this->_exigir_post();
 
-        $id = (int) $id;
-        $r  = $this->financeiro_model->excluir_cheque($id);
-
-        $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
-        redirect('financeiro/cheques');
-    }
-
-    public function cheque_compensar($id)
-    {
-        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
-        $this->_exigir_post();
-
-        $id   = (int) $id;
-        $data = $this->_data_url($this->_post('data_compensacao'));
+        $data = $this->_data_url($this->_post('data_abertura'));
 
         if ($data === NULL)
         {
-            $data = date('Y-m-d');
+            $this->flash('Informe a data de abertura.', 'erro');
+            redirect('financeiro/caixa');
         }
 
-        $r = $this->financeiro_model->compensar_cheque($id, $data);
+        $r = $this->financeiro_model->abrir_caixa($data, $this->usuario);
 
         $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
-        redirect('financeiro/cheques');
+        redirect('financeiro/caixa');
     }
 
     // ==================================================================
@@ -1174,102 +1113,6 @@ class Financeiro extends MY_Controller
 
         $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
         redirect('financeiro/balanco');
-    }
-
-    // ==================================================================
-    // Cadastros de apoio
-    // ==================================================================
-
-    public function cadastros()
-    {
-        $contagens = array();
-
-        foreach ($this->tipos_cadastro as $tipo)
-        {
-            $contagens[$tipo] = $this->financeiro_model->cadastro_contar($tipo);
-        }
-
-        $this->titulo = 'Financeiro - Cadastros';
-
-        $this->render('financeiro/cadastros', array(
-            'contagens' => $contagens,
-        ));
-    }
-
-    public function cadastro($tipo, $id = NULL)
-    {
-        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
-
-        $tipo = preg_replace('/[^a-z_]/', '', (string) $tipo);
-
-        if ( ! in_array($tipo, $this->tipos_cadastro, TRUE))
-        {
-            show_404();
-        }
-
-        if ($this->eh_post())
-        {
-            $dados = $this->_post_cadastro($tipo);
-            $erro  = $this->_validar_cadastro($tipo, $dados);
-
-            if ($erro !== NULL)
-            {
-                $this->flash($erro, 'erro');
-                redirect('financeiro/cadastro/' . $tipo . ($id !== NULL ? '/' . rawurlencode($id) : ''));
-            }
-
-            $r = $this->financeiro_model->salvar_cadastro($tipo, $dados, $id !== NULL ? $id : NULL);
-
-            if ( ! $r['ok'])
-            {
-                $this->flash($r['erro'], 'erro');
-                redirect('financeiro/cadastro/' . $tipo . ($id !== NULL ? '/' . rawurlencode($id) : ''));
-            }
-
-            $this->auditoria->registrar($id !== NULL ? 'alterar' : 'criar', 'fin_' . $tipo, $id);
-            $this->flash('Cadastro gravado.');
-            redirect('financeiro/cadastro/' . $tipo);
-        }
-
-        $registro = $id !== NULL
-            ? $this->financeiro_model->cadastro_por_id($tipo, $id)
-            : array();
-
-        if ($id !== NULL && empty($registro))
-        {
-            show_404();
-        }
-
-        $this->titulo = 'Financeiro - Cadastro de ' . $this->_rotulo_cadastro($tipo);
-
-        $this->render('financeiro/cadastro_form', array(
-            'tipo'      => $tipo,
-            'rotulo'    => $this->_rotulo_cadastro($tipo),
-            'registro'  => $registro,
-            'registros' => $this->financeiro_model->cadastro_todos($tipo),
-            'bancos'    => $this->financeiro_model->bancos(),
-            'centros'   => $this->financeiro_model->centros_custo(),
-            'naturezas' => $this->financeiro_model->naturezas(),
-            'periodicidades' => $this->financeiro_model->periodicidades(),
-        ));
-    }
-
-    public function cadastro_excluir($tipo, $id)
-    {
-        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
-        $this->_exigir_post();
-
-        $tipo = preg_replace('/[^a-z_]/', '', (string) $tipo);
-
-        if ( ! in_array($tipo, $this->tipos_cadastro, TRUE))
-        {
-            show_404();
-        }
-
-        $r = $this->financeiro_model->excluir_cadastro($tipo, $id);
-
-        $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'erro');
-        redirect('financeiro/cadastro/' . $tipo);
     }
 
     // ==================================================================
@@ -1592,89 +1435,6 @@ class Financeiro extends MY_Controller
             'conta_receber_codigo'  => $this->_post('conta_receber_codigo'),
             'conta_receber_parcela' => $this->_post('conta_receber_parcela'),
         );
-    }
-
-    private function _post_cheque()
-    {
-        return array(
-            'numero'            => $this->_post('numero'),
-            'banco_codigo'      => $this->_post('banco_codigo'),
-            'agencia'           => $this->_post('agencia'),
-            'conta'             => $this->_post('conta'),
-            'valor'             => $this->_post('valor'),
-            'favorecido'        => $this->_post('favorecido'),
-            'data_emissao'      => $this->_post('data_emissao'),
-            'data_vencimento'   => $this->_post('data_vencimento'),
-            'data_compensacao'  => $this->_post('data_compensacao'),
-            'situacao'          => $this->_post('situacao'),
-            'observacao'        => $this->_post('observacao'),
-        );
-    }
-
-    private function _post_cadastro($tipo)
-    {
-        $mapa = array(
-            'bancos'  => array('codigo', 'nome'),
-            'cartoes' => array('codigo', 'nome'),
-            'centros' => array('codigo', 'nome'),
-            'naturezas' => array('codigo', 'nome'),
-            'status'  => array('codigo', 'nome'),
-            'periodicidades' => array('codigo', 'nome'),
-            'agencias' => array('banco_codigo', 'agencia', 'nome', 'endereco', 'bairro',
-                                'cep', 'cidade', 'uf', 'telefone1', 'telefone2', 'fax', 'contato'),
-            'contas'  => array('banco_codigo', 'agencia', 'conta', 'titular', 'valor_limite', 'valor_real'),
-            'despesas' => array('codigo', 'nome', 'natureza_codigo', 'periodicidade',
-                                'centro_custo', 'fornecedor_codigo', 'valor', 'dia_vencimento',
-                                'observacao', 'ativo'),
-        );
-
-        $dados = array();
-
-        foreach ($mapa[$tipo] as $campo)
-        {
-            $dados[$campo] = $this->_post($campo);
-        }
-
-        return $dados;
-    }
-
-    private function _validar_cadastro($tipo, $dados)
-    {
-        $obrigatorios = array(
-            'bancos'         => array('codigo' => 'codigo', 'nome' => 'nome'),
-            'cartoes'        => array('codigo' => 'codigo', 'nome' => 'nome'),
-            'centros'        => array('codigo' => 'codigo', 'nome' => 'nome'),
-            'naturezas'      => array('codigo' => 'codigo', 'nome' => 'nome'),
-            'status'         => array('codigo' => 'codigo', 'nome' => 'nome'),
-            'periodicidades' => array('codigo' => 'codigo', 'nome' => 'nome'),
-            'despesas'       => array('codigo' => 'codigo', 'nome' => 'nome'),
-            'agencias'       => array('banco_codigo' => 'banco', 'agencia' => 'agencia'),
-            'contas'         => array('banco_codigo' => 'banco', 'agencia' => 'agencia', 'conta' => 'conta'),
-        );
-
-        foreach ($obrigatorios[$tipo] as $campo => $rotulo)
-        {
-            $v = isset($dados[$campo]) ? $dados[$campo] : NULL;
-
-            if ($v === NULL || trim((string) $v) === '')
-            {
-                return 'Informe ' . $rotulo . '.';
-            }
-        }
-
-        return NULL;
-    }
-
-    private function _rotulo_cadastro($tipo)
-    {
-        $rotulos = array(
-            'bancos' => 'bancos', 'agencias' => 'agencias', 'contas' => 'contas bancarias',
-            'cartoes' => 'cartoes', 'centros' => 'centros de custo',
-            'naturezas' => 'naturezas de operação', 'status' => 'status de pagamento',
-            'periodicidades' => 'periodicidades', 'despesas' => 'despesas fixas',
-        );
-
-        return isset($rotulos[$tipo]) ? $rotulos[$tipo] : $tipo;
     }
 
     private function _saldo_anterior($data)

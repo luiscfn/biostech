@@ -41,7 +41,7 @@ Servidor de desenvolvimento: `php -S 127.0.0.1:8090 router.php`
 | Compras (pedidos, itens, parcelas, fechamento/recebimento, cotações, solicitações internas, prazos, contas a pagar, impressão) | `/compras` | **pronto** |
 | Orçamentos (comercial: cabeçalho, itens, desconto/acréscimo em massa, serviços, contatos, histórico, status, impressão, geração de chamado) | `/orcamentos` | **pronto** |
 | Dimensionamento (levantamento, itens, serviços, cronograma, cotações, geração de orçamento, impressão) | `/orcamentos/dimensionamentos` | **pronto** |
-| Financeiro (contas a pagar/receber, baixas, movimentos bancários, caixa, cheques, balanço, cadastros e relatórios) | `/financeiro` | **pronto** |
+| Financeiro (contas a pagar/receber, baixas, movimentos bancários, caixa, balanço e relatórios) | `/financeiro` | **pronto** |
 | Faturamento/NF, RH, Frota | — | "em breve" no menu |
 
 ---
@@ -226,14 +226,14 @@ Criado por `scripts/sql/07-financeiro.sql` e carregado por
 - **Telas**: painel com indicadores; CP e CR com filtros, paginação, ficha,
   criação parcelada, edição, baixa (multa/juros/desconto, geração de movimento
   bancário e de caixa), estorno, cancelamento, exclusão e comprovante;
-  movimentos bancários; caixa diário com fechamento/reabertura; cheques com
-  compensação; balanço; cadastros de apoio; relatórios de CP, CR, fluxo,
-  posição bancária e balanço.
+  movimentos bancários; caixa diário com fechamento/reabertura; balanço;
+  relatórios de CP, CR, fluxo, posição bancária e balanço. As telas de cheques
+  e de cadastros de apoio foram removidas da aplicação.
 - **Numeração**: `CP`, `CR` (um código por parcela) e `MB` na library
   `Numeracao`; após o ETL `CP = 33.722`, `CR = 33.724`, `MB = 131.496`.
 - **Permissões**: operador baixa títulos, lança/fecha caixa e consulta;
   admin/gestor criam/editam/excluem títulos, estornam, cancelam, reabrem caixa,
-  mantêm cheques/balanço/cadastros e movimentos bancários.
+  mantêm balanço e movimentos bancários.
 - **Regras**: `docs/10-regras-financeiro.md`.
 
 ### 2.6 Módulo Fornecedores
@@ -412,16 +412,13 @@ Executado por `php scripts/test/financeiro.php` (PHP + `curl` + `PDO`) contra
 CP com 2 parcelas (total 100,00), edição, baixa, comprovante, estorno,
 cancelamento e exclusão; 4. criação de CR com 2 parcelas e **códigos distintos**,
 baixa da parcela 1, comprovante, estorno, cancelamento e exclusão das duas
-parcelas; 5. banco, agência e conta bancária; 6. movimentos bancários de crédito
+parcelas; 5. banco e conta bancária de teste; 6. movimentos bancários de crédito
 e débito com edição/exclusão; 7. caixa (lançamento, edição, fechamento,
-reabertura e exclusão); 8. cheque (emissão, compensação e exclusão); 9. geração e
-exclusão de balanço; 10. cadastros de bancos, centros de custo, naturezas,
-status, periodicidades, cartões, agências e despesas fixas; 11. limpeza dos dados
+reabertura e exclusão); 8. geração e exclusão de balanço; 9. limpeza dos dados
 de teste.
 
-Resultado: **201 verificações ok, 0 falhas**. O teste remove títulos, baixas,
-movimentos, caixa, cheques, balanços e cadastros criados e restaura a numeração
-consumida.
+Resultado: **221 verificações ok, 0 falhas**. O teste remove títulos, baixas,
+movimentos, caixa e balanços criados e restaura a numeração consumida.
 
 ---
 

@@ -1,9 +1,28 @@
 <?php
-$tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filtros['fechado'] !== '';
+$ultimo_data  = ! empty($ultimo_movimento['data']) ? data_br($ultimo_movimento['data']) : '-';
+$ultimo_valor = moeda_br($ultimo_movimento['valor']);
 ?>
 <style>
 .filtros.caixa-filtros input[type=date] { font-size:14px; }
 .tabela.caixa-tabela td.col-data { width:90px; font-size:11px; padding:8px 10px; white-space:nowrap; }
+.cartoes { gap:8px; }
+.cartoes .cartao { padding:8px 10px; }
+.cartoes .cartao .rotulo { font-size:9.5px; }
+.cartoes .cartao .valor { font-size:15px; }
+.cartoes .cartao .detalhe { font-size:9.5px; margin-top:2px; }
+#modal-abrir-caixa .painel { width:min(520px, calc(100vw - 32px)); margin:0; }
+.abertura-campos { display:grid; gap:10px; }
+.abertura-campos label {
+    display:flex; flex-direction:column; gap:4px;
+    font-size:11px; color:#12233c; font-weight:800;
+    text-transform:uppercase; letter-spacing:.2px;
+}
+.abertura-campos input {
+    height:34px; padding:6px 9px; font-size:13px; font-weight:400;
+    text-transform:none; letter-spacing:0; color:var(--texto);
+}
+.abertura-campos input[readonly] { background:#eef1f6; color:#5b6b80; }
+.abertura-acoes { display:flex; gap:10px; margin-top:16px; }
 </style>
 <div class="cartoes">
     <div class="cartao">
@@ -25,6 +44,7 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
+            <button type="button" class="botao pequeno" id="btn-abrir-caixa">Abrir Caixa</button>
             <a class="botao pequeno" href="<?= site_url('financeiro/caixa_dia/' . date('Y-m-d')) ?>">Caixa De Hoje</a>
         </div>
     </div>
@@ -41,10 +61,7 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
             </select>
 
             <button type="submit" class="botao secundario">Pesquisar</button>
-
-            <?php if ($tem_filtro): ?>
-                <a class="botao secundario" href="<?= site_url('financeiro/caixa') ?>">Limpar</a>
-            <?php endif; ?>
+            <a class="botao secundario" href="<?= site_url('financeiro/caixa') ?>">Limpar</a>
         </form>
     </div>
 
@@ -100,3 +117,92 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
         ),
     )); ?>
 </div>
+
+<div class="modal-confirmacao" id="modal-abrir-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-abrir-caixa-titulo">
+    <div class="painel">
+        <div class="painel-cabecalho">
+            <h3 id="modal-abrir-caixa-titulo">Abertura do Caixa</h3>
+        </div>
+
+        <div class="painel-corpo">
+            <?= form_open('financeiro/caixa_abrir', array('id' => 'form-abrir-caixa')) ?>
+                <div class="abertura-campos">
+                    <label for="abertura_data">
+                        Data da abertura
+                        <input type="date" name="data_abertura" id="abertura_data" value="<?= date('Y-m-d') ?>" required>
+                    </label>
+
+                    <label for="abertura_ultima_data">
+                        Data do último movimento
+                        <input type="text" id="abertura_ultima_data" value="<?= html_escape($ultimo_data) ?>" readonly>
+                    </label>
+
+                    <label for="abertura_ultimo_valor">
+                        Valor do último movimento
+                        <input type="text" id="abertura_ultimo_valor" value="<?= html_escape($ultimo_valor) ?>" readonly>
+                    </label>
+                </div>
+
+                <div class="abertura-acoes">
+                    <button type="submit" class="botao" id="btn-realizar-abertura">Realizar Abertura</button>
+                    <button type="button" class="botao secundario" id="btn-fechar-abertura">Fechar</button>
+                </div>
+            <?= form_close() ?>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var modal    = document.getElementById('modal-abrir-caixa');
+    var abrir    = document.getElementById('btn-abrir-caixa');
+    var fechar   = document.getElementById('btn-fechar-abertura');
+    var data     = document.getElementById('abertura_data');
+    var ultData  = document.getElementById('abertura_ultima_data');
+    var ultValor = document.getElementById('abertura_ultimo_valor');
+    var form     = document.getElementById('form-abrir-caixa');
+    var botao    = document.getElementById('btn-realizar-abertura');
+
+    if (!modal || !abrir || !fechar || !data || !form || !botao) { return; }
+
+    function dataBr(iso) {
+        var p = String(iso).split('-');
+        return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+    }
+
+    function consultar() {
+        if (!data.value) { return; }
+
+        fetch('<?= rtrim(site_url('financeiro/caixa_ultimo_movimento'), '/') ?>/' + data.value, { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                ultData.value = d.data;
+                ultValor.value = d.valor_br;
+            })
+            .catch(function () {});
+    }
+
+    abrir.addEventListener('click', function () {
+        modal.classList.add('visivel');
+        consultar();
+    });
+
+    // Fecha somente pelo botao (clique fora nao fecha).
+    fechar.addEventListener('click', function () {
+        modal.classList.remove('visivel');
+    });
+
+    data.addEventListener('change', consultar);
+
+    botao.addEventListener('click', function (ev) {
+        if (typeof window.confirmarSistema !== 'function') { return; }
+
+        ev.preventDefault();
+
+        if (!form.reportValidity()) { return; }
+
+        window.confirmarSistema('Confirma Abertura do Caixa do dia ' + dataBr(data.value) + '?', function () {
+            form.requestSubmit();
+        });
+    });
+})();
+</script>

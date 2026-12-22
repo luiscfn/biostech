@@ -2,6 +2,8 @@
 $fechado = bd_bool($registro['fechado']);
 $edicao  = ! empty($mov_edicao);
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
+$bloqueado = ! empty($posterior_aberto);
+$bloqueio  = $bloqueado ? 'disabled' : '';
 
 $setores_nome = array();
 
@@ -38,8 +40,8 @@ $data = $registro['data'];
 #form-caixa .campo select { height:30px; padding:4px 8px; font-size:11.5px; }
 #form-caixa .campo label { font-size:10px; letter-spacing:.2px; }
 #form-caixa textarea#historico { height:46px; min-height:46px; max-height:46px; resize:none; overflow-y:auto; }
-#form-caixa .historico-caixa { grid-column: span 8; }
-#form-caixa .acoes-historico { grid-column: span 4; align-self:end; display:flex; gap:10px; align-items:center; }
+#form-caixa .historico-caixa { grid-column: span 6; }
+#form-caixa .acoes-historico-caixa { grid-column: span 6; align-self:end; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 .tabela.caixa-dia-tabela { table-layout:fixed; }
 .tabela.caixa-dia-tabela th:nth-child(1) { width:5%; }
 .tabela.caixa-dia-tabela th:nth-child(2) { width:12%; }
@@ -51,6 +53,13 @@ $data = $registro['data'];
 .tabela.caixa-dia-tabela th:nth-child(8) { width:12%; }
 .tabela.caixa-dia-tabela td { overflow-wrap:anywhere; }
 .tabela.caixa-dia-tabela td.col-historico { font-size:12px; }
+.tabela.caixa-dia-tabela tfoot th {
+    position:sticky; bottom:0; z-index:2; text-align:left;
+    padding:11px 14px;
+    background:#f4f7fb; border-top:1px solid var(--borda);
+}
+.tabela.caixa-dia-tabela tfoot th.num { text-align:right; }
+.tabela.caixa-dia-tabela tfoot th.centro { text-align:center; }
 </style>
 <div class="cartoes">
     <div class="cartao">
@@ -80,7 +89,14 @@ $data = $registro['data'];
 
 <div class="painel" id="form-caixa">
     <div class="painel-cabecalho">
-        <h3><?= $edicao ? 'Editar movimento ' . (int) $mov_edicao['numero'] : 'Novo movimento de caixa' ?></h3>
+        <div style="display:flex; align-items:center; gap:28px; flex-wrap:wrap;">
+            <h3 style="margin:0;"><?= $edicao ? 'Editar movimento ' . (int) $mov_edicao['numero'] : 'Novo movimento de caixa' ?></h3>
+            <?php if ($bloqueado): ?>
+                <span style="color:#a15c00; font-size:12px; font-weight:600;">
+                    Existe caixa aberto em data posterior: este dia não pode ser alterado nem reaberto.
+                </span>
+            <?php endif; ?>
+        </div>
 
         <?php if ($edicao): ?>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar Edição</a>
@@ -88,14 +104,14 @@ $data = $registro['data'];
     </div>
 
     <div class="painel-corpo">
-        <?= form_open('financeiro/caixa_movimento_salvar') ?>
+        <?= form_open('financeiro/caixa_movimento_salvar', array('id' => 'form-caixa-movimento')) ?>
             <input type="hidden" name="id" value="<?= $edicao ? (int) $mov_edicao['id'] : '' ?>">
             <input type="hidden" name="data" value="<?= html_escape($data) ?>">
 
             <div class="form-grid">
                 <div class="campo terco">
                     <label for="setor">Setor</label>
-                    <select name="setor" id="setor">
+                    <select name="setor" id="setor" <?= $bloqueio ?>>
                         <option value="">-</option>
                         <?php foreach ($setores as $s): ?>
                             <option value="<?= (int) $s['id'] ?>" <?= $edicao && (int) $valor('setor', 0) === (int) $s['id'] ? 'selected' : '' ?>>
@@ -107,7 +123,7 @@ $data = $registro['data'];
 
                 <div class="campo terco">
                     <label for="forma_recebimento">Forma de recebimento</label>
-                    <select name="forma_recebimento" id="forma_recebimento">
+                    <select name="forma_recebimento" id="forma_recebimento" <?= $bloqueio ?>>
                         <option value="">-</option>
                         <?php foreach ($dominios['forma_recebimento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>" <?= $edicao && (int) $valor('forma_recebimento', 0) === (int) $d['codigo'] ? 'selected' : '' ?>>
@@ -119,7 +135,7 @@ $data = $registro['data'];
 
                 <div class="campo terco">
                     <label for="documento_recebimento">Tipo de Documento</label>
-                    <select name="documento_recebimento" id="documento_recebimento">
+                    <select name="documento_recebimento" id="documento_recebimento" <?= $bloqueio ?>>
                         <option value="">-</option>
                         <?php foreach ($dominios['documento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>" <?= $edicao && (int) $valor('documento_recebimento', 0) === (int) $d['codigo'] ? 'selected' : '' ?>>
@@ -132,35 +148,45 @@ $data = $registro['data'];
                 <div class="campo quarto">
                     <label for="documento">Documento</label>
                     <input type="text" name="documento" id="documento" maxlength="30"
-                           value="<?= html_escape($valor('documento')) ?>">
+                           value="<?= html_escape($valor('documento')) ?>" <?= $bloqueio ?>>
                 </div>
 
                 <div class="campo quarto">
                     <label for="chamado_numero">Chamado / OS</label>
                     <input type="text" name="chamado_numero" id="chamado_numero" maxlength="16"
-                           value="<?= html_escape($valor('chamado_numero')) ?>">
+                           value="<?= html_escape($valor('chamado_numero')) ?>" <?= $bloqueio ?>>
                 </div>
 
                 <div class="campo quarto">
                     <label for="valor_entrada">Valor da Entrada</label>
                     <input type="text" name="valor_entrada" id="valor_entrada" inputmode="decimal"
-                           value="<?= $edicao && (float) $valor('valor_entrada', 0) > 0 ? number_format((float) $valor('valor_entrada', 0), 2, ',', '') : '' ?>">
+                           value="<?= $edicao && (float) $valor('valor_entrada', 0) > 0 ? number_format((float) $valor('valor_entrada', 0), 2, ',', '') : '' ?>" <?= $bloqueio ?>>
                 </div>
 
                 <div class="campo quarto">
                     <label for="valor_saida">Valor da Saída</label>
                     <input type="text" name="valor_saida" id="valor_saida" inputmode="decimal"
-                           value="<?= $edicao && (float) $valor('valor_saida', 0) > 0 ? number_format((float) $valor('valor_saida', 0), 2, ',', '') : '' ?>">
+                           value="<?= $edicao && (float) $valor('valor_saida', 0) > 0 ? number_format((float) $valor('valor_saida', 0), 2, ',', '') : '' ?>" <?= $bloqueio ?>>
                 </div>
 
                 <div class="campo historico-caixa">
                     <label for="historico">Histórico</label>
-                    <textarea name="historico" id="historico" rows="2"><?= html_escape($valor('historico')) ?></textarea>
+                    <textarea name="historico" id="historico" rows="2" <?= $bloqueio ?>><?= html_escape($valor('historico')) ?></textarea>
                 </div>
 
-                <div class="acoes-historico">
-                    <button type="submit" class="botao"><?= $edicao ? 'Salvar Movimento' : 'Lancar Movimento' ?></button>
+                <div class="acoes-historico-caixa">
+                    <button type="submit" class="botao" <?= $bloqueio ?>><?= $edicao ? 'Salvar Movimento' : 'Lancar Movimento' ?></button>
                     <a class="botao secundario" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar</a>
+
+                    <?php if ($fechado && $pode_editar): ?>
+                        <button type="submit" class="botao secundario" id="btn-reabrir-caixa" <?= $bloqueio ?>
+                                formaction="<?= site_url('financeiro/caixa_reabrir/' . $data) ?>">Reabrir Caixa</button>
+                    <?php elseif ( ! $fechado): ?>
+                        <button type="submit" class="botao" id="btn-fechar-caixa"
+                                formaction="<?= site_url('financeiro/caixa_fechar/' . $data) ?>">Fechar Caixa</button>
+                    <?php endif; ?>
+
+                    <a class="botao secundario" href="<?= site_url('financeiro/caixa') ?>">Voltar</a>
                 </div>
             </div>
         <?= form_close() ?>
@@ -177,23 +203,9 @@ $data = $registro['data'];
                 <span class="badge alerta">Aberto</span>
             <?php endif; ?>
         </h3>
-
-        <div class="acoes-ficha">
-            <?php if ($fechado && $pode_editar): ?>
-                <?= form_open('financeiro/caixa_reabrir/' . $data, array('style' => 'display:inline')) ?>
-                    <button type="submit" class="botao secundario pequeno" id="btn-reabrir-caixa">Reabrir Caixa</button>
-                <?= form_close() ?>
-            <?php elseif ( ! $fechado): ?>
-                <?= form_open('financeiro/caixa_fechar/' . $data, array('style' => 'display:inline')) ?>
-                    <button type="submit" class="botao pequeno" id="btn-fechar-caixa">Fechar Caixa</button>
-                <?= form_close() ?>
-            <?php endif; ?>
-
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Voltar</a>
-        </div>
     </div>
 
-    <div class="tabela-wrap">
+    <div class="tabela-wrap" id="caixa-resultados">
         <table class="tabela caixa-dia-tabela">
             <thead>
                 <tr>
@@ -241,7 +253,7 @@ $data = $registro['data'];
                     <th>Totais</th>
                     <th class="num"><?= moeda_br($total_entradas) ?></th>
                     <th class="num"><?= moeda_br($total_saidas) ?></th>
-                    <th></th>
+                    <th class="centro"><?= moeda_br($registro['saldo_atual']) ?></th>
                 </tr>
             </tfoot>
         </table>
@@ -263,12 +275,31 @@ $data = $registro['data'];
             var form = botao.form;
 
             window.confirmarSistema(mensagem, function () {
-                if (form) { form.requestSubmit(); }
+                if (form) { form.requestSubmit(botao); }
             });
         });
     }
 
     confirmar('btn-fechar-caixa', 'Confirma Fechamento do Caixa do dia : ' + dataCaixa + '?');
     confirmar('btn-reabrir-caixa', 'Confirma Reabertura do Caixa do dia : ' + dataCaixa + '?');
+})();
+
+// Resultados: mostra 3 registros e rola para os demais.
+(function () {
+    var wrap = document.getElementById('caixa-resultados');
+    if (!wrap) { return; }
+
+    var tabela = wrap.querySelector('table');
+    var thead  = tabela ? tabela.querySelector('thead') : null;
+    var linhas = tabela ? tabela.querySelectorAll('tbody tr') : [];
+
+    if (!thead || linhas.length <= 3) { return; }
+
+    var altura = thead.offsetHeight;
+
+    for (var i = 0; i < 3; i++) { altura += linhas[i].offsetHeight; }
+
+    wrap.style.maxHeight = altura + 'px';
+    wrap.style.overflowY = 'auto';
 })();
 </script>
