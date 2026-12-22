@@ -137,8 +137,8 @@ $segmentoNome = isset($segmentoNomes[(int) $registro['segmento_codigo']])
                 <div class="rotulo">ISS</div>
                 <div class="valor">
                     <?= moeda_br($registro['viss']) ?>
-                    <?php if ($registro['aliq_issqn'] !== NULL): ?>
-                        <div class="ajuda"><?= number_format((float) $registro['aliq_issqn'], 4, ',', '') ?>%</div>
+                    <?php if ($registro['aliq_issqn'] !== NULL && (float) $registro['aliq_issqn'] > 0): ?>
+                        <div class="ajuda"><?= number_format((float) $registro['aliq_issqn'], 2, ',', '') ?>%</div>
                     <?php endif; ?>
                 </div>
             </div>

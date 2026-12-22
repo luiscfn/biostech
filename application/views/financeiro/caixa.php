@@ -1,6 +1,10 @@
 <?php
 $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filtros['fechado'] !== '';
 ?>
+<style>
+.filtros.caixa-filtros input[type=date] { font-size:14px; }
+.tabela.caixa-tabela td.col-data { width:90px; font-size:11px; padding:8px 10px; white-space:nowrap; }
+</style>
 <div class="cartoes">
     <div class="cartao">
         <div class="rotulo">Saldo atual do caixa</div>
@@ -26,7 +30,7 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
     </div>
 
     <div class="painel-corpo">
-        <form method="get" action="<?= site_url('financeiro/caixa') ?>" class="filtros">
+        <form method="get" action="<?= site_url('financeiro/caixa') ?>" class="filtros caixa-filtros">
             <input type="date" name="data_de" value="<?= html_escape($filtros['data_de']) ?>" title="De">
             <input type="date" name="data_ate" value="<?= html_escape($filtros['data_ate']) ?>" title="Até">
 
@@ -45,10 +49,10 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
     </div>
 
     <div class="tabela-wrap">
-        <table class="tabela">
+        <table class="tabela caixa-tabela">
             <thead>
                 <tr>
-                    <th>Data</th>
+                    <th style="width:90px">Data</th>
                     <th class="num">Abertura</th>
                     <th class="num">Entradas</th>
                     <th class="num">Saídas</th>
@@ -63,7 +67,7 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
-                            <td><strong><?= data_br($r['data']) ?></strong></td>
+                            <td class="col-data"><strong><?= data_br($r['data']) ?></strong></td>
                             <td class="num"><?= moeda_br($r['saldo_anterior']) ?></td>
                             <td class="num"><?= moeda_br($r['total_entradas']) ?></td>
                             <td class="num"><?= moeda_br($r['total_saidas']) ?></td>
@@ -76,7 +80,7 @@ $tem_filtro = $filtros['data_de'] !== '' || $filtros['data_ate'] !== '' || $filt
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao sucesso pequeno" href="<?= site_url('financeiro/caixa_dia/' . $r['data']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('financeiro/caixa_dia/' . $r['data']) ?>">Editar</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

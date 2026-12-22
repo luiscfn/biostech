@@ -150,7 +150,7 @@
             desconto = arredondar(valor * perc / 100, 2);
 
             if (campoDesconto) {
-                campoDesconto.value = formatar(desconto, 2);
+                campoDesconto.value = desconto > 0 ? formatar(desconto, 2) : '';
             }
 
             form.setAttribute('data-cr-desconto-modo', 'perc');
@@ -158,7 +158,7 @@
             perc = valor > 0 ? arredondar(desconto / valor * 100, 2) : 0;
 
             if (campoPerc) {
-                campoPerc.value = formatar(perc, 2);
+                campoPerc.value = perc > 0 ? formatar(perc, 2) : '';
             }
 
             form.setAttribute('data-cr-desconto-modo', 'valor');
@@ -169,48 +169,58 @@
                 desconto = arredondar(valor * perc / 100, 2);
 
                 if (campoDesconto) {
-                    campoDesconto.value = formatar(desconto, 2);
+                    campoDesconto.value = desconto > 0 ? formatar(desconto, 2) : '';
                 }
             } else {
                 perc = valor > 0 ? arredondar(desconto / valor * 100, 2) : 0;
 
                 if (campoPerc) {
-                    campoPerc.value = formatar(perc, 2);
+                    campoPerc.value = perc > 0 ? formatar(perc, 2) : '';
                 }
             }
         } else if (id === 'viss') {
             var baseIss = Math.max(0, valor - desconto);
-            aliq = baseIss > 0 ? arredondar(iss / baseIss * 100, 4) : 0;
+            aliq = baseIss > 0 ? arredondar(iss / baseIss * 100, 2) : 0;
 
             if (campoAliq) {
-                campoAliq.value = formatar(aliq, 4);
+                campoAliq.value = aliq > 0 ? formatar(aliq, 2) : '';
             }
 
             recalcularIss = false;
         } else if (id !== 'aliq_issqn') {
-            // Carga inicial ou blur: mantem os pares coerentes sem trocar o
-            // modo de edicao do desconto.
+            // Carga inicial: mantem os pares coerentes sem trocar o modo de
+            // edicao do desconto.
             var baseAtual = Math.max(0, valor - desconto);
 
             if (aliq <= 0 && iss > 0 && baseAtual > 0) {
-                aliq = arredondar(iss / baseAtual * 100, 4);
+                aliq = arredondar(iss / baseAtual * 100, 2);
 
                 if (campoAliq) {
-                    campoAliq.value = formatar(aliq, 4);
+                    campoAliq.value = aliq > 0 ? formatar(aliq, 2) : '';
                 }
 
                 recalcularIss = false;
-            } else if (perc > 0 && desconto <= 0) {
+            } else if (aliq > 0 && iss > 0) {
+                // Aliquota e ISS ja gravados: preserva o ISS e apenas exibe a
+                // aliquota com 2 casas.
+                if (campoAliq) {
+                    campoAliq.value = formatar(aliq, 2);
+                }
+
+                recalcularIss = false;
+            }
+
+            if (perc > 0 && desconto <= 0) {
                 desconto = arredondar(valor * perc / 100, 2);
 
                 if (campoDesconto) {
-                    campoDesconto.value = formatar(desconto, 2);
+                    campoDesconto.value = desconto > 0 ? formatar(desconto, 2) : '';
                 }
             } else if (perc <= 0 && desconto > 0 && valor > 0) {
                 perc = arredondar(desconto / valor * 100, 2);
 
                 if (campoPerc) {
-                    campoPerc.value = formatar(perc, 2);
+                    campoPerc.value = perc > 0 ? formatar(perc, 2) : '';
                 }
             }
         }
@@ -220,11 +230,13 @@
             iss = arredondar(base * aliq / 100, 2);
 
             if (campoIss) {
-                campoIss.value = formatar(iss, 2);
+                campoIss.value = iss > 0 ? formatar(iss, 2) : '';
             }
         }
 
-        campoLiquido.value = formatar(Math.max(0, arredondar(valor - desconto - iss, 2)), 2);
+        campoLiquido.value = valor > 0
+            ? formatar(Math.max(0, arredondar(valor - desconto - iss, 2)), 2)
+            : '';
     }
 
     // ------------------------------------------------------------------
@@ -305,7 +317,7 @@
 
                         campo.addEventListener('blur', function () {
                             formatarCampo(campo);
-                            recalcularContaReceber(form);
+                            recalcularContaReceber(form, campo);
                         });
                     }
                 );

@@ -753,6 +753,7 @@ class Financeiro extends MY_Controller
         $filtros = array(
             'busca'   => trim((string) $this->input->get('busca')),
             'banco'   => trim((string) $this->input->get('banco')),
+            'agencia' => trim((string) $this->input->get('agencia')),
             'conta'   => trim((string) $this->input->get('conta')),
             'tipo'    => trim((string) $this->input->get('tipo')),
             'data_de' => trim((string) $this->input->get('data_de')),
@@ -762,7 +763,7 @@ class Financeiro extends MY_Controller
 
         $pagina = (int) $this->input->get('pagina');
         $conta  = $this->financeiro_model->contar_movimentos_bancarios($filtros);
-        $pag    = $this->paginar($conta['total'], 40, $pagina);
+        $pag    = $this->paginar($conta['total'], 5, $pagina);
 
         $this->titulo = 'Financeiro - Movimentos bancarios';
 
@@ -772,6 +773,7 @@ class Financeiro extends MY_Controller
             'pag'       => $pag,
             'total'     => $conta,
             'bancos'    => $this->financeiro_model->bancos(),
+            'agencias'  => $this->financeiro_model->agencias(),
             'contas'    => $this->financeiro_model->contas_bancarias(),
             'posicao'   => $this->financeiro_model->posicao_bancaria(),
         ));
@@ -802,7 +804,9 @@ class Financeiro extends MY_Controller
         $this->render('financeiro/movimento_form', array(
             'registro' => array(),
             'bancos'   => $this->financeiro_model->bancos(),
+            'agencias' => $this->financeiro_model->agencias(),
             'contas'   => $this->financeiro_model->contas_bancarias(),
+            'posicao'  => $this->financeiro_model->posicao_bancaria(),
         ));
     }
 
@@ -818,8 +822,16 @@ class Financeiro extends MY_Controller
             show_404();
         }
 
+        $vinculado = ! empty($reg['conta_pagar_numero']) || ! empty($reg['conta_receber_codigo']);
+
         if ($this->eh_post())
         {
+            if ($vinculado)
+            {
+                $this->flash('Movimento vindo de conta a pagar/receber não pode ser alterado.', 'erro');
+                redirect('financeiro/movimentos');
+            }
+
             $dados = $this->_post_movimento();
             $r = $this->financeiro_model->salvar_movimento_bancario($dados, $this->usuario, $id);
 
@@ -839,7 +851,9 @@ class Financeiro extends MY_Controller
         $this->render('financeiro/movimento_form', array(
             'registro' => $reg,
             'bancos'   => $this->financeiro_model->bancos(),
+            'agencias' => $this->financeiro_model->agencias(),
             'contas'   => $this->financeiro_model->contas_bancarias(),
+            'posicao'  => $this->financeiro_model->posicao_bancaria(),
         ));
     }
 

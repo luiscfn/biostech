@@ -10,6 +10,13 @@ foreach ($setores as $s)
     $setores_nome[(int) $s['id']] = $s['nome'];
 }
 
+$formas_nome = array();
+
+foreach ($dominios['forma_recebimento'] as $d)
+{
+    $formas_nome[(int) $d['codigo']] = $d['nome'];
+}
+
 $valor = function ($campo, $default = '') use ($mov_edicao, $edicao) {
     if ( ! $edicao)
     {
@@ -21,6 +28,30 @@ $valor = function ($campo, $default = '') use ($mov_edicao, $edicao) {
 
 $data = $registro['data'];
 ?>
+<style>
+.cartoes { gap:8px; }
+.cartoes .cartao { padding:8px 10px; }
+.cartoes .cartao .rotulo { font-size:9.5px; }
+.cartoes .cartao .valor { font-size:16px; }
+.cartoes .cartao .detalhe { font-size:9.5px; margin-top:2px; }
+#form-caixa .campo input,
+#form-caixa .campo select { height:30px; padding:4px 8px; font-size:11.5px; }
+#form-caixa .campo label { font-size:10px; letter-spacing:.2px; }
+#form-caixa textarea#historico { height:46px; min-height:46px; max-height:46px; resize:none; overflow-y:auto; }
+#form-caixa .historico-caixa { grid-column: span 8; }
+#form-caixa .acoes-historico { grid-column: span 4; align-self:end; display:flex; gap:10px; align-items:center; }
+.tabela.caixa-dia-tabela { table-layout:fixed; }
+.tabela.caixa-dia-tabela th:nth-child(1) { width:5%; }
+.tabela.caixa-dia-tabela th:nth-child(2) { width:12%; }
+.tabela.caixa-dia-tabela th:nth-child(3) { width:13%; }
+.tabela.caixa-dia-tabela th:nth-child(4) { width:9%; }
+.tabela.caixa-dia-tabela th:nth-child(5) { width:27%; }
+.tabela.caixa-dia-tabela th:nth-child(6),
+.tabela.caixa-dia-tabela th:nth-child(7) { width:11%; }
+.tabela.caixa-dia-tabela th:nth-child(8) { width:12%; }
+.tabela.caixa-dia-tabela td { overflow-wrap:anywhere; }
+.tabela.caixa-dia-tabela td.col-historico { font-size:12px; }
+</style>
 <div class="cartoes">
     <div class="cartao">
         <div class="rotulo">Abertura</div>
@@ -47,84 +78,6 @@ $data = $registro['data'];
     </div>
 </div>
 
-<div class="painel">
-    <div class="painel-cabecalho">
-        <h3>
-            Caixa de <?= data_br($data) ?>
-            <?php if ($fechado): ?>
-                <span class="badge ok">Fechado</span>
-            <?php else: ?>
-                <span class="badge alerta">Aberto</span>
-            <?php endif; ?>
-        </h3>
-
-        <div class="acoes-ficha">
-            <?php if ($fechado && $pode_editar): ?>
-                <?= form_open('financeiro/caixa_reabrir/' . $data, array('style' => 'display:inline')) ?>
-                    <button type="submit" class="botao secundario pequeno">Reabrir Caixa</button>
-                <?= form_close() ?>
-            <?php elseif ( ! $fechado): ?>
-                <?= form_open('financeiro/caixa_fechar/' . $data, array('style' => 'display:inline')) ?>
-                    <button type="submit" class="botao pequeno">Fechar Caixa</button>
-                <?= form_close() ?>
-            <?php endif; ?>
-
-            <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Voltar</a>
-        </div>
-    </div>
-
-    <div class="tabela-wrap">
-        <table class="tabela">
-            <thead>
-                <tr>
-                    <th style="width:60px" class="num">No</th>
-                    <th style="width:150px">Setor</th>
-                    <th style="width:110px">Documento</th>
-                    <th>Histórico</th>
-                    <th class="num" style="width:110px">Entrada</th>
-                    <th class="num" style="width:110px">Saída</th>
-                    <th style="width:130px">Forma</th>
-                    <th class="centro" style="width:120px">Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (empty($movimentos)): ?>
-                    <tr><td colspan="8" class="vazio">Nenhum movimento neste dia.</td></tr>
-                <?php else: ?>
-                    <?php foreach ($movimentos as $m): ?>
-                        <tr>
-                            <td class="num"><?= (int) $m['numero'] ?></td>
-                            <td><?= html_escape(isset($setores_nome[(int) $m['setor']]) ? $setores_nome[(int) $m['setor']] : '-') ?></td>
-                            <td><?= html_escape($m['documento'] ? $m['documento'] : '-') ?></td>
-                            <td><?= html_escape($m['historico'] ? $m['historico'] : '-') ?></td>
-                            <td class="num"><?= (float) $m['valor_entrada'] > 0 ? moeda_br($m['valor_entrada']) : '-' ?></td>
-                            <td class="num"><?= (float) $m['valor_saida'] > 0 ? moeda_br($m['valor_saida']) : '-' ?></td>
-                            <td><?= html_escape($m['forma_recebimento'] !== NULL ? $m['forma_recebimento'] : '-') ?></td>
-                            <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data . '?editar=' . $m['id']) ?>#form-caixa">Editar</a>
-
-                                <?php if ($pode_editar): ?>
-                                    <?= form_open('financeiro/caixa_movimento_excluir/' . $m['id'], array('style' => 'display:inline')) ?>
-                                        <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Movimento de Caixa <?= (int) $m['id'] ?>?">Excluir</button>
-                                    <?= form_close() ?>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-            <tfoot>
-                <tr>
-                    <th colspan="4" class="num">Totais</th>
-                    <th class="num"><?= moeda_br($total_entradas) ?></th>
-                    <th class="num"><?= moeda_br($total_saidas) ?></th>
-                    <th colspan="2"></th>
-                </tr>
-            </tfoot>
-        </table>
-    </div>
-</div>
-
 <div class="painel" id="form-caixa">
     <div class="painel-cabecalho">
         <h3><?= $edicao ? 'Editar movimento ' . (int) $mov_edicao['numero'] : 'Novo movimento de caixa' ?></h3>
@@ -141,18 +94,6 @@ $data = $registro['data'];
 
             <div class="form-grid">
                 <div class="campo terco">
-                    <label for="valor_entrada">Entrada</label>
-                    <input type="text" name="valor_entrada" id="valor_entrada" inputmode="decimal"
-                           value="<?= $edicao && (float) $valor('valor_entrada', 0) > 0 ? number_format((float) $valor('valor_entrada', 0), 2, ',', '') : '' ?>">
-                </div>
-
-                <div class="campo terco">
-                    <label for="valor_saida">Saída</label>
-                    <input type="text" name="valor_saida" id="valor_saida" inputmode="decimal"
-                           value="<?= $edicao && (float) $valor('valor_saida', 0) > 0 ? number_format((float) $valor('valor_saida', 0), 2, ',', '') : '' ?>">
-                </div>
-
-                <div class="campo terco">
                     <label for="setor">Setor</label>
                     <select name="setor" id="setor">
                         <option value="">-</option>
@@ -162,12 +103,6 @@ $data = $registro['data'];
                             </option>
                         <?php endforeach; ?>
                     </select>
-                </div>
-
-                <div class="campo terco">
-                    <label for="documento">Documento</label>
-                    <input type="text" name="documento" id="documento" maxlength="30"
-                           value="<?= html_escape($valor('documento')) ?>">
                 </div>
 
                 <div class="campo terco">
@@ -183,7 +118,7 @@ $data = $registro['data'];
                 </div>
 
                 <div class="campo terco">
-                    <label for="documento_recebimento">Documento (tipo)</label>
+                    <label for="documento_recebimento">Tipo de Documento</label>
                     <select name="documento_recebimento" id="documento_recebimento">
                         <option value="">-</option>
                         <?php foreach ($dominios['documento'] as $d): ?>
@@ -194,22 +129,146 @@ $data = $registro['data'];
                     </select>
                 </div>
 
-                <div class="campo terco">
-                    <label for="chamado_numero">OS / Chamado</label>
+                <div class="campo quarto">
+                    <label for="documento">Documento</label>
+                    <input type="text" name="documento" id="documento" maxlength="30"
+                           value="<?= html_escape($valor('documento')) ?>">
+                </div>
+
+                <div class="campo quarto">
+                    <label for="chamado_numero">Chamado / OS</label>
                     <input type="text" name="chamado_numero" id="chamado_numero" maxlength="16"
                            value="<?= html_escape($valor('chamado_numero')) ?>">
                 </div>
 
-                <div class="campo full">
+                <div class="campo quarto">
+                    <label for="valor_entrada">Valor da Entrada</label>
+                    <input type="text" name="valor_entrada" id="valor_entrada" inputmode="decimal"
+                           value="<?= $edicao && (float) $valor('valor_entrada', 0) > 0 ? number_format((float) $valor('valor_entrada', 0), 2, ',', '') : '' ?>">
+                </div>
+
+                <div class="campo quarto">
+                    <label for="valor_saida">Valor da Saída</label>
+                    <input type="text" name="valor_saida" id="valor_saida" inputmode="decimal"
+                           value="<?= $edicao && (float) $valor('valor_saida', 0) > 0 ? number_format((float) $valor('valor_saida', 0), 2, ',', '') : '' ?>">
+                </div>
+
+                <div class="campo historico-caixa">
                     <label for="historico">Histórico</label>
                     <textarea name="historico" id="historico" rows="2"><?= html_escape($valor('historico')) ?></textarea>
                 </div>
-            </div>
 
-            <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar Movimento' : 'Lancar Movimento' ?></button>
-                <a class="botao secundario" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar</a>
+                <div class="acoes-historico">
+                    <button type="submit" class="botao"><?= $edicao ? 'Salvar Movimento' : 'Lancar Movimento' ?></button>
+                    <a class="botao secundario" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar</a>
+                </div>
             </div>
         <?= form_close() ?>
     </div>
 </div>
+
+<div class="painel">
+    <div class="painel-cabecalho">
+        <h3>
+            Caixa de <?= data_br($data) ?>
+            <?php if ($fechado): ?>
+                <span class="badge ok">Fechado</span>
+            <?php else: ?>
+                <span class="badge alerta">Aberto</span>
+            <?php endif; ?>
+        </h3>
+
+        <div class="acoes-ficha">
+            <?php if ($fechado && $pode_editar): ?>
+                <?= form_open('financeiro/caixa_reabrir/' . $data, array('style' => 'display:inline')) ?>
+                    <button type="submit" class="botao secundario pequeno" id="btn-reabrir-caixa">Reabrir Caixa</button>
+                <?= form_close() ?>
+            <?php elseif ( ! $fechado): ?>
+                <?= form_open('financeiro/caixa_fechar/' . $data, array('style' => 'display:inline')) ?>
+                    <button type="submit" class="botao pequeno" id="btn-fechar-caixa">Fechar Caixa</button>
+                <?= form_close() ?>
+            <?php endif; ?>
+
+            <a class="botao secundario pequeno" href="<?= site_url('financeiro/caixa') ?>">Voltar</a>
+        </div>
+    </div>
+
+    <div class="tabela-wrap">
+        <table class="tabela caixa-dia-tabela">
+            <thead>
+                <tr>
+                    <th class="num">No</th>
+                    <th>Setor</th>
+                    <th>Forma</th>
+                    <th>Documento</th>
+                    <th>Histórico</th>
+                    <th class="num">Entrada</th>
+                    <th class="num">Saída</th>
+                    <th class="centro">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($movimentos)): ?>
+                    <tr><td colspan="8" class="vazio">Nenhum movimento neste dia.</td></tr>
+                <?php else: ?>
+                    <?php foreach ($movimentos as $m): ?>
+                        <?php
+                        $forma_cod  = $m['forma_recebimento'] !== NULL ? (int) $m['forma_recebimento'] : 0;
+                        $forma_nome = $forma_cod > 0
+                            ? (isset($formas_nome[$forma_cod]) ? $formas_nome[$forma_cod] : (string) $forma_cod)
+                            : '-';
+                        ?>
+                        <tr>
+                            <td class="num"><?= (int) $m['numero'] ?></td>
+                            <td><?= html_escape(isset($setores_nome[(int) $m['setor']]) ? $setores_nome[(int) $m['setor']] : '-') ?></td>
+                            <td><?= html_escape($forma_nome) ?></td>
+                            <td><?= html_escape($m['documento'] ? $m['documento'] : '-') ?></td>
+                            <td class="col-historico"><?= html_escape($m['historico'] ? $m['historico'] : '-') ?></td>
+                            <td class="num"><?= (float) $m['valor_entrada'] > 0 ? moeda_br($m['valor_entrada']) : '-' ?></td>
+                            <td class="num"><?= (float) $m['valor_saida'] > 0 ? moeda_br($m['valor_saida']) : '-' ?></td>
+                            <td class="centro">
+                                <div class="acoes-tabela">
+                                    <a class="botao sucesso pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data . '?editar=' . $m['id']) ?>#form-caixa">Editar</a>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="4"></th>
+                    <th>Totais</th>
+                    <th class="num"><?= moeda_br($total_entradas) ?></th>
+                    <th class="num"><?= moeda_br($total_saidas) ?></th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+<script>
+(function () {
+    var dataCaixa = <?= json_encode(data_br($data)) ?>;
+
+    function confirmar(id, mensagem) {
+        var botao = document.getElementById(id);
+        if (!botao) { return; }
+
+        botao.addEventListener('click', function (ev) {
+            if (typeof window.confirmarSistema !== 'function') { return; }
+
+            ev.preventDefault();
+
+            var form = botao.form;
+
+            window.confirmarSistema(mensagem, function () {
+                if (form) { form.requestSubmit(); }
+            });
+        });
+    }
+
+    confirmar('btn-fechar-caixa', 'Confirma Fechamento do Caixa do dia : ' + dataCaixa + '?');
+    confirmar('btn-reabrir-caixa', 'Confirma Reabertura do Caixa do dia : ' + dataCaixa + '?');
+})();
+</script>

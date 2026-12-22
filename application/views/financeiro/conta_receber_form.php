@@ -14,6 +14,19 @@ $valor = function ($campo, $default = NULL) use ($registro, $edicao) {
     return isset($registro[$campo]) ? $registro[$campo] : $default;
 };
 
+// Campos sem valor (zero/vazio) ficam em branco na tela, sem exibir 0,00.
+$valorOpcional = function ($campo, $casas = 2) use ($registro, $edicao) {
+    if ( ! $edicao) { return ''; }
+
+    $v = isset($registro[$campo]) ? (float) $registro[$campo] : 0.0;
+
+    return $v > 0 ? number_format($v, $casas, ',', '.') : '';
+};
+
+$moedaOpcional = function ($v) {
+    return (float) $v > 0 ? moeda_br($v) : '';
+};
+
 $formaNomes = array();
 
 foreach ($dominios['forma_recebimento'] as $d) { $formaNomes[(int) $d['codigo']] = $d['nome']; }
@@ -54,6 +67,8 @@ $cidadeCliente = $edicao
 #form-cr .conta-parcelas-scroll table.tabela-parcelas thead th { padding: 6px; height: 30px; box-sizing: border-box; }
 #form-cr .conta-parcelas-scroll table.tabela-parcelas tbody td { padding: 4px 6px; height: 26px; box-sizing: border-box; }
 #form-cr .conta-parcelas-scroll table.tabela-parcelas tfoot td { padding: 5px 6px; height: 28px; box-sizing: border-box; border-top: 1px solid #9aa9b8; }
+#form-cr .conta-parcelas-scroll table.tabela-parcelas tfoot td.total-parcelas-rotulo { text-align:left; font-size:13px; }
+#form-cr .conta-parcelas-scroll table.tabela-parcelas tfoot td.total-parcelas { font-size:13px; }
 .check-caixa { padding-top:0; }
 .check-caixa .check {
     display: flex;
@@ -66,8 +81,11 @@ $cidadeCliente = $edicao
 
 .posicao-select { height:28px; padding:2px 6px; font-size:11px; border:1px solid #b8c2d1; border-radius:3px; background:#eef1f6; }
 
-.rotulo { font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:10px; letter-spacing:.2px; }
-label { font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:11px; letter-spacing:.2px; }
+.rotulo { font-weight:800; color:#12233c; text-transform:uppercase; font-size:10px; letter-spacing:.2px; }
+label { font-weight:800; color:#12233c; text-transform:uppercase; font-size:11px; letter-spacing:.2px; }
+#form-cr .campo label,
+#form-cr .detalhe .rotulo,
+#form-cr .check-caixa label { color:#12233c; font-weight:800; }
 h3 { font-weight:800; color:#123; }
 
 a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
@@ -124,6 +142,9 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
         .linha-valores-cr .campo-destaque input {
             font-weight:700; border:2px solid #2c6fbb; background:#f4f9ff; color:#123;
         }
+        .form-grid .campo-data-caixa input[type=date] { max-width:150px; }
+        .form-grid .check-caixa { align-self:end; }
+        .form-grid .espaco-cr { grid-column: 1 / -1; height: 2px; margin: 0; padding: 0; }
         </style>
         <div class="detalhes detalhes-cr-topo">
             <div class="detalhe detalhe-numero">
@@ -217,6 +238,9 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                     </div>
                 </div>
 
+                <!-- Espaço extra entre a linha de cima e a linha da Nota fiscal -->
+                <div class="espaco-cr" aria-hidden="true"></div>
+
                 <!-- Linha 1: Nota fiscal -->
                 <div class="campo um">
                     <label for="numero_nota_fiscal">Nota fiscal</label>
@@ -261,15 +285,15 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="campo um">
+                <div class="campo um campo-data-caixa">
                     <label for="data_caixa">Data do caixa</label>
                     <input type="date" name="data_caixa" id="data_caixa" value="<?= html_escape($valor('data_caixa', '')) ?>">
                 </div>
-                <div class="campo meio check-caixa">
+                <div class="campo um check-caixa">
                     <label class="check">
                         <input type="checkbox" name="ret_caixa" value="1"
                             <?= $edicao && bd_bool($registro['ret_caixa']) ? 'checked' : '' ?>>
-                        Entrar no caixa diário (S/N)
+                        Entrar no caixa?
                     </label>
                 </div>
 
@@ -277,7 +301,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="banco">Banco</label>
                     <select name="banco" id="banco">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($bancos as $b): ?>
                             <option value="<?= html_escape($b['codigo']) ?>"
                                 <?= $edicao && (string) $registro['banco'] === (string) $b['codigo'] ? 'selected' : '' ?>>
@@ -289,7 +313,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="agencia">Agência</label>
                     <select name="agencia" id="agencia">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($agencias as $a): ?>
                             <option value="<?= html_escape($a['agencia']) ?>"
                                     data-banco="<?= html_escape($a['banco_codigo']) ?>"
@@ -302,7 +326,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="conta">Conta</label>
                     <select name="conta" id="conta">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($contas as $c): ?>
                             <option value="<?= html_escape($c['conta']) ?>"
                                     data-banco="<?= html_escape($c['banco_codigo']) ?>"
@@ -313,6 +337,9 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                         <?php endforeach; ?>
                     </select>
                 </div>
+
+                <!-- Espaço extra entre a linha de cima e a linha do Valor total -->
+                <div class="espaco-cr" aria-hidden="true"></div>
 
                 <!-- Linha 4: Valor total, Desconto Especial (% e R$), Despesas, ISS (% e R$), Valor líquido -->
                 <div class="campo full linha-valores-cr">
@@ -326,36 +353,36 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                         <label for="desconto_especial_perc">Desconto Especial (%)</label>
                         <input type="text" name="desconto_especial_perc" id="desconto_especial_perc" inputmode="decimal"
                                data-percentual="1"
-                               value="<?= $edicao ? number_format((float) (isset($registro['desconto_especial_perc']) ? $registro['desconto_especial_perc'] : 0), 2, ',', '.') : '0,00' ?>"
+                               value="<?= $valorOpcional('desconto_especial_perc') ?>"
                                data-calculo="cr">
                     </div>
                     <div class="campo">
                         <label for="desconto_especial">Desconto Especial (R$)</label>
                         <input type="text" name="desconto_especial" id="desconto_especial" inputmode="decimal"
-                               value="<?= $edicao ? number_format((float) $registro['desconto_especial'], 2, ',', '.') : '0,00' ?>"
+                               value="<?= $valorOpcional('desconto_especial') ?>"
                                data-calculo="cr">
                     </div>
                     <div class="campo">
                         <label for="vdesp">Despesas</label>
                         <input type="text" name="vdesp" id="vdesp" inputmode="decimal"
-                               value="<?= $edicao ? number_format((float) $registro['vdesp'], 2, ',', '.') : '0,00' ?>">
+                               value="<?= $valorOpcional('vdesp') ?>">
                     </div>
                     <div class="campo">
                         <label for="aliq_issqn">ISS (%)</label>
-                        <input type="text" name="aliq_issqn" id="aliq_issqn" inputmode="decimal" data-casas="4"
-                               value="<?= $edicao && $registro['aliq_issqn'] !== NULL ? number_format((float) $registro['aliq_issqn'], 4, ',', '.') : '' ?>"
+                        <input type="text" name="aliq_issqn" id="aliq_issqn" inputmode="decimal" data-casas="2"
+                               value="<?= $valorOpcional('aliq_issqn') ?>"
                                data-calculo="cr">
                     </div>
                     <div class="campo">
                         <label for="viss">ISS (R$)</label>
                         <input type="text" name="viss" id="viss" inputmode="decimal"
-                               value="<?= $edicao ? number_format((float) $registro['viss'], 2, ',', '.') : '0,00' ?>"
+                               value="<?= $valorOpcional('viss') ?>"
                                data-calculo="cr">
                     </div>
                     <div class="campo">
                         <label for="vliq">Valor líquido</label>
                         <input type="text" name="vliq" id="vliq" inputmode="decimal" readonly
-                               value="<?= $edicao ? number_format((float) $registro['vliq'], 2, ',', '.') : '' ?>">
+                               value="<?= $valorOpcional('vliq') ?>">
                     </div>
                 </div>
 
@@ -370,28 +397,32 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                     </div>
                 <?php endif; ?>
 
-                <!-- Linha 6: Discriminação + Parcelas do título -->
+                <!-- Linha 6: Discriminação sobre a tabela de parcelas do título -->
                 <div class="campo full">
-                    <div style="display:flex; gap:20px; align-items:flex-start; margin-top:12px; border-top:1px solid #c9d5e4; padding-top:12px;">
-                        <div class="campo metade" style="flex:0.55; min-width:0;">
+                    <div style="margin-top:12px; border-top:1px solid #c9d5e4; padding-top:12px;">
+                        <div class="campo" style="width:100%; min-width:0;">
                             <label for="historico">Discriminação da receita</label>
-                            <textarea name="historico" id="historico" rows="5" style="width:100%; box-sizing:border-box; font-size:12px; border:1px solid #7f90a8; border-radius:3px; padding:6px 8px; resize:vertical; min-height:110px;"><?= html_escape($valor('historico', '')) ?></textarea>
+                            <textarea name="historico" id="historico" rows="1" style="width:100%; box-sizing:border-box; font-size:12px; border:1px solid #7f90a8; border-radius:3px; padding:6px 8px; resize:vertical; height:36px; min-height:36px;"><?= html_escape($valor('historico', '')) ?></textarea>
                         </div>
 
                         <?php if ($edicao): ?>
-                            <div style="flex:1.45; min-width:0; display:flex; flex-direction:column;">
+                            <div style="margin-top:12px; width:100%; min-width:0; display:flex; flex-direction:column;">
                                 <div style="font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:11px; margin-bottom:6px;">Parcelas da conta</div>
-                                <div class="tabela-wrap tabela-wrap-parcelas conta-parcelas-scroll" style="flex:1; overflow-y:auto; border:1px solid #c9d5e4; border-radius:6px;">
+                                <div class="tabela-wrap tabela-wrap-parcelas conta-parcelas-scroll" style="width:100%; overflow:auto; border:1px solid #c9d5e4; border-radius:6px;">
                                     <table class="tabela tabela-itens tabela-parcelas" style="font-size:11px; width:100%; border-collapse:collapse;">
                                         <thead>
                                             <tr>
-                                                <th class="num" style="width:60px">Parcela</th>
+                                                <th class="num" style="width:52px">Parcela</th>
                                                 <th>Forma Receb.</th>
                                                 <th>Tipo Doc.</th>
-                                                <th style="width:110px">Chamado/OS</th>
-                                                <th class="num" style="width:100px">Valor</th>
-                                                <th style="width:110px">Vencimento</th>
-                                                <th class="centro" style="width:80px">Posição</th>
+                                                <th style="width:92px">Chamado/OS</th>
+                                                <th class="num" style="width:90px">Valor</th>
+                                                <th class="num" style="width:82px">Desconto</th>
+                                                <th class="num" style="width:82px">Despesas</th>
+                                                <th class="num" style="width:76px">ISS</th>
+                                                <th class="num" style="width:88px">Líquido</th>
+                                                <th style="width:92px">Vencimento</th>
+                                                <th class="centro" style="width:72px">Posição</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -402,6 +433,10 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                                                     <td><?= html_escape(isset($documentoNomes[(int) $p['documento_codigo']]) ? $documentoNomes[(int) $p['documento_codigo']] : '-') ?></td>
                                                     <td><?= html_escape(isset($p['chamado_numero']) && $p['chamado_numero'] !== '' ? $p['chamado_numero'] : '-') ?></td>
                                                     <td class="num valor-parcela"><?= moeda_br($p['valor']) ?></td>
+                                                    <td class="num"><?= $moedaOpcional($p['desconto_especial']) ?></td>
+                                                    <td class="num"><?= $moedaOpcional($p['vdesp']) ?></td>
+                                                    <td class="num"><?= $moedaOpcional($p['viss']) ?></td>
+                                                    <td class="num"><?= moeda_br($p['vliq']) ?></td>
                                                     <td><?= data_br($p['data_vencimento']) ?></td>
                                                     <td class="centro"><?= cr_situacao_texto($p['situacao']) ?></td>
                                                 </tr>
@@ -409,8 +444,9 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                                         </tbody>
                                         <tfoot>
                                             <tr>
-                                                <td colspan="4" class="num"><strong>Total das Parcelas</strong></td>
+                                                <td colspan="4" class="total-parcelas-rotulo"><strong>Total das Parcelas</strong></td>
                                                 <td class="num total-parcelas"><strong><?= moeda_br($totalParcelas) ?></strong></td>
+                                                <td colspan="4"></td>
                                                 <td colspan="2"></td>
                                             </tr>
                                         </tfoot>
@@ -431,7 +467,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                     <a class="botao secundario" href="<?= ! empty($proxima_id) ? site_url('financeiro/conta_receber_editar/' . $proxima_id) : '#' ?>" id="btn-proxima-cr" <?= empty($proxima_id) ? 'disabled style="opacity:.5;pointer-events:none"' : '' ?>>Próxima</a>
                 <?php endif; ?>
 
-                <a class="botao secundario" href="<?= site_url('financeiro/contas_receber') ?>">Cancelar</a>
+                <a class="botao secundario" href="<?= site_url('financeiro/contas_receber') ?>">Retornar a Pesquisa</a>
 
                 <?php if ($edicao && $situacao === 1): ?>
                     <button type="button" class="botao" id="btn-baixar-cr">Baixar Conta</button>
@@ -443,7 +479,6 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <?php if ($edicao): ?>
                     <button type="button" class="botao perigo" id="btn-excluir-cr"<?= $baixada ? ' disabled' : '' ?>>Excluir</button>
                     <button type="button" class="botao secundario pequeno" id="btn-ver-alteracoes">Ver Alterações</button>
-                    <a class="botao secundario pequeno" href="<?= site_url('financeiro/contas_receber') ?>">Voltar</a>
                 <?php endif; ?>
             </div>
 
@@ -714,6 +749,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
     var banco = document.getElementById('banco');
     var agencia = document.getElementById('agencia');
     var conta = document.getElementById('conta');
+    var caixa = document.querySelector('input[name="ret_caixa"]');
 
     if (!banco || !agencia || !conta) { return; }
 
@@ -777,12 +813,56 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
         }
     }
 
-    banco.addEventListener('change', filtrarAgencias);
-    agencia.addEventListener('change', filtrarContas);
+    // Dados bancarios e "Entrar no caixa" sao mutuamente exclusivos: um
+    // informado desabilita (e limpa) o outro.
+    function limparDadosBancarios() {
+        banco.value = '';
+        agencia.value = '';
+        conta.value = '';
+        selecionarAtual(agencia, '');
+        selecionarAtual(conta, '');
+    }
+
+    function atualizarModoRecebimento(origem) {
+        if (!caixa) { return; }
+
+        if (origem === 'caixa' && caixa.checked) {
+            limparDadosBancarios();
+        }
+
+        var bancoInformado = banco.value !== '' || agencia.value !== '' || conta.value !== '';
+
+        if (bancoInformado) { caixa.checked = false; }
+
+        caixa.disabled = bancoInformado;
+
+        var caixaMarcado = caixa.checked;
+
+        banco.disabled = caixaMarcado;
+        agencia.disabled = caixaMarcado;
+        conta.disabled = caixaMarcado;
+    }
+
+    banco.addEventListener('change', function () {
+        if (banco.value === '') {
+            limparDadosBancarios();
+        } else {
+            filtrarAgencias();
+        }
+
+        atualizarModoRecebimento('banco');
+    });
+    agencia.addEventListener('change', function () { filtrarContas(); atualizarModoRecebimento('banco'); });
+    conta.addEventListener('change', function () { atualizarModoRecebimento('banco'); });
+
+    if (caixa) {
+        caixa.addEventListener('change', function () { atualizarModoRecebimento('caixa'); });
+    }
 
     selecionarAtual(agencia, '<?= htmlspecialchars((string) $valor('agencia', ''), ENT_QUOTES, 'UTF-8') ?>');
     selecionarAtual(conta, '<?= htmlspecialchars((string) $valor('conta', ''), ENT_QUOTES, 'UTF-8') ?>');
     filtrarAgencias();
+    atualizarModoRecebimento();
 })();
 </script>
 

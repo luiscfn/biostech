@@ -208,7 +208,27 @@ paginar('/financeiro', array('Posição bancaria', 'Contas a pagar em aberto'));
 paginar('/financeiro/contas_pagar', array('Contas a pagar', 'Situação'));
 paginar('/financeiro/contas_receber', array('Contas a receber', 'Situação'));
 paginar('/financeiro/movimentos', array('Movimentos bancarios', 'Saldo bancario total'));
+
+list($status, $corpo) = req($base . '/financeiro/movimentos');
+$linhas_mov = substr_count($corpo, '/financeiro/movimento_editar/');
+checar('filtros de movimentos com rotulos, agencia e tipo/vinculo compactos na linha de cima',
+    erro_pagina($corpo) === NULL
+    && strpos($corpo, 'mov-filtros-linha') !== FALSE
+    && strpos($corpo, 'Número ou histórico') !== FALSE
+    && strpos($corpo, 'name="agencia"') !== FALSE
+    && strpos($corpo, 'filtro-tipo') !== FALSE
+    && strpos($corpo, 'filtro-vinculo') !== FALSE
+    && strpos($corpo, 'Data de') !== FALSE
+    && strpos($corpo, 'Data até') !== FALSE);
+checar('movimentos lista 5 registros por pagina', $linhas_mov === 5, (string) $linhas_mov);
 paginar('/financeiro/caixa', array('Caixa diário', 'Saldo atual do caixa'));
+
+list($status, $corpo) = req($base . '/financeiro/caixa');
+checar('lista de caixa com fonte maior nas datas e rotulo Editar',
+    erro_pagina($corpo) === NULL
+    && strpos($corpo, 'caixa-filtros') !== FALSE
+    && strpos($corpo, '>Editar</a>') !== FALSE
+    && strpos($corpo, 'col-data') !== FALSE);
 paginar('/financeiro/cheques', array('Cheques', 'Situação'));
 paginar('/financeiro/balanco', array('Balanço por período'));
 paginar('/financeiro/cadastros', array('Cadastros do financeiro', 'Bancos'));
@@ -490,11 +510,20 @@ checar('cliente da nota fiscal gravado',
     $cr && (int) $cr['cliente_nota_id'] === (int) $cliente['id']);
 
 paginar('/financeiro/contas_receber?numero=' . $cr_codigo,
-    array('Contas a receber', (string) $cr_codigo, 'Baixar Conta'));
+    array('Contas a receber', (string) $cr_codigo, '>Baixar<'));
 paginar('/financeiro/conta_receber_ver/' . $cr_codigo, array(
     'Conta a receber ' . $cr_codigo . '/1', $cliente['nome'], 'Baixar Conta',
     'Segmento', 'Cliente da Nota Fiscal', 'Desconto Especial',
 ));
+
+list($status, $corpo) = req($base . '/financeiro/conta_receber_editar/' . $cr_codigo);
+checar('edicao de CR deixa campos zerados em branco',
+    erro_pagina($corpo) === NULL
+    && preg_match('/id="desconto_especial_perc"[^>]*value=""/', $corpo)
+    && preg_match('/id="desconto_especial"[^>]*value=""/', $corpo)
+    && preg_match('/id="vdesp"[^>]*value=""/', $corpo)
+    && preg_match('/id="viss"[^>]*value=""/', $corpo)
+    && preg_match('/id="aliq_issqn"[^>]*data-casas="2"[^>]*value=""/', $corpo));
 
 // Baixa bloqueada: sem banco/agencia/conta e sem ret_caixa.
 $token = token('/financeiro/conta_receber_baixar/' . $cr_codigo);
@@ -512,16 +541,16 @@ checar('baixa bloqueada sem dados bancarios/ret_caixa',
     (int) valor("SELECT count(*) FROM {$schema}.biostech_contas_receber_baixas WHERE conta_codigo = ?", array($cr_codigo)) === 0);
 checar('mensagem de bloqueio exibida',
     strpos($corpo, 'Não é possível baixar o título') !== FALSE
-    && strpos($corpo, 'Efetua recebimento no caixa diário') !== FALSE);
+    && strpos($corpo, 'Banco/Agência/Conta ou Entrar no caixa') !== FALSE);
 
 list($status, $corpo) = req($base . '/financeiro/conta_receber_baixar_modal/' . $cr_codigo);
 checar('modal de baixa lista pendencias e confirmacao',
     erro_pagina($corpo) === NULL
     && strpos($corpo, 'Não é possível baixar o título') !== FALSE
-    && strpos($corpo, 'Efetua recebimento no caixa diário') !== FALSE
+    && strpos($corpo, 'Banco/Agência/Conta ou Entrar no caixa') !== FALSE
     && strpos($corpo, 'Confirma Baixa e Recebimento da da Conta?') !== FALSE);
 
-// 3.2 Titulo com dados bancarios, ret_caixa e percentuais: formulas e baixa.
+// 3.2 Titulo com dados bancarios e percentuais: formulas e baixa bancaria.
 $token = token('/financeiro/conta_receber_novo');
 
 list($status, $corpo) = req($base . '/financeiro/conta_receber_novo', array(
@@ -538,7 +567,6 @@ list($status, $corpo) = req($base . '/financeiro/conta_receber_novo', array(
     'banco'                   => $banco_codigo,
     'agencia'                 => $agencia_teste,
     'conta'                   => $conta_teste,
-    'ret_caixa'               => '1',
     'desconto_especial'       => '0,00',
     'desconto_especial_perc'  => '10,00',
     'vdesp'                   => '0,00',
@@ -575,8 +603,8 @@ checar('ISS 5% sobre 180,00 = 9,00',
 checar('valor liquido = 200 - 20 - 9 = 171,00',
     $cr_baixa && abs((float) $cr_baixa['vliq'] - 171.0) < 0.001,
     $cr_baixa ? (string) $cr_baixa['vliq'] : '');
-checar('ret_caixa gravado como true',
-    $cr_baixa && ($cr_baixa['ret_caixa'] === TRUE || $cr_baixa['ret_caixa'] === 't'));
+checar('com banco, entrar no caixa fica false',
+    $cr_baixa && ($cr_baixa['ret_caixa'] === FALSE || $cr_baixa['ret_caixa'] === 'f'));
 checar('segmento 2 gravado', $cr_baixa && (int) $cr_baixa['segmento_codigo'] === 2);
 
 list($status, $corpo) = req($base . '/financeiro/conta_receber_baixar_modal/' . $cr_baixa_codigo);
@@ -584,10 +612,6 @@ checar('modal de baixa carrega sem erro', erro_pagina($corpo) === NULL, (string)
 checar('modal de baixa com valor liquido e confirmacao',
     strpos($corpo, '171,00') !== FALSE
     && strpos($corpo, 'Confirma Baixa e Recebimento da da Conta?') !== FALSE);
-
-$caixa_saldo_antes = (float) valor(
-    "SELECT saldo_atual FROM {$schema}.biostech_fin_caixa_diario ORDER BY data DESC LIMIT 1"
-);
 
 // Baixar usando a data de caixa de teste (2099-12-30) e valor_recebido vazio
 // para exercitar o fallback pelo valor liquido.
@@ -619,6 +643,16 @@ checar('data de baixa gravada',
 paginar('/financeiro/conta_receber_ver/' . $cr_baixa_codigo,
     array('Conta a receber ' . $cr_baixa_codigo . '/1', 'Baixada', 'Estornar Baixa'));
 
+list($status, $corpo) = req($base . '/financeiro/conta_receber_baixar_modal/' . $cr_baixa_codigo);
+checar('modal de cancelamento da baixa com saldos na mesma linha e discriminacao',
+    erro_pagina($corpo) === NULL
+    && strpos($corpo, 'Cancelar Baixa') !== FALSE
+    && strpos($corpo, 'cr-saldos-linha') !== FALSE
+    && strpos($corpo, 'Saldo no dia (conta)') !== FALSE
+    && strpos($corpo, 'Saldo atual (caixa)') !== FALSE
+    && strpos($corpo, 'Discriminação da receita') !== FALSE
+    && strpos($corpo, $marca . ' CR BAIXA') !== FALSE);
+
 $mov_cr = db(
     "SELECT * FROM {$schema}.biostech_fin_movimentos_bancarios
       WHERE conta_receber_codigo = ? AND conta_receber_parcela = 1
@@ -638,26 +672,15 @@ if ($mov_cr)
     $criados['movimentos'][] = (int) $mov_cr['id'];
 }
 
-$mov_caixa = db(
-    "SELECT * FROM {$schema}.biostech_fin_caixa_movimentos WHERE data = ? AND historico = ?",
-    array($criados['caixa_data'], 'RECEBIMENTO DA CONTA A RECEBER ' . $cr_baixa_codigo . '/1')
-)->fetch(PDO::FETCH_ASSOC);
-
-checar('baixa gera entrada no caixa diario',
-    $mov_caixa && abs((float) $mov_caixa['valor_entrada'] - 171.0) < 0.001,
-    $mov_caixa ? (string) $mov_caixa['valor_entrada'] : '');
-
-$caixa_saldo_depois = (float) valor(
-    "SELECT saldo_atual FROM {$schema}.biostech_fin_caixa_diario ORDER BY data DESC LIMIT 1"
-);
-
-checar('saldo do caixa aumenta em 171,00',
-    abs(($caixa_saldo_depois - $caixa_saldo_antes) - 171.0) < 0.001,
-    number_format($caixa_saldo_depois - $caixa_saldo_antes, 2, ',', '.'));
+checar('baixa bancaria nao lanca no caixa diario',
+    (int) valor(
+        "SELECT count(*) FROM {$schema}.biostech_fin_caixa_movimentos WHERE data = ? AND historico = ?",
+        array($criados['caixa_data'], 'RECEBIMENTO DA CONTA A RECEBER ' . $cr_baixa_codigo . '/1')
+    ) === 0);
 
 paginar('/financeiro/conta_receber_comprovante/' . $cr_baixa_codigo, array('Comprovante de recebimento', '171,00'));
 
-// Estornar o recebimento: remove baixa, movimento bancario e entrada no caixa.
+// Estornar o recebimento: remove baixa e movimento bancario.
 $token = token('/financeiro/conta_receber_ver/' . $cr_baixa_codigo);
 
 list($status, $corpo) = req($base . '/financeiro/conta_receber_estornar/' . $cr_baixa_codigo, array(
@@ -676,6 +699,111 @@ checar('entrada de caixa da baixa removida',
     (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_caixa_movimentos WHERE data = ? AND historico = ?",
         array($criados['caixa_data'], 'RECEBIMENTO DA CONTA A RECEBER ' . $cr_baixa_codigo . '/1')) === 0);
 
+if ($cr_baixa_codigo > 0)
+{
+    $token = token('/financeiro/conta_receber_ver/' . $cr_baixa_codigo);
+    req($base . '/financeiro/conta_receber_excluir/' . $cr_baixa_codigo, array('biostech_csrf' => $token));
+
+    checar('titulo com baixa estornada excluido',
+        (int) valor("SELECT count(*) FROM {$schema}.biostech_contas_receber WHERE codigo = ?", array($cr_baixa_codigo)) === 0);
+}
+
+// 3.2b Titulo apenas com "Entrar no caixa": baixa gera entrada no caixa
+// diario e nenhum movimento bancario.
+$token = token('/financeiro/conta_receber_novo');
+
+list($status, $corpo) = req($base . '/financeiro/conta_receber_novo', array(
+    'biostech_csrf'     => $token,
+    'cliente_id'        => (int) $cliente['id'],
+    'data_emissao'      => date('Y-m-d'),
+    'data_vencimento'   => date('Y-m-d', strtotime('+10 days')),
+    'valor'             => '50,00',
+    'parcelas'          => '1',
+    'intervalo_dias'    => '30',
+    'ret_caixa'         => '1',
+    'desconto_especial' => '0,00',
+    'vdesp'             => '0,00',
+    'aliq_issqn'        => '0',
+    'viss'              => '0,00',
+    'vliq'              => '',
+    'historico'         => $marca . ' CR CAIXA',
+));
+
+checar('criar conta a receber com entrar no caixa sem erro',
+    erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
+
+$cr_caixa = db(
+    "SELECT * FROM {$schema}.biostech_contas_receber
+      WHERE historico = ? AND usuario_cadastro = ? ORDER BY codigo DESC LIMIT 1",
+    array($marca . ' CR CAIXA', $login)
+)->fetch(PDO::FETCH_ASSOC);
+
+checar('titulo com entrar no caixa criado', ! empty($cr_caixa));
+$cr_caixa_codigo = $cr_caixa ? (int) $cr_caixa['codigo'] : 0;
+
+if ($cr_caixa_codigo > 0)
+{
+    $criados['cr_codigos'][] = $cr_caixa_codigo;
+}
+
+checar('com entrar no caixa, banco/agencia/conta ficam nulos',
+    $cr_caixa
+    && trim((string) $cr_caixa['banco']) === ''
+    && trim((string) $cr_caixa['agencia']) === ''
+    && trim((string) $cr_caixa['conta']) === '');
+checar('ret_caixa gravado como true',
+    $cr_caixa && ($cr_caixa['ret_caixa'] === TRUE || $cr_caixa['ret_caixa'] === 't'));
+
+$caixa_saldo_antes = (float) valor(
+    "SELECT saldo_atual FROM {$schema}.biostech_fin_caixa_diario ORDER BY data DESC LIMIT 1"
+);
+
+$token = token('/financeiro/conta_receber_baixar/' . $cr_caixa_codigo);
+
+list($status, $corpo) = req($base . '/financeiro/conta_receber_baixar/' . $cr_caixa_codigo, array(
+    'biostech_csrf'  => $token,
+    'data_pagamento' => $criados['caixa_data'],
+    'multa'          => '0,00',
+    'juros'          => '0,00',
+    'desconto'       => '0,00',
+    'valor_recebido' => '',
+));
+
+checar('baixar conta a receber no caixa sem erro',
+    erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
+
+$mov_caixa = db(
+    "SELECT * FROM {$schema}.biostech_fin_caixa_movimentos WHERE data = ? AND historico = ?",
+    array($criados['caixa_data'], 'RECEBIMENTO DA CONTA A RECEBER ' . $cr_caixa_codigo . '/1')
+)->fetch(PDO::FETCH_ASSOC);
+
+checar('baixa no caixa gera entrada no caixa diario',
+    $mov_caixa && abs((float) $mov_caixa['valor_entrada'] - 50.0) < 0.001,
+    $mov_caixa ? (string) $mov_caixa['valor_entrada'] : '');
+checar('baixa no caixa nao gera movimento bancario',
+    (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_movimentos_bancarios WHERE conta_receber_codigo = ?",
+        array($cr_caixa_codigo)) === 0);
+
+$caixa_saldo_depois = (float) valor(
+    "SELECT saldo_atual FROM {$schema}.biostech_fin_caixa_diario ORDER BY data DESC LIMIT 1"
+);
+
+checar('saldo do caixa aumenta em 50,00',
+    abs(($caixa_saldo_depois - $caixa_saldo_antes) - 50.0) < 0.001,
+    number_format($caixa_saldo_depois - $caixa_saldo_antes, 2, ',', '.'));
+
+$token = token('/financeiro/conta_receber_ver/' . $cr_caixa_codigo);
+
+list($status, $corpo) = req($base . '/financeiro/conta_receber_estornar/' . $cr_caixa_codigo, array(
+    'biostech_csrf' => $token,
+    'motivo'        => 'TESTE AUTOMATICO',
+));
+
+checar('estornar baixa do caixa sem erro', erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
+checar('entrada de caixa removida no estorno',
+    (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_caixa_movimentos WHERE data = ? AND historico = ?",
+        array($criados['caixa_data'], 'RECEBIMENTO DA CONTA A RECEBER ' . $cr_caixa_codigo . '/1')) === 0);
+
 $caixa_saldo_estorno = (float) valor(
     "SELECT saldo_atual FROM {$schema}.biostech_fin_caixa_diario ORDER BY data DESC LIMIT 1"
 );
@@ -684,13 +812,13 @@ checar('saldo do caixa restaurado apos estorno',
     abs($caixa_saldo_estorno - $caixa_saldo_antes) < 0.001,
     number_format($caixa_saldo_estorno - $caixa_saldo_antes, 2, ',', '.'));
 
-if ($cr_baixa_codigo > 0)
+if ($cr_caixa_codigo > 0)
 {
-    $token = token('/financeiro/conta_receber_ver/' . $cr_baixa_codigo);
-    req($base . '/financeiro/conta_receber_excluir/' . $cr_baixa_codigo, array('biostech_csrf' => $token));
+    $token = token('/financeiro/conta_receber_ver/' . $cr_caixa_codigo);
+    req($base . '/financeiro/conta_receber_excluir/' . $cr_caixa_codigo, array('biostech_csrf' => $token));
 
-    checar('titulo com baixa estornada excluido',
-        (int) valor("SELECT count(*) FROM {$schema}.biostech_contas_receber WHERE codigo = ?", array($cr_baixa_codigo)) === 0);
+    checar('titulo com caixa estornado excluido',
+        (int) valor("SELECT count(*) FROM {$schema}.biostech_contas_receber WHERE codigo = ?", array($cr_caixa_codigo)) === 0);
 }
 
 // 3.3 Reciprocidade: desconto e ISS informados em valor.
@@ -732,7 +860,7 @@ if ($cr_rec_codigo > 0)
 checar('desconto 10,00 calcula percentual 10,00%',
     $cr_rec && abs((float) $cr_rec['desconto_especial_perc'] - 10.0) < 0.001,
     $cr_rec ? (string) $cr_rec['desconto_especial_perc'] : '');
-checar('ISS 4,50 sobre 90,00 calcula aliquota 5,0000%',
+checar('ISS 4,50 sobre 90,00 calcula aliquota 5,00%',
     $cr_rec && abs((float) $cr_rec['aliq_issqn'] - 5.0) < 0.001,
     $cr_rec ? (string) $cr_rec['aliq_issqn'] : '');
 checar('valor liquido reciproco = 85,50',
@@ -855,6 +983,23 @@ if ($mov_credito)
         paginar('/financeiro/movimentos?busca=' . rawurlencode($marca), array('Movimentos bancarios', $marca));
         paginar('/financeiro/relatorios?tipo=posicao', array('BANCO TESTE FINANCEIRO'));
 
+        list($status, $corpo) = req($base . '/financeiro/movimento_editar/' . (int) $mov_debito['id']);
+        checar('edicao de movimento com banco/agencia/conta em listas e saldo da conta',
+            erro_pagina($corpo) === NULL
+            && strpos($corpo, 'mov-linha-4') !== FALSE
+            && strpos($corpo, 'Saldo da conta') !== FALSE
+            && strpos($corpo, '<select name="agencia"') !== FALSE
+            && strpos($corpo, '<select name="conta"') !== FALSE
+            && strpos($corpo, 'data-banco') !== FALSE
+            && strpos($corpo, 'name="conta_pagar_numero"') === FALSE
+            && strpos($corpo, 'name="conta_receber_codigo"') === FALSE);
+
+        list($status, $corpo) = req($base . '/financeiro/movimento_novo');
+        checar('novo movimento com confirmacao de inclusao',
+            erro_pagina($corpo) === NULL
+            && strpos($corpo, 'Confirma Inclusão do movimento bancário?') !== FALSE
+            && strpos($corpo, 'btn-gravar-movimento') !== FALSE);
+
         // Excluir os movimentos.
         foreach ($criados['movimentos'] as $id)
         {
@@ -868,6 +1013,48 @@ if ($mov_credito)
             (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_movimentos_bancarios WHERE historico IN (?, ?)",
                 array($marca . ' CREDITO', $marca . ' DEBITO')) === 0);
     }
+}
+
+// Movimento vindo de conta a pagar/receber: bloqueado para editar e excluir.
+$token = token('/financeiro/movimento_novo');
+
+req($base . '/financeiro/movimento_novo', array(
+    'biostech_csrf'       => $token,
+    'data'                => date('Y-m-d'),
+    'banco_codigo'        => $banco_codigo,
+    'agencia'             => $agencia_teste,
+    'conta'               => $conta_teste,
+    'tipo'                => 'D',
+    'valor'               => '10,00',
+    'historico'           => $marca . ' VINCULADO',
+    'conta_pagar_numero'  => '999999',
+    'conta_pagar_parcela' => '1',
+));
+
+$mov_vinculado = db(
+    "SELECT * FROM {$schema}.biostech_fin_movimentos_bancarios
+      WHERE historico = ? ORDER BY id DESC LIMIT 1",
+    array($marca . ' VINCULADO')
+)->fetch(PDO::FETCH_ASSOC);
+
+checar('movimento vinculado gravado', ! empty($mov_vinculado));
+
+if ($mov_vinculado)
+{
+    $criados['movimentos'][] = (int) $mov_vinculado['id'];
+
+    list($status, $corpo) = req($base . '/financeiro/movimento_editar/' . (int) $mov_vinculado['id']);
+    checar('movimento vinculado bloqueado para editar e excluir',
+        erro_pagina($corpo) === NULL
+        && strpos($corpo, 'não pode ser alterado nem excluído') !== FALSE
+        && strpos($corpo, 'Excluir Movimento') === FALSE
+        && strpos($corpo, 'Salvar Alterações') === FALSE);
+
+    $token = token('/financeiro/movimento_editar/' . (int) $mov_vinculado['id']);
+    req($base . '/financeiro/movimento_excluir/' . (int) $mov_vinculado['id'], array('biostech_csrf' => $token));
+
+    checar('exclusao de movimento vinculado bloqueada',
+        (int) valor("SELECT count(*) FROM {$schema}.biostech_fin_movimentos_bancarios WHERE id = ?", array((int) $mov_vinculado['id'])) === 1);
 }
 
 // ---------------------------------------------------------------------
@@ -885,6 +1072,25 @@ list($status, $corpo) = req($base . '/financeiro/caixa_movimento_salvar', array(
 ));
 
 checar('lancar entrada de caixa sem erro', erro_pagina($corpo) === NULL, (string) erro_pagina($corpo));
+
+checar('tela do caixa com cadastro acima da tabela e acoes na mesma linha',
+    strpos($corpo, 'id="form-caixa"') !== FALSE
+    && strpos($corpo, '<table class="tabela caixa-dia-tabela">') !== FALSE
+    && strpos($corpo, 'id="form-caixa"') < strpos($corpo, '<table class="tabela caixa-dia-tabela">')
+    && strpos($corpo, 'acoes-tabela') !== FALSE
+    && strpos($corpo, 'botao sucesso pequeno') !== FALSE
+    && strpos($corpo, '<th>Forma</th>') !== FALSE
+    && strpos($corpo, '<th>Documento</th>') !== FALSE
+    && strpos($corpo, '<th>Forma</th>') < strpos($corpo, '<th>Documento</th>')
+    && strpos($corpo, 'Chamado / OS') !== FALSE
+    && strpos($corpo, 'Tipo de Documento') !== FALSE
+    && strpos($corpo, 'Valor da Entrada') !== FALSE
+    && strpos($corpo, 'Valor da Saída') !== FALSE
+    && strpos($corpo, 'acoes-historico') !== FALSE
+    && strpos($corpo, '<th>Histórico</th>') < strpos($corpo, '<th>Totais</th>')
+    && strpos($corpo, 'Confirma Fechamento do Caixa do dia') !== FALSE
+    && strpos($corpo, 'Confirma Reabertura do Caixa do dia') !== FALSE
+    && strpos($corpo, 'Confirma Exclusão do Registro Movimento de Caixa') === FALSE);
 
 $dia_db = db("SELECT * FROM {$schema}.biostech_fin_caixa_diario WHERE data = ?", array($dia))->fetch(PDO::FETCH_ASSOC);
 checar('dia de caixa criado', ! empty($dia_db));

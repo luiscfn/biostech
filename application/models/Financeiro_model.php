@@ -1725,28 +1725,33 @@ class Financeiro_model extends MY_Model
                 return $this->_erro('Título já está baixado.', $transacao);
             }
 
-            // A baixa exige dados bancarios completos e recebimento no caixa
-            // diario; sem isso a conta bancaria/caixa nao seriam atualizados.
+            // Regra: ou a baixa e bancaria (banco/agencia/conta preenchidos) ou
+            // entra no caixa diario (ret_caixa), nunca os dois.
+            $banco_informado = ! $this->_vazio($this->_v($conta, 'banco'))
+                || ! $this->_vazio($this->_v($conta, 'agencia'))
+                || ! $this->_vazio($this->_v($conta, 'conta'));
+            $banco_completo = ! $this->_vazio($this->_v($conta, 'banco'))
+                && ! $this->_vazio($this->_v($conta, 'agencia'))
+                && ! $this->_vazio($this->_v($conta, 'conta'));
+            $entra_caixa = $this->_bool($this->_v($conta, 'ret_caixa'));
+
             $faltando = array();
 
-            if ($this->_vazio($this->_v($conta, 'banco')))
+            if ($banco_informado && ! $banco_completo)
             {
-                $faltando[] = 'Banco';
+                if ($this->_vazio($this->_v($conta, 'banco')))   { $faltando[] = 'Banco'; }
+                if ($this->_vazio($this->_v($conta, 'agencia'))) { $faltando[] = 'Agência'; }
+                if ($this->_vazio($this->_v($conta, 'conta')))   { $faltando[] = 'Conta'; }
             }
 
-            if ($this->_vazio($this->_v($conta, 'agencia')))
+            if ( ! $banco_informado && ! $entra_caixa)
             {
-                $faltando[] = 'Agência';
+                $faltando[] = 'Banco/Agência/Conta ou Entrar no caixa';
             }
 
-            if ($this->_vazio($this->_v($conta, 'conta')))
+            if ($banco_completo && $entra_caixa)
             {
-                $faltando[] = 'Conta';
-            }
-
-            if ( ! $this->_bool($this->_v($conta, 'ret_caixa')))
-            {
-                $faltando[] = 'Efetua recebimento no caixa diário';
+                $faltando[] = 'Informe os dados bancários OU marque Entrar no caixa (não ambos)';
             }
 
             if ( ! empty($faltando))
@@ -1804,28 +1809,31 @@ class Financeiro_model extends MY_Model
                 array($usuario['login'], $data_pagamento, $usuario['login'], $codigo)
             );
 
-            // A baixa sempre atualiza a conta bancaria (credito) e o caixa
-            // diario (entrada); as pre-condicoes acima garantem que os dados
-            // bancarios e o ret_caixa estao preenchidos.
-            $r = $this->salvar_movimento_bancario(array(
-                'data' => $data_pagamento,
-                'banco_codigo' => $conta['banco'],
-                'agencia' => $conta['agencia'],
-                'conta' => $conta['conta'],
-                'tipo' => 'C',
-                'valor' => $valor_recebido,
-                'historico' => 'Baixa da conta a receber ' . $codigo . '/' . $conta['parcela'],
-                'conta_receber_codigo' => (int) $codigo,
-                'conta_receber_parcela' => (int) $conta['parcela'],
-            ), $usuario, NULL, FALSE);
-
-            if ( ! $r['ok'])
+            // Baixa bancaria: credito na conta do titulo. Baixa no caixa:
+            // entrada no caixa diario. Os dados do titulo definem o modo
+            // (validado acima: nunca os dois).
+            if ($banco_completo && ! $entra_caixa)
             {
-                if ($transacao) { $this->db->trans_rollback(); }
-                return $r;
+                $r = $this->salvar_movimento_bancario(array(
+                    'data' => $data_pagamento,
+                    'banco_codigo' => $conta['banco'],
+                    'agencia' => $conta['agencia'],
+                    'conta' => $conta['conta'],
+                    'tipo' => 'C',
+                    'valor' => $valor_recebido,
+                    'historico' => 'Baixa da conta a receber ' . $codigo . '/' . $conta['parcela'],
+                    'conta_receber_codigo' => (int) $codigo,
+                    'conta_receber_parcela' => (int) $conta['parcela'],
+                ), $usuario, NULL, FALSE);
+
+                if ( ! $r['ok'])
+                {
+                    if ($transacao) { $this->db->trans_rollback(); }
+                    return $r;
+                }
             }
 
-            if ($valor_recebido > 0)
+            if ($entra_caixa && $valor_recebido > 0)
             {
                 $r = $this->salvar_caixa_movimento(array(
                     'data' => $data_pagamento,
@@ -2056,6 +2064,7 @@ class Financeiro_model extends MY_Model
             "SELECT c.codigo, c.parcela, c.num_parcelas, c.posicao, c.valor, c.vliq,
                     c.data_vencimento, c.forma_recebimento_codigo,
                     c.documento_codigo, c.chamado_numero, c.cancelado,
+                    c.desconto_especial, c.vdesp, c.viss,
                     CASE WHEN c.cancelado THEN 3
                          WHEN EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " b
                                        WHERE b.conta_codigo = c.codigo) THEN 2
@@ -2312,7 +2321,7 @@ class Financeiro_model extends MY_Model
 
         if ($aliquota <= 0 && $viss_informado > 0 && $base_iss > 0)
         {
-            $aliquota = round($viss_informado / $base_iss * 100, 4);
+            $aliquota = round($viss_informado / $base_iss * 100, 2);
             $aliquota_raw = $aliquota;
             $viss = $viss_informado;
         }
@@ -2322,6 +2331,21 @@ class Financeiro_model extends MY_Model
         }
 
         $vliq = max(0, round($valor_num - $desconto - $viss, 2));
+
+        $banco = $this->_texto($this->_v($dados, 'banco'), 50);
+        $agencia = $this->_texto($this->_v($dados, 'agencia'), 25);
+        $conta_bancaria = $this->_texto($this->_v($dados, 'conta'), 20);
+        $ret_caixa = $this->_bool($this->_v($dados, 'ret_caixa'));
+
+        // Regra: dados bancarios e entrada no caixa diario sao mutuamente
+        // exclusivos; "Entrar no caixa" tem prioridade e zera os dados
+        // bancarios quando ambos chegarem informados.
+        if ($ret_caixa)
+        {
+            $banco = NULL;
+            $agencia = NULL;
+            $conta_bancaria = NULL;
+        }
 
         return array(
             'data_emissao' => $this->_data($this->_v($dados, 'data_emissao')),
@@ -2339,9 +2363,9 @@ class Financeiro_model extends MY_Model
             'aliq_issqn' => $aliquota_raw,
             'viss' => $viss,
             'vliq' => $vliq,
-            'banco' => $this->_texto($this->_v($dados, 'banco'), 50),
-            'agencia' => $this->_texto($this->_v($dados, 'agencia'), 25),
-            'conta' => $this->_texto($this->_v($dados, 'conta'), 20),
+            'banco' => $banco,
+            'agencia' => $agencia,
+            'conta' => $conta_bancaria,
             'cliente_id' => $this->_int($this->_v($dados, 'cliente_id')),
             'cliente_nota_id' => $this->_int($this->_v($dados, 'cliente_nota_id')),
             'segmento_codigo' => $segmento,
@@ -2350,7 +2374,7 @@ class Financeiro_model extends MY_Model
             'posicao' => $this->_int($this->_v($dados, 'posicao')) ?: 1,
             'historico' => $this->_texto($this->_v($dados, 'historico')),
             'codigo_centro_custo' => $this->_int($this->_v($dados, 'codigo_centro_custo')),
-            'ret_caixa' => $this->_bool($this->_v($dados, 'ret_caixa')) ? 'true' : 'false',
+            'ret_caixa' => $ret_caixa ? 'true' : 'false',
             'numero_nota_fiscal' => $this->_texto($this->_v($dados, 'numero_nota_fiscal'), 30),
             'data_caixa' => $this->_data($this->_v($dados, 'data_caixa')),
         );
@@ -2469,6 +2493,11 @@ class Financeiro_model extends MY_Model
                     return $this->_erro('Movimento não encontrado.', $transacao);
                 }
 
+                if ( ! empty($antes['conta_pagar_numero']) || ! empty($antes['conta_receber_codigo']))
+                {
+                    return $this->_erro('Movimento vindo de conta a pagar/receber não pode ser alterado.', $transacao);
+                }
+
                 $saldo_anterior = $antes['saldo_anterior'] !== NULL
                     ? (float) $antes['saldo_anterior']
                     : $this->saldo_conta($banco, $conta, $data);
@@ -2512,6 +2541,11 @@ class Financeiro_model extends MY_Model
         if (empty($mov))
         {
             return $this->_erro('Movimento não encontrado.');
+        }
+
+        if ( ! empty($mov['conta_pagar_numero']) || ! empty($mov['conta_receber_codigo']))
+        {
+            return $this->_erro('Movimento vindo de conta a pagar/receber não pode ser excluído.');
         }
 
         $this->db->query("DELETE FROM " . T_FIN_MOVIMENTOS . " WHERE id = ?", array((int) $id));
@@ -2613,6 +2647,12 @@ class Financeiro_model extends MY_Model
         {
             $where[] = "banco_codigo = ?";
             $params[] = $f['banco'];
+        }
+
+        if ( ! empty($f['agencia']))
+        {
+            $where[] = "agencia = ?";
+            $params[] = $f['agencia'];
         }
 
         if ( ! empty($f['conta']))

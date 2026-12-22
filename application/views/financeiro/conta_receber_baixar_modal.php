@@ -18,13 +18,33 @@ $conta_texto = trim((string) $registro['conta']
 
 $data_pagamento = $baixa && ! empty($baixa['data_pagamento']) ? $baixa['data_pagamento'] : (isset($registro['data_baixa']) ? $registro['data_baixa'] : NULL);
 $entrou_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa']);
+$historico = trim((string) (isset($registro['historico']) ? $registro['historico'] : ''));
+
+$banco_informado = trim((string) $registro['banco']) !== ''
+    || trim((string) $registro['agencia']) !== ''
+    || trim((string) $registro['conta']) !== '';
+$banco_completo = trim((string) $registro['banco']) !== ''
+    && trim((string) $registro['agencia']) !== ''
+    && trim((string) $registro['conta']) !== '';
 
 $pendencias = array();
 
-if (trim((string) $registro['banco']) === '') { $pendencias[] = 'Banco'; }
-if (trim((string) $registro['agencia']) === '') { $pendencias[] = 'Agência'; }
-if (trim((string) $registro['conta']) === '') { $pendencias[] = 'Conta'; }
-if ( ! $entrou_caixa) { $pendencias[] = 'Efetua recebimento no caixa diário'; }
+if ($banco_informado && ! $banco_completo)
+{
+    if (trim((string) $registro['banco']) === '')   { $pendencias[] = 'Banco'; }
+    if (trim((string) $registro['agencia']) === '') { $pendencias[] = 'Agência'; }
+    if (trim((string) $registro['conta']) === '')   { $pendencias[] = 'Conta'; }
+}
+
+if ( ! $banco_informado && ! $entrou_caixa)
+{
+    $pendencias[] = 'Banco/Agência/Conta ou Entrar no caixa';
+}
+
+if ($banco_completo && $entrou_caixa)
+{
+    $pendencias[] = 'Informe os dados bancários OU marque Entrar no caixa (não ambos)';
+}
 
 $pode_baixar = empty($pendencias);
 ?>
@@ -64,6 +84,22 @@ $pode_baixar = empty($pendencias);
     background: #eef1f6;
     font-size: 12px;
 }
+/* Saldos da baixa/cancelamento: 5 campos compactos na mesma linha */
+#modal-baixar-cr .detalhes.cr-saldos-linha {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+}
+#modal-baixar-cr .detalhes.cr-saldos-linha .detalhe .rotulo {
+    font-size: 10px;
+    letter-spacing: .2px;
+    margin-bottom: 4px;
+}
+#modal-baixar-cr .detalhes.cr-saldos-linha .detalhe .valor {
+    padding: 7px 8px;
+    min-height: 32px;
+    font-size: 12px;
+    white-space: nowrap;
+}
 @media (max-width: 760px) {
     .detalhes.cr-detalhes-cliente { grid-template-columns: 1fr !important; }
 }
@@ -72,6 +108,12 @@ $pode_baixar = empty($pendencias);
     <div class="painel-cabecalho" style="padding-top:0;">
         <h3>Baixar conta a receber <?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></h3>
     </div>
+
+    <?php if ( ! $fechada): ?>
+        <div class="alert alert-info" style="margin:18px 0 22px; font-weight:700; font-size:13px;">
+            Ao confirmar, será gerado um crédito na conta bancária ou no Caixa Diário no valor recebido.
+        </div>
+    <?php endif; ?>
 
     <div class="painel-corpo">
         <div class="detalhes detalhes-cinza cr-detalhes-cliente" style="grid-template-columns:minmax(0, 1fr) 220px 170px; margin-bottom:18px;">
@@ -109,6 +151,13 @@ $pode_baixar = empty($pendencias);
             </div>
         </div>
 
+        <div class="detalhes" style="grid-template-columns:1fr; margin-bottom:18px;">
+            <div class="detalhe">
+                <div class="rotulo">Discriminação da receita</div>
+                <div class="valor"><?= $historico !== '' ? nl2br(html_escape($historico)) : '-' ?></div>
+            </div>
+        </div>
+
         <?php if ($fechada): ?>
             <div class="detalhes" style="margin-bottom:18px">
                 <div class="detalhe">
@@ -128,7 +177,7 @@ $pode_baixar = empty($pendencias);
                     <div class="valor"><?= html_escape($conta_texto !== '' ? $conta_texto : '-') ?></div>
                 </div>
             </div>
-            <div class="detalhes" style="margin-bottom:18px">
+            <div class="detalhes cr-saldos-linha" style="margin-bottom:18px">
                 <div class="detalhe">
                     <div class="rotulo">Saldo no dia (conta)</div>
                     <div class="valor"><?= $saldo_conta_dia !== NULL ? moeda_br($saldo_conta_dia) : '-' ?></div>
@@ -181,6 +230,13 @@ $pode_baixar = empty($pendencias);
                            value="<?= html_escape($conta_texto !== '' ? $conta_texto : '-') ?>"
                            style="background:#eef1f6;">
                 </div>
+                <div class="campo meio">
+                    <label style="display:flex; align-items:center; gap:8px; height:38px; font-weight:700; color:#2c3e50; text-transform:uppercase; font-size:12px; white-space:nowrap;">
+                        <input type="checkbox" disabled <?= $entrou_caixa ? 'checked' : '' ?>
+                               style="width:16px; height:16px; margin:0;">
+                        Entra no Caixa?
+                    </label>
+                </div>
 
                 <!-- Linha 2: Saldo em caixa e Saldo na conta -->
                 <div class="campo meio">
@@ -194,11 +250,6 @@ $pode_baixar = empty($pendencias);
                     <input type="text" name="saldo_conta" id="saldo_conta" inputmode="decimal" disabled
                            value="<?= number_format($saldo_conta, 2, ',', '.') ?>"
                            style="background:#eef1f6; text-align:left;">
-                </div>
-                <div class="campo meio" style="display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:8px;">
-                    <div class="ajuda" style="line-height:1.45;">
-                        Ao confirmar, será gerado um crédito na conta bancária e uma entrada no caixa diário no valor recebido.
-                    </div>
                 </div>
 
                 <!-- Linha 3: Data do recebimento, Multa, Juros, Desconto, Valor recebido -->

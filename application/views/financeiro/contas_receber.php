@@ -50,7 +50,7 @@ $pag_extra = array(
 .filtros.cr-filtros { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); align-items:end; font-size:11px; gap:12px 16px; }
 .filtros.cr-filtros input, .filtros.cr-filtros select { height:32px; font-size:11px; width:100%; min-width:0; box-sizing:border-box; }
 .cr-filtros .filtro-item { display:flex; flex-direction:column; gap:3px; min-width:0; }
-.cr-filtros .filtro-titulo { font-size:10px; color:#2c3e50; font-weight:700; text-transform:uppercase; letter-spacing:.2px; }
+.cr-filtros .filtro-titulo { font-size:10px; color:#12233c; font-weight:800; text-transform:uppercase; letter-spacing:.2px; }
 .cr-filtros .filtro-acoes { display:flex; gap:10px; align-items:flex-end; }
 .cr-filtros .filtros-cliente { grid-column: 1 / -1; display:grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 16px; align-items:end; font-size:10.5px; }
 .cr-filtros .filtros-cliente .filtro-cliente { grid-column: span 3; min-width: 0; }
@@ -280,7 +280,6 @@ $pag_extra = array(
                     <th style="width:95px">Título</th>
                     <th style="width:90px">Emissão</th>
                     <th>Cliente</th>
-                    <th style="width:110px">Documento</th>
                     <th style="width:75px">OS</th>
                     <th style="width:100px">Vencimento</th>
                     <th class="num" style="width:105px">Valor</th>
@@ -291,7 +290,7 @@ $pag_extra = array(
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="10" class="vazio">Nenhum título encontrado.</td></tr>
+                    <tr><td colspan="9" class="vazio">Nenhum título encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
@@ -310,7 +309,6 @@ $pag_extra = array(
                                     <div class="ajuda"><?= html_escape(mb_substr($r['historico'], 0, 60)) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td><?= html_escape($r['numero_documento'] ? $r['numero_documento'] : '-') ?></td>
                             <td><?= html_escape($r['chamado_numero'] ? $r['chamado_numero'] : '-') ?></td>
                             <td>
                                 <?= data_br($r['data_vencimento']) ?>
@@ -324,7 +322,7 @@ $pag_extra = array(
                             <td class="centro">
                                 <a class="botao sucesso pequeno" href="<?= site_url($link_cr . $r['codigo']) ?>">Abrir</a>
                                 <?php if ($r['situacao'] === 'aberta' && $pode_editar): ?>
-                                    <button type="button" class="botao pequeno btn-baixar-cr-lista" data-id="<?= (int) $r['codigo'] ?>">Baixar Conta</button>
+                                    <button type="button" class="botao pequeno btn-baixar-cr-lista" data-id="<?= (int) $r['codigo'] ?>">Baixar</button>
                                 <?php endif; ?>
                             </td>
                         </tr>
