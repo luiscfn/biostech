@@ -33,9 +33,14 @@ foreach ($itens as $i)
         .acoes { margin-bottom: 16px; }
         .acoes button { padding: 8px 16px; cursor: pointer; background: #0b3d6b; color: #fff; border: 1px solid #0b3d6b; border-radius: 8px; font-weight: 600; }
         .acoes button:hover { background: #14558f; }
+        /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
+        table.moldura-print { width: 100%; border-collapse: collapse; }
+        table.moldura-print > thead > tr > td,
+        table.moldura-print > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
         @media print {
             .acoes { display: none; }
             body { margin: 8mm; }
+            table.moldura-print > thead { display: table-header-group; }
         }
     </style>
 </head>
@@ -46,23 +51,29 @@ foreach ($itens as $i)
     <button onclick="window.close()">Fechar</button>
 </div>
 
-<div class="cabecalho">
-    <div>
-        <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
-    </div>
-    <div class="direita">
-        <div class="numero">Solicitação interna <?= (int) $registro['numero'] ?></div>
-        <div>Data: <?= data_br($registro['data']) ?><?= $registro['hora'] ? ' as ' . html_escape(substr((string) $registro['hora'], 0, 5)) : '' ?></div>
-        <div>Situação: <?= html_escape($registro['situacao']) ?></div>
-        <?php if ( ! empty($registro['pedido_numero'])): ?>
-            <div>Pedido gerado: <?= (int) $registro['pedido_numero'] ?></div>
-        <?php endif; ?>
-        <?php if ( ! empty($registro['cotacao_codigo'])): ?>
-            <div>Cotação: <?= (int) $registro['cotacao_codigo'] ?></div>
-        <?php endif; ?>
-    </div>
-</div>
+<table class="moldura-print">
+    <thead>
+        <tr><td>
+            <div class="cabecalho">
+                <div>
+                    <h1><?= APP_NOME ?> - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</h1>
+                </div>
+                <div class="direita">
+                    <div class="numero">Solicitação interna <?= (int) $registro['numero'] ?></div>
+                    <div>Data: <?= data_br($registro['data']) ?><?= $registro['hora'] ? ' as ' . html_escape(substr((string) $registro['hora'], 0, 5)) : '' ?></div>
+                    <div>Situação: <?= html_escape($registro['situacao']) ?></div>
+                    <?php if ( ! empty($registro['pedido_numero'])): ?>
+                        <div>Pedido gerado: <?= (int) $registro['pedido_numero'] ?></div>
+                    <?php endif; ?>
+                    <?php if ( ! empty($registro['cotacao_codigo'])): ?>
+                        <div>Cotação: <?= (int) $registro['cotacao_codigo'] ?></div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </td></tr>
+    </thead>
+    <tbody>
+        <tr><td>
 
 <h2>Solicitante</h2>
 <div class="grade">
@@ -110,7 +121,7 @@ foreach ($itens as $i)
                     <td><?= html_escape($i['produto_codigo'] ? $i['produto_codigo'] : (string) $i['produto_id']) ?></td>
                     <td><?= html_escape($i['descricao']) ?></td>
                     <td><?= html_escape($i['unidade']) ?></td>
-                    <td class="direita"><?= numero_br($i['quantidade'], 3) ?></td>
+                    <td class="direita"><?= numero_br($i['quantidade'], 0) ?></td>
                     <td class="centro"><?= bd_bool($i['repor_estoque']) ? 'Sim' : 'Não' ?></td>
                 </tr>
             <?php endforeach; ?>
@@ -128,6 +139,10 @@ foreach ($itens as $i)
     <div>Aprovação</div>
     <div>Recebedor</div>
 </div>
+
+        </td></tr>
+    </tbody>
+</table>
 
 </body>
 </html>

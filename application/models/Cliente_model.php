@@ -253,11 +253,45 @@ class Cliente_model extends MY_Model
     {
         $row = $this->db->query(
             "SELECT count(*) AS total,
-                    count(*) FILTER (WHERE ativo) AS ativos,
-                    count(*) FILTER (WHERE NOT ativo) AS inativos
-               FROM {$this->tabela}"
+                    count(*) FILTER (WHERE c.ativo) AS ativos,
+                    count(*) FILTER (WHERE NOT c.ativo) AS inativos,
+                    count(DISTINCT COALESCE(NULLIF(trim(c.cidade), ''), 'Não informado')) AS cidades,
+                    count(*) FILTER (WHERE EXISTS (
+                        SELECT 1 FROM " . T_CLIENTES_ESPECIAIS . " e WHERE e.cliente_id = c.id
+                    )) AS especiais
+               FROM {$this->tabela} c"
         )->row_array();
 
         return $row;
+    }
+
+    /**
+     * Clientes por cidade, agrupando variacoes de grafia
+     * (ex.: SAO PAULO / SÃO PAULO) pela chave sem acento.
+     */
+    public function por_cidade()
+    {
+        return $this->db->query(
+            "WITH base AS (
+                SELECT COALESCE(NULLIF(trim(cidade), ''), 'Não informado') AS rotulo,
+                       translate(upper(trim(COALESCE(cidade, ''))),
+                                 'ÁÀÃÂÄÉÈÊËÍÌÎÏÓÒÕÔÖÚÙÛÜÇ',
+                                 'AAAAAEEEEIIIIOOOOOUUUUC') AS chave
+                  FROM {$this->tabela}
+             ), agrupado AS (
+                SELECT chave, rotulo, count(*) AS total
+                  FROM base
+                 GROUP BY chave, rotulo
+             ), principal AS (
+                SELECT DISTINCT ON (chave) chave, rotulo
+                  FROM agrupado
+                 ORDER BY chave, total DESC, rotulo
+             )
+             SELECT p.rotulo, sum(a.total) AS total
+               FROM agrupado a
+               JOIN principal p USING (chave)
+              GROUP BY p.rotulo
+              ORDER BY total DESC, p.rotulo"
+        )->result_array();
     }
 }

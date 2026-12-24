@@ -37,9 +37,14 @@ $total_geral = $total_pecas + $total_servicos
         .acoes { margin-bottom: 16px; }
         .acoes button { padding: 8px 16px; cursor: pointer; background: #0b3d6b; color: #fff; border: 1px solid #0b3d6b; border-radius: 8px; font-weight: 600; }
         .acoes button:hover { background: #14558f; }
+        /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
+        table.moldura-print { width: 100%; border-collapse: collapse; }
+        table.moldura-print > thead > tr > td,
+        table.moldura-print > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
         @media print {
             .acoes { display: none; }
             body { margin: 8mm; }
+            table.moldura-print > thead { display: table-header-group; }
         }
     </style>
 </head>
@@ -50,18 +55,24 @@ $total_geral = $total_pecas + $total_servicos
     <button onclick="window.close()">Fechar</button>
 </div>
 
-<div class="cabecalho">
-    <div>
-        <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
-    </div>
-    <div class="direita">
-        <div class="numero"><?= html_escape($registro['categoria']) ?> <?= html_escape($registro['numero']) ?></div>
-        <div>Abertura: <?= data_br($registro['data_abertura']) ?> <?= $registro['hora_abertura'] ? html_escape(substr((string) $registro['hora_abertura'], 0, 5)) : '' ?></div>
-        <div>Status: <?= html_escape($registro['status_nome']) ?></div>
-        <div>Situação: <?= html_escape($registro['situacao_nome']) ?></div>
-    </div>
-</div>
+<table class="moldura-print">
+    <thead>
+        <tr><td>
+            <div class="cabecalho">
+                <div>
+                    <h1><?= APP_NOME ?> - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</h1>
+                </div>
+                <div class="direita">
+                    <div class="numero"><?= html_escape($registro['categoria']) ?> <?= html_escape($registro['numero']) ?></div>
+                    <div>Abertura: <?= data_br($registro['data_abertura']) ?> <?= $registro['hora_abertura'] ? html_escape(substr((string) $registro['hora_abertura'], 0, 5)) : '' ?></div>
+                    <div>Status: <?= html_escape($registro['status_nome']) ?></div>
+                    <div>Situação: <?= html_escape($registro['situacao_nome']) ?></div>
+                </div>
+            </div>
+        </td></tr>
+    </thead>
+    <tbody>
+        <tr><td>
 
 <h2>Cliente</h2>
 <div class="grade">
@@ -194,6 +205,10 @@ $total_geral = $total_pecas + $total_servicos
     <div>Técnico responsável</div>
     <div>Cliente / recebedor</div>
 </div>
+
+        </td></tr>
+    </tbody>
+</table>
 
 </body>
 </html>

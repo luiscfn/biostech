@@ -117,7 +117,7 @@ $emissao = date('d/m/Y H:i');
             <td>
                 <div class="cabecalho-print">
                     <div>
-                        <h1><?= APP_NOME ?></h1>
+                        <h1><?= APP_NOME ?> - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</h1>
                         <div class="empresa">Recursos Humanos</div>
                     </div>
                     <div class="titulo-doc">FICHA FUNCIONAL</div>

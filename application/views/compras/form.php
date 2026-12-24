@@ -469,7 +469,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
             </div>
 
             <div class="modal-confirmacao-acoes" style="margin-top:18px">
-                <button type="button" class="botao" id="transf-btn-transferir">Transferir Produto</button>
+                <button type="button" class="botao" id="transf-btn-transferir"<?= $fechado ? ' disabled="disabled" title="Pedido fechado: não é possível transferir, apenas copiar."' : '' ?>>Transferir Produto</button>
                 <button type="button" class="botao" id="transf-btn-copiar">Copiar Produto</button>
                 <button type="button" class="botao secundario" id="transf-fechar">Fechar</button>
             </div>

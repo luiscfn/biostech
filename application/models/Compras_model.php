@@ -341,9 +341,14 @@ class Compras_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Pedido não encontrado.');
         }
 
-        if ($pedido_origem['situacao'] !== 'aberto' || $pedido_destino['situacao'] !== 'aberto')
+        if ($pedido_destino['situacao'] !== 'aberto')
         {
             return array('ok' => FALSE, 'erro' => 'Somente pedidos abertos podem receber itens.');
+        }
+
+        if ( ! $copiar && $pedido_origem['situacao'] !== 'aberto')
+        {
+            return array('ok' => FALSE, 'erro' => 'Pedido fechado: não é possível transferir, apenas copiar.');
         }
 
         $itens_origem = $this->itens_pedido($origem);

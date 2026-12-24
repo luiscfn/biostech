@@ -33,9 +33,14 @@ foreach ($baixas as $b)
         .acoes { margin-bottom: 16px; }
         .acoes button { padding: 8px 16px; cursor: pointer; background: #0b3d6b; color: #fff; border: 1px solid #0b3d6b; border-radius: 8px; font-weight: 600; }
         .acoes button:hover { background: #14558f; }
+        /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
+        table.moldura-print { width: 100%; border-collapse: collapse; }
+        table.moldura-print > thead > tr > td,
+        table.moldura-print > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
         @media print {
             .acoes { display: none; }
             body { margin: 8mm; }
+            table.moldura-print > thead { display: table-header-group; }
         }
     </style>
 </head>
@@ -46,26 +51,32 @@ foreach ($baixas as $b)
     <button onclick="window.close()">Fechar</button>
 </div>
 
-<div class="cabecalho">
-    <div>
-        <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
-    </div>
-    <div class="direita">
-        <div class="numero">Conta a receber <?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></div>
-        <div>Emissão: <?= data_br($registro['data_emissao']) ?></div>
-        <div>Vencimento: <?= data_br($registro['data_vencimento']) ?></div>
-        <div>
-            <?php if (bd_bool($registro['cancelado'])): ?>
-                Cancelada
-            <?php elseif ( ! empty($baixas)): ?>
-                Baixada
-            <?php else: ?>
-                Aberta
-            <?php endif; ?>
-        </div>
-    </div>
-</div>
+<table class="moldura-print">
+    <thead>
+        <tr><td>
+            <div class="cabecalho">
+                <div>
+                    <h1><?= APP_NOME ?> - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</h1>
+                </div>
+                <div class="direita">
+                    <div class="numero">Conta a receber <?= (int) $registro['codigo'] ?>/<?= (int) $registro['parcela'] ?></div>
+                    <div>Emissão: <?= data_br($registro['data_emissao']) ?></div>
+                    <div>Vencimento: <?= data_br($registro['data_vencimento']) ?></div>
+                    <div>
+                        <?php if (bd_bool($registro['cancelado'])): ?>
+                            Cancelada
+                        <?php elseif ( ! empty($baixas)): ?>
+                            Baixada
+                        <?php else: ?>
+                            Aberta
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </td></tr>
+    </thead>
+    <tbody>
+        <tr><td>
 
 <h2>Cliente</h2>
 <div class="grade">
@@ -147,6 +158,10 @@ foreach ($baixas as $b)
     <div>Responsável pelo recebimento</div>
     <div>Cliente / Pagador</div>
 </div>
+
+        </td></tr>
+    </tbody>
+</table>
 
 </body>
 </html>

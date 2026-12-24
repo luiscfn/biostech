@@ -49,9 +49,14 @@ foreach ($itens as $i)
         .acoes { margin-bottom: 16px; }
         .acoes button { padding: 8px 16px; cursor: pointer; background: #0b3d6b; color: #fff; border: 1px solid #0b3d6b; border-radius: 8px; font-weight: 600; }
         .acoes button:hover { background: #14558f; }
+        /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
+        table.moldura-print { width: 100%; border-collapse: collapse; }
+        table.moldura-print > thead > tr > td,
+        table.moldura-print > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
         @media print {
             .acoes { display: none; }
             body { margin: 8mm; }
+            table.moldura-print > thead { display: table-header-group; }
         }
     </style>
 </head>
@@ -62,19 +67,25 @@ foreach ($itens as $i)
     <button onclick="window.close()">Fechar</button>
 </div>
 
-<div class="cabecalho">
-    <div>
-        <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
-    </div>
-    <div class="direita">
-        <div class="numero">Cotação de preços <?= (int) $registro['codigo'] ?></div>
-        <div>Data: <?= data_br($registro['data_cotacao']) ?></div>
-        <?php if ( ! empty($registro['num_os'])): ?>
-            <div>OS: <?= html_escape($registro['num_os']) ?></div>
-        <?php endif; ?>
-    </div>
-</div>
+<table class="moldura-print">
+    <thead>
+        <tr><td>
+            <div class="cabecalho">
+                <div>
+                    <h1><?= APP_NOME ?> - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</h1>
+                </div>
+                <div class="direita">
+                    <div class="numero">Cotação de preços <?= (int) $registro['codigo'] ?></div>
+                    <div>Data: <?= data_br($registro['data_cotacao']) ?></div>
+                    <?php if ( ! empty($registro['num_os'])): ?>
+                        <div>OS: <?= html_escape($registro['num_os']) ?></div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </td></tr>
+    </thead>
+    <tbody>
+        <tr><td>
 
 <div class="grade">
     <div class="campo" style="grid-column: span 2;">
@@ -160,6 +171,10 @@ foreach ($itens as $i)
     <div>Responsável pela cotação</div>
     <div>Aprovação</div>
 </div>
+
+        </td></tr>
+    </tbody>
+</table>
 
 </body>
 </html>

@@ -38,36 +38,37 @@ $emissao = date('d/m/Y H:i');
         .centro { text-align: center; }
         .esq { text-align: left; }
         .total { margin-top: 10px; font-weight: bold; font-size: 11px; }
+        /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
+        table.moldura-print { width: 100%; border-collapse: collapse; }
+        table.moldura-print > thead > tr > td,
+        table.moldura-print > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
         @page {
             size: A4 landscape;
             margin: 16mm 8mm 14mm 8mm;
-            @top-center {
-                content: "BIOSTECH - Informática e Segurança Eletrônica\A Relatório de Clientes - Ordem Alfabética";
-                white-space: pre;
-                text-align: center;
-                font-size: 10px;
-                font-weight: bold;
-                color: #333;
-                border-bottom: 0.5px solid #aaa;
-                padding-bottom: 3mm;
-            }
             @bottom-left { content: "Emissão: <?= $emissao ?>"; font-size: 9px; color: #444; }
             @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 9px; color: #444; }
         }
         @media print {
             .acoes { display: none; }
-            .cabecalho-relatorio { display: none; }
             .meta { font-size: 9px; }
             body { margin: 0; }
+            table.moldura-print > thead { display: table-header-group; }
             th, td { font-size: 8px; padding: 2px 3px; }
         }
     </style>
 </head>
 <body>
-    <div class="cabecalho-relatorio">
-        <div class="empresa">BIOSTECH - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</div>
-        <div class="titulo-relatorio"><?= html_escape($titulo) ?></div>
-    </div>
+    <table class="moldura-print">
+        <thead>
+            <tr><td>
+                <div class="cabecalho-relatorio">
+                    <div class="empresa">BIOSTECH - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</div>
+                    <div class="titulo-relatorio"><?= html_escape($titulo) ?></div>
+                </div>
+            </td></tr>
+        </thead>
+        <tbody>
+            <tr><td>
 
     <div class="meta">
         <?php if (!empty($filtro_txt)): ?>
@@ -145,5 +146,9 @@ $emissao = date('d/m/Y H:i');
 
         <div class="total">Total de clientes: <?= (int) $total_geral ?></div>
     <?php endif; ?>
+
+            </td></tr>
+        </tbody>
+    </table>
 </body>
 </html>

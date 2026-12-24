@@ -26,9 +26,14 @@
         .acoes { margin-bottom: 16px; }
         .acoes button { padding: 8px 16px; cursor: pointer; background: #0b3d6b; color: #fff; border: 1px solid #0b3d6b; border-radius: 8px; font-weight: 600; }
         .acoes button:hover { background: #14558f; }
+        /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
+        table.moldura-print { width: 100%; border-collapse: collapse; }
+        table.moldura-print > thead > tr > td,
+        table.moldura-print > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
         @media print {
             .acoes { display: none; }
             body { margin: 8mm; }
+            table.moldura-print > thead { display: table-header-group; }
         }
     </style>
 </head>
@@ -39,16 +44,22 @@
     <button onclick="window.close()">Fechar</button>
 </div>
 
-<div class="cabecalho">
-    <div>
-        <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
-    </div>
-    <div class="direita">
-        <div class="numero">Cota&ccedil;&atilde;o - Pedido de compra <?= (int) $registro['numero'] ?></div>
-        <div>Data: <?= data_br($registro['data']) ?><?= $registro['hora'] ? ' as ' . html_escape(substr((string) $registro['hora'], 0, 5)) : '' ?></div>
-    </div>
-</div>
+<table class="moldura-print">
+    <thead>
+        <tr><td>
+            <div class="cabecalho">
+                <div>
+                    <h1><?= APP_NOME ?> - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</h1>
+                </div>
+                <div class="direita">
+                    <div class="numero">Cota&ccedil;&atilde;o - Pedido de compra <?= (int) $registro['numero'] ?></div>
+                    <div>Data: <?= data_br($registro['data']) ?><?= $registro['hora'] ? ' as ' . html_escape(substr((string) $registro['hora'], 0, 5)) : '' ?></div>
+                </div>
+            </div>
+        </td></tr>
+    </thead>
+    <tbody>
+        <tr><td>
 
 <h2>Fornecedor</h2>
 <div class="grade">
@@ -131,17 +142,23 @@
             <th>Produto</th>
             <th style="width:60px">Unid.</th>
             <th style="width:80px;text-align:right">Qtd</th>
+            <th class="direita" style="width:90px">Unitário</th>
+            <th class="direita" style="width:90px">Desconto</th>
+            <th class="direita" style="width:90px">Total</th>
         </tr>
     </thead>
     <tbody>
         <?php if (empty($itens)): ?>
-            <tr><td colspan="3">Nenhum item no pedido.</td></tr>
+            <tr><td colspan="6">Nenhum item no pedido.</td></tr>
         <?php else: ?>
             <?php foreach ($itens as $i): ?>
                 <tr>
                     <td><?= html_escape($i['descricao']) ?></td>
                     <td><?= html_escape($i['unidade']) ?></td>
                     <td class="direita"><?= numero_br($i['quantidade'], 0) ?></td>
+                    <td class="direita">&nbsp;</td>
+                    <td class="direita">&nbsp;</td>
+                    <td class="direita">&nbsp;</td>
                 </tr>
             <?php endforeach; ?>
         <?php endif; ?>
@@ -153,6 +170,10 @@
     <div>Fornecedor</div>
     <div>Aprovação</div>
 </div>
+
+        </td></tr>
+    </tbody>
+</table>
 
 </body>
 </html>

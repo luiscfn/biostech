@@ -27,7 +27,9 @@ $aba_atual = ($editando && isset($aba) && in_array($aba, array('dados', 'prazos'
     : 'dados';
 
 $pode_excluir_fornecedor = ! isset($pode_excluir) || $pode_excluir;
-$motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há registros vinculados.';
+$motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
+    ? $motivo_nao_excluir
+    : 'Não é possível excluir este fornecedor pois há registros vinculados.';
 ?>
 
 <div class="painel">
@@ -201,7 +203,6 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
             <div class="form-acoes">
                 <button type="submit" class="botao" id="botao-gravar-fornecedor"><?= $editando ? 'Gravar alterações' : 'Incluir' ?></button>
                 <a class="botao" href="<?= site_url('fornecedores') ?>">Cancelar</a>
-                <a class="botao" href="<?= site_url('fornecedores/novo') ?>">Novo</a>
 
                 <?php if ($editando): ?>
                                         <button type="submit" form="form-copiar-cliente" class="botao"
@@ -213,7 +214,12 @@ $motivo_nao_excluir = 'Não é possível excluir este fornecedor pois há regist
                             <?= $pode_excluir_fornecedor ? '' : 'disabled="disabled" title="' . html_escape($motivo_nao_excluir) . '"' ?>>Excluir</button>
                 <?php endif; ?>
 
-                <a class="botao" href="<?= site_url('fornecedores') ?>">Retornar a Pesquisa de Fornecedores</a>
+                <a class="botao" href="<?= site_url('fornecedores') ?>">Sair da Tela</a>
+
+                <?php if ($editando && ! $pode_excluir_fornecedor): ?>
+                    <span class="ajuda" style="color:#b02a37; font-weight:600;"
+                          title="<?= html_escape($motivo_nao_excluir) ?>">Fornecedor não pode ser Excluído, existem registros no sistema relacionados a ele.</span>
+                <?php endif; ?>
             </div>
 
         <?= form_close() ?>

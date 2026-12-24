@@ -31,13 +31,11 @@ $qs = http_build_query(array_filter(array(
                     </select>
                 </div>
 
-                <div class="campo" style="min-width:300px; flex:0 1 360px;">
+                <div class="campo" style="min-width:200px; flex:0 1 240px;">
                     <label style="display:block; margin-bottom:4px;">Cidade</label>
                     <input type="text" name="cidade" id="filtro_cidade" value="<?= html_escape($cidade) ?>" placeholder="Cidade">
                 </div>
-            </div>
 
-            <div class="filtros" style="flex-wrap:wrap; gap:10px 22px; align-items:flex-end;">
                 <div class="campo" style="min-width:130px; width:150px;">
                     <label style="display:block; margin-bottom:4px;">Ordenar</label>
                     <select name="ordem" id="filtro_ordem" style="min-width:0; width:100%;">
@@ -46,7 +44,9 @@ $qs = http_build_query(array_filter(array(
                         <option value="recente" <?= $ordem === 'recente' ? 'selected' : '' ?>>Mais recentes</option>
                     </select>
                 </div>
+            </div>
 
+            <div class="filtros" style="flex-wrap:wrap; gap:10px 22px; align-items:flex-end;">
                 <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
                     <button type="submit" class="botao">Pesquisar</button>
                     <button type="button" class="botao secundario" id="btn-limpar-filtros-fornecedores">Limpar</button>

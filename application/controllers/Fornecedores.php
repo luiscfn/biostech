@@ -163,6 +163,7 @@ class Fornecedores extends MY_Controller
 
         $uso = $this->fornecedor_model->uso($codigo);
         $total_uso = is_array($uso) ? array_sum(array_map('intval', $uso)) : 0;
+        $motivos_uso = $this->_motivos_uso($uso);
 
         $this->render('fornecedores/form', array(
             'registro'     => $registro,
@@ -175,6 +176,9 @@ class Fornecedores extends MY_Controller
             'aba'          => $aba_edit,
             'uso'          => $uso,
             'pode_excluir' => ($total_uso === 0),
+            'motivo_nao_excluir' => $motivos_uso
+                ? 'Não é possível excluir este fornecedor: existem ' . implode(', ', $motivos_uso) . ' vinculados.'
+                : '',
         ));
     }
 
@@ -202,21 +206,7 @@ class Fornecedores extends MY_Controller
 
         if ($total_uso > 0)
         {
-            $partes = array();
-            foreach (array(
-                'pedidos'         => 'pedido(s) de compra',
-                'cotacoes'        => 'cotacao(oes)',
-                'contas'          => 'conta(s) a pagar',
-                'dimensionamentos' => 'cotação(oes) de dimensionamento',
-            ) as $chave => $rotulo)
-            {
-                if ((int) $uso[$chave] > 0)
-                {
-                    $partes[] = numero_br($uso[$chave]) . ' ' . $rotulo;
-                }
-            }
-
-            $mensagem = 'Não é possível excluir o fornecedor: existem ' . implode(', ', $partes) . ' vinculados.';
+            $mensagem = 'Não é possível excluir o fornecedor: existem ' . implode(', ', $this->_motivos_uso($uso)) . ' vinculados.';
 
             $this->flash($mensagem, 'danger');
 
@@ -527,8 +517,51 @@ class Fornecedores extends MY_Controller
     }
 
     // ------------------------------------------------------------------
+
+    public function painel()
+    {
+        $this->menu_sub = 'painel';
+
+        $this->render('fornecedores/painel', array(
+            'resumo'     => $this->fornecedor_model->resumo(),
+            'por_cidade' => $this->fornecedor_model->por_cidade(),
+        ));
+    }
+
+    // ------------------------------------------------------------------
     // Auxiliares
     // ------------------------------------------------------------------
+
+    /**
+     * Rotulos dos documentos que impedem a exclusao do fornecedor.
+     */
+    private function _motivos_uso($uso)
+    {
+        $rotulos = array(
+            'pedidos'          => 'pedido(s) de compra',
+            'cotacoes'         => 'cotação(ões)',
+            'contas'           => 'conta(s) a pagar',
+            'contas_receber'   => 'conta(s) a receber',
+            'orcamentos'       => 'orçamento(s)',
+            'movimentos'       => 'movimento(s) de estoque',
+            'despesas_fixas'   => 'despesa(s) fixa(s)',
+            'dimensionamentos' => 'cotação(ões) de dimensionamento',
+        );
+
+        $motivos = array();
+
+        foreach ($rotulos as $chave => $rotulo)
+        {
+            $total = isset($uso[$chave]) ? (int) $uso[$chave] : 0;
+
+            if ($total > 0)
+            {
+                $motivos[] = numero_br($total) . ' ' . $rotulo;
+            }
+        }
+
+        return $motivos;
+    }
 
     private function _validar()
     {

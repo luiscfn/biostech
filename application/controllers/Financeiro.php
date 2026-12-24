@@ -1014,7 +1014,7 @@ class Financeiro extends MY_Controller
 
         if ($dia !== NULL && $this->financeiro_model->caixa_posterior_aberto($dia))
         {
-            $this->flash('Existe caixa aberto em data posterior: não é possível reabrir este dia.', 'erro');
+            $this->flash('Existe caixa aberto em data posterior: não Ã© possível reabrir este dia.', 'erro');
             redirect('financeiro/caixa_dia/' . $dia);
         }
 
@@ -1467,5 +1467,606 @@ class Financeiro extends MY_Controller
         )->row_array();
 
         return (float) $row['total'];
+    }
+
+    // ==================================================================
+    // Relatorios-specific methods for each Access report
+    // ==================================================================
+
+    public function relatorio_a02()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $cli  = $this->input->get('cli');
+        $nom  = $this->input->get('nom');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate, 'cli' => $cli, 'nom' => $nom);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_a02($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vtotal'] ?? $r['V_LIQ'] ?? $r['vliq'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Faturamento Por Data e Tipo de Pagamento';
+        $dados['tipo'] = 'a02';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['cli'] = $cli;
+        $dados['nom'] = $nom;
+        $dados['clientes'] = $this->financeiro_model->clientes_relatorio();
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_a02', $dados);
+    }
+
+    public function relatorio_a03()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $cli  = $this->input->get('cli');
+        $nom  = $this->input->get('nom');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate, 'cli' => $cli, 'nom' => $nom);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_a03($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vtotal'] ?? $r['V_LIQ'] ?? $r['vliq'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Faturamento Por Tipo de Pagamento e Data';
+        $dados['tipo'] = 'a03';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['cli'] = $cli;
+        $dados['nom'] = $nom;
+        $dados['clientes'] = $this->financeiro_model->clientes_relatorio();
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_a03', $dados);
+    }
+
+    public function relatorio_b02()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $cli  = $this->input->get('cli');
+        $nom  = $this->input->get('nom');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate, 'cli' => $cli, 'nom' => $nom);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_b02($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vtotal'] ?? $r['V_LIQ'] ?? $r['vliq'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Faturamento Data e Tipo Pagto com Peças';
+        $dados['tipo'] = 'b02';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['cli'] = $cli;
+        $dados['nom'] = $nom;
+        $dados['clientes'] = $this->financeiro_model->clientes_relatorio();
+        $dados['pecas_os'] = $this->financeiro_model->pecas_por_chamado(array_values(array_unique(array_column($dados['registros'], 'NUM_OS'))));
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_b02', $dados);
+    }
+
+    public function relatorio_b03()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $cli  = $this->input->get('cli');
+        $nom  = $this->input->get('nom');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate, 'cli' => $cli, 'nom' => $nom);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_b03($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vtotal'] ?? $r['V_LIQ'] ?? $r['vliq'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Faturamento Tipo Pagto e Data com Peças';
+        $dados['tipo'] = 'b03';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['cli'] = $cli;
+        $dados['nom'] = $nom;
+        $dados['clientes'] = $this->financeiro_model->clientes_relatorio();
+        $dados['pecas_os'] = $this->financeiro_model->pecas_por_chamado(array_values(array_unique(array_column($dados['registros'], 'NUM_OS'))));
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_b03', $dados);
+    }
+
+    public function relatorio_a04()
+    {
+        $mesano = $this->input->get('mesano');
+        $analitico = $this->input->get('analitico'); // Sim=1, Nao=0
+        if ($analitico === null || $analitico === '') { $analitico = 1; }
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('mesano' => $mesano, 'analitico' => $analitico);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_a04($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Faturamento por Tipo de Equipamento';
+        $dados['tipo'] = 'a04';
+        $dados['mesano'] = $mesano;
+        $dados['analitico'] = $analitico;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_a04', $dados);
+    }
+
+    public function relatorio_a04_02()
+    {
+        $mesano = $this->input->get('mesano');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('mesano' => $mesano);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_a04_02($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Faturamento por Tipo de Equipamento (Sintético)';
+        $dados['tipo'] = 'a04_02';
+        $dados['mesano'] = $mesano;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_a04_02', $dados);
+    }
+
+    public function relatorio_mov_caixa_02a()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_mov_caixa_02a($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['valor'] ?? $r['VALOR_ENTRADA1'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Transferidos para o Caixa Diário por Data';
+        $dados['tipo'] = 'mov_caixa_02a';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_mov_caixa_02a', $dados);
+    }
+
+    public function relatorio_mov_caixa_02b()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_mov_caixa_02b($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['valor'] ?? $r['VALOR_ENTRADA1'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Transferidos para o Caixa Diário por Setor';
+        $dados['tipo'] = 'mov_caixa_02b';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_mov_caixa_02b', $dados);
+    }
+
+    public function relatorio_balanco_mensal()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_balanco_mensal($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['saldo_mes'] ?? $r['SALDO_MES'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Balanço Mensal';
+        $dados['tipo'] = 'balanco_mensal';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_balanco_mensal', $dados);
+    }
+
+    public function relatorio_pedido_compra_f_01()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_pedido_compra_f_01($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['totger'] ?? $r['TOTGER'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Pedidos de Compra - Analítico';
+        $dados['tipo'] = 'ped_compra_f_01';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_pedido_compra_f_01', $dados);
+    }
+
+    public function relatorio_pedido_compra_f_02()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_pedido_compra_f_02($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['totger2'] ?? $r['TOTGER2'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Pedidos de Compra - por Fornecedor/Produto';
+        $dados['tipo'] = 'ped_compra_f_02';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_pedido_compra_f_02', $dados);
+    }
+
+    public function relatorio_bf_cr_01a()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $cli  = $this->input->get('cli');
+        $nom  = $this->input->get('nom');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate, 'cli' => $cli, 'nom' => $nom);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cr_01a($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas Recebidas - Sintético';
+        $dados['tipo'] = 'bf_cr_01a';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['cli'] = $cli;
+        $dados['nom'] = $nom;
+        $dados['clientes'] = $this->financeiro_model->clientes_relatorio();
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cr_01a', $dados);
+    }
+
+    public function relatorio_bf_cr_01aa()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $cli  = $this->input->get('cli');
+        $nom  = $this->input->get('nom');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate, 'cli' => $cli, 'nom' => $nom);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cr_01aa($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas Recebidas - por NF';
+        $dados['tipo'] = 'bf_cr_01aa';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['cli'] = $cli;
+        $dados['nom'] = $nom;
+        $dados['clientes'] = $this->financeiro_model->clientes_relatorio();
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cr_01aa', $dados);
+    }
+
+    public function relatorio_bf_cr_01b()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $cli  = $this->input->get('cli');
+        $nom  = $this->input->get('nom');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate, 'cli' => $cli, 'nom' => $nom);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cr_01b($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas a Receber - Sintético';
+        $dados['tipo'] = 'bf_cr_01b';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['cli'] = $cli;
+        $dados['nom'] = $nom;
+        $dados['clientes'] = $this->financeiro_model->clientes_relatorio();
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cr_01b', $dados);
+    }
+
+    public function relatorio_bf_cr_01c()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $cli  = $this->input->get('cli');
+        $nom  = $this->input->get('nom');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate, 'cli' => $cli, 'nom' => $nom);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cr_01c($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Notas Fiscais Emitidas - RECEBIDAS';
+        $dados['tipo'] = 'bf_cr_01c';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['cli'] = $cli;
+        $dados['nom'] = $nom;
+        $dados['clientes'] = $this->financeiro_model->clientes_relatorio();
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cr_01c', $dados);
+    }
+
+    public function relatorio_bf_cr_01r()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $cli  = $this->input->get('cli');
+        $nom  = $this->input->get('nom');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate, 'cli' => $cli, 'nom' => $nom);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cr_01r($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Notas Fiscais Emitidas - A RECEBER';
+        $dados['tipo'] = 'bf_cr_01r';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['cli'] = $cli;
+        $dados['nom'] = $nom;
+        $dados['clientes'] = $this->financeiro_model->clientes_relatorio();
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cr_01r', $dados);
+    }
+
+    public function relatorio_bf_cp_02a()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cp_02a($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas Pagas - por Centro de Custos';
+        $dados['tipo'] = 'bf_cp_02a';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cp_02a', $dados);
+    }
+
+    public function relatorio_bf_cp_01a()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cp_01a($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas Pagas - por Fornecedor';
+        $dados['tipo'] = 'bf_cp_01a';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cp_01a', $dados);
+    }
+
+    public function relatorio_bf_cp_02b()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cp_02b($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas a Pagar - por Centro de Custos';
+        $dados['tipo'] = 'bf_cp_02b';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cp_02b', $dados);
+    }
+
+    public function relatorio_bf_cp_01b()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cp_01b($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas a Pagar - por Fornecedor';
+        $dados['tipo'] = 'bf_cp_01b';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cp_01b', $dados);
+    }
+
+    public function relatorio_bf_cp_02c()
+    {
+        $mesano = $this->input->get('mesano');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('mesano' => $mesano);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cp_02c($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas Pagas por Centro de Custos';
+        $dados['tipo'] = 'bf_cp_02c';
+        $dados['mesano'] = $mesano;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cp_02c', $dados);
+    }
+
+    public function relatorio_bf_cp_02c_ano()
+    {
+        $filtrado = TRUE; // sem filtros na tela
+
+        $f = array();
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cp_02c_ano($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas Pagas por Centro de Custos (Anual)';
+        $dados['tipo'] = 'bf_cp_02c_ano';
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cp_02c_ano', $dados);
+    }
+
+    public function relatorio_bf_cp_02d()
+    {
+        $de   = (string) $this->input->get('de');
+        $ate  = (string) $this->input->get('ate');
+        $filtrado = $this->input->get('filtrar') !== FALSE;
+
+
+        $f = array('de' => $de, 'ate' => $ate);
+        $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_bf_cp_02d($f) : array();
+        $dados['total'] = 0;
+        if (!empty($dados['registros'])) {
+            $s = 0; foreach ($dados['registros'] as $r) $s += (float)($r['vliq'] ?? $r['V_LIQ'] ?? 0);
+            $dados['total'] = $s;
+        }
+
+        $dados['titulo'] = 'Contas a Pagar por Centro de Custos';
+        $dados['tipo'] = 'bf_cp_02d';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
+        $dados['filtrado'] = $filtrado;
+        $this->titulo = $dados['titulo'];
+        $this->render('financeiro/relatorio_bf_cp_02d', $dados);
+    }
+
+    public function relatorio_b02a()
+    {
+        // Sub-relatório do B02 (peças aplicadas) - incorporado na própria view B02.
+        redirect('financeiro/relatorio-b02');
     }
 }

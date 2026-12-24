@@ -198,7 +198,7 @@ class Produtos extends MY_Controller
         }
 
         $total = $this->produto_model->total($busca, $grupo, $subgrupo, $situacao);
-        $pag   = $this->paginar($total, 7, $pagina);
+        $pag   = $this->paginar($total, 6, $pagina);
 
         $dados = array(
             'registros' => $this->produto_model->listar(

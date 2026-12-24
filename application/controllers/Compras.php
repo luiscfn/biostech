@@ -981,10 +981,17 @@ class Compras extends MY_Controller
             show_404();
         }
 
+        $condicao_pagamento_nome = '';
+        if ( ! empty($pedido['condicao_pagamento']))
+        {
+            $this->load->model('dominio_model');
+            $condicao_pagamento_nome = (string) $this->dominio_model->nome('condicao_pagamento', $pedido['condicao_pagamento']);
+        }
+
         $this->load->view('compras/imprimir_pedido', array(
-            'registro' => $pedido,
-            'itens'    => $this->compras_model->itens_pedido($numero),
-            'parcelas' => $this->compras_model->parcelas($numero),
+            'registro'                => $pedido,
+            'itens'                   => $this->compras_model->itens_pedido($numero),
+            'condicao_pagamento_nome' => $condicao_pagamento_nome,
         ));
     }
 

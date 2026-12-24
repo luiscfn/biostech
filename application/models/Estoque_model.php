@@ -46,7 +46,7 @@ class Estoque_model extends MY_Model
 
         if ($busca !== '')
         {
-            $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+            $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
             $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
 
             $onde[] = '(' . sprintf($sem_acento, 'p.descricao') . ' LIKE ?'
@@ -235,7 +235,7 @@ class Estoque_model extends MY_Model
 
         if ($busca !== '')
         {
-            $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+            $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
             $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
 
             $onde[] = '(' . sprintf($sem_acento, 'p.descricao') . ' LIKE ? OR lower(p.codigo) LIKE ?)';
@@ -283,6 +283,400 @@ class Estoque_model extends MY_Model
             $onde ? 'WHERE ' . implode(' AND ', $onde) : '',
             $params,
         );
+    }
+
+    // ==================================================================
+    // InventÃ¡rio (contagem multi-itens)
+    // ==================================================================
+
+    public function listar_inventarios($filtros = array(), $limit = NULL, $offset = NULL)
+    {
+        $onde = array('1=1');
+        $params = array();
+
+        if ( ! empty($filtros['data_inicio'])) { $onde[] = 'i.data >= ?'; $params[] = $filtros['data_inicio']; }
+        if ( ! empty($filtros['data_fim']))    { $onde[] = 'i.data <= ?'; $params[] = $filtros['data_fim']; }
+        if ( ! empty($filtros['status']))      { $onde[] = 'i.status = ?'; $params[] = $filtros['status']; }
+        if ( ! empty($filtros['funcionario_contagem_id'])) { $onde[] = 'i.funcionario_contagem_id = ?'; $params[] = (int) $filtros['funcionario_contagem_id']; }
+        if ( ! empty($filtros['funcionario_lancamento_id'])) { $onde[] = 'i.funcionario_lancamento_id = ?'; $params[] = (int) $filtros['funcionario_lancamento_id']; }
+
+        $sql = "SELECT i.*,
+                       (SELECT u.nome FROM " . T_USUARIOS . " u WHERE u.funcionario_id = i.funcionario_contagem_id ORDER BY u.id LIMIT 1) AS funcionario_contagem_nome,
+                       (SELECT u.nome FROM " . T_USUARIOS . " u WHERE u.funcionario_id = i.funcionario_lancamento_id ORDER BY u.id LIMIT 1) AS funcionario_lancamento_nome,
+                       (SELECT COUNT(*) FROM material_grafico.biostech_estoque_inventario_itens ii WHERE ii.inventario_id = i.id) AS itens
+                  FROM material_grafico.biostech_estoque_inventarios i
+                 WHERE " . implode(' AND ', $onde) . "
+                 ORDER BY i.id DESC";
+
+        if ($limit !== NULL) { $sql .= ' LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset; }
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    public function total_inventarios($filtros = array())
+    {
+        $onde = array('1=1');
+        $params = array();
+        if ( ! empty($filtros['data_inicio'])) { $onde[] = 'i.data >= ?'; $params[] = $filtros['data_inicio']; }
+        if ( ! empty($filtros['data_fim']))    { $onde[] = 'i.data <= ?'; $params[] = $filtros['data_fim']; }
+        if ( ! empty($filtros['status']))      { $onde[] = 'i.status = ?'; $params[] = $filtros['status']; }
+        if ( ! empty($filtros['funcionario_contagem_id'])) { $onde[] = 'i.funcionario_contagem_id = ?'; $params[] = (int) $filtros['funcionario_contagem_id']; }
+        if ( ! empty($filtros['funcionario_lancamento_id'])) { $onde[] = 'i.funcionario_lancamento_id = ?'; $params[] = (int) $filtros['funcionario_lancamento_id']; }
+        $row = $this->db->query(
+            "SELECT COUNT(*) AS total FROM material_grafico.biostech_estoque_inventarios i WHERE " . implode(' AND ', $onde),
+            $params
+        )->row_array();
+        return isset($row['total']) ? (int) $row['total'] : 0;
+    }
+
+    public function obter_inventario($id)
+    {
+        return $this->db->query(
+            "SELECT i.*,
+                    (SELECT u.nome FROM " . T_USUARIOS . " u WHERE u.funcionario_id = i.funcionario_contagem_id ORDER BY u.id LIMIT 1) AS funcionario_contagem_nome,
+                    (SELECT u.nome FROM " . T_USUARIOS . " u WHERE u.funcionario_id = i.funcionario_lancamento_id ORDER BY u.id LIMIT 1) AS funcionario_lancamento_nome
+               FROM material_grafico.biostech_estoque_inventarios i
+              WHERE i.id = ?",
+            array((int) $id)
+        )->row_array();
+    }
+
+    public function itens_inventario($inventario_id)
+    {
+        return $this->db->query(
+            "SELECT ii.*, p.descricao AS produto, p.codigo AS produto_codigo, p.unidade,
+                    COALESCE(es.quantidade, 0) AS saldo_atual
+               FROM material_grafico.biostech_estoque_inventario_itens ii
+               JOIN " . T_PRODUTOS . " p ON p.id = ii.produto_id
+               LEFT JOIN " . T_ESTOQUE_SALDOS . " es ON es.produto_id = ii.produto_id
+              WHERE ii.inventario_id = ?
+              ORDER BY p.descricao",
+            array((int) $inventario_id)
+        )->result_array();
+    }
+
+    public function salvar_inventario($id, $dados, $usuario)
+    {
+        $cab = array(
+            'data'       => ! empty($dados['data']) ? $dados['data'] : date('Y-m-d'),
+            'observacao' => isset($dados['observacao']) ? trim((string) $dados['observacao']) : NULL,
+            'funcionario_contagem_id'  => ! empty($dados['funcionario_contagem_id']) ? (int) $dados['funcionario_contagem_id'] : NULL,
+            'funcionario_lancamento_id'=> ! empty($dados['funcionario_lancamento_id']) ? (int) $dados['funcionario_lancamento_id'] : NULL,
+        );
+
+        $id = (int) $id;
+        if ($id > 0)
+        {
+            $this->db->query(
+                "UPDATE material_grafico.biostech_estoque_inventarios
+                    SET data = ?, observacao = ?, funcionario_contagem_id = ?, funcionario_lancamento_id = ?
+                  WHERE id = ? AND status = 'aberto'",
+                array($cab['data'], $cab['observacao'], $cab['funcionario_contagem_id'], $cab['funcionario_lancamento_id'], $id)
+            );
+            return $id;
+        }
+
+        $row = $this->db->query("SELECT COALESCE(MAX(id),0)+1 AS id FROM material_grafico.biostech_estoque_inventarios")->row_array();
+        $novo = (int) $row['id'];
+        $this->db->query(
+            "INSERT INTO material_grafico.biostech_estoque_inventarios
+                (id, data, usuario, status, observacao, created_at, funcionario_contagem_id, funcionario_lancamento_id)
+             VALUES (?, ?, ?, 'aberto', ?, now(), ?, ?)",
+            array($novo, $cab['data'], $usuario['login'], $cab['observacao'], $cab['funcionario_contagem_id'], $cab['funcionario_lancamento_id'])
+        );
+        return $novo;
+    }
+
+    public function adicionar_item_inventario($inventario_id, $produto_id, $qtd_contada)
+    {
+        $inventario_id = (int) $inventario_id;
+        $produto_id = (int) $produto_id;
+        $qtd_contada = (int) $qtd_contada;
+        if ($inventario_id <= 0 || $produto_id <= 0) return array('ok' => FALSE, 'erro' => 'Dados invÃ¡lidos.');
+
+        $inv = $this->obter_inventario($inventario_id);
+        if (empty($inv) || $inv['status'] !== 'aberto') return array('ok' => FALSE, 'erro' => 'InventÃ¡rio nÃ£o estÃ¡ aberto.');
+
+        $saldo = $this->db->query(
+            "SELECT COALESCE(es.quantidade,0) AS saldo FROM " . T_PRODUTOS . " p
+               LEFT JOIN " . T_ESTOQUE_SALDOS . " es ON es.produto_id = p.id
+              WHERE p.id = ?", array($produto_id))->row_array();
+        if (empty($saldo) && $saldo !== array('saldo' => 0))
+        {
+            // ensure product exists
+        }
+        $existe = $this->db->query("SELECT id FROM " . T_PRODUTOS . " WHERE id = ?", array($produto_id))->row_array();
+        if (empty($existe)) return array('ok' => FALSE, 'erro' => 'Produto nÃ£o encontrado.');
+
+        $saldo_sistema = (int) (isset($saldo['saldo']) ? $saldo['saldo'] : 0);
+        $dif = $qtd_contada - $saldo_sistema;
+
+        $ja = $this->db->query(
+            "SELECT inventario_id FROM material_grafico.biostech_estoque_inventario_itens WHERE inventario_id = ? AND produto_id = ?",
+            array($inventario_id, $produto_id))->row_array();
+
+        if ($ja)
+        {
+            $this->db->query(
+                "UPDATE material_grafico.biostech_estoque_inventario_itens
+                    SET saldo_sistema = ?, quantidade_contada = ?, diferenca = ?
+                  WHERE inventario_id = ? AND produto_id = ?",
+                array($saldo_sistema, $qtd_contada, $dif, $inventario_id, $produto_id));
+        }
+        else
+        {
+            $this->db->query(
+                "INSERT INTO material_grafico.biostech_estoque_inventario_itens
+                    (inventario_id, produto_id, saldo_sistema, quantidade_contada, diferenca)
+                 VALUES (?, ?, ?, ?, ?)",
+                array($inventario_id, $produto_id, $saldo_sistema, $qtd_contada, $dif));
+        }
+
+        return array('ok' => TRUE);
+    }
+
+    public function remover_item_inventario($inventario_id, $produto_id)
+    {
+        $this->db->query(
+            "DELETE FROM material_grafico.biostech_estoque_inventario_itens WHERE inventario_id = ? AND produto_id = ?",
+            array((int) $inventario_id, (int) $produto_id));
+        return TRUE;
+    }
+
+    public function confirmar_inventario($inventario_id, $usuario)
+    {
+        $inventario_id = (int) $inventario_id;
+        $inv = $this->obter_inventario($inventario_id);
+        if (empty($inv)) return array('ok' => FALSE, 'erro' => 'InventÃ¡rio nÃ£o encontrado.');
+        if ($inv['status'] !== 'aberto') return array('ok' => FALSE, 'erro' => 'InventÃ¡rio jÃ¡ estÃ¡ fechado.');
+
+        $itens = $this->itens_inventario($inventario_id);
+        if (empty($itens)) return array('ok' => FALSE, 'erro' => 'Adicione pelo menos um produto ao inventÃ¡rio.');
+
+        $this->db->trans_start();
+
+        foreach ($itens as $it)
+        {
+            // recalcula saldo atual no momento da confirmaÃ§Ã£o
+            $saldo = $this->db->query(
+                "SELECT COALESCE(quantidade,0) AS quantidade FROM " . T_ESTOQUE_SALDOS . " WHERE produto_id = ? FOR UPDATE",
+                array((int) $it['produto_id']))->row_array();
+            $saldo_atual = $saldo ? (int) $saldo['quantidade'] : 0;
+            $contada = (int) $it['quantidade_contada'];
+            $dif = $contada - $saldo_atual;
+            if ($dif === 0) continue;
+
+            $tipo = $dif > 0 ? 'entrada' : 'saida';
+            $qtd  = abs($dif);
+
+            $mov = $this->_movimentar($tipo, array(array(
+                'produto_id' => (int) $it['produto_id'],
+                'quantidade' => $qtd,
+                'custo_unitario' => NULL,
+            )), array(
+                'motivo'         => 'InventÃ¡rio #' . $inventario_id . ($inv['observacao'] ? ' - ' . $inv['observacao'] : ''),
+                'observacao'     => 'Ajuste por inventÃ¡rio',
+                'origem'         => 'inventario',
+                'origem_id'      => (string) $inventario_id,
+                'data_movimento' => $inv['data'],
+            ), $usuario, FALSE);
+
+            if ( ! $mov['ok'])
+            {
+                $this->db->trans_rollback();
+                return $mov;
+            }
+
+            // atualiza item com saldo usado
+            $this->db->query(
+                "UPDATE material_grafico.biostech_estoque_inventario_itens
+                    SET saldo_sistema = ?, diferenca = ?
+                  WHERE inventario_id = ? AND produto_id = ?",
+                array($saldo_atual, $dif, $inventario_id, (int) $it['produto_id']));
+        }
+
+        $this->db->query(
+            "UPDATE material_grafico.biostech_estoque_inventarios SET status = 'fechado', fechado_at = now() WHERE id = ?",
+            array($inventario_id));
+
+        $this->db->trans_complete();
+        if ($this->db->trans_status() === FALSE)
+        {
+            return array('ok' => FALSE, 'erro' => 'Falha ao confirmar inventÃ¡rio.');
+        }
+
+        return array('ok' => TRUE);
+    }
+
+    public function listar_lotes_movimento($tipo, $filtros = array(), $limit = NULL, $offset = NULL)
+    {
+        list($where, $params) = $this->_filtro_lotes_movimento($tipo, $filtros);
+
+        $sql = "SELECT m.lote,
+                       MIN(m.created_at) AS data_movimento,
+                       MIN(m.documento) AS documento,
+                       MIN(m.motivo) AS motivo,
+                       MIN(m.observacao) AS observacao,
+                       MIN(m.usuario) AS usuario,
+                       MIN(f.razao_social) AS fornecedor_nome,
+                       MIN(s.nome) AS setor_nome,
+                       MIN(u.nome) AS funcionario_nome,
+                       COUNT(*) AS itens,
+                       SUM(m.quantidade) AS quantidade_total,
+                       SUM(m.quantidade * COALESCE(m.custo_unitario, 0)) AS valor_total
+                  FROM " . T_ESTOQUE_MOVIMENTOS . " m
+                  LEFT JOIN " . T_FORNECEDORES . " f ON f.codigo = m.fornecedor_id
+                  LEFT JOIN " . T_SETORES . " s ON s.id = m.setor_id
+                  LEFT JOIN " . T_USUARIOS . " u ON u.funcionario_id = m.funcionario_id
+                 {$where}
+                 GROUP BY m.lote
+                 ORDER BY data_movimento DESC, m.lote DESC";
+
+        if ($limit !== NULL)
+        {
+            $sql .= " LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+        }
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    public function total_lotes_movimento($tipo, $filtros = array())
+    {
+        list($where, $params) = $this->_filtro_lotes_movimento($tipo, $filtros);
+
+        $sql = "SELECT COUNT(DISTINCT m.lote) AS total
+                  FROM " . T_ESTOQUE_MOVIMENTOS . " m
+                 {$where}";
+
+        $row = $this->db->query($sql, $params)->row_array();
+        return isset($row['total']) ? (int) $row['total'] : 0;
+    }
+
+    private function _filtro_lotes_movimento($tipo, $filtros = array())
+    {
+        $onde = array('m.tipo = ?', 'm.lote IS NOT NULL');
+        $params = array($tipo);
+
+        if ( ! empty($filtros['fornecedor_id']))
+        {
+            $onde[] = 'm.fornecedor_id = ?';
+            $params[] = (int) $filtros['fornecedor_id'];
+        }
+
+        if ( ! empty($filtros['documento']))
+        {
+            $onde[] = 'm.documento ILIKE ?';
+            $params[] = '%' . trim((string) $filtros['documento']) . '%';
+        }
+
+        if ( ! empty($filtros['setor_id']))
+        {
+            $onde[] = 'm.setor_id = ?';
+            $params[] = (int) $filtros['setor_id'];
+        }
+
+        if ( ! empty($filtros['funcionario_id']))
+        {
+            $onde[] = 'm.funcionario_id = ?';
+            $params[] = (int) $filtros['funcionario_id'];
+        }
+
+        if ( ! empty($filtros['data_inicio']))
+        {
+            $onde[] = 'm.created_at::date >= ?';
+            $params[] = $filtros['data_inicio'];
+        }
+
+        if ( ! empty($filtros['data_fim']))
+        {
+            $onde[] = 'm.created_at::date <= ?';
+            $params[] = $filtros['data_fim'];
+        }
+
+        return array('WHERE ' . implode(' AND ', $onde), $params);
+    }
+
+    public function obter_lote_movimento($lote)
+    {
+        $lote = (int) $lote;
+        if ($lote <= 0) { return NULL; }
+
+        return $this->db->query(
+            "SELECT m.lote,
+                    MIN(m.created_at) AS data_movimento,
+                    MIN(m.documento) AS documento,
+                    MIN(m.motivo) AS motivo,
+                    MIN(m.observacao) AS observacao,
+                    MIN(m.fornecedor_id) AS fornecedor_id,
+                    MIN(f.razao_social) AS fornecedor_nome,
+                    MIN(m.setor_id) AS setor_id,
+                    MIN(m.funcionario_id) AS funcionario_id,
+                    MIN(s.nome) AS setor_nome,
+                    MIN(u.nome) AS funcionario_nome,
+                    MIN(m.tipo) AS tipo
+               FROM " . T_ESTOQUE_MOVIMENTOS . " m
+               LEFT JOIN " . T_FORNECEDORES . " f ON f.codigo = m.fornecedor_id
+               LEFT JOIN " . T_SETORES . " s ON s.id = m.setor_id
+               LEFT JOIN " . T_USUARIOS . " u ON u.funcionario_id = m.funcionario_id
+              WHERE m.lote = ?
+              GROUP BY m.lote",
+            array($lote)
+        )->row_array();
+    }
+
+    public function itens_lote_movimento($lote)
+    {
+        $lote = (int) $lote;
+        if ($lote <= 0) { return array(); }
+
+        return $this->db->query(
+            "SELECT m.produto_id, m.quantidade, m.custo_unitario,
+                    m.saldo_anterior, m.saldo_posterior,
+                    COALESCE(es.quantidade, 0) AS saldo_atual,
+                    p.descricao AS produto, p.codigo AS produto_codigo, p.unidade
+               FROM " . T_ESTOQUE_MOVIMENTOS . " m
+               JOIN " . T_PRODUTOS . " p ON p.id = m.produto_id
+               LEFT JOIN " . T_ESTOQUE_SALDOS . " es ON es.produto_id = m.produto_id
+              WHERE m.lote = ?
+              ORDER BY p.descricao, m.id",
+            array($lote)
+        )->result_array();
+    }
+
+    public function atualizar_cabecalho_lote($lote, $cabecalho)
+    {
+        $lote = (int) $lote;
+        if ($lote <= 0) { return FALSE; }
+
+        $campos = array(
+            'documento'     => isset($cabecalho['documento']) ? trim((string) $cabecalho['documento']) : NULL,
+            'observacao'    => isset($cabecalho['observacao']) ? trim((string) $cabecalho['observacao']) : NULL,
+            'motivo'        => isset($cabecalho['motivo']) ? trim((string) $cabecalho['motivo']) : NULL,
+            'fornecedor_id' => ! empty($cabecalho['fornecedor_id']) ? (int) $cabecalho['fornecedor_id'] : NULL,
+            'setor_id'      => ! empty($cabecalho['setor_id']) ? (int) $cabecalho['setor_id'] : NULL,
+            'funcionario_id'=> ! empty($cabecalho['funcionario_id']) ? (int) $cabecalho['funcionario_id'] : NULL,
+        );
+
+        $data_mov = isset($cabecalho['data_movimento']) ? trim((string) $cabecalho['data_movimento']) : '';
+        if ($data_mov !== '')
+        {
+            $campos['created_at'] = $data_mov . ' 00:00:00';
+        }
+
+        $sets = array();
+        $params = array();
+        foreach ($campos as $k => $v)
+        {
+            $sets[] = $k . ' = ?';
+            $params[] = $v;
+        }
+        $params[] = $lote;
+
+        $this->db->query(
+            "UPDATE " . T_ESTOQUE_MOVIMENTOS . " SET " . implode(', ', $sets) . " WHERE lote = ?",
+            $params
+        );
+        return TRUE;
     }
 
     public function listar_movimentos($filtros = array(), $limit = NULL, $offset = NULL)
@@ -350,7 +744,7 @@ class Estoque_model extends MY_Model
     {
         if ( ! in_array($tipo, array('entrada', 'saida'), TRUE))
         {
-            return array('ok' => FALSE, 'erro' => 'Tipo de movimento inválido.');
+            return array('ok' => FALSE, 'erro' => 'Tipo de movimento invÃ¡lido.');
         }
 
         $itens = $this->_normalizar_itens($itens);
@@ -366,6 +760,8 @@ class Estoque_model extends MY_Model
         $setor      = ! empty($cabecalho['setor_id']) ? (int) $cabecalho['setor_id'] : NULL;
         $funcionario = ! empty($cabecalho['funcionario_id']) ? (int) $cabecalho['funcionario_id'] : NULL;
         $motivo     = isset($cabecalho['motivo']) ? trim((string) $cabecalho['motivo']) : NULL;
+        $data_mov   = isset($cabecalho['data_movimento']) ? trim((string) $cabecalho['data_movimento']) : '';
+        $data_mov   = ($data_mov !== '') ? $data_mov : date('Y-m-d');
 
         $origem = isset($cabecalho['origem']) ? strtolower(trim((string) $cabecalho['origem'])) : 'manual';
 
@@ -397,7 +793,7 @@ class Estoque_model extends MY_Model
                     $this->db->trans_rollback();
                 }
 
-                return array('ok' => FALSE, 'erro' => 'Produto ' . $item['produto_id'] . ' não encontrado.');
+                return array('ok' => FALSE, 'erro' => 'Produto ' . $item['produto_id'] . ' nÃ£o encontrado.');
             }
 
             $this->db->query(
@@ -437,7 +833,7 @@ class Estoque_model extends MY_Model
 
                     return array(
                         'ok'   => FALSE,
-                        'erro' => $produto['descricao'] . ': saldo insuficiente (disponível ' . $anterior . ', solicitado ' . $qtd . ').',
+                        'erro' => $produto['descricao'] . ': saldo insuficiente (disponÃ­vel ' . $anterior . ', solicitado ' . $qtd . ').',
                     );
                 }
 
@@ -462,6 +858,7 @@ class Estoque_model extends MY_Model
                 'motivo'          => $motivo,
                 'origem'          => $origem,
                 'origem_id'       => $origem_id,
+                'created_at'      => $data_mov . ' ' . date('H:i:s'),
             ));
 
             $this->db->query(
@@ -504,7 +901,7 @@ class Estoque_model extends MY_Model
 
         if ($contada < 0)
         {
-            return array('ok' => FALSE, 'erro' => 'A quantidade contada não pode ser negativa.');
+            return array('ok' => FALSE, 'erro' => 'A quantidade contada nÃ£o pode ser negativa.');
         }
 
         $produto = $this->db->query(
@@ -514,7 +911,7 @@ class Estoque_model extends MY_Model
 
         if (empty($produto))
         {
-            return array('ok' => FALSE, 'erro' => 'Produto não encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Produto nÃ£o encontrado.');
         }
 
         $this->db->trans_start();
@@ -583,7 +980,7 @@ class Estoque_model extends MY_Model
                 'setor_id'        => NULL,
                 'funcionario_id'  => NULL,
                 'custo_unitario'  => NULL,
-                'motivo'          => $motivo ? $motivo : 'Ajuste de inventário',
+                'motivo'          => $motivo ? $motivo : 'Ajuste de inventÃ¡rio',
                 'origem'          => 'inventario',
                 'inventario_id'   => $inventario_id,
             ));
@@ -610,23 +1007,6 @@ class Estoque_model extends MY_Model
             'diferenca'     => $diferenca,
             'saldo'         => $contada,
         );
-    }
-
-    public function listar_inventarios($limit = NULL, $offset = NULL)
-    {
-        $sql = "SELECT i.*, count(it.produto_id) AS itens,
-                       COALESCE(sum(abs(it.diferenca)), 0) AS diferenca_total
-                  FROM " . T_ESTOQUE_INVENTARIOS . " i
-                  LEFT JOIN " . T_ESTOQUE_INVENTARIO_ITENS . " it ON it.inventario_id = i.id
-                 GROUP BY i.id
-                 ORDER BY i.data DESC, i.id DESC";
-
-        if ($limit !== NULL)
-        {
-            $sql .= ' LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset;
-        }
-
-        return $this->db->query($sql)->result_array();
     }
 
     public function inventarios_produto($produto_id, $limit = 20)
@@ -684,7 +1064,7 @@ class Estoque_model extends MY_Model
                 $this->db->trans_rollback();
             }
 
-            return array('ok' => FALSE, 'erro' => 'Movimento não encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Movimento nÃ£o encontrado.');
         }
 
         if (bd_bool($m['estornado']))
@@ -694,7 +1074,7 @@ class Estoque_model extends MY_Model
                 $this->db->trans_rollback();
             }
 
-            return array('ok' => FALSE, 'erro' => 'Este movimento já foi estornado.');
+            return array('ok' => FALSE, 'erro' => 'Este movimento jÃ¡ foi estornado.');
         }
 
         if ($m['origem'] === 'chamado')
@@ -722,7 +1102,7 @@ class Estoque_model extends MY_Model
                 $this->db->trans_rollback();
             }
 
-            return array('ok' => FALSE, 'erro' => 'Saldo do produto não encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Saldo do produto nÃ£o encontrado.');
         }
 
         $anterior  = (int) $saldo['quantidade'];
@@ -741,7 +1121,7 @@ class Estoque_model extends MY_Model
                     $this->db->trans_rollback();
                 }
 
-                return array('ok' => FALSE, 'erro' => 'Estorno deixaria o saldo negativo (disponível ' . $anterior . ').');
+                return array('ok' => FALSE, 'erro' => 'Estorno deixaria o saldo negativo (disponÃ­vel ' . $anterior . ').');
             }
 
             $consumida += $qtd;
@@ -1008,7 +1388,7 @@ class Estoque_model extends MY_Model
 
             if ($nome === '')
             {
-                return array('ok' => FALSE, 'erro' => 'Informe a descrição do grupo.');
+                return array('ok' => FALSE, 'erro' => 'Informe a descriÃ§Ã£o do grupo.');
             }
 
             $this->db->query(
@@ -1042,7 +1422,7 @@ class Estoque_model extends MY_Model
 
             if ($grupo === '' || $codigo === '' || $nome === '')
             {
-                return array('ok' => FALSE, 'erro' => 'Informe o grupo, o código e a descrição do subgrupo.');
+                return array('ok' => FALSE, 'erro' => 'Informe o grupo, o cÃ³digo e a descriÃ§Ã£o do subgrupo.');
             }
 
             $this->db->query(
@@ -1112,7 +1492,7 @@ class Estoque_model extends MY_Model
             return array('ok' => TRUE, 'erro' => NULL);
         }
 
-        return array('ok' => FALSE, 'erro' => 'Tipo de catálogo inválido.');
+        return array('ok' => FALSE, 'erro' => 'Tipo de catÃ¡logo invÃ¡lido.');
     }
 
     public function excluir_catalogo($tipo, $chaves, $usuario)
@@ -1123,7 +1503,7 @@ class Estoque_model extends MY_Model
 
         if ($uso > 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Não é possível excluir: existem registros vinculados a este cadastro (' . $uso . ').');
+            return array('ok' => FALSE, 'erro' => 'NÃ£o Ã© possÃ­vel excluir: existem registros vinculados a este cadastro (' . $uso . ').');
         }
 
         if ($tipo === 'grupo')
@@ -1154,7 +1534,7 @@ class Estoque_model extends MY_Model
 
             if ( ! isset($tabelas[$tipo]))
             {
-                return array('ok' => FALSE, 'erro' => 'Tipo de catálogo inválido.');
+                return array('ok' => FALSE, 'erro' => 'Tipo de catÃ¡logo invÃ¡lido.');
             }
 
             $this->db->query(
@@ -1219,7 +1599,7 @@ class Estoque_model extends MY_Model
             return array();
         }
 
-        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+        $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
         $like       = '%' . mb_strtolower($termo, 'UTF-8') . '%';
         $excluir_id = (int) $excluir_id;
 
@@ -1282,7 +1662,7 @@ class Estoque_model extends MY_Model
             return array('', array());
         }
 
-        $sem_acento = "translate(lower(%s), 'áàãâäéèêëíìîïóòõôöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')";
+        $sem_acento = "translate(lower(%s), 'Ã¡Ã Ã£Ã¢Ã¤Ã©Ã¨ÃªÃ«Ã­Ã¬Ã®Ã¯Ã³Ã²ÃµÃ´Ã¶ÃºÃ¹Ã»Ã¼Ã§', 'aaaaaeeeeiiiiooooouuuuc')";
         $termo      = '%' . mb_strtolower($busca, 'UTF-8') . '%';
 
         $onde = '(' . sprintf($sem_acento, 'razao_social') . ' LIKE ?'
@@ -1339,7 +1719,7 @@ class Estoque_model extends MY_Model
 
         if ($razao === '')
         {
-            return array('ok' => FALSE, 'erro' => 'Informe a razão social do fornecedor.', 'codigo' => NULL);
+            return array('ok' => FALSE, 'erro' => 'Informe a razÃ£o social do fornecedor.', 'codigo' => NULL);
         }
 
         if ($this->_vazio($codigo))
@@ -1440,7 +1820,7 @@ class Estoque_model extends MY_Model
 
         if (empty($existe))
         {
-            return array('ok' => FALSE, 'erro' => 'Produto não encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Produto nÃ£o encontrado.');
         }
 
         $codigo_forn = trim((string) $codigo_forn);
@@ -1635,25 +2015,25 @@ class Estoque_model extends MY_Model
         if (empty($base))
         {
             $this->db->trans_rollback();
-            return array('ok' => FALSE, 'erro' => 'Produto base não encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Produto base nÃ£o encontrado.');
         }
 
         if (empty($destino))
         {
             $this->db->trans_rollback();
-            return array('ok' => FALSE, 'erro' => 'Produto a ser trocado não encontrado.');
+            return array('ok' => FALSE, 'erro' => 'Produto a ser trocado nÃ£o encontrado.');
         }
 
         if ((float) $base['valor_compra'] <= 0)
         {
             $this->db->trans_rollback();
-            return array('ok' => FALSE, 'erro' => 'Produto base está com valor de compra nulo ou menor/igual a zero. Altere o valor no cadastro de produtos.');
+            return array('ok' => FALSE, 'erro' => 'Produto base estÃ¡ com valor de compra nulo ou menor/igual a zero. Altere o valor no cadastro de produtos.');
         }
 
         if ((float) $base['valor_venda'] <= 0)
         {
             $this->db->trans_rollback();
-            return array('ok' => FALSE, 'erro' => 'Produto base está com valor de venda nulo ou menor/igual a zero. Altere o valor no cadastro de produtos.');
+            return array('ok' => FALSE, 'erro' => 'Produto base estÃ¡ com valor de venda nulo ou menor/igual a zero. Altere o valor no cadastro de produtos.');
         }
 
         $this->db->query(
@@ -1681,7 +2061,7 @@ class Estoque_model extends MY_Model
         $qtd_base = (int) $saldo_base['quantidade'] + (int) $saldo_dest['quantidade'];
         $cons_base = (int) $saldo_base['quantidade_consumida'] + (int) $saldo_dest['quantidade_consumida'];
 
-        // Reatribui referências do produto destino para o produto base.
+        // Reatribui referÃªncias do produto destino para o produto base.
         $this->_troca_reatribuir($id_fica, $id_sai, $base);
 
         // Consolida saldo no produto base e remove saldo do destino.
@@ -1699,7 +2079,7 @@ class Estoque_model extends MY_Model
         $apagado = FALSE;
         if ($apagar_destino)
         {
-            // Remove vínculos residuais que possam impedir exclusão.
+            // Remove vÃ­nculos residuais que possam impedir exclusÃ£o.
             $materiais = DB_SCHEMA . '.biostech_chamado_materiais_cliente';
             $this->db->query("DELETE FROM " . T_CLIENTES_ESPECIAIS . " WHERE produto_id = ?", array($id_sai));
             $this->db->query("DELETE FROM " . T_PRODUTO_FORNECEDOR . " WHERE produto_id = ?", array($id_sai));
@@ -1727,21 +2107,21 @@ class Estoque_model extends MY_Model
             else
             {
                 $this->db->trans_rollback();
-                return array('ok' => FALSE, 'erro' => 'A troca foi calculada, mas o produto de destino ainda possui referências (' . $pend['ref'] . ') e não pode ser apagado. Desmarque a opção de apagar ou revise os vínculos.');
+                return array('ok' => FALSE, 'erro' => 'A troca foi calculada, mas o produto de destino ainda possui referÃªncias (' . $pend['ref'] . ') e nÃ£o pode ser apagado. Desmarque a opÃ§Ã£o de apagar ou revise os vÃ­nculos.');
             }
         }
 
         if ($this->db->trans_status() === FALSE)
         {
             $this->db->trans_rollback();
-            return array('ok' => FALSE, 'erro' => 'Não foi possível concluir a troca de produtos.');
+            return array('ok' => FALSE, 'erro' => 'NÃ£o foi possÃ­vel concluir a troca de produtos.');
         }
 
         $this->db->trans_complete();
 
         if ($this->db->trans_status() === FALSE)
         {
-            return array('ok' => FALSE, 'erro' => 'Não foi possível concluir a troca de produtos.');
+            return array('ok' => FALSE, 'erro' => 'NÃ£o foi possÃ­vel concluir a troca de produtos.');
         }
 
         return array(
@@ -1760,7 +2140,7 @@ class Estoque_model extends MY_Model
         $venda = (float) $base['valor_venda'];
         $compra = (float) $base['valor_compra'];
 
-        // Orçamento itens (ORCAMENTO_02)
+        // OrÃ§amento itens (ORCAMENTO_02)
         $this->db->query(
             "UPDATE " . T_ORCAMENTO_ITENS . "
                 SET produto_id = ?, descricao = ?, descricao_produto = ?,
@@ -1780,7 +2160,7 @@ class Estoque_model extends MY_Model
             array($id_fica, $nome, $nome, $compra, $compra, $venda, $venda, $id_sai)
         );
 
-        // Cotações de dimensão - conflito por (dimensionamento_numero, produto, fornecedor)
+        // CotaÃ§Ãµes de dimensÃ£o - conflito por (dimensionamento_numero, produto, fornecedor)
         $this->db->query(
             "DELETE FROM " . T_ORCAMENTO_DIMENSIONAMENTO_COTACOES . " d
               WHERE d.produto_id = ?
@@ -1799,7 +2179,7 @@ class Estoque_model extends MY_Model
             array($id_fica, $nome, $id_sai)
         );
 
-        // Chamado peças (CHAMADO_06) - conflito por chamado/produto ativo
+        // Chamado peÃ§as (CHAMADO_06) - conflito por chamado/produto ativo
         $conflitos = $this->db->query(
             "SELECT d.id AS dest_id, b.id AS base_id
                FROM " . T_CHAMADO_PECAS . " d
@@ -1828,7 +2208,7 @@ class Estoque_model extends MY_Model
             array($id_fica, $nome, $venda, $venda, $id_sai)
         );
 
-        // Materiais de cliente (mesma semântica de produto)
+        // Materiais de cliente (mesma semÃ¢ntica de produto)
         $materiais = DB_SCHEMA . '.biostech_chamado_materiais_cliente';
         $this->db->query(
             "DELETE FROM {$materiais} d
@@ -1841,13 +2221,13 @@ class Estoque_model extends MY_Model
             array($id_fica, $id_sai)
         );
 
-        // Cotação de preços itens (COTACAO_PRECOS_02)
+        // CotaÃ§Ã£o de preÃ§os itens (COTACAO_PRECOS_02)
         $this->_troca_merge_itens_simples(T_COMPRAS_COTACAO_ITENS, 'cotacao_codigo', $id_fica, $id_sai, array('quantidade'));
 
         // Itens de pedido de compra (SOLICITACAO_COMPRA_02 / compras_itens)
         $this->_troca_merge_itens_simples(T_COMPRAS_ITENS, 'pedido_numero', $id_fica, $id_sai, array('quantidade', 'valor_total'));
 
-        // Solicitação de compra interna (SOLICITACAO_COMPRA_02A)
+        // SolicitaÃ§Ã£o de compra interna (SOLICITACAO_COMPRA_02A)
         $this->_troca_merge_itens_simples(T_COMPRAS_SOLICITACAO_ITENS, 'solicitacao_numero', $id_fica, $id_sai, array('quantidade'));
 
         // Movimentos de estoque (SAIDAPROD_02)
@@ -1880,7 +2260,7 @@ class Estoque_model extends MY_Model
             array($id_fica, $id_sai)
         );
 
-        // Inventário itens
+        // InventÃ¡rio itens
         $this->db->query(
             "DELETE FROM " . T_ESTOQUE_INVENTARIO_ITENS . " d
               WHERE d.produto_id = ?

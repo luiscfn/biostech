@@ -15,6 +15,10 @@ $link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta
     /* Relatorio de contas a pagar: 10 registros visiveis, o restante por rolagem (altura ajustada no script) */
     .relatorio-cp-resultados { overflow: auto; }
     .relatorio-cp-resultados thead th { position: sticky; top: 0; z-index: 2; }
+    /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
+    table.moldura-print { width: 100%; border-collapse: collapse; }
+    table.moldura-print > thead > tr > td,
+    table.moldura-print > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
     @page {
         margin: 18mm 12mm 18mm 12mm;
         @bottom-left { content: "Emissão: <?= $emissao ?>"; font-size: 10px; color: #444; }
@@ -25,12 +29,20 @@ $link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta
         .relatorio-print-header .empresa { font-size: 16px; font-weight: bold; margin-bottom: 2px; }
         .relatorio-print-header .titulo-relatorio { font-size: 14px; font-weight: bold; }
         .relatorio-cp-resultados { max-height: none !important; overflow: visible !important; }
+        table.moldura-print > thead { display: table-header-group; }
     }
 </style>
-<div class="relatorio-print-header">
-    <div class="empresa">BIOSTECH - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</div>
-    <div class="titulo-relatorio"><?= html_escape($tipos[$tipo]) ?></div>
-</div>
+<table class="moldura-print">
+    <thead>
+        <tr><td>
+            <div class="relatorio-print-header">
+                <div class="empresa">BIOSTECH - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</div>
+                <div class="titulo-relatorio"><?= html_escape($tipos[$tipo]) ?></div>
+            </div>
+        </td></tr>
+    </thead>
+    <tbody>
+        <tr><td>
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Relatórios do financeiro</h3>
@@ -303,6 +315,10 @@ $link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta
         <?php endif; ?>
     </div>
 </div>
+
+        </td></tr>
+    </tbody>
+</table>
 
 <?php if ($tipo === 'cp'): ?>
 <script>

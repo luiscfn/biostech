@@ -14,6 +14,18 @@ class Clientes extends MY_Controller
 
     // ------------------------------------------------------------------
 
+    public function painel()
+    {
+        $this->menu_sub = 'painel';
+
+        $this->render('clientes/painel', array(
+            'resumo'     => $this->cliente_model->stats(),
+            'por_cidade' => $this->cliente_model->por_cidade(),
+        ));
+    }
+
+    // ------------------------------------------------------------------
+
     public function index()
     {
         $filtros = array(

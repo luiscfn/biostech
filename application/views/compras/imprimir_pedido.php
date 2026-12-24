@@ -1,8 +1,7 @@
 <?php
 $bruto = 0.0;
 foreach ($itens as $i) { $bruto += (float) $i['valor_total']; }
-$total_parcelas = 0.0;
-foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
+$condicao_pagamento_nome = isset($condicao_pagamento_nome) ? trim((string) $condicao_pagamento_nome) : '';
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -31,9 +30,14 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
         .acoes { margin-bottom: 16px; }
         .acoes button { padding: 8px 16px; cursor: pointer; background: #0b3d6b; color: #fff; border: 1px solid #0b3d6b; border-radius: 8px; font-weight: 600; }
         .acoes button:hover { background: #14558f; }
+        /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
+        table.moldura-print { width: 100%; border-collapse: collapse; }
+        table.moldura-print > thead > tr > td,
+        table.moldura-print > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
         @media print {
             .acoes { display: none; }
             body { margin: 8mm; }
+            table.moldura-print > thead { display: table-header-group; }
         }
     </style>
 </head>
@@ -44,20 +48,26 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
     <button onclick="window.close()">Fechar</button>
 </div>
 
-<div class="cabecalho">
-    <div>
-        <h1><?= APP_NOME ?></h1>
-        <div class="empresa">Assistência técnica e comércio de equipamentos</div>
-    </div>
-    <div class="direita">
-        <div class="numero">Pedido de compra <?= (int) $registro['numero'] ?></div>
-        <div>Data: <?= data_br($registro['data']) ?><?= $registro['hora'] ? ' as ' . html_escape(substr((string) $registro['hora'], 0, 5)) : '' ?></div>
-        <div>Situação: <?= html_escape($registro['situacao']) ?></div>
-        <?php if ( ! empty($registro['numero_proposta'])): ?>
-            <div>Proposta: <?= html_escape($registro['numero_proposta']) ?></div>
-        <?php endif; ?>
-    </div>
-</div>
+<table class="moldura-print">
+    <thead>
+        <tr><td>
+            <div class="cabecalho">
+                <div>
+                    <h1><?= APP_NOME ?> - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</h1>
+                </div>
+                <div class="direita">
+                    <div class="numero">Pedido de compra <?= (int) $registro['numero'] ?></div>
+                    <div>Data: <?= data_br($registro['data']) ?><?= $registro['hora'] ? ' as ' . html_escape(substr((string) $registro['hora'], 0, 5)) : '' ?></div>
+                    <div>Situação: <?= html_escape($registro['situacao']) ?></div>
+                    <?php if ( ! empty($registro['numero_proposta'])): ?>
+                        <div>Proposta: <?= html_escape($registro['numero_proposta']) ?></div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </td></tr>
+    </thead>
+    <tbody>
+        <tr><td>
 
 <h2>Fornecedor</h2>
 <div class="grade">
@@ -79,7 +89,7 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
     </div>
     <div class="campo">
         <div class="rotulo">Condição de pagamento</div>
-        <?= html_escape($registro['condicao_pagamento'] !== NULL ? $registro['condicao_pagamento'] : '-') ?>
+        <?= html_escape($condicao_pagamento_nome !== '' ? $condicao_pagamento_nome : '-') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Prazo de entrega</div>
@@ -125,16 +135,15 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
             <th style="width:70px">Código</th>
             <th>Produto</th>
             <th style="width:50px">Unid.</th>
-            <th style="width:60px">Qtd</th>
-            <th style="width:80px">Unitário</th>
-            <th style="width:80px">Desconto</th>
-            <th style="width:85px">Total</th>
-            <th style="width:120px">Obs.</th>
+            <th class="centro" style="width:60px">Qtd</th>
+            <th class="direita" style="width:80px">Unitário</th>
+            <th class="direita" style="width:80px">Desconto</th>
+            <th class="direita" style="width:85px">Total</th>
         </tr>
     </thead>
     <tbody>
         <?php if (empty($itens)): ?>
-            <tr><td colspan="9">Nenhum item no pedido.</td></tr>
+            <tr><td colspan="8">Nenhum item no pedido.</td></tr>
         <?php else: ?>
             <?php $n = 0; foreach ($itens as $i): $n++; ?>
                 <tr>
@@ -142,72 +151,42 @@ foreach ($parcelas as $p) { $total_parcelas += (float) $p['valor']; }
                     <td><?= html_escape($i['produto_codigo'] ? $i['produto_codigo'] : (string) $i['produto_id']) ?></td>
                     <td><?= html_escape($i['descricao']) ?></td>
                     <td><?= html_escape($i['unidade']) ?></td>
-                    <td class="direita"><?= numero_br($i['quantidade'], 3) ?></td>
+                    <td class="centro"><?= numero_br($i['quantidade'], 0) ?></td>
                     <td class="direita"><?= moeda_br($i['valor_unitario']) ?></td>
                     <td class="direita"><?= moeda_br($i['desconto_item']) ?></td>
                     <td class="direita"><?= moeda_br($i['valor_total']) ?></td>
-                    <td><?= html_escape($i['observacao'] ? $i['observacao'] : '') ?></td>
                 </tr>
             <?php endforeach; ?>
         <?php endif; ?>
     </tbody>
-</table>
-
-<h2>Totais</h2>
-<table>
-    <tbody>
-        <tr><td style="width:70%">Total bruto dos itens</td><td class="direita"><?= moeda_br($bruto) ?></td></tr>
+    <tfoot>
         <tr>
-            <td>
-                Desconto do pedido
-                <?= $registro['desconto_percentual'] !== NULL ? ' (' . numero_br($registro['desconto_percentual'], 2) . '%)' : '' ?>
-            </td>
-            <td class="direita">- <?= moeda_br($registro['desconto']) ?></td>
+            <td colspan="3" style="border:none; padding-top:8px;"></td>
+            <td colspan="2" style="border:none; padding-top:8px; text-align:left;"><strong>Totais ..... :</strong></td>
+            <td class="direita" style="padding-top:8px;"><strong><?= moeda_br($bruto) ?></strong></td>
+            <td class="direita" style="padding-top:8px;"><strong><?= moeda_br($registro['desconto']) ?></strong></td>
+            <td class="direita" style="padding-top:8px;"><strong><?= moeda_br($registro['total']) ?></strong></td>
         </tr>
-        <tr><td class="total">TOTAL DO PEDIDO</td><td class="direita total"><?= moeda_br($registro['total']) ?></td></tr>
-    </tbody>
+    </tfoot>
 </table>
 
-<?php if ( ! empty($parcelas)): ?>
-    <h2>Parcelas</h2>
-    <table>
-        <thead>
-            <tr>
-                <th style="width:60px">Parcela</th>
-                <th style="width:80px">Dias</th>
-                <th style="width:110px">Vencimento</th>
-                <th class="direita">Valor</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($parcelas as $p): ?>
-                <tr>
-                    <td><?= (int) $p['numero_par'] ?></td>
-                    <td><?= (int) $p['dias'] ?></td>
-                    <td><?= data_br($p['vencimento']) ?></td>
-                    <td class="direita"><?= moeda_br($p['valor']) ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="3" class="direita"><strong>Total das parcelas</strong></td>
-                <td class="direita"><strong><?= moeda_br($total_parcelas) ?></strong></td>
-            </tr>
-        </tfoot>
-    </table>
-<?php endif; ?>
+<p style="margin-top:18px; text-align:justify; line-height:1.6;">
+    Importa o presente pedido no valor de <strong>R$ <?= moeda_br($registro['total']) ?> (<?= html_escape(valor_por_extenso($registro['total'])) ?>)</strong>.
+</p>
 
-<?php if ( ! empty($registro['observacao'])): ?>
-    <h2>Observações</h2>
-    <div class="texto"><?= html_escape($registro['observacao']) ?></div>
-<?php endif; ?>
+<p style="margin-top:12px; text-align:justify; line-height:1.6;">
+    Autorizamos faturar em nome da Biostech o(s) produto(s) acima relacionados, nas condições propostas.
+</p>
 
 <div class="assinaturas">
     <div>Responsável pela compra</div>
+    <div>Diretoria / Gerente</div>
     <div>Fornecedor</div>
-    <div>Recebedor</div>
 </div>
+
+        </td></tr>
+    </tbody>
+</table>
 
 </body>
 </html>

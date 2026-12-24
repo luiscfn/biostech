@@ -58,8 +58,33 @@
                 <a class="item sub <?= $menu_sub === 'tipos_pagamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/tipos_pagamento') ?>">Tipos de Pagamentos</a>
             </div>
 
-            <a class="item <?= $menu_ativo === 'clientes' ? 'ativo' : '' ?>" href="<?= site_url('clientes') ?>">Clientes</a>
-            <a class="item <?= $menu_ativo === 'fornecedores' ? 'ativo' : '' ?>" href="<?= site_url('fornecedores') ?>">Fornecedores</a>
+            <?php $cli_aberto = ($menu_ativo === 'clientes'); ?>
+
+            <button type="button" class="item submenu-toggle <?= $cli_aberto ? 'ativo aberto' : '' ?>"
+                    aria-expanded="<?= $cli_aberto ? 'true' : 'false' ?>"
+                    aria-controls="submenu-clientes">
+                <span>Clientes</span>
+                <span class="seta" aria-hidden="true"></span>
+            </button>
+
+            <div class="submenu <?= $cli_aberto ? 'aberto' : '' ?>" id="submenu-clientes">
+                <a class="item sub <?= ($cli_aberto && $menu_sub === '') ? 'ativo' : '' ?>" href="<?= site_url('clientes') ?>">Pesquisa</a>
+                <a class="item sub <?= $menu_sub === 'painel' ? 'ativo' : '' ?>" href="<?= site_url('clientes/painel') ?>">Painel</a>
+            </div>
+
+            <?php $forn_aberto = ($menu_ativo === 'fornecedores'); ?>
+
+            <button type="button" class="item submenu-toggle <?= $forn_aberto ? 'ativo aberto' : '' ?>"
+                    aria-expanded="<?= $forn_aberto ? 'true' : 'false' ?>"
+                    aria-controls="submenu-fornecedores">
+                <span>Fornecedores</span>
+                <span class="seta" aria-hidden="true"></span>
+            </button>
+
+            <div class="submenu <?= $forn_aberto ? 'aberto' : '' ?>" id="submenu-fornecedores">
+                <a class="item sub <?= ($forn_aberto && $menu_sub === '') ? 'ativo' : '' ?>" href="<?= site_url('fornecedores') ?>">Pesquisa</a>
+                <a class="item sub <?= $menu_sub === 'painel' ? 'ativo' : '' ?>" href="<?= site_url('fornecedores/painel') ?>">Painel</a>
+            </div>
 
             <button type="button" class="item submenu-toggle <?= $rh_aberto ? 'ativo aberto' : '' ?>"
                     aria-expanded="<?= $rh_aberto ? 'true' : 'false' ?>"
@@ -95,9 +120,9 @@
                 <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) !== 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras de Produtos</a>
                 <?php $estoque_seg = $this->uri->segment(2); ?>
                 <a class="item sub <?= $menu_ativo === 'estoque' && ! in_array($estoque_seg, array('catalogos', 'ajuste', 'entrada', 'saida', 'troca_produtos'), TRUE) ? 'ativo' : '' ?>" href="<?= site_url('estoque') ?>">Estoque de Produtos</a>
-                <a class="item sub <?= $menu_ativo === 'estoque' && $estoque_seg === 'entrada' ? 'ativo' : '' ?>" href="<?= site_url('estoque/entrada') ?>">Entrada no Estoque</a>
-                <a class="item sub <?= $menu_ativo === 'estoque' && $estoque_seg === 'saida' ? 'ativo' : '' ?>" href="<?= site_url('estoque/saida') ?>">Sa&iacute;da do Estoque</a>
-                <a class="item sub <?= $menu_ativo === 'estoque' && $estoque_seg === 'ajuste' ? 'ativo' : '' ?>" href="<?= site_url('estoque/ajuste') ?>">Invent&aacute;rio de Estoque</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && in_array($estoque_seg, array('entrada', 'entradas'), TRUE) ? 'ativo' : '' ?>" href="<?= site_url('estoque/entradas') ?>">Entrada no Estoque</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && in_array($estoque_seg, array('saida', 'saidas'), TRUE) ? 'ativo' : '' ?>" href="<?= site_url('estoque/saidas') ?>">Sa&iacute;da do Estoque</a>
+                <a class="item sub <?= $menu_ativo === 'estoque' && in_array($estoque_seg, array('ajuste', 'inventarios', 'inventario'), TRUE) ? 'ativo' : '' ?>" href="<?= site_url('estoque/inventarios') ?>">Invent&aacute;rio de Estoque</a>
                 <a class="item sub <?= $menu_ativo === 'estoque' && $estoque_seg === 'troca_produtos' ? 'ativo' : '' ?>" href="<?= site_url('estoque/troca_produtos') ?>">Troca de Produtos</a>
             </div>
 
@@ -134,12 +159,12 @@
                     'movimentos'     => array('movimentos', 'movimento'),
                     'caixa'          => array('caixa'),
                     'balanco'        => array('balanco'),
-                    'relatorios'     => array('relatorios'),
+                    'relatorios'     => array('relatorios', 'relatorio'),
                 ) as $fin_chave => $fin_prefixos)
                 {
                     foreach ($fin_prefixos as $fin_prefixo)
                     {
-                        if ($fin_seg === $fin_prefixo || strpos($fin_seg, $fin_prefixo . '_') === 0)
+                        if ($fin_seg === $fin_prefixo || strpos($fin_seg, $fin_prefixo) === 0)
                         {
                             $fin_item = $fin_chave;
                             break 2;
@@ -162,7 +187,41 @@
                 <a class="item sub <?= $fin_item === 'movimentos' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/movimentos') ?>">Movimentos</a>
                 <a class="item sub <?= $fin_item === 'caixa' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/caixa') ?>">Caixa</a>
                 <a class="item sub <?= $fin_item === 'balanco' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/balanco') ?>">Balanço</a>
-                <a class="item sub <?= $fin_item === 'relatorios' ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorios') ?>">Relatórios</a>
+                <?php $relatorios_aberto = ($fin_item === 'relatorios'); ?>
+                <button type="button" class="item sub submenu-toggle <?= $relatorios_aberto ? 'ativo aberto' : '' ?>"
+                        aria-expanded="<?= $relatorios_aberto ? 'true' : 'false' ?>"
+                        aria-controls="submenu-relatorios-financeiro">
+                    <span>Relatórios</span>
+                    <span class="seta" aria-hidden="true"></span>
+                </button>
+
+                <div class="submenu <?= $relatorios_aberto ? 'aberto' : '' ?>" id="submenu-relatorios-financeiro">
+
+                <!-- Relatórios financeiros (aba Anexo - F_REL_ANALISE_FINANCEIRA_01 do Access) -->
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-a02') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-a02') ?>">Faturamento Por Data e Tipo de Pagamento</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-a03') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-a03') ?>">Faturamento Por Tipo de Pagamento e Data</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-b02') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-b02') ?>">Faturamento Data e Tipo Pagto com Peças</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-b03') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-b03') ?>">Faturamento Tipo Pagto e Data com Peças</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-a04') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-a04') ?>">Faturamento por Tipo de Equipamento</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-a04-02') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-a04-02') ?>">Faturamento por Tipo de Equipamento (Sintético)</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-mov-caixa-02a') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-mov-caixa-02a') ?>">Transferidos para o Caixa Diário por Data</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-mov-caixa-02b') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-mov-caixa-02b') ?>">Transferidos para o Caixa Diário por Setor</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-balanco-mensal') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-balanco-mensal') ?>">Balanço Mensal</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-ped-compra-f-01') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-ped-compra-f-01') ?>">Pedidos de Compra - Analítico</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-ped-compra-f-02') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-ped-compra-f-02') ?>">Pedidos de Compra - por Fornecedor/Produto</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cr-01a') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cr-01a') ?>">Contas Recebidas - Sintético</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cr-01aa') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cr-01aa') ?>">Contas Recebidas - por NF</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cr-01b') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cr-01b') ?>">Contas a Receber - Sintético</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cr-01c') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cr-01c') ?>">Notas Fiscais Emitidas - RECEBIDAS</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cr-01r') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cr-01r') ?>">Notas Fiscais Emitidas - A RECEBER</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cp-02a') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cp-02a') ?>">Contas Pagas - por Centro de Custos</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cp-01a') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cp-01a') ?>">Contas Pagas - por Fornecedor</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cp-02b') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cp-02b') ?>">Contas a Pagar - por Centro de Custos</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cp-01b') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cp-01b') ?>">Contas a Pagar - por Fornecedor</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cp-02c') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cp-02c') ?>">Contas Pagas por Centro de Custos</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cp-02c-ano') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cp-02c-ano') ?>">Contas Pagas por Centro de Custos (Anual)</a>
+                <a class="item sub <?= ($financeiro_aberto && $fin_item === 'relatorios' && $fin_seg === 'relatorio-bf-cp-02d') ? 'ativo' : '' ?>" href="<?= site_url('financeiro/relatorio-bf-cp-02d') ?>">Contas a Pagar por Centro de Custos</a>
+                </div>
 
             </div>
 
@@ -399,5 +458,31 @@ document.addEventListener('keydown', function (ev) {
 </script>
 <script src="<?= base_url('assets/js/moeda.js') ?>"></script>
 <script src="<?= base_url('assets/js/enter_navegacao.js') ?>"></script>
+<script>
+(function () {
+    // Repete o cabeçalho do relatório em todas as páginas impressas:
+    // move o cabeçalho para dentro do <thead> da tabela de resultados
+    // (o <thead> é repetido automaticamente a cada página na impressão).
+    var cabecalho = document.querySelector('.rel-cabecalho');
+    if (!cabecalho) { return; }
+
+    var tabela = document.querySelector('.resultado-bloco table');
+    if (!tabela || !tabela.tHead || !tabela.tHead.rows.length) { return; }
+
+    var colunas = 0;
+    var primeira = tabela.tHead.rows[0];
+    for (var i = 0; i < primeira.cells.length; i++) {
+        colunas += primeira.cells[i].colSpan || 1;
+    }
+
+    var linha = document.createElement('tr');
+    linha.className = 'rel-cabecalho-linha';
+    var celula = document.createElement('th');
+    celula.colSpan = colunas;
+    celula.appendChild(cabecalho);
+    linha.appendChild(celula);
+    tabela.tHead.insertBefore(linha, tabela.tHead.firstChild);
+})();
+</script>
 </body>
 </html>

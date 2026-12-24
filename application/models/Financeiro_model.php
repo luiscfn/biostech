@@ -3475,8 +3475,815 @@ class Financeiro_model extends MY_Model
     }
 
     // ==================================================================
-    // Helpers
+    // Relatórios gerenciais (aba "Anexo" do Access - F_REL_ANALISE_FINANCEIRA_01)
+    // SQL adaptado ao schema PostgreSQL (tabelas biostech_*)
     // ==================================================================
+
+    public function clientes_relatorio()
+    {
+        return $this->db->query(
+            "SELECT DISTINCT cl.id AS \"codigo\", cl.nome
+               FROM " . T_CLIENTES . " cl
+             INNER JOIN " . T_CONTAS_RECEBER . " cr ON cr.cliente_id = cl.id
+             ORDER BY cl.nome"
+        )->result_array();
+    }
+
+    // ------------------------------------------------------------------
+    // Helpers internos dos relatórios
+    // ------------------------------------------------------------------
+
+    private function _periodo($filtros, $campo, &$params)
+    {
+        $where = '';
+        if ( ! empty($filtros['de']))
+        {
+            $where .= " AND $campo >= ?";
+            $params[] = $filtros['de'];
+        }
+        if ( ! empty($filtros['ate']))
+        {
+            $where .= " AND $campo <= ?";
+            $params[] = $filtros['ate'];
+        }
+        return $where;
+    }
+
+    private function _sql_limit($limite)
+    {
+        return $limite > 0 ? ' LIMIT ' . (int) $limite : '';
+    }
+
+    // ------------------------------------------------------------------
+    // Faturamento por O.S (A02, A03, B02, B03)
+    // ------------------------------------------------------------------
+
+    private function _faturamento_filtros($filtros, &$params)
+    {
+        $where = "pp.data_vencimento_base IS NOT NULL AND pp.data_vencimento_base > DATE '1900-01-01'";
+        // Não lista títulos marcados como "SEM VALOR A RECEBER" (forma/documento)
+        $where .= " AND COALESCE(UPPER(dfr.nome),'') <> 'SEM VALOR A RECEBER'";
+        $where .= " AND COALESCE(UPPER(ddoc.nome),'') <> 'SEM VALOR A RECEBER'";
+        $where .= $this->_periodo($filtros, 'pp.data_vencimento_base', $params);
+        if ( ! empty($filtros['cli']))
+        {
+            $where .= " AND ch.cliente_id = ?";
+            $params[] = (int) $filtros['cli'];
+        }
+        if ( ! empty($filtros['nom']))
+        {
+            $where .= " AND cl.nome ILIKE ?";
+            $params[] = '%' . $filtros['nom'] . '%';
+        }
+        return $where;
+    }
+
+    private function _faturamento_sql($where, $ordem, $limite)
+    {
+        $s = DB_SCHEMA;
+        return <<<SQL
+SELECT ca.atendimento_data AS "DT_REAL_ATEND",
+       pp.data_emissao AS "DATAPAG",
+       pp.data_vencimento_base AS "DATAVENC",
+       ch.numero AS "NUM_OS",
+       pp.forma_recebimento_codigo AS "FORMA_REC",
+       COALESCE(dfr.nome,'') AS "NOM_RECEB",
+       pp.documento_codigo AS "DOC_REC",
+       COALESCE(ddoc.nome,'') AS "NOM_DOC_REC",
+       COALESCE(ch.valor_mao_obra,0) AS "VALMOBRA1",
+       COALESCE(SUM(pc.valor_total),0) AS "VALMAT",
+       COALESCE(ch.valor_desconto,0) AS "VALDESC1",
+       COALESCE(ch.valor_faturado,0) AS "VALGAR",
+       (COALESCE(ch.valor_mao_obra,0) + COALESCE(SUM(pc.valor_total),0)
+        + COALESCE(ch.valor_faturado,0) - COALESCE(ch.valor_desconto,0)) AS "V_TOTAL"
+  FROM $s.biostech_chamados ch
+  LEFT JOIN $s.biostech_chamado_atendimento ca ON ca.chamado_numero = ch.numero
+  LEFT JOIN $s.biostech_chamado_pecas pc ON pc.chamado_numero = ch.numero AND pc.excluido_em IS NULL
+  LEFT JOIN $s.biostech_chamado_planos_pagamento pp ON pp.chamado_numero = ch.numero
+  LEFT JOIN $s.biostech_clientes cl ON cl.id = ch.cliente_id
+  LEFT JOIN $s.biostech_dominios dfr ON dfr.tipo = 'forma_recebimento' AND dfr.codigo = pp.forma_recebimento_codigo
+  LEFT JOIN $s.biostech_dominios ddoc ON ddoc.tipo = 'documento' AND ddoc.codigo = pp.documento_codigo
+ WHERE $where
+ GROUP BY ca.atendimento_data, pp.data_emissao, pp.data_vencimento_base, ch.numero,
+          pp.forma_recebimento_codigo, dfr.nome, pp.documento_codigo, ddoc.nome,
+          ch.valor_mao_obra, ch.valor_desconto, ch.valor_faturado
+ ORDER BY $ordem
+SQL
+        . $this->_sql_limit($limite);
+    }
+
+    public function relatorio_a02($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = $this->_faturamento_filtros($filtros, $params);
+        return $this->db->query(
+            $this->_faturamento_sql($where,
+                'pp.data_vencimento_base, pp.forma_recebimento_codigo, pp.documento_codigo, ch.numero',
+                $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_a03($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = $this->_faturamento_filtros($filtros, $params);
+        return $this->db->query(
+            $this->_faturamento_sql($where,
+                'pp.forma_recebimento_codigo, pp.documento_codigo, pp.data_vencimento_base, ch.numero',
+                $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_b02($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = $this->_faturamento_filtros($filtros, $params);
+        return $this->db->query(
+            $this->_faturamento_sql($where,
+                'pp.data_vencimento_base, pp.forma_recebimento_codigo, pp.documento_codigo, ch.numero',
+                $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_b03($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = $this->_faturamento_filtros($filtros, $params);
+        return $this->db->query(
+            $this->_faturamento_sql($where,
+                'pp.forma_recebimento_codigo, pp.documento_codigo, pp.data_vencimento_base, ch.numero',
+                $limite),
+            $params
+        )->result_array();
+    }
+
+    public function pecas_por_chamado($numeros)
+    {
+        if (empty($numeros))
+        {
+            return array();
+        }
+
+        $ph = implode(',', array_fill(0, count($numeros), '?'));
+
+        $rows = $this->db->query(
+            "SELECT pc.chamado_numero,
+                    COALESCE(pc.descricao_produto, '') AS \"DES_PROD\",
+                    COALESCE(SUM(pc.valor_total), 0) AS \"VALMAT\"
+               FROM " . T_CHAMADO_PECAS . " pc
+              WHERE pc.chamado_numero IN ($ph)
+                AND pc.excluido_em IS NULL
+              GROUP BY pc.chamado_numero, pc.descricao_produto
+              ORDER BY pc.chamado_numero, pc.descricao_produto",
+            array_values($numeros)
+        )->result_array();
+
+        $mapa = array();
+        foreach ($rows as $r)
+        {
+            $mapa[$r['chamado_numero']][] = $r;
+        }
+
+        return $mapa;
+    }
+
+    // ------------------------------------------------------------------
+    // Faturamento por Tipo de Equipamento (A04 analítico / A04_02 sintético)
+    // ------------------------------------------------------------------
+
+    private function _a04_inner_where($filtros, &$params)
+    {
+        $where = "COALESCE(cr.valor,0) <> 0";
+        $where .= $this->_periodo($filtros, 'COALESCE(b.data_pagamento, cr.data_vencimento)', $params);
+        return $where;
+    }
+
+    private function _a04_base_sql($where)
+    {
+        $s = DB_SCHEMA;
+        return <<<SQL
+SELECT x."TIPOG2", x."DES_EQUIP", x."DATA", x."CODIGO", x."NUM_OS", x."MES_ANO",
+       x."V_BRUTO", x."DESC", x."VLIQ"
+  FROM (
+    SELECT CASE WHEN y."TIPOG" = 'NÃO INFORMADO' AND y."NUMDOC" ILIKE '%CONTRATO%' THEN 'CONTRATO'
+                WHEN y."TIPOG" = 'NÃO INFORMADO' AND y."NUMDOC" ILIKE '%VENDA%' THEN 'VENDA'
+                ELSE y."TIPOG" END AS "TIPOG2",
+           y."DES_EQUIP", y."DATA", y."CODIGO", y."NUM_OS", y."MES_ANO",
+           y."V_BRUTO", y."DESC", y."VLIQ"
+      FROM (
+        SELECT CASE WHEN ce.equipamento_serie IS NOT NULL AND e.tipo_codigo IS NOT NULL THEN d.nome
+                    WHEN ce.equipamento_serie IS NULL AND e.tipo_codigo IS NULL THEN 'CONTAS ARQUIVADAS'
+                    WHEN ce.lista_equipamento ILIKE '%VENDA%' THEN 'VENDA'
+                    ELSE 'SEGURANÇA' END AS "TIPOG",
+               COALESCE(e.descricao,'') AS "DES_EQUIP",
+               COALESCE(b.data_pagamento, cr.data_vencimento) AS "DATA",
+               cr.codigo AS "CODIGO",
+               cr.chamado_numero AS "NUM_OS",
+               cr.numero_documento AS "NUMDOC",
+               to_char(COALESCE(b.data_pagamento, cr.data_vencimento), 'FMMM/YYYY') AS "MES_ANO",
+               (COALESCE(cr.valor,0) + COALESCE(b.multa,0) + COALESCE(b.juros,0)) AS "V_BRUTO",
+               (COALESCE(b.desconto,0) + COALESCE(cr.viss,0)) AS "DESC",
+               (COALESCE(cr.valor,0) + COALESCE(b.multa,0) + COALESCE(b.juros,0)
+                - COALESCE(b.desconto,0) - COALESCE(cr.viss,0)) AS "VLIQ"
+          FROM $s.biostech_contas_receber cr
+          LEFT JOIN $s.biostech_contas_receber_baixas b ON b.conta_codigo = cr.codigo AND b.parcela = cr.parcela
+          LEFT JOIN $s.biostech_chamado_equipamento ce ON ce.chamado_numero = cr.chamado_numero
+          LEFT JOIN $s.biostech_equipamentos e ON e.numero_serie = ce.equipamento_serie
+          LEFT JOIN $s.biostech_dominios d ON d.tipo = 'tipo_equipamento' AND d.codigo = e.tipo_codigo
+         WHERE $where
+      ) y
+  ) x
+SQL;
+    }
+
+    public function relatorio_a04($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = $this->_a04_inner_where($filtros, $params);
+        $base   = $this->_a04_base_sql($where);
+        $s = DB_SCHEMA;
+
+        $sql = <<<SQL
+SELECT q."TIPOG2", q."DES_EQUIP", q."DATA", q."CODIGO", q."NUM_OS",
+       SUM(q."V_BRUTO") AS "V_BRUTO",
+       SUM(q."DESC") AS "DESC",
+       SUM(q."VLIQ") AS "VLIQ"
+  FROM ($base) q
+ GROUP BY q."TIPOG2", q."DES_EQUIP", q."DATA", q."CODIGO", q."NUM_OS"
+ ORDER BY q."TIPOG2", q."DATA"
+SQL
+        . $this->_sql_limit($limite);
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    public function relatorio_a04_02($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = $this->_a04_inner_where($filtros, $params);
+        $base   = $this->_a04_base_sql($where);
+
+        $mes = '';
+        if ( ! empty($filtros['mesano']))
+        {
+            $mes = ' AND q."MES_ANO" = ?';
+            $params[] = $filtros['mesano'];
+        }
+
+        $sql = <<<SQL
+SELECT q."TIPOG2", q."MES_ANO",
+       SUM(q."V_BRUTO") AS "V_BRUTO",
+       SUM(q."DESC") AS "DESC",
+       SUM(q."VLIQ") AS "VLIQ"
+  FROM ($base) q
+ WHERE 1 = 1$mes
+ GROUP BY q."TIPOG2", q."MES_ANO"
+ ORDER BY q."MES_ANO" DESC, q."TIPOG2"
+SQL
+        . $this->_sql_limit($limite);
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    // ------------------------------------------------------------------
+    // Transferidos para o Caixa Diário (REL_MOV_CAIXA_02A / 02B)
+    // ------------------------------------------------------------------
+
+    private function _mov_caixa($filtros, $ordem, $limite)
+    {
+        $params = array();
+        // Access filtrava por HISTÓRICO LIKE '*O.S Número*'; o ETL não preservou esse texto.
+        // Equivalente útil no novo schema: movimentos com entrada de caixa.
+        $where  = "COALESCE(cm.valor_entrada,0) <> 0";
+        $where .= $this->_periodo($filtros, 'cd.data', $params);
+        $s = DB_SCHEMA;
+
+        $sql = <<<SQL
+SELECT cd.data AS "DATA",
+       cd.data_num AS "DATANUM",
+       COALESCE(cd.saldo_atual,0) AS "SALDOANTERIOR1",
+       cm.numero AS "NUMOV",
+       cm.setor AS "SETOR",
+       st.nome AS "NOMSETOR",
+       ce.equipamento_serie AS "COD_EQUIP",
+       e.tipo_codigo AS "TIPO_EQUIP",
+       d.nome AS "NOMTIPO",
+       e.descricao AS "DES_EQUIP",
+       cm.documento AS "DOCUMENTO",
+       cm.historico AS "HISTÓRICO",
+       substring(cm.historico from 51 for 23) AS "NUMOS",
+       COALESCE(cm.valor_entrada,0) AS "VALOR_ENTRADA1",
+       COALESCE(cm.valor_saida,0) AS "VALOR_SAIDA1",
+       COALESCE(cm.valor_entrada,0) AS "TOTENT",
+       COALESCE(cm.valor_entrada,0) AS "valor"
+  FROM $s.biostech_fin_caixa_diario cd
+ INNER JOIN $s.biostech_fin_caixa_movimentos cm ON cm.data = cd.data
+  LEFT JOIN $s.biostech_setores st ON st.id = cm.setor
+  LEFT JOIN $s.biostech_chamado_equipamento ce ON ce.chamado_numero = cm.chamado_numero
+  LEFT JOIN $s.biostech_equipamentos e ON e.numero_serie = ce.equipamento_serie
+  LEFT JOIN $s.biostech_dominios d ON d.tipo = 'tipo_equipamento' AND d.codigo = e.tipo_codigo
+ WHERE $where
+ ORDER BY $ordem
+SQL
+        . $this->_sql_limit($limite);
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    public function relatorio_mov_caixa_02a($filtros = array(), $limite = 5000)
+    {
+        return $this->_mov_caixa($filtros, 'cd.data DESC, cm.numero', $limite);
+    }
+
+    public function relatorio_mov_caixa_02b($filtros = array(), $limite = 5000)
+    {
+        return $this->_mov_caixa($filtros, 'cm.setor, cd.data DESC, cm.numero', $limite);
+    }
+
+    // ------------------------------------------------------------------
+    // Balanço Mensal (R_BALANCO_MENSAL_01)
+    // ------------------------------------------------------------------
+
+    public function relatorio_balanco_mensal($filtros = array(), $limite = 5000)
+    {
+        $de  = ! empty($filtros['de'])  ? $filtros['de']  : null;
+        $ate = ! empty($filtros['ate']) ? $filtros['ate'] : null;
+        $params = array();
+        if ($de)  { $params[] = $de; }
+        if ($ate) { $params[] = $ate; }
+        $s = DB_SCHEMA;
+
+        $ini = $de ? "date_trunc('month', ?::date)" : "date_trunc('month', (SELECT min(data_inicio) FROM $s.biostech_fin_balanco))";
+        $fim = $ate ? "date_trunc('month', ?::date)" : "date_trunc('month', (SELECT max(data_fim) FROM $s.biostech_fin_balanco))";
+
+        $sql = <<<SQL
+WITH meses AS (
+    SELECT to_char(m, 'YYYY-MM') AS mes, m
+      FROM generate_series($ini, $fim, interval '1 month') m
+),
+caixa AS (
+    SELECT to_char(data, 'YYYY-MM') AS mes,
+           SUM(total_entradas) AS entradas,
+           SUM(total_saidas) AS saidas,
+           (array_agg(saldo_atual ORDER BY data DESC))[1] AS saldo
+      FROM $s.biostech_fin_caixa_diario
+     GROUP BY 1
+),
+mb AS (
+    SELECT to_char(data, 'YYYY-MM') AS mes,
+           SUM(CASE WHEN tipo = 'C' AND conta_receber_codigo IS NOT NULL THEN valor ELSE 0 END) AS credito_cr,
+           SUM(CASE WHEN tipo = 'C' AND conta_receber_codigo IS NULL AND conta_pagar_numero IS NULL THEN valor ELSE 0 END) AS credito_outros,
+           SUM(CASE WHEN tipo = 'C' THEN valor ELSE 0 END) AS tot_credito,
+           SUM(CASE WHEN tipo = 'D' AND conta_pagar_numero IS NOT NULL THEN valor ELSE 0 END) AS debito_cp,
+           SUM(CASE WHEN tipo = 'D' AND conta_pagar_numero IS NULL AND conta_receber_codigo IS NULL THEN valor ELSE 0 END) AS debito_outros,
+           SUM(CASE WHEN tipo = 'D' THEN valor ELSE 0 END) AS tot_debito
+      FROM $s.biostech_fin_movimentos_bancarios
+     GROUP BY 1
+)
+SELECT to_char(me.m, 'MM/YYYY') AS "MANO",
+       COALESCE(cx.entradas,0) AS "ENTRADAS",
+       COALESCE(cx.saidas,0) AS "SAIDAS",
+       COALESCE(cx.saldo,0) AS "SALDO",
+       COALESCE(bf.bruto_pago,0) AS "PAGO",
+       COALESCE(bf.bruto_pagar,0) AS "PAGAR",
+       (COALESCE(bf.bruto_pago,0) + COALESCE(bf.bruto_pagar,0)) AS "TOTAL_CP",
+       COALESCE(bf.bruto_faturar,0) AS "RECEBER_BRUTO_01",
+       COALESCE(bf.bruto_faturado,0) AS "RECEBIDO_BRUTO_01",
+       (COALESCE(bf.bruto_faturar,0) + COALESCE(bf.bruto_faturado,0)) AS "TOT_BRUTO_CR_01",
+       COALESCE(bf.liquido_faturar,0) AS "RECEBER_LIQ_01",
+       COALESCE(bf.liquido_faturado,0) AS "RECEBIDO_LIQ_01",
+       (COALESCE(bf.liquido_faturar,0) + COALESCE(bf.liquido_faturado,0)) AS "TOT_LIQ_CR_01",
+       COALESCE(mb.credito_cr,0) AS "CREDITO_CR",
+       COALESCE(mb.credito_outros,0) AS "CREDITO_OUTROS",
+       COALESCE(mb.tot_credito,0) AS "TOT_CREDITO",
+       COALESCE(mb.debito_cp,0) AS "DEBITO_CP",
+       COALESCE(mb.debito_outros,0) AS "DEBITO_OUTROS",
+       COALESCE(mb.tot_debito,0) AS "TOT_DEBITO",
+       (COALESCE(mb.tot_credito,0) - COALESCE(mb.tot_debito,0)) AS "SALDO_MES"
+  FROM meses me
+  LEFT JOIN caixa cx ON cx.mes = to_char(me.m, 'YYYY-MM')
+  LEFT JOIN mb ON mb.mes = to_char(me.m, 'YYYY-MM')
+  LEFT JOIN $s.biostech_fin_balanco bf ON bf.mes_ano = to_char(me.m, 'YYYY-MM')
+ ORDER BY date_part('year', me.m) DESC, date_part('month', me.m)
+SQL
+        . $this->_sql_limit($limite);
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    // ------------------------------------------------------------------
+    // Pedidos de Compra (R_PEDIDO_COMPRA_F_01 / F_02)
+    // ------------------------------------------------------------------
+
+    public function relatorio_pedido_compra_f_01($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "1 = 1";
+        $where .= $this->_periodo($filtros, 'p.data', $params);
+        $where .= " AND p.situacao = 'fechado'";
+        $s = DB_SCHEMA;
+
+        $sql = <<<SQL
+SELECT p.data AS "DATA",
+       p.numero AS "NUMREQ",
+       st.nome AS "NOMSETOR",
+       f.razao_social AS "NOMFOR",
+       i.produto_id AS "COD_PROD",
+       pr.descricao AS "DES_PROD",
+       pr.unidade AS "UNI_PROD",
+       i.quantidade AS "QTDE",
+       i.valor_unitario AS "VALUNIT",
+       COALESCE(i.desconto_item,0) AS "DESCONTO",
+       COALESCE(i.valor_total, i.quantidade * i.valor_unitario) AS "TOTGER"
+  FROM $s.biostech_compras_pedidos p
+ INNER JOIN $s.biostech_compras_itens i ON i.pedido_numero = p.numero
+  LEFT JOIN $s.biostech_produtos pr ON pr.id = i.produto_id
+  LEFT JOIN $s.biostech_fornecedores f ON f.codigo = p.fornecedor_codigo
+  LEFT JOIN $s.biostech_setores st ON st.id = p.setor_id
+ WHERE $where
+ ORDER BY p.data, p.numero, pr.descricao
+SQL
+        . $this->_sql_limit($limite);
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    public function relatorio_pedido_compra_f_02($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "1 = 1";
+        $where .= $this->_periodo($filtros, 'p.data', $params);
+        $where .= " AND p.situacao = 'fechado'";
+        $s = DB_SCHEMA;
+
+        $sql = <<<SQL
+SELECT f.razao_social AS "NOMFOR",
+       p.data AS "DATA",
+       pr.descricao AS "DES_PROD",
+       pr.unidade AS "UNI_PROD",
+       SUM(i.quantidade) AS "QTDE2",
+       SUM(COALESCE(i.valor_total, i.quantidade * i.valor_unitario)) AS "TOTGER2"
+  FROM $s.biostech_compras_pedidos p
+ INNER JOIN $s.biostech_compras_itens i ON i.pedido_numero = p.numero
+  LEFT JOIN $s.biostech_produtos pr ON pr.id = i.produto_id
+  LEFT JOIN $s.biostech_fornecedores f ON f.codigo = p.fornecedor_codigo
+ WHERE $where
+ GROUP BY f.razao_social, p.data, pr.descricao, pr.unidade
+ ORDER BY f.razao_social, p.data, pr.descricao
+SQL
+        . $this->_sql_limit($limite);
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    // ------------------------------------------------------------------
+    // Contas a Receber / Recebidas (CR_01A, 01AA, 01B, 01C, 01R)
+    // ------------------------------------------------------------------
+
+    private function _cr_cliente_filtro($filtros, &$params)
+    {
+        $where = '';
+        if ( ! empty($filtros['cli']))
+        {
+            $where .= " AND cr.cliente_id = ?";
+            $params[] = (int) $filtros['cli'];
+        }
+        if ( ! empty($filtros['nom']))
+        {
+            $where .= " AND cl.nome ILIKE ?";
+            $params[] = '%' . $filtros['nom'] . '%';
+        }
+        return $where;
+    }
+
+    private function _cr_recebidas_sql($where, $ordem, $limite)
+    {
+        $s = DB_SCHEMA;
+        $sql = <<<SQL
+SELECT to_char(b.data_pagamento, 'MM/YYYY') AS "MES_ANO",
+       cr.data_emissao AS "DATAEMI",
+       cr.data_vencimento AS "DATAVENC",
+       b.data_pagamento AS "DATA_PAGTO",
+       cl.nome AS "NOMCLI",
+       cr.codigo AS "CODIGO",
+       cr.parcela AS "PARCELA",
+       COALESCE(fr.nome,'') AS "NOM_RECEB",
+       COALESCE(dr.nome,'') AS "NOM_DOC_REC",
+       cr.chamado_numero AS "NUM_OS",
+       cr.numero_documento AS "NUMDOC",
+       cr.numero_nota_fiscal AS "NUM_NOTA_FISCAL",
+       COALESCE(cr.valor,0) AS "VALOR",
+       COALESCE(cr.valor,0) AS "VALOR1",
+       COALESCE(cr.desconto_especial_perc,0) AS "DESC_ESP",
+       COALESCE(cr.vdesp, ROUND(COALESCE(cr.valor,0) * COALESCE(cr.desconto_especial_perc,0) / 100, 2)) AS "VDESP",
+       COALESCE(cr.aliq_issqn,0) AS "ALIQ_ISSQN",
+       COALESCE(cr.viss,0) AS "VISS",
+       COALESCE(cr.vliq,0) AS "VLIQ",
+       COALESCE(cr.vliq,0) AS "VLIQ1",
+       (COALESCE(cr.valor,0) - COALESCE(cr.vdesp,0)) AS "SUB_TOT"
+  FROM $s.biostech_contas_receber cr
+ INNER JOIN $s.biostech_contas_receber_baixas b ON b.conta_codigo = cr.codigo AND b.parcela = cr.parcela
+  LEFT JOIN $s.biostech_clientes cl ON cl.id = cr.cliente_id
+  LEFT JOIN $s.biostech_dominios fr ON fr.tipo = 'forma_recebimento' AND fr.codigo = cr.forma_recebimento_codigo
+  LEFT JOIN $s.biostech_dominios dr ON dr.tipo = 'documento' AND dr.codigo = cr.documento_codigo
+ WHERE $where
+ ORDER BY $ordem
+SQL;
+        return $sql . $this->_sql_limit($limite);
+    }
+
+    private function _cr_abertas_sql($where, $ordem, $limite)
+    {
+        $s = DB_SCHEMA;
+        $sql = <<<SQL
+SELECT cr.data_emissao AS "DATAEMI",
+       cr.data_vencimento AS "DATAVENC",
+       cl.nome AS "NOMCLI",
+       cr.codigo AS "CODIGO",
+       cr.parcela AS "PARCELA",
+       COALESCE(fr.nome,'') AS "NOM_RECEB",
+       COALESCE(dr.nome,'') AS "NOM_DOC_REC",
+       cr.chamado_numero AS "NUM_OS",
+       cr.numero_documento AS "NUMDOC",
+       cr.numero_nota_fiscal AS "NUM_NOTA_FISCAL",
+       COALESCE(cr.valor,0) AS "VALOR",
+       COALESCE(cr.valor,0) AS "VALOR1",
+       COALESCE(cr.desconto_especial_perc,0) AS "DESC_ESP",
+       COALESCE(cr.vdesp, ROUND(COALESCE(cr.valor,0) * COALESCE(cr.desconto_especial_perc,0) / 100, 2)) AS "VDESP",
+       COALESCE(cr.aliq_issqn,0) AS "ALIQ_ISSQN",
+       COALESCE(cr.viss,0) AS "VISS",
+       COALESCE(cr.vliq,0) AS "VLIQ",
+       COALESCE(cr.vliq,0) AS "VLIQ1",
+       (COALESCE(cr.valor,0) - COALESCE(cr.vdesp,0)) AS "SUB_TOT"
+  FROM $s.biostech_contas_receber cr
+  LEFT JOIN $s.biostech_clientes cl ON cl.id = cr.cliente_id
+  LEFT JOIN $s.biostech_dominios fr ON fr.tipo = 'forma_recebimento' AND fr.codigo = cr.forma_recebimento_codigo
+  LEFT JOIN $s.biostech_dominios dr ON dr.tipo = 'documento' AND dr.codigo = cr.documento_codigo
+ WHERE $where
+ ORDER BY $ordem
+SQL;
+        return $sql . $this->_sql_limit($limite);
+    }
+
+    public function relatorio_bf_cr_01a($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "1 = 1";
+        $where .= $this->_periodo($filtros, 'b.data_pagamento', $params);
+        $where .= $this->_cr_cliente_filtro($filtros, $params);
+
+        return $this->db->query(
+            $this->_cr_recebidas_sql($where, 'cl.nome, cr.data_vencimento', $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_bf_cr_01aa($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "1 = 1";
+        $where .= $this->_periodo($filtros, 'b.data_pagamento', $params);
+        $where .= $this->_cr_cliente_filtro($filtros, $params);
+
+        return $this->db->query(
+            $this->_cr_recebidas_sql($where, 'cl.nome, cr.numero_nota_fiscal', $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_bf_cr_01b($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "cr.numero_nota_fiscal IS NOT NULL
+                   AND NOT EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " bx
+                                    WHERE bx.conta_codigo = cr.codigo AND bx.parcela = cr.parcela)";
+        $where .= $this->_periodo($filtros, 'cr.data_vencimento', $params);
+        $where .= $this->_cr_cliente_filtro($filtros, $params);
+
+        return $this->db->query(
+            $this->_cr_abertas_sql($where, 'cr.data_vencimento', $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_bf_cr_01c($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "cr.numero_nota_fiscal IS NOT NULL";
+        $where .= $this->_periodo($filtros, 'cr.data_emissao', $params);
+        $where .= $this->_cr_cliente_filtro($filtros, $params);
+
+        return $this->db->query(
+            $this->_cr_recebidas_sql($where, 'cl.nome, cr.numero_nota_fiscal', $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_bf_cr_01r($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "cr.numero_nota_fiscal IS NOT NULL
+                   AND NOT EXISTS (SELECT 1 FROM " . T_CONTAS_RECEBER_BAIXAS . " bx
+                                    WHERE bx.conta_codigo = cr.codigo AND bx.parcela = cr.parcela)";
+        $where .= $this->_periodo($filtros, 'cr.data_vencimento', $params);
+        $where .= $this->_cr_cliente_filtro($filtros, $params);
+
+        return $this->db->query(
+            $this->_cr_abertas_sql($where, 'cr.data_emissao, cr.numero_nota_fiscal, cl.nome', $limite),
+            $params
+        )->result_array();
+    }
+
+    // ------------------------------------------------------------------
+    // Contas a Pagar / Pagas (CP_01A, 01B, 02A, 02B, 02C, 02C_ANO, 02D)
+    // ------------------------------------------------------------------
+
+    private function _cp_pagas_sql($where, $ordem, $limite)
+    {
+        $s = DB_SCHEMA;
+        $sql = <<<SQL
+SELECT to_char(b.data_pagamento, 'MM/YYYY') AS "MES_ANO",
+       COALESCE(f.razao_social,'') AS "NOMFOR",
+       COALESCE(cc.nome,'Não Informado') AS "CC",
+       b.data_pagamento AS "DATA_PAGTO",
+       COALESCE(fr.nome,'') AS "NOM_RECEB",
+       COALESCE(dr.nome,'') AS "NOM_DOC_REC",
+       p.numero AS "CODIGO",
+       p.parcela AS "PARCELA",
+       COALESCE(p.valor,0) AS "V_PRINC",
+       COALESCE(b.juros,0) AS "V_JUROS",
+       COALESCE(b.multa,0) AS "V_MULTA",
+       COALESCE(b.desconto,0) AS "V_DESC",
+       (COALESCE(p.valor,0) + COALESCE(b.multa,0) + COALESCE(b.juros,0) - COALESCE(b.desconto,0)) AS "V_BRUTO",
+       (COALESCE(p.valor,0) + COALESCE(b.multa,0) + COALESCE(b.juros,0) - COALESCE(b.desconto,0)) AS "V_LIQ",
+       p.vencimento AS "DATAVENC"
+  FROM $s.biostech_contas_pagar p
+ INNER JOIN $s.biostech_contas_pagar_baixas b ON b.conta_pagar_id = p.id
+  LEFT JOIN $s.biostech_fornecedores f ON f.codigo = p.fornecedor_codigo
+  LEFT JOIN $s.biostech_fin_centros_custo cc ON cc.codigo = p.centro_custo
+  LEFT JOIN $s.biostech_dominios fr ON fr.tipo = 'forma_recebimento' AND fr.codigo = p.forma_recebimento
+  LEFT JOIN $s.biostech_dominios dr ON dr.tipo = 'documento' AND dr.codigo = p.documento_recebimento
+ WHERE $where
+ ORDER BY $ordem
+SQL;
+        return $sql . $this->_sql_limit($limite);
+    }
+
+    private function _cp_abertas_sql($where, $ordem, $limite)
+    {
+        $s = DB_SCHEMA;
+        $sql = <<<SQL
+SELECT to_char(p.vencimento, 'MM/YYYY') AS "MES_ANO",
+       COALESCE(f.razao_social,'') AS "NOMFOR",
+       COALESCE(cc.nome,'Não Informado') AS "CC",
+       NULL::date AS "DATA_PAGTO",
+       COALESCE(fr.nome,'') AS "NOM_RECEB",
+       COALESCE(dr.nome,'') AS "NOM_DOC_REC",
+       p.numero AS "CODIGO",
+       p.parcela AS "PARCELA",
+       COALESCE(p.valor,0) AS "V_PRINC",
+       0::numeric AS "V_JUROS",
+       0::numeric AS "V_MULTA",
+       0::numeric AS "V_DESC",
+       COALESCE(p.valor,0) AS "V_BRUTO",
+       COALESCE(p.valor,0) AS "V_LIQ",
+       p.vencimento AS "DATAVENC"
+  FROM $s.biostech_contas_pagar p
+  LEFT JOIN $s.biostech_fornecedores f ON f.codigo = p.fornecedor_codigo
+  LEFT JOIN $s.biostech_fin_centros_custo cc ON cc.codigo = p.centro_custo
+  LEFT JOIN $s.biostech_dominios fr ON fr.tipo = 'forma_recebimento' AND fr.codigo = p.forma_recebimento
+  LEFT JOIN $s.biostech_dominios dr ON dr.tipo = 'documento' AND dr.codigo = p.documento_recebimento
+ WHERE $where
+ ORDER BY $ordem
+SQL;
+        return $sql . $this->_sql_limit($limite);
+    }
+
+    public function relatorio_bf_cp_02a($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "1 = 1";
+        $where .= $this->_periodo($filtros, 'b.data_pagamento', $params);
+
+        return $this->db->query(
+            $this->_cp_pagas_sql($where, 'cc.nome, f.razao_social, b.data_pagamento', $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_bf_cp_01a($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "1 = 1";
+        $where .= $this->_periodo($filtros, 'b.data_pagamento', $params);
+
+        return $this->db->query(
+            $this->_cp_pagas_sql($where, 'f.razao_social, p.vencimento', $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_bf_cp_02b($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "p.situacao = 1";
+        $where .= $this->_periodo($filtros, 'p.vencimento', $params);
+
+        return $this->db->query(
+            $this->_cp_abertas_sql($where, 'cc.nome, p.vencimento', $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_bf_cp_01b($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "p.situacao = 1";
+        $where .= $this->_periodo($filtros, 'p.vencimento', $params);
+
+        return $this->db->query(
+            $this->_cp_abertas_sql($where, 'f.razao_social, p.vencimento', $limite),
+            $params
+        )->result_array();
+    }
+
+    public function relatorio_bf_cp_02c($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "1 = 1";
+        $where .= $this->_periodo($filtros, 'b.data_pagamento', $params);
+        if ( ! empty($filtros['mesano']))
+        {
+            $where .= " AND to_char(b.data_pagamento, 'FMMM/YYYY') = ?";
+            $params[] = $filtros['mesano'];
+        }
+
+        $base = $this->_cp_pagas_sql($where, '1', 0);
+
+        $sql = <<<SQL
+SELECT q."MES_ANO", q."CC",
+       SUM(q."V_PRINC") AS "PRINCIPAL",
+       SUM(q."V_JUROS" + q."V_MULTA" + q."V_DESC") AS "TAXAS",
+       SUM(q."V_LIQ") AS "LIQUIDO"
+  FROM ($base) q
+ GROUP BY q."MES_ANO", q."CC"
+ ORDER BY q."MES_ANO" DESC, q."CC"
+SQL
+        . $this->_sql_limit($limite);
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    public function relatorio_bf_cp_02c_ano($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "1 = 1";
+
+        $base = $this->_cp_pagas_sql($where, '1', 0);
+
+        $sql = <<<SQL
+SELECT q."CC",
+       SUM(q."V_PRINC") AS "PRINCIPAL",
+       SUM(q."V_JUROS" + q."V_MULTA" + q."V_DESC") AS "TAXAS",
+       SUM(q."V_LIQ") AS "LIQUIDO"
+  FROM ($base) q
+ GROUP BY q."CC"
+ ORDER BY q."CC"
+SQL
+        . $this->_sql_limit($limite);
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    public function relatorio_bf_cp_02d($filtros = array(), $limite = 5000)
+    {
+        $params = array();
+        $where  = "p.situacao = 1";
+        $where .= $this->_periodo($filtros, 'p.vencimento', $params);
+        $s = DB_SCHEMA;
+
+        $sql = <<<SQL
+SELECT COALESCE(cc.nome,'Não Informado') AS "NOME_CUSTO",
+       SUM(COALESCE(p.valor,0)) AS "V_PRINC"
+  FROM $s.biostech_contas_pagar p
+  LEFT JOIN $s.biostech_fin_centros_custo cc ON cc.codigo = p.centro_custo
+ WHERE $where
+ GROUP BY cc.nome
+ ORDER BY cc.nome
+SQL
+        . $this->_sql_limit($limite);
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
+    public function relatorio_b02a()
+    {
+        // Sub-relatório do B02 (peças aplicadas) - tratado na view
+        return array();
+    }
 
     private function _ok($mensagem = '', $extra = array())
     {

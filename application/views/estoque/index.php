@@ -2,6 +2,12 @@
 $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['subgrupo'] !== ''
            || $filtros['estante'] !== '' || $filtros['prateleira'] !== '' || $filtros['situacao'] !== '';
 ?>
+<style>
+.cartoes-estoque .cartao { padding:10px 12px; }
+.cartoes-estoque .rotulo { font-size:10px; }
+.cartoes-estoque .valor { font-size:20px; margin-top:4px; }
+.cartoes-estoque .detalhe { font-size:10px; margin-top:4px; }
+</style>
 
 <div class="cartoes-estoque">
     <div class="cartao">

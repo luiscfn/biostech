@@ -522,6 +522,62 @@ class Fornecedor_model extends MY_Model
     }
 
     // ------------------------------------------------------------------
+    // Painel (visao geral)
+    // ------------------------------------------------------------------
+
+    /**
+     * Numeros do painel: total, ativos, inativos, clientes especiais e cidades.
+     * "Cliente especial" = fornecedor cujo cliente vinculado tem preco especial
+     * (biostech_produto_clientes_especiais).
+     */
+    public function resumo()
+    {
+        return $this->db->query(
+            "SELECT count(*) AS total,
+                    count(*) FILTER (WHERE f.ativo) AS ativos,
+                    count(*) FILTER (WHERE NOT f.ativo) AS inativos,
+                    count(DISTINCT COALESCE(NULLIF(trim(f.cidade), ''), 'Não informado')) AS cidades,
+                    count(*) FILTER (WHERE EXISTS (
+                        SELECT 1
+                          FROM " . T_CLIENTES . " c
+                          JOIN " . T_CLIENTES_ESPECIAIS . " e ON e.cliente_id = c.id
+                         WHERE c.fornecedor_codigo = f.codigo
+                    )) AS especiais
+               FROM " . T_FORNECEDORES . " f"
+        )->row_array();
+    }
+
+    /**
+     * Fornecedores por cidade, agrupando variacoes de grafia
+     * (ex.: SAO PAULO / SÃO PAULO) pela chave sem acento.
+     */
+    public function por_cidade()
+    {
+        return $this->db->query(
+            "WITH base AS (
+                SELECT COALESCE(NULLIF(trim(cidade), ''), 'Não informado') AS rotulo,
+                       translate(upper(trim(COALESCE(cidade, ''))),
+                                 'ÁÀÃÂÄÉÈÊËÍÌÎÏÓÒÕÔÖÚÙÛÜÇ',
+                                 'AAAAAEEEEIIIIOOOOOUUUUC') AS chave
+                  FROM " . T_FORNECEDORES . "
+             ), agrupado AS (
+                SELECT chave, rotulo, count(*) AS total
+                  FROM base
+                 GROUP BY chave, rotulo
+             ), principal AS (
+                SELECT DISTINCT ON (chave) chave, rotulo
+                  FROM agrupado
+                 ORDER BY chave, total DESC, rotulo
+             )
+             SELECT p.rotulo, sum(a.total) AS total
+               FROM agrupado a
+               JOIN principal p USING (chave)
+              GROUP BY p.rotulo
+              ORDER BY total DESC, p.rotulo"
+        )->result_array();
+    }
+
+    // ------------------------------------------------------------------
     // Cliente vinculado / exclusao
     // ------------------------------------------------------------------
 
@@ -537,6 +593,9 @@ class Fornecedor_model extends MY_Model
 
     /**
      * Documentos que usam o fornecedor e impedem a exclusao.
+     *
+     * Contas a receber e orcamentos nao guardam o codigo do fornecedor:
+     * chegam a ele pelo cliente vinculado (biostech_clientes.fornecedor_codigo).
      */
     public function uso($codigo)
     {
@@ -549,9 +608,20 @@ class Fornecedor_model extends MY_Model
                   WHERE fornecedor_1 = ? OR fornecedor_2 = ? OR fornecedor_3 = ?
                      OR fornecedor_escolhido = ?) AS cotacoes,
                 (SELECT count(*) FROM " . T_CONTAS_PAGAR . " WHERE fornecedor_codigo = ?) AS contas,
+                (SELECT count(*) FROM " . T_CONTAS_RECEBER . " cr
+                   JOIN " . T_CLIENTES . " c ON c.id = cr.cliente_id
+                  WHERE c.fornecedor_codigo = ?) AS contas_receber,
+                (SELECT count(*) FROM " . T_ORCAMENTOS . " o
+                   JOIN " . T_CLIENTES . " c ON c.id = o.cliente_id
+                  WHERE c.fornecedor_codigo = ?) AS orcamentos,
+                (SELECT count(*) FROM " . T_ESTOQUE_MOVIMENTOS . " WHERE fornecedor_id = ?) AS movimentos,
+                (SELECT count(*) FROM " . T_FIN_DESPESAS_FIXAS . " WHERE fornecedor_codigo = ?) AS despesas_fixas,
                 (SELECT count(*) FROM " . T_ORCAMENTO_DIMENSIONAMENTO_COTACOES . "
                   WHERE fornecedor_codigo = ?) AS dimensionamentos",
-            array($codigo, $codigo, $codigo, $codigo, $codigo, $codigo, $codigo)
+            array(
+                $codigo, $codigo, $codigo, $codigo, $codigo,
+                $codigo, $codigo, $codigo, $codigo, $codigo, $codigo,
+            )
         )->row_array();
     }
 

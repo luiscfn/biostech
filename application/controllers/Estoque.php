@@ -41,7 +41,7 @@ class Estoque extends MY_Controller
         $pagina = (int) $this->input->get('pagina');
 
         $total = $this->estoque_model->total_saldos($filtros);
-        $pag   = $this->paginar($total, 7, $pagina);
+        $pag   = $this->paginar($total, 6, $pagina);
 
         $subgrupos = !empty($filtros['grupo'])
             ? $this->estoque_model->subgrupos($filtros['grupo'])
@@ -230,14 +230,61 @@ class Estoque extends MY_Controller
     // Entrada
     // ==================================================================
 
+    public function entradas()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        $filtros = array(
+            'fornecedor_id' => (int) $this->input->get('fornecedor_id'),
+            'fornecedor_nome' => trim((string) $this->input->get('fornecedor_nome')),
+            'documento'     => trim((string) $this->input->get('documento')),
+            'data_inicio'   => trim((string) $this->input->get('data_inicio')),
+            'data_fim'      => trim((string) $this->input->get('data_fim')),
+        );
+
+        $pagina = (int) $this->input->get('pagina');
+        $total  = $this->estoque_model->total_lotes_movimento('entrada', $filtros);
+        $pag    = $this->paginar($total, 10, $pagina);
+
+        $this->render('estoque/entradas', array(
+            'registros' => $this->estoque_model->listar_lotes_movimento('entrada', $filtros, $pag['por_pagina'], $pag['offset']),
+            'filtros'   => $filtros,
+            'pag'       => $pag,
+        ));
+    }
+
     public function entrada()
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
         $modal = $this->input->get_post('modal') === '1';
+        $lote  = (int) $this->input->get_post('lote');
         $suf   = $modal ? '?modal=1' : '';
+
+        $registro = $lote > 0 ? $this->estoque_model->obter_lote_movimento($lote) : NULL;
+        $itens_lote = $lote > 0 ? $this->estoque_model->itens_lote_movimento($lote) : array();
 
         if ($this->eh_post())
         {
+            $cabecalho = array(
+                'fornecedor_id'  => (int) $this->input->post('fornecedor_id'),
+                'documento'      => $this->input->post('documento'),
+                'observacao'     => $this->input->post('observacao'),
+                'motivo'         => $this->input->post('motivo'),
+                'data_movimento' => $this->input->post('data_movimento'),
+            );
+
+            // Edição de lote existente: atualiza apenas dados do cabeçalho (sem mexer no estoque).
+            if ($lote > 0 && ! empty($registro))
+            {
+                $this->estoque_model->atualizar_cabecalho_lote($lote, $cabecalho);
+                $this->auditoria->registrar('alterar', 'estoque_entrada', $lote, array(
+                    'documento'  => $cabecalho['documento'],
+                    'fornecedor' => $cabecalho['fornecedor_id'] ? $cabecalho['fornecedor_id'] : NULL,
+                ));
+                $this->flash('Entrada atualizada (lote ' . $lote . ').');
+                redirect($modal ? ('estoque/entrada?modal=1&lote=' . $lote) : 'estoque/entradas');
+            }
+
             $itens = $this->_post_itens(TRUE);
 
             if (empty($itens))
@@ -245,13 +292,6 @@ class Estoque extends MY_Controller
                 $this->flash('Informe pelo menos um produto com quantidade.', 'erro');
                 redirect('estoque/entrada' . $suf);
             }
-
-            $cabecalho = array(
-                'fornecedor_id' => (int) $this->input->post('fornecedor_id'),
-                'documento'     => $this->input->post('documento'),
-                'observacao'    => $this->input->post('observacao'),
-                'motivo'        => $this->input->post('motivo'),
-            );
 
             $resultado = $this->estoque_model->entrada($itens, $cabecalho, $this->usuario);
 
@@ -268,10 +308,15 @@ class Estoque extends MY_Controller
             ));
 
             $this->flash('Entrada registrada (lote ' . $resultado['lote'] . ', ' . $resultado['itens'] . ' item(ns)).');
-            redirect('estoque/entrada' . $suf);
+            redirect($modal ? ('estoque/entrada' . $suf) : 'estoque/entradas');
         }
 
-        $dados = array('modal' => $modal);
+        $dados = array(
+            'modal'    => $modal,
+            'registro' => $registro,
+            'itens_lote' => $itens_lote,
+            'lote'     => $lote,
+        );
 
         $this->render('estoque/entrada', $dados);
     }
@@ -280,14 +325,63 @@ class Estoque extends MY_Controller
     // Saida
     // ==================================================================
 
+    public function saidas()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        $filtros = array(
+            'setor_id'        => (int) $this->input->get('setor_id'),
+            'funcionario_id'  => (int) $this->input->get('funcionario_id'),
+            'data_inicio'     => trim((string) $this->input->get('data_inicio')),
+            'data_fim'        => trim((string) $this->input->get('data_fim')),
+        );
+
+        $pagina = (int) $this->input->get('pagina');
+        $total  = $this->estoque_model->total_lotes_movimento('saida', $filtros);
+        $pag    = $this->paginar($total, 10, $pagina);
+
+        $this->render('estoque/saidas', array(
+            'registros'    => $this->estoque_model->listar_lotes_movimento('saida', $filtros, $pag['por_pagina'], $pag['offset']),
+            'filtros'      => $filtros,
+            'setores'      => $this->estoque_model->setores(),
+            'funcionarios' => $this->estoque_model->funcionarios(),
+            'pag'          => $pag,
+        ));
+    }
+
     public function saida()
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
         $modal = $this->input->get_post('modal') === '1';
+        $lote  = (int) $this->input->get_post('lote');
         $suf   = $modal ? '?modal=1' : '';
+
+        $registro = $lote > 0 ? $this->estoque_model->obter_lote_movimento($lote) : NULL;
+        $itens_lote = $lote > 0 ? $this->estoque_model->itens_lote_movimento($lote) : array();
 
         if ($this->eh_post())
         {
+            $cabecalho = array(
+                'setor_id'       => (int) $this->input->post('setor_id'),
+                'funcionario_id' => (int) $this->input->post('funcionario_id'),
+                'documento'      => $this->input->post('documento'),
+                'observacao'     => $this->input->post('observacao'),
+                'motivo'         => $this->input->post('motivo'),
+                'data_movimento' => $this->input->post('data_movimento'),
+            );
+
+            // Edição de lote existente: atualiza apenas dados do cabeçalho (sem mexer no estoque).
+            if ($lote > 0 && ! empty($registro))
+            {
+                $this->estoque_model->atualizar_cabecalho_lote($lote, $cabecalho);
+                $this->auditoria->registrar('alterar', 'estoque_saida', $lote, array(
+                    'documento' => $cabecalho['documento'],
+                    'setor'     => $cabecalho['setor_id'] ? $cabecalho['setor_id'] : NULL,
+                ));
+                $this->flash('Saída atualizada (lote ' . $lote . ').');
+                redirect($modal ? ('estoque/saida?modal=1&lote=' . $lote) : 'estoque/saidas');
+            }
+
             $itens = $this->_post_itens(TRUE);
 
             if (empty($itens))
@@ -295,14 +389,6 @@ class Estoque extends MY_Controller
                 $this->flash('Informe pelo menos um produto com quantidade.', 'erro');
                 redirect('estoque/saida' . $suf);
             }
-
-            $cabecalho = array(
-                'setor_id'      => (int) $this->input->post('setor_id'),
-                'funcionario_id'=> (int) $this->input->post('funcionario_id'),
-                'documento'     => $this->input->post('documento'),
-                'observacao'    => $this->input->post('observacao'),
-                'motivo'        => $this->input->post('motivo'),
-            );
 
             $resultado = $this->estoque_model->saida($itens, $cabecalho, $this->usuario);
 
@@ -319,13 +405,16 @@ class Estoque extends MY_Controller
             ));
 
             $this->flash('Saída registrada (lote ' . $resultado['lote'] . ', ' . $resultado['itens'] . ' item(ns)).');
-            redirect('estoque/saida' . $suf);
+            redirect($modal ? ('estoque/saida' . $suf) : 'estoque/saidas');
         }
 
         $dados = array(
-            'setores'     => $this->estoque_model->setores(),
-            'funcionarios'=> $this->estoque_model->funcionarios(),
-            'modal'       => $modal,
+            'setores'      => $this->estoque_model->setores(),
+            'funcionarios' => $this->estoque_model->funcionarios(),
+            'modal'        => $modal,
+            'registro'     => $registro,
+            'itens_lote'   => $itens_lote,
+            'lote'         => $lote,
         );
 
         $this->render('estoque/saida', $dados);
@@ -334,6 +423,108 @@ class Estoque extends MY_Controller
     // ==================================================================
     // Ajuste / inventario
     // ==================================================================
+    // ==================================================================
+    // Inventário (multi-itens)
+    // ==================================================================
+
+    public function inventarios()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+
+        $filtros = array(
+            'data_inicio' => trim((string) $this->input->get('data_inicio')),
+            'data_fim'    => trim((string) $this->input->get('data_fim')),
+            'status'      => trim((string) $this->input->get('status')),
+            'funcionario_contagem_id' => (int) $this->input->get('funcionario_contagem_id'),
+            'funcionario_lancamento_id' => (int) $this->input->get('funcionario_lancamento_id'),
+        );
+        $pagina = (int) $this->input->get('pagina');
+        $total  = $this->estoque_model->total_inventarios($filtros);
+        $pag    = $this->paginar($total, 10, $pagina);
+
+        $this->render('estoque/inventarios', array(
+            'registros'    => $this->estoque_model->listar_inventarios($filtros, $pag['por_pagina'], $pag['offset']),
+            'filtros'      => $filtros,
+            'funcionarios' => $this->estoque_model->funcionarios(),
+            'pag'          => $pag,
+        ));
+    }
+
+    public function inventario($id = NULL)
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $id = (int) $id;
+        if ($id <= 0) $id = (int) $this->input->get_post('id');
+
+        if ($this->eh_post())
+        {
+            $dados = array(
+                'data' => $this->input->post('data'),
+                'observacao' => $this->input->post('observacao'),
+                'funcionario_contagem_id' => $this->input->post('funcionario_contagem_id'),
+                'funcionario_lancamento_id' => $this->input->post('funcionario_lancamento_id'),
+            );
+            $id = $this->estoque_model->salvar_inventario($id, $dados, $this->usuario);
+            $this->flash('Inventário salvo.');
+            redirect('estoque/inventario/' . $id);
+        }
+
+        $registro = $id > 0 ? $this->estoque_model->obter_inventario($id) : NULL;
+        $itens = $id > 0 ? $this->estoque_model->itens_inventario($id) : array();
+
+        $this->render('estoque/inventario', array(
+            'registro'     => $registro,
+            'itens'        => $itens,
+            'funcionarios' => $this->estoque_model->funcionarios(),
+            'id'           => $id,
+        ));
+    }
+
+    public function inventario_item_add()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $id = (int) $this->input->post('inventario_id');
+        $produto_id = (int) $this->input->post('produto_id');
+        $qtd = (int) $this->input->post('quantidade_contada');
+
+        $res = $this->estoque_model->adicionar_item_inventario($id, $produto_id, $qtd);
+        if ( ! $res['ok'])
+        {
+            $this->flash($res['erro'], 'erro');
+        }
+        else
+        {
+            $this->flash('Produto adicionado ao inventário.');
+        }
+        redirect('estoque/inventario/' . $id);
+    }
+
+    public function inventario_item_remover()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $id = (int) $this->input->post('inventario_id');
+        $produto_id = (int) $this->input->post('produto_id');
+        $this->estoque_model->remover_item_inventario($id, $produto_id);
+        $this->flash('Item removido do inventário.');
+        redirect('estoque/inventario/' . $id);
+    }
+
+    public function inventario_confirmar()
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $id = (int) $this->input->post('inventario_id');
+        $res = $this->estoque_model->confirmar_inventario($id, $this->usuario);
+        if ( ! $res['ok'])
+        {
+            $this->flash($res['erro'], 'erro');
+        }
+        else
+        {
+            $this->auditoria->registrar('criar', 'estoque_inventario', $id, array('status' => 'fechado'));
+            $this->flash('Inventário confirmado e estoque ajustado.');
+        }
+        redirect('estoque/inventario/' . $id);
+    }
 
     public function ajuste()
     {
