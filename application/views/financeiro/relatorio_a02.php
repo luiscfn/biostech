@@ -45,7 +45,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                         array('campo' => 'V_TOTAL',   'label' => 'Total',             'tipo' => 'moeda'),
                     );
                     $niveis_total = array(
-                        0 => 'Data de Vencimento',
+                        0 => '',
                     );
                     ?>
                     <?= $this->load->view('financeiro/_tabela_faturamento', array(

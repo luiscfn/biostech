@@ -46,7 +46,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                         array('campo' => 'NUM_OS',     'label' => 'Peças Aplicadas - Descrição e Valor', 'tipo' => 'pecas', 'classe' => 'pecas-aplicadas'),
                     );
                     $niveis_total = array(
-                        0 => 'Data de Vencimento',
+                        0 => '',
                     );
                     ?>
                     <?= $this->load->view('financeiro/_tabela_faturamento', array(

@@ -1593,13 +1593,15 @@ class Financeiro extends MY_Controller
 
     public function relatorio_a04()
     {
+        $de       = (string) $this->input->get('de');
+        $ate      = (string) $this->input->get('ate');
         $mesano = $this->input->get('mesano');
         $analitico = $this->input->get('analitico'); // Sim=1, Nao=0
         if ($analitico === null || $analitico === '') { $analitico = 1; }
         $filtrado = $this->input->get('filtrar') !== FALSE;
 
 
-        $f = array('mesano' => $mesano, 'analitico' => $analitico);
+        $f = array('de' => $de, 'ate' => $ate, 'mesano' => $mesano, 'analitico' => $analitico);
         $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_a04($f) : array();
         $dados['total'] = 0;
         if (!empty($dados['registros'])) {
@@ -1609,6 +1611,8 @@ class Financeiro extends MY_Controller
 
         $dados['titulo'] = 'Faturamento por Tipo de Equipamento';
         $dados['tipo'] = 'a04';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
         $dados['mesano'] = $mesano;
         $dados['analitico'] = $analitico;
         $dados['filtrado'] = $filtrado;
@@ -1618,11 +1622,13 @@ class Financeiro extends MY_Controller
 
     public function relatorio_a04_02()
     {
+        $de       = (string) $this->input->get('de');
+        $ate      = (string) $this->input->get('ate');
         $mesano = $this->input->get('mesano');
         $filtrado = $this->input->get('filtrar') !== FALSE;
 
 
-        $f = array('mesano' => $mesano);
+        $f = array('de' => $de, 'ate' => $ate, 'mesano' => $mesano);
         $dados['registros'] = $filtrado ? $this->financeiro_model->relatorio_a04_02($f) : array();
         $dados['total'] = 0;
         if (!empty($dados['registros'])) {
@@ -1632,6 +1638,8 @@ class Financeiro extends MY_Controller
 
         $dados['titulo'] = 'Faturamento por Tipo de Equipamento (Sintético)';
         $dados['tipo'] = 'a04_02';
+        $dados['de'] = $de;
+        $dados['ate'] = $ate;
         $dados['mesano'] = $mesano;
         $dados['filtrado'] = $filtrado;
         $this->titulo = $dados['titulo'];

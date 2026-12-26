@@ -50,7 +50,15 @@ $celula = function ($c, $valor) {
 
 $linha_total = function ($rotulo, $valores) use ($colunas, $primeiro_moeda) {
     echo '<tr class="grupo-total">';
-    echo '<td colspan="' . $primeiro_moeda . '" class="total-rotulo"><strong>' . html_escape($rotulo) . '</strong></td>';
+    // alinha o rótulo do total com a última coluna não-monetária (ex.: Nº da O.S)
+    $col_label = $primeiro_moeda > 0 ? ($primeiro_moeda - 1) : 0;
+    for ($i = 0; $i < $primeiro_moeda; $i++) {
+        if ($i === $col_label) {
+            echo '<td class="total-rotulo"><strong>' . html_escape($rotulo) . '</strong></td>';
+        } else {
+            echo '<td></td>';
+        }
+    }
     foreach ($colunas as $ci => $c) {
         if ($ci < $primeiro_moeda) continue;
         if ($c['tipo'] === 'moeda') {
@@ -142,7 +150,12 @@ $linha_total = function ($rotulo, $valores) use ($colunas, $primeiro_moeda) {
                             if ($col['tipo'] === 'data') {
                                 $valor = data_br($valor);
                             }
-                            $rotulo = 'Total ' . $niveis_total[$nivel] . ($valor !== '' ? ': ' . $valor : '');
+                            $nome_nivel = trim((string) $niveis_total[$nivel]);
+                            if ($nome_nivel === '') {
+                                $rotulo = 'Total' . ($valor !== '' ? ' ' . $valor : '');
+                            } else {
+                                $rotulo = 'Total ' . $nome_nivel . ($valor !== '' ? ': ' . $valor : '');
+                            }
                             $linha_total($rotulo, $somas[$nivel]);
                             $somas[$nivel] = array_fill_keys($moeda, 0);
                         }

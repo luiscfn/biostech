@@ -133,7 +133,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                                     <?php endif; ?>
                                 </td>
                                 <td class="centro">
-                                    <a class="botao sucesso pequeno" href="<?= site_url('orcamentos/ver/' . $r['numero']) ?>">Abrir</a>
+                                    <a class="botao sucesso pequeno js-abrir-orcamento-modal" href="<?= site_url('orcamentos/ver/' . $r['numero']) ?>" data-url="<?= site_url('orcamentos/ver/' . $r['numero']) ?>?modal=1">Abrir</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -151,4 +151,59 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
     <?php endif; ?>
 </div>
 
+<div class="modal-overlay" id="modal-orcamento-cliente" aria-hidden="true">
+    <div class="modal-box" style="width:min(1200px, 96vw); max-width:1200px;">
+        <div class="modal-topo">
+            <h4 style="margin:0;">Orçamento do cliente</h4>
+            <button type="button" class="botao secundario pequeno" id="modal-orcamento-cliente-fechar">Fechar</button>
+        </div>
+        <div class="modal-conteudo" style="padding:0;">
+            <iframe id="modal-orcamento-cliente-frame" src="about:blank" style="width:100%; height:78vh; border:0; display:block; background:#fff;"></iframe>
+        </div>
+    </div>
+</div>
+
 <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
+<script>
+(function () {
+    var modal = document.getElementById('modal-orcamento-cliente');
+    var frame = document.getElementById('modal-orcamento-cliente-frame');
+    var btnFechar = document.getElementById('modal-orcamento-cliente-fechar');
+    if (!modal || !frame || !btnFechar) return;
+
+    function abrir(url) {
+        frame.src = url;
+        modal.classList.add('aberto');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function fechar() {
+        modal.classList.remove('aberto');
+        modal.setAttribute('aria-hidden', 'true');
+        frame.src = 'about:blank';
+    }
+
+    document.addEventListener('click', function (ev) {
+        var link = ev.target.closest ? ev.target.closest('.js-abrir-orcamento-modal') : null;
+        if (!link) return;
+        ev.preventDefault();
+        var url = link.getAttribute('data-url') || link.getAttribute('href');
+        if (url) abrir(url);
+    });
+
+    // Fecha somente pelo botão Fechar (não fecha clicando fora)
+    btnFechar.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        fechar();
+    });
+
+    // Fecha quando o iframe (layout modal) solicitar fechamento pelo botão Fechar
+    // (ignora o auto-fechamento por salvamento para respeitar "somente no botão fechar")
+    window.addEventListener('message', function (ev) {
+        var data = ev.data || {};
+        if (data && data.type === 'fechar-modal-estoque' && !data.saved) {
+            fechar();
+        }
+    });
+})();
+</script>

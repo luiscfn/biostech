@@ -14,6 +14,8 @@ $geral = array_fill_keys($formato_moeda, 0);
                     <form method="get" action="<?= site_url('financeiro/relatorio_a04') ?>" class="filtros">
                         <input type="hidden" name="filtrar" value="1">
                         <div class="filtros-linha">
+                            <label class="campo">Data Início<input type="date" name="de" value="<?= html_escape(isset($de) ? $de : '') ?>"></label>
+                            <label class="campo">Data Fim<input type="date" name="ate" value="<?= html_escape(isset($ate) ? $ate : '') ?>"></label>
                             <label class="campo">Mês/Ano<select name="mesano">
                                     <option value="">Mês/Ano</option>
                                     <?php
