@@ -72,7 +72,7 @@ foreach ($posicao as $p)
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=posicao') ?>">Posição Bancária</a>
             <?php if ($pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/movimento_novo') ?>">+ Novo Movimento</a>
+                <a class="botao pequeno sucesso" href="<?= site_url('financeiro/movimento_novo') ?>">+ Novo Movimento</a>
             <?php endif; ?>
         </div>
     </div>

@@ -4,7 +4,7 @@
 
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('estoque') ?>">← Saldos</a>
-            <a class="botao pequeno" href="<?= site_url('estoque/fornecedor') ?>">+ Novo Fornecedor</a>
+            <a class="botao pequeno sucesso" href="<?= site_url('estoque/fornecedor') ?>">+ Novo Fornecedor</a>
         </div>
     </div>
 

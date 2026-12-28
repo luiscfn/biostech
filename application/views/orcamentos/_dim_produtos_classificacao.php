@@ -95,7 +95,7 @@ foreach ($itens_classificacao as $item)
                     </div>
                     <div class="campo quarto" style="align-self:end">
                         <div style="display:flex; gap:8px; align-items:center;">
-                            <button type="submit" class="botao" id="class-submit" <?= $subgrupo === '' ? 'disabled' : '' ?>>Incluir Produto</button>
+                            <button type="submit" class="botao sucesso" id="class-submit" <?= $subgrupo === '' ? 'disabled' : '' ?>>Incluir Produto</button>
                             <button type="button" class="botao secundario" id="class-cancelar">Cancelar</button>
                         </div>
                     </div>

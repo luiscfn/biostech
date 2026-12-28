@@ -171,7 +171,7 @@
 
                 form.action = botao.getAttribute('data-action') || acaoInclusao;
                 if (titulo) { titulo.textContent = 'Alterar contato'; }
-                if (btnSubmit) { btnSubmit.textContent = 'Alterar Contato'; }
+                if (btnSubmit) { btnSubmit.textContent = 'Alterar Contato'; btnSubmit.classList.add('sucesso'); }
 
                 form.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 if (campos.assunto) { campos.assunto.focus(); }

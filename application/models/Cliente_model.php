@@ -294,4 +294,32 @@ class Cliente_model extends MY_Model
               ORDER BY total DESC, p.rotulo"
         )->result_array();
     }
+
+    /**
+     * Clientes por tipo de pessoa (1 = Juridica, 2 = Fisica).
+     */
+    public function por_tipo()
+    {
+        return $this->db->query(
+            "SELECT count(*) AS total,
+                    count(*) FILTER (WHERE CAST(tipo AS text) = '2') AS fisica,
+                    count(*) FILTER (WHERE CAST(tipo AS text) = '1') AS juridica,
+                    count(*) FILTER (WHERE tipo IS NULL OR CAST(tipo AS text) NOT IN ('1', '2')) AS nao_informado
+               FROM {$this->tabela}"
+        )->row_array();
+    }
+
+    /**
+     * Clientes por UF, agrupando variacoes de grafia (maiusculas/espacos).
+     */
+    public function por_uf()
+    {
+        return $this->db->query(
+            "SELECT COALESCE(NULLIF(upper(trim(uf)), ''), 'Não informado') AS rotulo,
+                    count(*) AS total
+               FROM {$this->tabela}
+              GROUP BY COALESCE(NULLIF(upper(trim(uf)), ''), 'Não informado')
+              ORDER BY total DESC, rotulo"
+        )->result_array();
+    }
 }

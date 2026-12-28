@@ -15,7 +15,7 @@
                     </div>
                     <div class="campo" style="grid-column:span 2;align-self:end">
                         <div style="display:flex; gap:8px; align-items:center;">
-                            <button type="submit" class="botao" id="dim-material-submit">Incluir Material</button>
+                            <button type="submit" class="botao sucesso" id="dim-material-submit">Incluir Material</button>
                             <button type="button" class="botao secundario" id="dim-material-cancelar">Cancelar</button>
                         </div>
                     </div>

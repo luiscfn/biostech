@@ -50,7 +50,7 @@ $classe_perfil = array(
                 <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
                     <button type="submit" class="botao">Pesquisar</button>
                     <button type="button" class="botao secundario" id="btn-limpar-filtros-usuarios">Limpar</button>
-                    <a class="botao" href="<?= site_url('usuarios/novo') ?>">+ Novo Usuário</a>
+                    <a class="botao sucesso" href="<?= site_url('usuarios/novo') ?>">+ Novo Usuário</a>
                 </div>
             </div>
         </form>

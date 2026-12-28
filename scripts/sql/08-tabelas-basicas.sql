@@ -73,6 +73,24 @@ CREATE TABLE IF NOT EXISTS {schema}.biostech_basico_programas (
 CREATE INDEX IF NOT EXISTS biostech_basico_programas_modulo_idx
     ON {schema}.biostech_basico_programas (modulo_codigo, ordem, codigo);
 
+-- Permissoes por submodulo (programa) e perfil de usuario
+CREATE TABLE IF NOT EXISTS {schema}.biostech_basico_permissoes (
+    modulo_codigo   integer     NOT NULL,
+    programa_codigo integer     NOT NULL,
+    perfil          varchar(30) NOT NULL,
+    pode_pesquisar  boolean     NOT NULL DEFAULT false,
+    pode_cadastrar  boolean     NOT NULL DEFAULT false,
+    pode_alterar    boolean     NOT NULL DEFAULT false,
+    pode_excluir    boolean     NOT NULL DEFAULT false,
+    pode_imprimir   boolean     NOT NULL DEFAULT false,
+    updated_at      timestamp without time zone DEFAULT now(),
+    CONSTRAINT biostech_basico_permissoes_pkey PRIMARY KEY (modulo_codigo, programa_codigo, perfil),
+    CONSTRAINT biostech_basico_permissoes_programa_fk
+        FOREIGN KEY (modulo_codigo, programa_codigo)
+        REFERENCES {schema}.biostech_basico_programas (modulo_codigo, codigo)
+        ON DELETE CASCADE
+);
+
 -- -----------------------------------------------------------------------------
 -- Dominios das Tabelas Basicas (codigos preservados 1:1 do Access)
 -- -----------------------------------------------------------------------------
@@ -377,6 +395,88 @@ INSERT INTO {schema}.biostech_basico_modulos (codigo, nome, ordem, ativo) VALUES
     (14, 'Relatórios Gerenciais', 14, true),
     (15, 'Relatórios Gerais', 15, true)
 ON CONFLICT (codigo) DO UPDATE SET nome = EXCLUDED.nome, ordem = EXCLUDED.ordem;
+
+-- Submodulos (programas) por modulo
+INSERT INTO {schema}.biostech_basico_programas
+    (modulo_codigo, codigo, nome, formulario, ordem, ativo)
+VALUES
+    (1, 1, 'Dimensionamento', 'orcamentos/dimensionamentos', 1, true),
+    (1, 2, 'Orçamentos', 'orcamentos', 2, true),
+    (1, 3, 'Chamados e O.S', 'chamados', 3, true),
+
+    (2, 1, 'Chamado Técnico', 'chamados', 1, true),
+
+    (3, 1, 'Pesquisa', 'clientes', 1, true),
+    (3, 2, 'Painel', 'clientes/painel', 2, true),
+    (3, 3, 'Ordens do Cliente', 'clientes/ordens', 3, true),
+    (3, 4, 'Orçamentos do Cliente', 'clientes/orcamentos', 4, true),
+    (3, 5, 'Notas Fiscais do Cliente', 'clientes/notas', 5, true),
+
+    (4, 1, 'Visão Geral', 'financeiro', 1, true),
+    (4, 2, 'Contas A Pagar', 'financeiro/contas_pagar', 2, true),
+    (4, 3, 'Contas A Receber', 'financeiro/contas_receber', 3, true),
+    (4, 4, 'Movimentos', 'financeiro/movimentos', 4, true),
+    (4, 5, 'Caixa', 'financeiro/caixa', 5, true),
+    (4, 6, 'Balanço', 'financeiro/balanco', 6, true),
+    (4, 7, 'Relatórios', 'financeiro/relatorios', 7, true),
+
+    (5, 1, 'Equipamentos', 'chamados', 1, true),
+
+    (6, 1, 'Backup', NULL, 1, true),
+
+    (7, 1, 'Pesquisa', 'fornecedores', 1, true),
+    (7, 2, 'Painel', 'fornecedores/painel', 2, true),
+
+    (8, 1, 'Orçamentos', 'orcamentos', 1, true),
+    (8, 2, 'Dimensionamentos', 'orcamentos/dimensionamentos', 2, true),
+
+    (9, 1, 'Ordens de Serviço', 'chamados', 1, true),
+
+    (10, 1, 'Grupos', 'estoque/catalogos?tipo=grupos', 1, true),
+    (10, 2, 'Subgrupos', 'estoque/catalogos?tipo=subgrupos', 2, true),
+    (10, 3, 'Estantes', 'estoque/catalogos?tipo=estantes', 3, true),
+    (10, 4, 'Prateleiras', 'estoque/catalogos?tipo=prateleiras', 4, true),
+    (10, 5, 'Produtos', 'produtos', 5, true),
+    (10, 6, 'Solicitação de Compra', 'compras/solicitacoes', 6, true),
+    (10, 7, 'Compras de Produtos', 'compras', 7, true),
+    (10, 8, 'Estoque de Produtos', 'estoque', 8, true),
+    (10, 9, 'Entrada no Estoque', 'estoque/entradas', 9, true),
+    (10, 10, 'Saída do Estoque', 'estoque/saidas', 10, true),
+    (10, 11, 'Inventário de Estoque', 'estoque/inventarios', 11, true),
+    (10, 12, 'Troca de Produtos', 'estoque/troca_produtos', 12, true),
+
+    (11, 1, 'Visão Geral', 'recursos_humanos', 1, true),
+    (11, 2, 'Funcionários', 'recursos_humanos/funcionarios', 2, true),
+    (11, 3, 'Dependentes', 'recursos_humanos/dependentes', 3, true),
+    (11, 4, 'Férias', 'recursos_humanos/ferias', 4, true),
+    (11, 5, 'Atestados', 'recursos_humanos/atestados', 5, true),
+    (11, 6, 'Plano de Saúde', 'recursos_humanos/plano_saude', 6, true),
+
+    (12, 1, 'Visão Geral', 'tabelas_basicas', 1, true),
+    (12, 2, 'Setores e Filiais', 'tabelas_basicas/categoria/setores', 2, true),
+    (12, 3, 'Tipos de Equipamentos', 'tabelas_basicas/categoria/tipos_equipamento', 3, true),
+    (12, 4, 'Status da OS', 'tabelas_basicas/categoria/status_os', 4, true),
+    (12, 5, 'Status do Equipamento', 'tabelas_basicas/categoria/status_equipamento', 5, true),
+    (12, 6, 'Condições de Pagamento', 'tabelas_basicas/categoria/condicoes_pagamento', 6, true),
+    (12, 7, 'Tipos de Pagamentos', 'tabelas_basicas/categoria/tipos_pagamento', 7, true),
+    (12, 8, 'Status do Orçamento', 'tabelas_basicas/categoria/situacoes_orcamento', 8, true),
+    (12, 9, 'Locais de Atendimento', 'tabelas_basicas/categoria/locais_atendimento', 9, true),
+    (12, 10, 'Valor Orç. Não Aprovado', 'tabelas_basicas/parametros', 10, true),
+    (12, 11, 'Finalidade do Orçamento', 'tabelas_basicas/categoria/finalidades', 11, true),
+    (12, 12, 'Natureza das Notas Fiscais', 'tabelas_basicas/categoria/naturezas_nota', 12, true),
+    (12, 13, 'Cargos e Funções', 'tabelas_basicas/categoria/funcoes', 13, true),
+    (12, 14, 'Usuários', 'usuarios', 14, true),
+    (12, 15, 'Permissões de Acesso', 'tabelas_basicas/permissoes', 15, true),
+
+    (13, 1, 'Veículos', NULL, 1, true),
+
+    (14, 1, 'Relatórios Gerenciais', NULL, 1, true),
+
+    (15, 1, 'Relatórios Gerais', NULL, 1, true)
+ON CONFLICT (modulo_codigo, codigo) DO UPDATE
+    SET nome = EXCLUDED.nome,
+        formulario = EXCLUDED.formulario,
+        ordem = EXCLUDED.ordem;
 
 -- -----------------------------------------------------------------------------
 -- Conferencia

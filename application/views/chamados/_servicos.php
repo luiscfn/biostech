@@ -24,7 +24,7 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao" id="servico-chamado-submit">Incluir Serviço</button>
+                    <button type="submit" class="botao sucesso" id="servico-chamado-submit">Incluir Serviço</button>
                     <button type="button" class="botao secundario" id="servico-chamado-cancelar">Cancelar</button>
                 </div>
             <?= form_close() ?>

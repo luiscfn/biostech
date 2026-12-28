@@ -149,7 +149,7 @@ if ($modal)
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $editando ? 'Salvar Alterações' : 'Abrir Chamado / OS' ?></button>
+                <button type="submit" class="botao<?= $editando ? ' sucesso' : '' ?>"><?= $editando ? 'Salvar Alterações' : 'Abrir Chamado / OS' ?></button>
                 <?php if ($modal): ?>
                     <button type="button" class="botao secundario" id="btn-cancelar-chamado"
                             onclick="if (window.parent && window.parent !== window) { window.parent.postMessage({type:'fechar-modal-estoque'}, '*'); } else { window.location.href = '<?= $cancelar ?>'; }">Cancelar</button>

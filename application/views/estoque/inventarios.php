@@ -33,7 +33,7 @@
             <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
                 <button type="submit" class="botao">Filtrar</button>
                 <a class="botao secundario" href="<?= site_url('estoque/inventarios') ?>">Limpar</a>
-                <a class="botao" href="<?= site_url('estoque/inventario') ?>">Novo</a>
+                <a class="botao sucesso" href="<?= site_url('estoque/inventario') ?>">Novo</a>
             </div>
         </form>
     </div>

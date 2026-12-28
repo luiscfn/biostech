@@ -221,7 +221,7 @@ table.tabela.tabela-itens { font-size:12px; }
                 </div>
 
                 <div class="form-acoes" style="margin-top:6px;padding-top:8px">
-                    <button type="submit" class="botao" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Alterações' : 'Criar Solicitação' ?></button>
+                    <button type="submit" class="botao<?= $edicao ? ' sucesso' : '' ?>" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Alterações' : 'Criar Solicitação' ?></button>
                     <a class="botao secundario" href="<?= site_url($edicao ? 'compras/solicitacao/' . $registro['numero'] : 'compras/solicitacoes') ?>"
                        <?= $editavel ? '' : 'aria-disabled="true" tabindex="-1" onclick="return false" style="opacity:.5;pointer-events:none"' ?>>Cancelar</a>
 

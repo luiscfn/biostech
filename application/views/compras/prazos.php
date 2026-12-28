@@ -130,7 +130,7 @@ $selecionado = ! empty($fornecedor['codigo']);
                     </div>
 
                     <div class="form-acoes" style="justify-content:flex-start">
-                        <button type="submit" class="botao">Salvar Prazo</button>
+                        <button type="submit" class="botao sucesso">Salvar Prazo</button>
                         <button type="reset" class="botao secundario" id="limpar-prazo">Limpar</button>
                     </div>
                 <?= form_close() ?>

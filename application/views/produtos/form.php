@@ -310,7 +310,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                                    value="<?= $editar_esp && $esp_editar['valor_venda'] !== NULL ? html_escape(numero_br($esp_editar['valor_venda'], 2)) : '' ?>">
                         </div>
                         <div class="esp-campo esp-campo-botao">
-                            <button type="submit" class="botao pequeno"><?= $editar_esp ? 'Atualizar Preço Especial' : 'Salvar Preço Especial' ?></button>
+                            <button type="submit" class="botao<?= $editar_esp ? '' : ' sucesso' ?> pequeno"><?= $editar_esp ? 'Atualizar Preço Especial' : 'Salvar Preço Especial' ?></button>
                         </div>
                         <?php if ($editar_esp): ?>
                             <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id) ?>">Cancelar Edição</a>
@@ -361,8 +361,8 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
         <?php endif; ?>
 
         <div class="pf-acoes">
-            <a class="botao secundario pequeno" href="<?= site_url('produtos/novo') ?>">Novo</a>
-            <button type="submit" form="form-produto" class="botao pequeno"><?= $editando ? 'Atualizar' : 'Salvar' ?></button>
+            <a class="botao sucesso pequeno" href="<?= site_url('produtos/novo') ?>">Novo</a>
+            <button type="submit" form="form-produto" class="botao<?= $editando ? '' : ' sucesso' ?> pequeno"><?= $editando ? 'Atualizar' : 'Salvar' ?></button>
             <a class="botao secundario pequeno" href="<?= site_url('produtos') ?>">Cancela</a>
             <a class="botao secundario pequeno" href="<?= $editando ? site_url('produtos/dados_gerais/' . $id) : '#bloco-dados-gerais' ?>">Dados Gerais Do Produto</a>
 

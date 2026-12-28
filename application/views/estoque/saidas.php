@@ -42,7 +42,7 @@
             <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
                 <button type="submit" class="botao">Pesquisar</button>
                 <a class="botao secundario" href="<?= site_url('estoque/saidas') ?>">Limpar</a>
-                <a class="botao" href="<?= site_url('estoque/saida') ?>">Nova Saída</a>
+                <a class="botao sucesso" href="<?= site_url('estoque/saida') ?>">Nova Saída</a>
             </div>
         </form>
     </div>

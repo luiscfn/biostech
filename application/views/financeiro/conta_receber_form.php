@@ -459,7 +459,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"<?= $bloqueada ? ' disabled' : '' ?>>Salvar</button>
+                <button type="submit" class="botao sucesso"<?= $bloqueada ? ' disabled' : '' ?>>Salvar</button>
 
                 <?php if ($edicao): ?>
                     <a class="botao secundario" href="<?= site_url('financeiro/conta_receber_comprovante/' . $registro['codigo']) ?>" target="_blank">Comprovante</a>

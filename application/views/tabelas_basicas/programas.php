@@ -13,14 +13,14 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>
-            Programas do módulo
+            Submódulos do módulo
             <span class="badge info"><?= html_escape($modulo['codigo']) ?></span>
             <?= html_escape($modulo['nome']) ?>
         </h3>
 
         <div class="acoes-ficha">
             <?php if ( ! $pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('tabelas_basicas/permissoes') ?>">Retornar Aos Módulos</a>
+                <a class="botao pequeno" href="<?= site_url('tabelas_basicas/permissoes') ?>">Retornar aos Módulos</a>
             <?php endif; ?>
         </div>
     </div>
@@ -39,16 +39,16 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                     </div>
 
                     <div class="campo terco">
-                        <label for="nome">Programa *</label>
+                        <label for="nome">Submódulo *</label>
                         <input type="text" name="nome" id="nome" maxlength="100" required
                                value="<?= html_escape($campo('nome')) ?>">
                     </div>
 
                     <div class="campo terco">
-                        <label for="formulario">Formulário</label>
+                        <label for="formulario">Rota / Formulário</label>
                         <input type="text" name="formulario" id="formulario" maxlength="80"
                                value="<?= html_escape($campo('formulario')) ?>">
-                        <div class="ajuda">Nome do formulário no Access (NOM_FORM).</div>
+                        <div class="ajuda">Endereço do submódulo no sistema (opcional).</div>
                     </div>
 
                     <div class="campo terco">
@@ -67,12 +67,12 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao"><?= $edicao ? 'Gravar Alterações' : 'Incluir Programa' ?></button>
+                    <button type="submit" class="botao sucesso" <?= $edicao ? '' : 'data-confirmar-exclusao="Confirma Inclusão do Registro?"' ?>><?= $edicao ? 'Gravar Alterações' : 'Incluir Submódulo' ?></button>
                     <?php if ($edicao): ?>
                         <a class="botao" href="<?= site_url('tabelas_basicas/programas/' . (int) $modulo['codigo']) ?>">Cancelar</a>
-                        <a class="botao" href="<?= site_url('tabelas_basicas/programas/' . (int) $modulo['codigo']) ?>">Novo</a>
+                        <a class="botao sucesso" href="<?= site_url('tabelas_basicas/programas/' . (int) $modulo['codigo']) ?>">Novo</a>
                     <?php endif; ?>
-                    <a class="botao" href="<?= site_url('tabelas_basicas/permissoes') ?>">Retornar Aos Módulos</a>
+                    <a class="botao" href="<?= site_url('tabelas_basicas/permissoes') ?>">Retornar aos Módulos</a>
                 </div>
             <?= form_close() ?>
         <?php else: ?>
@@ -83,7 +83,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 
 <div class="painel">
     <div class="painel-cabecalho">
-        <h3>Programas cadastrados (<?= numero_br($pag['total']) ?>)</h3>
+        <h3>Submódulos cadastrados (<?= numero_br($pag['total']) ?>)</h3>
     </div>
 
     <div class="tabela-wrap">
@@ -91,12 +91,12 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
             <thead>
                 <tr>
                     <th style="width:90px">Código</th>
-                    <th>Programa</th>
-                    <th style="width:220px">Formulário</th>
+                    <th>Submódulo</th>
+                    <th style="width:220px">Rota / Formulário</th>
                     <th class="num" style="width:80px">Ordem</th>
                     <th style="width:100px">Situação</th>
                     <?php if ($pode_editar): ?>
-                        <th class="centro" style="width:170px">Ações</th>
+                        <th class="centro" style="width:260px">Ações</th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -104,7 +104,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                 <?php if (empty($programas)): ?>
                     <tr>
                         <td colspan="<?= $pode_editar ? 6 : 5 ?>" class="vazio">
-                            Nenhum programa cadastrado neste módulo.
+                            Nenhum submódulo cadastrado neste módulo.
                         </td>
                     </tr>
                 <?php else: ?>
@@ -125,6 +125,9 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 
                             <?php if ($pode_editar): ?>
                                 <td class="centro">
+                                    <a class="botao secundario pequeno"
+                                       href="<?= site_url('tabelas_basicas/programa_permissoes/' . (int) $modulo['codigo'] . '/' . (int) $p['codigo']) ?>">Permissões</a>
+
                                     <a class="botao pequeno"
                                        href="<?= site_url('tabelas_basicas/programas/' . (int) $modulo['codigo'] . '?editar=' . (int) $p['codigo']) ?>">Editar</a>
 
@@ -134,7 +137,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                                                 title="Não é possível excluir: existem <?= numero_br($uso) ?> registro(s) vinculados.">Excluir</button>
                                         <?php else: ?>
                                             <button type="submit" class="botao perigo pequeno"
-                                                data-confirmar-exclusao="Excluir este programa?">Excluir</button>
+                                                data-confirmar-exclusao="Excluir este submódulo?">Excluir</button>
                                         <?php endif; ?>
                                     <?= form_close() ?>
                                 </td>

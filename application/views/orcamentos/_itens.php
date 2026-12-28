@@ -49,7 +49,7 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                             <label for="item_valor_total">Total</label>
                             <input type="text" name="valor_total" id="item_valor_total" inputmode="decimal" placeholder="calculado">
                         </div>
-                        <button type="submit" class="botao" id="btn-submit-item">Incluir Item</button>
+                        <button type="submit" class="botao sucesso" id="btn-submit-item">Incluir Item</button>
                         <button type="button" class="botao secundario" id="btn-cancelar-edicao-item" style="display:none;">Cancelar</button>
                     </div>
 

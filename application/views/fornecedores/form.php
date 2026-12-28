@@ -201,7 +201,7 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao" id="botao-gravar-fornecedor"><?= $editando ? 'Gravar alterações' : 'Incluir' ?></button>
+                <button type="submit" class="botao sucesso" id="botao-gravar-fornecedor"><?= $editando ? 'Gravar alterações' : 'Incluir' ?></button>
                 <a class="botao" href="<?= site_url('fornecedores') ?>">Cancelar</a>
 
                 <?php if ($editando): ?>
@@ -332,7 +332,7 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
 
                     <div class="campo terco">
                         <label>&nbsp;</label>
-                        <button type="submit" class="botao" data-confirmar-exclusao="Confirma Gravação do Prazo?"><?= $prazo_form['codigo'] > 0 ? 'Gravar prazo' : 'Incluir prazo' ?></button>
+                        <button type="submit" class="botao<?= $prazo_form['codigo'] > 0 ? '' : ' sucesso' ?>" data-confirmar-exclusao="Confirma Gravação do Prazo?"><?= $prazo_form['codigo'] > 0 ? 'Gravar prazo' : 'Incluir prazo' ?></button>
 
                         <?php if ($prazo_form['codigo'] > 0): ?>
                             <a class="botao secundario" href="<?= site_url('fornecedores/editar/' . (int) $registro['codigo'] . '?aba=prazos') ?>">Cancelar</a>
@@ -388,13 +388,18 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
                 <input type="hidden" name="fornecedor_codigo" value="<?= (int) $registro['codigo'] ?>">
 
                 <div class="form-grid">
-                    <div class="campo full">
+                    <div class="campo decimo">
                         <label for="produto_busca">Produto *</label>
-                        <div class="autocomplete" data-url="<?= site_url('estoque/buscar_produtos') ?>">
+                        <div class="autocomplete" data-url="<?= site_url('estoque/buscar_produtos') ?>" data-custo="valor_compra_cadastrado">
                             <input type="text" id="produto_busca" class="autocomplete-busca" placeholder="Código ou descrição do produto..." autocomplete="off">
                             <input type="hidden" name="produto_id" id="produto_id">
                             <div class="autocomplete-lista"></div>
                         </div>
+                    </div>
+
+                    <div class="campo curto">
+                        <label for="valor_compra_cadastrado">Valor Compra Cadastrado</label>
+                        <input type="text" id="valor_compra_cadastrado" placeholder="0,00" readonly tabindex="-1">
                     </div>
 
                     <div class="campo curto">
@@ -408,7 +413,7 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
                     </div>
 
                     <div class="campo curto">
-                        <label for="preco_venda">Valor de compra</label>
+                        <label for="preco_venda">Valor Venda Fornecedor</label>
                         <input type="text" name="preco_venda" id="preco_venda" placeholder="0,00" inputmode="decimal">
                     </div>
                 </div>
@@ -454,7 +459,7 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
                     <tr>
                         <th style="width:150px">Código</th>
                         <th>Nome do produto</th>
-                        <th class="num" style="width:120px">Valor compra</th>
+                        <th class="num" style="width:120px">Valor Venda</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -475,6 +480,7 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
                                             data-produto-descricao="<?= html_escape($p['descricao']) ?>"
                                             data-codigo-fornecedor="<?= html_escape((string) $p['codigo_fornecedor']) ?>"
                                             data-nome-fornecedor="<?= html_escape((string) $p['nome_fornecedor']) ?>"
+                                            data-valor-compra="<?= $p['valor_compra'] !== NULL ? html_escape(moeda_br($p['valor_compra'])) : '' ?>"
                                             data-preco-venda="<?= $p['preco_venda'] !== NULL ? html_escape(moeda_br($p['preco_venda'])) : '' ?>">Editar</button>
 
                                     <?= form_open('fornecedores/produto_desvincular', array('style' => 'display:inline')) ?>
@@ -557,6 +563,7 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
             var codF = document.getElementById('codigo_fornecedor');
             var nomeF = document.getElementById('nome_fornecedor');
             var preco = document.getElementById('preco_venda');
+            var valorCompra = document.getElementById('valor_compra_cadastrado');
             var form = document.getElementById('form-vincular-produto');
 
             var modal = document.getElementById('modal-confirmar-vinculo-produto');
@@ -574,6 +581,7 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
                 }
 
                 btnVincular.textContent = ativo ? 'Alterar Vínculo do Produto' : 'Vincular Produto';
+                btnVincular.classList.toggle('sucesso', ativo);
                 btnVincular.setAttribute('data-modo', ativo ? 'editar' : 'novo');
             }
 
@@ -583,6 +591,7 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
                 if (codF) { codF.value = ''; }
                 if (nomeF) { nomeF.value = ''; }
                 if (preco) { preco.value = ''; }
+                if (valorCompra) { valorCompra.value = ''; }
                 modoEdicao(false);
                 if (busca) { busca.focus(); }
             }
@@ -608,6 +617,7 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
 
             if (busca) {
                 busca.addEventListener('input', function () {
+                    if (valorCompra) { valorCompra.value = ''; }
                     if (id && id.value === '') {
                         modoEdicao(false);
                     }
@@ -680,6 +690,10 @@ document.addEventListener('keydown', function (ev) {
 
                     if (preco) {
                         preco.value = btn.getAttribute('data-preco-venda') || '';
+                    }
+
+                    if (valorCompra) {
+                        valorCompra.value = btn.getAttribute('data-valor-compra') || '';
                     }
 
                     modoEdicao(true);

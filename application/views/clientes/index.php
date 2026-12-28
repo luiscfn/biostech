@@ -13,6 +13,16 @@ $qs = http_build_query(array_filter(array(
     'classificacao' => $classificacao,
 )));
 ?>
+<style>
+#form-filtro-clientes .btn-filtro-cliente {
+    width: 134px;
+    min-width: 134px;
+    padding-left: 0;
+    padding-right: 0;
+    justify-content: center;
+    font-family: inherit;
+}
+</style>
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Clientes</h3>
@@ -21,9 +31,17 @@ $qs = http_build_query(array_filter(array(
     <div class="painel-corpo">
         <form method="get" action="<?= site_url('clientes') ?>" id="form-filtro-clientes">
             <div class="filtros" style="flex-wrap:wrap; gap:10px 22px; align-items:flex-end; margin-bottom:10px;">
-                <div class="campo" style="min-width:300px; flex:0 1 500px;">
+                <div class="campo" style="min-width:300px; flex:1 1 300px; max-width:500px;">
                     <label style="display:block; margin-bottom:4px;">Cliente</label>
                     <input type="text" name="busca" id="filtro_busca" value="<?= html_escape($busca) ?>" placeholder="Nome do cliente...">
+                </div>
+
+                <div class="campo" style="min-width:210px; width:230px;">
+                    <label style="display:block; margin-bottom:4px;">Tipo</label>
+                    <select name="especial" id="filtro_especial" style="min-width:0; width:100%;">
+                        <option value="">Todos</option>
+                        <option value="sim" <?= $especial === 'sim' ? 'selected' : '' ?>>Somente Clientes especiais</option>
+                    </select>
                 </div>
 
                 <div class="campo" style="min-width:130px; width:130px;">
@@ -35,15 +53,19 @@ $qs = http_build_query(array_filter(array(
                     </select>
                 </div>
 
-                <div class="campo" style="min-width:210px; width:230px;">
-                    <label style="display:block; margin-bottom:4px;">Tipo</label>
-                    <select name="especial" id="filtro_especial" style="min-width:0; width:100%;">
-                        <option value="">Todos</option>
-                        <option value="sim" <?= $especial === 'sim' ? 'selected' : '' ?>>Somente Clientes especiais</option>
-                    </select>
+                <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-left:auto;">
+                    <a class="botao btn-filtro-cliente sucesso" href="<?= site_url('clientes/novo') ?>">+ Novo Cliente</a>
+                    <a class="botao secundario btn-filtro-cliente" href="<?= site_url('clientes/relatorio_alfabetico' . ($qs ? '?' . $qs : '')) ?>" target="_blank" id="btn-relatorio-clientes">Imprimir Clientes</a>
+                </div>
+            </div>
+
+            <div class="filtros" style="flex-wrap:wrap; gap:10px 22px; align-items:flex-end;">
+                <div class="campo" style="min-width:300px; flex:1 1 300px; max-width:500px;">
+                    <label style="display:block; margin-bottom:4px;">Cidade</label>
+                    <input type="text" name="cidade" id="filtro_cidade" value="<?= html_escape($cidade) ?>" placeholder="Cidade">
                 </div>
 
-                <div class="campo" style="min-width:130px; width:150px;">
+                <div class="campo" style="min-width:210px; width:230px;">
                     <label style="display:block; margin-bottom:4px;">Classificação</label>
                     <select name="classificacao" id="filtro_classificacao" style="min-width:0; width:100%;">
                         <option value="">Todos</option>
@@ -51,28 +73,20 @@ $qs = http_build_query(array_filter(array(
                         <option value="juridica" <?= $classificacao === 'juridica' ? 'selected' : '' ?>>Pessoa Jurídica</option>
                     </select>
                 </div>
-            </div>
-
-            <div class="filtros" style="flex-wrap:wrap; gap:10px 22px; align-items:flex-end;">
-                <div class="campo" style="min-width:300px; flex:0 1 500px;">
-                    <label style="display:block; margin-bottom:4px;">Cidade</label>
-                    <input type="text" name="cidade" id="filtro_cidade" value="<?= html_escape($cidade) ?>" placeholder="Cidade">
-                </div>
 
                 <div class="campo" style="min-width:130px; width:130px;">
                     <label style="display:block; margin-bottom:4px;">Ordenar</label>
                     <select name="ordem" id="filtro_ordem" style="min-width:0; width:100%;">
                         <option value="nome"    <?= $ordem === 'nome' ? 'selected' : '' ?>>Nome</option>
                         <option value="cidade"  <?= $ordem === 'cidade' ? 'selected' : '' ?>>Cidade</option>
+                        <option value="uf"      <?= $ordem === 'uf' ? 'selected' : '' ?>>UF</option>
                         <option value="recente" <?= $ordem === 'recente' ? 'selected' : '' ?>>Mais recentes</option>
                     </select>
                 </div>
 
-                <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
-                    <button type="submit" class="botao">Pesquisar</button>
-                    <button type="button" class="botao secundario" id="btn-limpar-filtros-clientes">Limpar</button>
-                    <a class="botao" href="<?= site_url('clientes/novo') ?>">+ Novo Cliente</a>
-                    <a class="botao secundario" href="<?= site_url('clientes/relatorio_alfabetico' . ($qs ? '?' . $qs : '')) ?>" target="_blank" id="btn-relatorio-clientes">Imprimir Clientes</a>
+                <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-left:auto;">
+                    <button type="submit" class="botao btn-filtro-cliente">Pesquisar</button>
+                    <button type="button" class="botao secundario btn-filtro-cliente" id="btn-limpar-filtros-clientes">Limpar</button>
                 </div>
             </div>
         </form>
@@ -114,15 +128,16 @@ $qs = http_build_query(array_filter(array(
                 <tr>
                     <th style="width:80px">Código</th>
                     <th>Nome</th>
-                    <th style="width:190px">Cidade / UF</th>
-                    <th style="width:150px">Contato</th>
+                    <th style="width:190px">Cidade</th>
+                    <th class="centro" style="width:55px">UF</th>
+                    <th style="width:150px">Telefone</th>
                     <th style="width:120px">Situação</th>
                     <th class="centro" style="width:90px">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="6" class="vazio">Nenhum cliente encontrado.</td></tr>
+                    <tr><td colspan="7" class="vazio">Nenhum cliente encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
@@ -137,7 +152,9 @@ $qs = http_build_query(array_filter(array(
                             </td>
                             <td>
                                 <?= html_escape($r['cidade'] ? $r['cidade'] : '-') ?>
-                                <?= $r['uf'] ? '/' . html_escape($r['uf']) : '' ?>
+                            </td>
+                            <td class="centro">
+                                <?= html_escape($r['uf'] ? $r['uf'] : '-') ?>
                             </td>
                             <td>
                                 <?= html_escape($r['celular'] ? $r['celular'] : ($r['telefone'] ? $r['telefone'] : '-')) ?>
@@ -150,7 +167,7 @@ $qs = http_build_query(array_filter(array(
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao pequeno" href="<?= site_url('clientes/ver/' . $r['id']) ?>">Ver</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('clientes/ver/' . $r['id']) ?>">Editar</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

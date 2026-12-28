@@ -68,7 +68,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
 
     /* Larguras dos campos pessoais */
     .rh-linha .campo-rh-pai-width { flex:1 1 320px !important; min-width:220px !important; }
-    .rh-linha .campo-rh-conjuge { flex:0 1 560px !important; min-width:340px !important; }
+    .rh-linha .campo-rh-conjuge { flex:0 1 835px !important; min-width:340px !important; }
     .rh-linha .campo-rh-bairro { flex:0 1 300px !important; min-width:200px !important; }
 </style>
 
@@ -109,15 +109,15 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
           <div class="campo" style="flex:0 0 130px; max-width:130px;"><label for="pis">PIS</label><input type="text" name="pis" id="pis" value="<?= html_escape($val('pis')) ?>" maxlength="30"></div>
           <div class="campo" style="flex:0 0 150px; max-width:150px;"><label for="carteira_profissional">Carteira Profissional</label><input type="text" name="carteira_profissional" id="carteira_profissional" value="<?= html_escape($val('carteira_profissional')) ?>" maxlength="30"></div>
           <div class="campo" style="flex:0 0 110px; max-width:110px;"><label for="serie_carteira">Série Carteira</label><input type="text" name="serie_carteira" id="serie_carteira" value="<?= html_escape($val('serie_carteira')) ?>" maxlength="20"></div>
-          <div class="campo" style="flex:0 0 140px; max-width:140px;"><label for="titulo_eleitor">Título Eleitor</label><input type="text" name="titulo_eleitor" id="titulo_eleitor" value="<?= html_escape($val('titulo_eleitor')) ?>" maxlength="30"></div>
           <div class="campo" style="flex:0 0 130px; max-width:130px;"><label for="reservista">Reservista</label><input type="text" name="reservista" id="reservista" value="<?= html_escape($val('reservista')) ?>" maxlength="30"></div>
+          <div class="campo" style="flex:0 0 140px; max-width:140px;"><label for="titulo_eleitor">Título Eleitor</label><input type="text" name="titulo_eleitor" id="titulo_eleitor" value="<?= html_escape($val('titulo_eleitor')) ?>" maxlength="30"></div>
         </div>
 
         <div class="rh-linha">
           <div class="campo" style="flex:0 0 150px; max-width:150px;"><label for="fone">Fone</label><input type="text" name="fone" id="fone" value="<?= html_escape($val('fone')) ?>" maxlength="30"></div>
           <div class="campo" style="flex:0 0 160px; max-width:160px;"><label for="celular">Celular</label><input type="text" name="celular" id="celular" value="<?= html_escape($val('celular')) ?>" maxlength="30"></div>
-          <div class="campo" style="flex:0 1 220px; min-width:160px;"><label for="banco">Banco</label><input type="text" name="banco" id="banco" value="<?= html_escape($val('banco')) ?>" maxlength="60"></div>
-          <div class="campo" style="flex:0 1 220px; min-width:160px;"><label for="agencia">Agência</label><input type="text" name="agencia" id="agencia" value="<?= html_escape($val('agencia')) ?>" maxlength="20"></div>
+          <div class="campo" style="flex:0 1 345px; min-width:170px;"><label for="banco">Banco</label><input type="text" name="banco" id="banco" value="<?= html_escape($val('banco')) ?>" maxlength="60"></div>
+          <div class="campo" style="flex:0 1 346px; min-width:170px;"><label for="agencia">Agência</label><input type="text" name="agencia" id="agencia" value="<?= html_escape($val('agencia')) ?>" maxlength="20"></div>
           <div class="campo" style="flex:0 0 150px; max-width:150px;"><label for="conta">Conta</label><input type="text" name="conta" id="conta" value="<?= html_escape($val('conta')) ?>" maxlength="30"></div>
         </div>
 
@@ -132,13 +132,8 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
               <?php endforeach; ?>
             </select>
           </div>
-          <div class="campo campo-rh-conjuge" style="flex:0 1 560px; min-width:340px;"><label for="conjuge">Cônjuge</label><input type="text" name="conjuge" id="conjuge" value="<?= html_escape($val('conjuge')) ?>" maxlength="100"></div>
-          <div class="campo" style="flex:0 0 150px; max-width:150px;"><label for="qtde_filhos">Qtde. Filhos</label><input type="number" name="qtde_filhos" id="qtde_filhos" value="<?= html_escape($val('qtde_filhos')) ?>" style="text-align:left;"></div>
-        </div>
-
-        <div class="rh-linha">
-          <div class="campo campo-rh-pai-width" style="flex:1 1 320px; min-width:220px;"><label for="pai">Pai</label><input type="text" name="pai" id="pai" value="<?= html_escape($val('pai')) ?>" maxlength="100"></div>
-          <div class="campo campo-rh-pai-width" style="flex:1 1 320px; min-width:220px;"><label for="mae">Mãe</label><input type="text" name="mae" id="mae" value="<?= html_escape($val('mae')) ?>" maxlength="100"></div>
+          <div class="campo campo-rh-conjuge" style="flex:0 1 835px; min-width:340px;"><label for="conjuge">Cônjuge</label><input type="text" name="conjuge" id="conjuge" value="<?= html_escape($val('conjuge')) ?>" maxlength="100"></div>
+          <div class="campo" style="flex:0 0 150px; max-width:150px;"><label for="qtde_filhos">Qtde de Filhos</label><input type="number" name="qtde_filhos" id="qtde_filhos" value="<?= html_escape($val('qtde_filhos')) ?>" style="text-align:left;"></div>
         </div>
 
         <div class="rh-linha">
@@ -146,6 +141,11 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
           <div class="campo" style="flex:0 0 90px; max-width:90px;"><label for="numero">Número</label><input type="text" name="numero" id="numero" value="<?= html_escape($val('numero')) ?>" maxlength="20"></div>
           <div class="campo campo-rh-bairro" style="flex:0 1 300px; min-width:200px;"><label for="bairro">Bairro</label><input type="text" name="bairro" id="bairro" value="<?= html_escape($val('bairro')) ?>" maxlength="80"></div>
           <div class="campo" style="flex:0 0 120px; max-width:120px;"><label for="cep">CEP</label><input type="text" name="cep" id="cep" value="<?= html_escape($val('cep')) ?>" maxlength="9" placeholder="99999-999"></div>
+        </div>
+
+        <div class="rh-linha">
+          <div class="campo campo-rh-pai-width" style="flex:1 1 320px; min-width:220px;"><label for="pai">Pai</label><input type="text" name="pai" id="pai" value="<?= html_escape($val('pai')) ?>" maxlength="100"></div>
+          <div class="campo campo-rh-pai-width" style="flex:1 1 320px; min-width:220px;"><label for="mae">Mãe</label><input type="text" name="mae" id="mae" value="<?= html_escape($val('mae')) ?>" maxlength="100"></div>
         </div>
 
         <div class="rh-linha">
@@ -194,7 +194,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
       </div>
 <div class="aba-painel-rh" id="aba-rh-plano-saude">
         <div class="rh-plano-cadastro" style="border:1px solid #cfd8e3; border-radius:6px; padding:14px; margin-bottom:14px; background:#f8fafc;">
-          <h4 style="margin:0 0 12px 0;">Incluir / Editar Plano de Saúde</h4>
+          <h4 style="margin:0 0 12px 0;">Incluir / Editar Plano de Saúde <span style="font-size:12px; font-weight:400; color:#555;">(Para aderir a um novo plano, é necessário cancelar o plano atual. O histórico é mantido na tabela abaixo.)</span></h4>
           <input type="hidden" id="plano_func_editar_id" value="">
           <div class="rh-linha rh-plano-linha">
             <div class="campo" style="flex:1 1 240px; min-width:0;">
@@ -221,7 +221,6 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
               <button type="button" class="botao secundario pequeno" id="btn-limpar-plano-funcionario">Limpar</button>
             </div>
           </div>
-          <p class="ajuda" style="margin:2px 0 0 0;">Para aderir a um novo plano, é necessário cancelar o plano atual. O histórico é mantido na tabela abaixo.</p>
         </div>
 
         <div class="tabela-wrap"><table class="tabela"><thead>
@@ -283,7 +282,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
             </div>
           </div>
           <div class="form-acoes" style="margin-top:10px;">
-            <button type="button" class="botao pequeno" id="btn-salvar-dependente-rh">Salvar Dependente</button>
+            <button type="button" class="botao pequeno sucesso" id="btn-salvar-dependente-rh">Salvar Dependente</button>
             <button type="button" class="botao secundario pequeno" id="btn-limpar-dependente-rh">Limpar</button>
           </div>
         </div>
@@ -316,14 +315,12 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
             <div class="campo" style="flex:0 0 170px; max-width:170px;"><label for="ferias_aquisitivo_fim">Aquisitivo Fim</label><input type="date" id="ferias_aquisitivo_fim" value=""></div>
             <div class="campo" style="flex:0 0 170px; max-width:170px;"><label for="ferias_concessivo_inicio">Concessivo Início</label><input type="date" id="ferias_concessivo_inicio" value=""></div>
             <div class="campo" style="flex:0 0 170px; max-width:170px;"><label for="ferias_concessivo_fim">Concessivo Fim</label><input type="date" id="ferias_concessivo_fim" value=""></div>
-          </div>
-          <div class="rh-linha">
             <div class="campo" style="flex:0 0 170px; max-width:170px;"><label for="ferias_inicio">Início</label><input type="date" id="ferias_inicio" value=""></div>
             <div class="campo" style="flex:0 0 170px; max-width:170px;"><label for="ferias_fim">Fim</label><input type="date" id="ferias_fim" value=""></div>
             <div class="campo" style="flex:0 0 110px; max-width:110px;"><label for="ferias_dias">Dias</label><input type="number" id="ferias_dias" value=""></div>
           </div>
           <div class="form-acoes" style="margin-top:10px;">
-            <button type="button" class="botao pequeno" id="btn-salvar-ferias">Salvar Férias</button>
+            <button type="button" class="botao pequeno sucesso" id="btn-salvar-ferias">Salvar Férias</button>
             <button type="button" class="botao secundario pequeno" id="btn-limpar-ferias">Limpar</button>
           </div>
         </div>
@@ -382,7 +379,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
             <div class="campo" style="flex:0 0 110px; max-width:110px;"><label for="atestado_dias">Dias</label><input type="number" id="atestado_dias" value=""></div>
           </div>
           <div class="form-acoes" style="margin-top:10px;">
-            <button type="button" class="botao pequeno" id="btn-salvar-atestado">Salvar Atestados</button>
+            <button type="button" class="botao pequeno sucesso" id="btn-salvar-atestado">Salvar Atestados</button>
             <button type="button" class="botao secundario pequeno" id="btn-limpar-atestado">Limpar</button>
           </div>
         </div>
@@ -409,7 +406,7 @@ if ($estado_civil_atual !== '' && !isset($estado_civil_opcoes[$estado_civil_atua
         </tbody></table></div>
       </div>
 <div class="form-acoes" style="margin-top:16px;">
-        <button type="submit" class="botao">Salvar Alterações</button>
+        <button type="submit" class="botao sucesso">Salvar Alterações</button>
         <a class="botao secundario" href="<?= site_url('recursos_humanos/funcionarios') ?>">Retornar à Pesquisa de Funcionários</a>
         <a class="botao" href="<?= site_url('recursos_humanos/ficha_funcional/'.$r['codigo']) ?>" target="_blank" style="margin-left:auto;">Imprime Ficha Funcional</a>
       </div>
@@ -954,7 +951,7 @@ document.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ fechar
     set('plano_func_data_adesao','');
     set('plano_func_data_cancelamento','');
     if(campoCancelamento){ campoCancelamento.disabled = true; }
-    if(btnSalvar){ btnSalvar.textContent='Aderir ao Plano'; }
+    if(btnSalvar){ btnSalvar.textContent='Aderir ao Plano'; btnSalvar.classList.remove('sucesso'); }
   }
 
   // Ao selecionar o plano, preenche valor e cotas com os dados do cadastro do plano.
@@ -1005,7 +1002,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.rh-plano-func-editar'),
       var cancelamento = btn.getAttribute('data-cancelamento') || '';
       set('plano_func_data_cancelamento', cancelamento);
       if(campoCancelamento){ campoCancelamento.disabled = cancelamento === ''; }
-      if(btnSalvar){ btnSalvar.textContent='Salvar Alterações'; }
+      if(btnSalvar){ btnSalvar.textContent='Salvar Alterações'; btnSalvar.classList.add('sucesso'); }
       document.querySelector('[data-aba="aba-rh-plano-saude"]')?.click();
       if(selPlano){ selPlano.focus(); }
     });

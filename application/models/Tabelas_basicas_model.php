@@ -125,12 +125,15 @@ class Tabelas_basicas_model extends MY_Model
             'fonte'        => 'dominio',
             'dominio'      => 'funcao',
             'rotulo_valor' => 'Valor',
-            'uso'          => array(),
+            'rotulo_uso'   => 'Funcionários',
+            'uso'          => array(
+                array(T_RH_FUNCIONARIOS, 'funcao_codigo', 'funcionário', FALSE),
+            ),
         ),
         'permissoes' => array(
             'letra'     => 'I',
             'rotulo'    => 'Permissões de Acesso',
-            'descricao' => 'Módulos e programas do sistema legado.',
+            'descricao' => 'Módulos, submódulos e permissões por perfil.',
             'fonte'     => 'permissoes',
         ),
         'tipos_pagamento' => array(
@@ -613,7 +616,7 @@ class Tabelas_basicas_model extends MY_Model
     }
 
     // ==================================================================
-    // Permissoes de acesso (modulos e programas)
+    // Permissoes de acesso (modulos, submodulos/programas e perfis)
     // ==================================================================
 
     public function modulos($busca = '', $limit = NULL, $offset = NULL)
@@ -739,7 +742,7 @@ class Tabelas_basicas_model extends MY_Model
         if ($programas > 0)
         {
             return $this->_erro('Não é possível excluir: existem ' . $programas
-                . ' programa(s) vinculados a este módulo.');
+                . ' submódulo(s) vinculados a este módulo.');
         }
 
         $this->db->query("DELETE FROM " . T_BASICO_MODULOS . " WHERE codigo = ?", array($codigo));
@@ -796,7 +799,7 @@ class Tabelas_basicas_model extends MY_Model
 
         if ($nome === NULL)
         {
-            return $this->_erro('Informe o nome do programa.');
+            return $this->_erro('Informe o nome do submódulo.');
         }
 
         if (empty($this->modulo($modulo)))
@@ -819,7 +822,7 @@ class Tabelas_basicas_model extends MY_Model
 
             if ( ! empty($this->programa($modulo, $novo)))
             {
-                return $this->_erro('Já existe um programa com o código ' . $novo . ' neste módulo.');
+                return $this->_erro('Já existe um submódulo com o código ' . $novo . ' neste módulo.');
             }
 
             if ($ordem === NULL) { $ordem = $novo; }
@@ -841,7 +844,7 @@ class Tabelas_basicas_model extends MY_Model
             );
         }
 
-        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Programa gravado.');
+        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Submódulo gravado.');
     }
 
     public function excluir_programa($modulo, $codigo)
@@ -851,15 +854,100 @@ class Tabelas_basicas_model extends MY_Model
 
         if (empty($this->programa($modulo, $codigo)))
         {
-            return $this->_erro('Programa não encontrado.');
+            return $this->_erro('Submódulo não encontrado.');
         }
+
+        $this->db->query(
+            "DELETE FROM " . T_BASICO_PERMISSOES . " WHERE modulo_codigo = ? AND programa_codigo = ?",
+            array($modulo, $codigo)
+        );
 
         $this->db->query(
             "DELETE FROM " . T_BASICO_PROGRAMAS . " WHERE modulo_codigo = ? AND codigo = ?",
             array($modulo, $codigo)
         );
 
-        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Programa excluído.');
+        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Submódulo excluído.');
+    }
+
+    // ==================================================================
+    // Permissões por submódulo/programa e perfil
+    // ==================================================================
+
+    public function perfis_acesso()
+    {
+        return array(PERFIL_ADMIN, PERFIL_GESTOR, PERFIL_OPERADOR);
+    }
+
+    public function permissoes_programa($modulo, $programa)
+    {
+        $rows = $this->db->query(
+            "SELECT perfil, pode_pesquisar, pode_cadastrar, pode_alterar, pode_excluir, pode_imprimir
+               FROM " . T_BASICO_PERMISSOES . "
+              WHERE modulo_codigo = ? AND programa_codigo = ?",
+            array((int) $modulo, (int) $programa)
+        )->result_array();
+
+        $out = array();
+        foreach ($rows as $r)
+        {
+            $out[$r['perfil']] = $r;
+        }
+
+        foreach ($this->perfis_acesso() as $p)
+        {
+            if ( ! isset($out[$p]))
+            {
+                $out[$p] = array(
+                    'perfil' => $p,
+                    'pode_pesquisar' => FALSE,
+                    'pode_cadastrar' => FALSE,
+                    'pode_alterar'   => FALSE,
+                    'pode_excluir'   => FALSE,
+                    'pode_imprimir'  => FALSE,
+                );
+            }
+        }
+
+        return $out;
+    }
+
+    public function salvar_permissoes_programa($modulo, $programa, $permissoes)
+    {
+        $modulo  = (int) $modulo;
+        $programa = (int) $programa;
+
+        if (empty($this->programa($modulo, $programa)))
+        {
+            return $this->_erro('Submódulo não encontrado.');
+        }
+
+        foreach ($this->perfis_acesso() as $perfil)
+        {
+            $p = (isset($permissoes[$perfil]) && is_array($permissoes[$perfil])) ? $permissoes[$perfil] : array();
+            $pesquisar = ! empty($p['pesquisar']) ? 'true' : 'false';
+            $cadastrar = ! empty($p['cadastrar']) ? 'true' : 'false';
+            $alterar   = ! empty($p['alterar'])   ? 'true' : 'false';
+            $excluir   = ! empty($p['excluir'])   ? 'true' : 'false';
+            $imprimir  = ! empty($p['imprimir'])  ? 'true' : 'false';
+
+            $this->db->query(
+                "INSERT INTO " . T_BASICO_PERMISSOES . "
+                    (modulo_codigo, programa_codigo, perfil, pode_pesquisar, pode_cadastrar, pode_alterar, pode_excluir, pode_imprimir, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, now())
+                 ON CONFLICT (modulo_codigo, programa_codigo, perfil)
+                 DO UPDATE SET
+                    pode_pesquisar = EXCLUDED.pode_pesquisar,
+                    pode_cadastrar = EXCLUDED.pode_cadastrar,
+                    pode_alterar   = EXCLUDED.pode_alterar,
+                    pode_excluir   = EXCLUDED.pode_excluir,
+                    pode_imprimir  = EXCLUDED.pode_imprimir,
+                    updated_at     = now()",
+                array($modulo, $programa, $perfil, $pesquisar, $cadastrar, $alterar, $excluir, $imprimir)
+            );
+        }
+
+        return array('ok' => TRUE, 'erro' => NULL, 'mensagem' => 'Permissões gravadas.');
     }
 
     // ==================================================================

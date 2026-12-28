@@ -181,7 +181,7 @@ foreach ($contas as $c)
 
             <div class="form-acoes">
                 <?php if ( ! $vinculado): ?>
-                    <button type="submit" class="botao" id="btn-gravar-movimento"><?= $edicao ? 'Salvar Alterações' : 'Gravar Movimento' ?></button>
+                    <button type="submit" class="botao<?= $edicao ? ' sucesso' : '' ?>" id="btn-gravar-movimento"><?= $edicao ? 'Salvar Alterações' : 'Gravar Movimento' ?></button>
                 <?php endif; ?>
                 <a class="botao secundario" href="<?= site_url('financeiro/movimentos') ?>">Cancelar</a>
             </div>

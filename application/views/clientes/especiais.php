@@ -20,7 +20,7 @@ $especial = $quantidade > 0;
 <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'especiais')); ?>
 
     <div class="painel-corpo">
-<h4 class="secao-titulo">Incluir / atualizar produto</h4>
+<h4 class="secao-titulo">Incluir / atualizar produto <span style="text-transform:none; font-weight:400; letter-spacing:0; color:#51657e;">(Se o produto já tiver preço especial, o cadastro será atualizado.)</span></h4>
 
         <?= form_open('clientes/especial_salvar/' . $id, array('id' => 'form-especial')) ?>
 
@@ -35,7 +35,6 @@ $especial = $quantidade > 0;
                         <input type="hidden" name="produto_id" id="esp_produto_id">
                         <div class="autocomplete-lista"></div>
                     </div>
-                    <div class="ajuda">Se o produto já tiver preço especial, o cadastro será atualizado.</div>
                 </div>
 
                 <div class="campo" style="grid-column: span 2;">
@@ -83,13 +82,13 @@ $especial = $quantidade > 0;
         <?= form_close() ?>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px 0;">
-            <button type="submit" form="form-especial" class="botao">Incluir Produto Preço Especial ao Cliente</button>
+            <button type="submit" form="form-especial" class="botao sucesso">Incluir Produto Preço Especial ao Cliente</button>
             <button type="button" class="botao secundario" id="btn-limpar-especial">Limpar</button>
 
             <?= form_open('clientes/especial_alternar/' . $id, array('style' => 'display:inline', 'class' => 'form-confirmar-acao', 'data-msg' => 'Confirma Inclusão de Todos Os Produtos ativos com  Valor do Preço Especial para este Cliente?', 'data-alerta' => 'Atenção !!! Este cliente passará a ter preços especiais sobre todos os produtos ativos.')) ?>
                 <input type="hidden" name="acao" value="incluir">
                 <input type="hidden" name="perc_lucro" value="15">
-                <button type="submit" class="botao">Incluir Produtos Ativos Faltantes</button>
+                <button type="submit" class="botao sucesso">Incluir Produtos Ativos Faltantes</button>
             <?= form_close() ?>
 
             <?php if ($especial): ?>
@@ -125,19 +124,15 @@ $especial = $quantidade > 0;
             <table class="tabela">
                 <thead>
                     <tr>
-                        <th rowspan="2" style="width:80px">Código</th>
-                        <th rowspan="2">Produto</th>
-                        <th rowspan="2" style="width:60px">Un.</th>
-                        <th colspan="3" class="centro">&nbsp;&nbsp;&nbsp;VALORES ORIGINAIS DO PRODUTO</th>
-                        <th colspan="2" class="centro">&nbsp;&nbsp;&nbsp;VALORES PREÇO ESPECIAL</th>
-                        <th rowspan="2" class="centro" style="width:190px">Ações</th>
-                    </tr>
-                    <tr>
-                        <th class="num" style="width:110px">Custo</th>
-                        <th class="num" style="width:100px">% lucro</th>
-                        <th class="num" style="width:110px">Venda</th>
-                        <th class="num" style="width:100px">% lucro</th>
-                        <th class="num" style="width:120px">Valor Especial</th>
+                        <th style="width:80px">Código</th>
+                        <th>Produto</th>
+                        <th style="width:60px">Un.</th>
+                        <th class="num" style="width:110px" title="Valores originais do produto">Custo</th>
+                        <th class="num" style="width:100px" title="Valores originais do produto">% lucro</th>
+                        <th class="num" style="width:110px" title="Valores originais do produto">Venda</th>
+                        <th class="num" style="width:100px" title="Valores preço especial">% lucro</th>
+                        <th class="num" style="width:120px" title="Valores preço especial">Valor Especial</th>
+                        <th class="centro" style="width:190px">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -198,7 +193,7 @@ $especial = $quantidade > 0;
                                     <?= form_close() ?>
 
                                     <button type="button" class="botao pequeno secundario btn-editar-especial">Editar</button>
-                                    <button type="submit" form="<?= $form_id ?>" class="botao pequeno btn-salvar-especial" style="background:#7fcf9a; border-color:#7fcf9a; color:#0f3d1f; font-weight:700;">Salvar</button>
+                                    <button type="submit" form="<?= $form_id ?>" class="botao sucesso pequeno btn-salvar-especial">Salvar</button>
 
                                     <?= form_open('clientes/especial_excluir/' . $id . '/' . $pid, array('style' => 'display:inline', 'class' => 'form-confirmar-acao', 'data-msg' => 'Confirma Exclusão do Produto com  Valor do Preço Especial do Cliente?')) ?>
                                         <button type="submit" class="botao pequeno perigo">Excluir</button>
@@ -354,7 +349,13 @@ $especial = $quantidade > 0;
             : valor.toFixed(2).replace('.', ',');
     }
 
+    // Ao informar o % de lucro, calcula o valor monetario.
     function calcular(perc, valor, custo) {
+        if (String(perc.value).trim() === '') {
+            valor.value = '';
+            return;
+        }
+
         var p = numero(perc.value);
 
         if (isNaN(p) || isNaN(custo)) {
@@ -362,6 +363,23 @@ $especial = $quantidade > 0;
         }
 
         valor.value = formatar(custo * (1 + p / 100));
+    }
+
+    // Ao informar o valor monetario, calcula o % de lucro.
+    function calcularPerc(perc, valor, custo) {
+        if (String(valor.value).trim() === '') {
+            perc.value = '';
+            return;
+        }
+
+        var v = numero(valor.value);
+
+        if (isNaN(v) || isNaN(custo) || custo <= 0) {
+            return;
+        }
+
+        var p = ((v / custo) - 1) * 100;
+        perc.value = p.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     }
 
     // Formulario de inclusao.
@@ -374,11 +392,13 @@ $especial = $quantidade > 0;
         percNovo.addEventListener('input', function () {
             calcular(percNovo, valorNovo, numero(custoNovo.value));
         });
+        valorNovo.addEventListener('input', function () {
+            calcularPerc(percNovo, valorNovo, numero(custoNovo.value));
+        });
     }
 
-
-
-    // Linhas da tabela: recalcula o valor ao mudar o percentual.
+    // Linhas da tabela: recalcula o valor ao mudar o percentual e
+    // recalcula o percentual ao mudar o valor.
     var linhas = document.querySelectorAll('.tabela tbody tr');
 
     for (var i = 0; i < linhas.length; i++) {
@@ -394,6 +414,9 @@ $especial = $quantidade > 0;
 
             perc.addEventListener('input', function () {
                 calcular(perc, valor, custo);
+            });
+            valor.addEventListener('input', function () {
+                calcularPerc(perc, valor, custo);
             });
         })(linhas[i]);
     }
@@ -439,14 +462,6 @@ $especial = $quantidade > 0;
     if (acBusca && formBusca) {
         acBusca.addEventListener('autocomplete:selecionar', function () {
             formBusca.submit();
-        });
-    }
-
-    // Recalcula valor especial quando % lucro especial é alterado
-    var percEspecial = document.getElementById('esp_perc');
-    if (percEspecial && espValor && document.getElementById('esp_custo')) {
-        percEspecial.addEventListener('input', function () {
-            calcular(percEspecial, espValor, numero(document.getElementById('esp_custo').value));
         });
     }
 

@@ -127,7 +127,7 @@ $singular = $tipo_singular[$tipo];
             <?php endif; ?>
 
             <div class="form-acoes">
-                <button type="submit" class="botao" id="botao-salvar">Salvar <?= html_escape($singular) ?></button>
+                <button type="submit" class="botao sucesso" id="botao-salvar">Salvar <?= html_escape($singular) ?></button>
                 <button type="button" class="botao secundario" id="botao-limpar">Limpar</button>
             </div>
         <?= form_close() ?>

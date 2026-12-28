@@ -129,7 +129,7 @@
     set('plano_codigo','');
     set('plano_empresa',''); set('plano_nome',''); set('plano_valor','');
     set('plano_vencimento',''); set('plano_cota_funcionario',''); set('plano_cota_empresa','');
-    if(btnSalvar){ btnSalvar.textContent='Gravar Plano de Saúde'; }
+    if(btnSalvar){ btnSalvar.textContent='Gravar Plano de Saúde'; btnSalvar.classList.remove('sucesso'); }
   }
 
   if(btnLimpar){ btnLimpar.addEventListener('click', limparPlano); }
@@ -154,7 +154,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.rh-plano-editar'), func
       set('plano_cota_funcionario', btn.getAttribute('data-cota-funcionario') || '');
       set('plano_cota_empresa', btn.getAttribute('data-cota-empresa') || '');
       if(window.moedaLigar){ window.moedaLigar(form); }
-      if(btnSalvar){ btnSalvar.textContent='Alterar Plano de Saúde'; }
+      if(btnSalvar){ btnSalvar.textContent='Alterar Plano de Saúde'; btnSalvar.classList.add('sucesso'); }
       if(form){ form.scrollIntoView({behavior:'smooth', block:'center'}); }
       var campoNome = document.getElementById('plano_nome');
       if(campoNome){ campoNome.focus({preventScroll:true}); }

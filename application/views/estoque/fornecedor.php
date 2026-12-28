@@ -133,7 +133,7 @@ function _forn_valor($registro, $campo, $padrao = '')
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Salvar Fornecedor</button>
+                <button type="submit" class="botao sucesso">Salvar Fornecedor</button>
                 <a class="botao secundario" href="<?= site_url('estoque/fornecedores') ?>">Cancelar</a>
             </div>
         <?= form_close() ?>

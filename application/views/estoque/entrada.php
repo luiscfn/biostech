@@ -125,7 +125,7 @@ $data_mov = $editando && ! empty($registro['data_movimento']) ? substr((string) 
                 <?php if ( ! $editando): ?>
                     <button type="button" class="botao secundario" data-adicionar-item="entrada">+ Adicionar Item</button>
                 <?php endif; ?>
-                <button type="submit" class="botao" id="btn-registrar-entrada"><?= $editando ? 'Gravar alterações' : 'Registrar Entrada' ?></button>
+                <button type="submit" class="botao<?= $editando ? ' sucesso' : '' ?>" id="btn-registrar-entrada"><?= $editando ? 'Gravar alterações' : 'Registrar Entrada' ?></button>
                 <?php if ( ! $editando): ?>
                     <button type="button" class="botao secundario" id="btn-cancelar-entrada">Cancelar Entrada</button>
                 <?php endif; ?>

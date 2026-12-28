@@ -98,6 +98,14 @@ document.addEventListener('keydown', function (ev) {
             if (btn.getAttribute('formaction')) {
                 form.setAttribute('action', btn.getAttribute('formaction'));
             }
+            if (typeof form.requestSubmit === 'function') {
+                try {
+                    form.requestSubmit(btn);
+                    return;
+                } catch (e) {
+                    // fallback abaixo
+                }
+            }
             form.submit();
         }
     });
@@ -116,6 +124,11 @@ document.addEventListener('keydown', function (ev) {
         }
 
         if ((el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.form) {
+            // Valida antes de confirmar (não confirma formulário inválido)
+            if (el.type !== 'button' && typeof el.form.checkValidity === 'function' && !el.form.checkValidity()) {
+                if (typeof el.form.reportValidity === 'function') { el.form.reportValidity(); }
+                return;
+            }
             ev.preventDefault();
             abrir(mensagem, { tipo: 'button-form', btn: el, form: el.form });
             return;

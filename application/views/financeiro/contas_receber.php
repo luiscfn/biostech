@@ -122,7 +122,7 @@ $pag_extra = array(
             <a class="botao secundario pequeno" href="<?= site_url('financeiro') ?>">Painel</a>
             <a class="botao secundario pequeno" href="<?= site_url('financeiro/relatorios?tipo=cr') ?>">Relatório</a>
             <?php if ($pode_editar): ?>
-                <a class="botao pequeno" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Novo Título</a>
+                <a class="botao pequeno sucesso" href="<?= site_url('financeiro/conta_receber_novo') ?>">+ Novo Título</a>
             <?php endif; ?>
         </div>
     </div>

@@ -27,7 +27,7 @@
         <div class="acoes-ficha">
             <a class="botao secundario pequeno" href="<?= site_url('orcamentos') ?>">Orçamentos</a>
             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
-                <a class="botao pequeno" href="<?= site_url('orcamentos/dimensionamento_novo') ?>">+ Novo Dimensionamento</a>
+                <a class="botao pequeno sucesso" href="<?= site_url('orcamentos/dimensionamento_novo') ?>">+ Novo Dimensionamento</a>
             <?php endif; ?>
         </div>
     </div>

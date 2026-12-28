@@ -13,6 +13,13 @@ foreach ($por_cidade as $cidade)
 {
     $maxCidade = max($maxCidade, (int) $cidade['total']);
 }
+
+$por_uf = isset($por_uf) ? $por_uf : array();
+$maxUf = 0;
+foreach ($por_uf as $uf)
+{
+    $maxUf = max($maxUf, (int) $uf['total']);
+}
 ?>
 <style>
     .forn-visao-geral {
@@ -57,21 +64,24 @@ foreach ($por_cidade as $cidade)
         background:#fff;
         border:1px solid var(--borda);
         border-radius:var(--raio);
-        padding:16px 18px;
+        padding:14px 16px;
         box-shadow:var(--sombra);
     }
+    .forn-grafico.larga {
+        grid-column:1 / -1;
+    }
     .forn-grafico h4 {
-        margin:0 0 14px;
+        margin:0 0 10px;
         font-size:14px;
         color:#1f2a37;
     }
     .forn-barras {
         display:flex;
         flex-direction:column;
-        gap:10px;
+        gap:8px;
     }
     .forn-barras.rolavel {
-        max-height:420px;
+        max-height:240px;
         overflow-y:auto;
         padding-right:6px;
     }
@@ -156,7 +166,7 @@ foreach ($por_cidade as $cidade)
         </div>
 
         <div class="forn-graficos">
-            <div class="forn-grafico">
+            <div class="forn-grafico larga">
                 <h4>Fornecedores ativos x inativos</h4>
                 <?php if ($total > 0): ?>
                 <div class="forn-barras">
@@ -190,6 +200,28 @@ foreach ($por_cidade as $cidade)
                     ?>
                     <div class="forn-barra-linha">
                         <span class="forn-barra-rotulo" title="<?= html_escape($cidade['rotulo']) ?>"><?= html_escape($cidade['rotulo']) ?></span>
+                        <div class="forn-barra-trilho"><div class="forn-barra-preenchida" style="width:<?= $larg ?>%"></div></div>
+                        <span class="forn-barra-valor"><?= numero_br($qtde) ?><small><?= number_format($pct, 1, ',', '.') ?>%</small></span>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="forn-grafico">
+                <h4>Fornecedores por UF</h4>
+                <?php if (empty($por_uf)): ?>
+                <p class="ajuda">Nenhum fornecedor cadastrado.</p>
+                <?php else: ?>
+                <div class="forn-barras rolavel">
+                    <?php foreach ($por_uf as $uf): ?>
+                    <?php
+                        $qtde = (int) $uf['total'];
+                        $pct  = $total > 0 ? round($qtde * 100 / $total, 1) : 0;
+                        $larg = $maxUf > 0 ? round($qtde * 100 / $maxUf, 1) : 0;
+                    ?>
+                    <div class="forn-barra-linha">
+                        <span class="forn-barra-rotulo" title="<?= html_escape($uf['rotulo']) ?>"><?= html_escape($uf['rotulo']) ?></span>
                         <div class="forn-barra-trilho"><div class="forn-barra-preenchida" style="width:<?= $larg ?>%"></div></div>
                         <span class="forn-barra-valor"><?= numero_br($qtde) ?><small><?= number_format($pct, 1, ',', '.') ?>%</small></span>
                     </div>

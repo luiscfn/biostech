@@ -577,6 +577,20 @@ class Fornecedor_model extends MY_Model
         )->result_array();
     }
 
+    /**
+     * Fornecedores por UF, agrupando variacoes de grafia (maiusculas/espacos).
+     */
+    public function por_uf()
+    {
+        return $this->db->query(
+            "SELECT COALESCE(NULLIF(upper(trim(uf)), ''), 'Não informado') AS rotulo,
+                    count(*) AS total
+               FROM " . T_FORNECEDORES . "
+              GROUP BY COALESCE(NULLIF(upper(trim(uf)), ''), 'Não informado')
+              ORDER BY total DESC, rotulo"
+        )->result_array();
+    }
+
     // ------------------------------------------------------------------
     // Cliente vinculado / exclusao
     // ------------------------------------------------------------------

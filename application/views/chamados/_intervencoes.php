@@ -170,6 +170,7 @@ $usuario_nome = isset($usuario_logado['nome'])
         descricao.value = '';
         resolveu.checked = false;
         submit.textContent = 'Registrar Intervenção';
+        submit.classList.remove('sucesso');
     }
 
     document.addEventListener('click', function (e) {
@@ -188,6 +189,7 @@ $usuario_nome = isset($usuario_logado['nome'])
         descricao.value = btn.getAttribute('data-descricao') || '';
         resolveu.checked = btn.getAttribute('data-resolveu') === '1';
         submit.textContent = 'Salvar Alterações';
+        submit.classList.add('sucesso');
 
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
         descricao.focus();

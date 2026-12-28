@@ -173,7 +173,7 @@ $modo = function ($percentual) {
 
         <?php if ($pode_editar): ?>
             <div class="form-acoes" style="justify-content:flex-start;margin-top:16px">
-                <button type="submit" class="botao">Salvar</button>
+                <button type="submit" class="botao sucesso">Salvar</button>
             </div>
         <?php endif; ?>
     <?= form_close() ?>

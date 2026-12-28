@@ -86,7 +86,7 @@ else { $pode_gerar[] = 'ERRO: o orçamento não possui cliente'; }
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao">Salvar Status</button>
+                <button type="submit" class="botao sucesso">Salvar Status</button>
                 <?php if ($no_modal): ?>
                     <button type="button" class="botao secundario" id="btn-cancelar-status-modal-form">Cancelar</button>
                 <?php else: ?>

@@ -13,6 +13,22 @@ foreach ($por_cidade as $cidade)
 {
     $maxCidade = max($maxCidade, (int) $cidade['total']);
 }
+
+$por_tipo = isset($por_tipo) ? $por_tipo : array();
+$fisica       = isset($por_tipo['fisica']) ? (int) $por_tipo['fisica'] : 0;
+$juridica     = isset($por_tipo['juridica']) ? (int) $por_tipo['juridica'] : 0;
+$naoInformado = isset($por_tipo['nao_informado']) ? (int) $por_tipo['nao_informado'] : 0;
+
+$pctFisica       = $total > 0 ? round($fisica * 100 / $total, 1) : 0;
+$pctJuridica     = $total > 0 ? round($juridica * 100 / $total, 1) : 0;
+$pctNaoInformado = $total > 0 ? round($naoInformado * 100 / $total, 1) : 0;
+
+$por_uf = isset($por_uf) ? $por_uf : array();
+$maxUf = 0;
+foreach ($por_uf as $uf)
+{
+    $maxUf = max($maxUf, (int) $uf['total']);
+}
 ?>
 <style>
     .cli-visao-geral {
@@ -57,21 +73,21 @@ foreach ($por_cidade as $cidade)
         background:#fff;
         border:1px solid var(--borda);
         border-radius:var(--raio);
-        padding:16px 18px;
+        padding:14px 16px;
         box-shadow:var(--sombra);
     }
     .cli-grafico h4 {
-        margin:0 0 14px;
+        margin:0 0 10px;
         font-size:14px;
         color:#1f2a37;
     }
     .cli-barras {
         display:flex;
         flex-direction:column;
-        gap:10px;
+        gap:8px;
     }
     .cli-barras.rolavel {
-        max-height:420px;
+        max-height:240px;
         overflow-y:auto;
         padding-right:6px;
     }
@@ -105,7 +121,8 @@ foreach ($por_cidade as $cidade)
         background:linear-gradient(90deg,#14558f,#3d8ac9);
         transition:width .35s ease;
     }
-    .cli-barra-preenchida.ativa { background:linear-gradient(90deg,#157347,#35a06b); }
+    .cli-barra-preenchida.ativa,
+    .cli-barra-preenchida.fisica { background:linear-gradient(90deg,#157347,#35a06b); }
     .cli-barra-preenchida.inativa { background:linear-gradient(90deg,#8b98a8,#b9c3ce); }
     .cli-barra-valor {
         font-size:12.5px;
@@ -177,6 +194,33 @@ foreach ($por_cidade as $cidade)
             </div>
 
             <div class="cli-grafico">
+                <h4>Pessoa física x pessoa jurídica</h4>
+                <?php if ($total > 0): ?>
+                <div class="cli-barras">
+                    <div class="cli-barra-linha">
+                        <span class="cli-barra-rotulo">Pessoa Física</span>
+                        <div class="cli-barra-trilho"><div class="cli-barra-preenchida fisica" style="width:<?= $pctFisica ?>%"></div></div>
+                        <span class="cli-barra-valor"><?= numero_br($fisica) ?><small><?= number_format($pctFisica, 1, ',', '.') ?>%</small></span>
+                    </div>
+                    <div class="cli-barra-linha">
+                        <span class="cli-barra-rotulo">Pessoa Jurídica</span>
+                        <div class="cli-barra-trilho"><div class="cli-barra-preenchida" style="width:<?= $pctJuridica ?>%"></div></div>
+                        <span class="cli-barra-valor"><?= numero_br($juridica) ?><small><?= number_format($pctJuridica, 1, ',', '.') ?>%</small></span>
+                    </div>
+                    <?php if ($naoInformado > 0): ?>
+                    <div class="cli-barra-linha">
+                        <span class="cli-barra-rotulo">Não informado</span>
+                        <div class="cli-barra-trilho"><div class="cli-barra-preenchida inativa" style="width:<?= $pctNaoInformado ?>%"></div></div>
+                        <span class="cli-barra-valor"><?= numero_br($naoInformado) ?><small><?= number_format($pctNaoInformado, 1, ',', '.') ?>%</small></span>
+                    </div>
+                    <?php endif; ?>
+                </div>
+                <?php else: ?>
+                <p class="ajuda">Nenhum cliente cadastrado.</p>
+                <?php endif; ?>
+            </div>
+
+            <div class="cli-grafico">
                 <h4>Clientes por cidade</h4>
                 <?php if (empty($por_cidade)): ?>
                 <p class="ajuda">Nenhum cliente cadastrado.</p>
@@ -190,6 +234,28 @@ foreach ($por_cidade as $cidade)
                     ?>
                     <div class="cli-barra-linha">
                         <span class="cli-barra-rotulo" title="<?= html_escape($cidade['rotulo']) ?>"><?= html_escape($cidade['rotulo']) ?></span>
+                        <div class="cli-barra-trilho"><div class="cli-barra-preenchida" style="width:<?= $larg ?>%"></div></div>
+                        <span class="cli-barra-valor"><?= numero_br($qtde) ?><small><?= number_format($pct, 1, ',', '.') ?>%</small></span>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="cli-grafico">
+                <h4>Clientes por UF</h4>
+                <?php if (empty($por_uf)): ?>
+                <p class="ajuda">Nenhum cliente cadastrado.</p>
+                <?php else: ?>
+                <div class="cli-barras rolavel">
+                    <?php foreach ($por_uf as $uf): ?>
+                    <?php
+                        $qtde = (int) $uf['total'];
+                        $pct  = $total > 0 ? round($qtde * 100 / $total, 1) : 0;
+                        $larg = $maxUf > 0 ? round($qtde * 100 / $maxUf, 1) : 0;
+                    ?>
+                    <div class="cli-barra-linha">
+                        <span class="cli-barra-rotulo" title="<?= html_escape($uf['rotulo']) ?>"><?= html_escape($uf['rotulo']) ?></span>
                         <div class="cli-barra-trilho"><div class="cli-barra-preenchida" style="width:<?= $larg ?>%"></div></div>
                         <span class="cli-barra-valor"><?= numero_br($qtde) ?><small><?= number_format($pct, 1, ',', '.') ?>%</small></span>
                     </div>

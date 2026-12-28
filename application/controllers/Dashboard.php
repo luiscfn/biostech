@@ -17,22 +17,22 @@ class Dashboard extends MY_Controller
         $ano_raw = $this->input->get('ano');
         $situacao = trim((string) $this->input->get('situacao'));
 
-        $mes = ($mes_raw === NULL || $mes_raw === '' || $mes_raw === '0' || $mes_raw === 'todos') ? 0 : (int) $mes_raw;
-        $ano = ($ano_raw === NULL || $ano_raw === '' || $ano_raw === '0' || $ano_raw === 'todos') ? 0 : (int) $ano_raw;
+        // Padrão: mês/ano atual quando nenhum filtro foi enviado
+        $mes_enviado = ! ($mes_raw === NULL || $mes_raw === FALSE);
+        $ano_enviado = ! ($ano_raw === NULL || $ano_raw === FALSE);
+        if ( ! $mes_enviado && ! $ano_enviado) {
+            $mes = (int) date('n');
+            $ano = (int) date('Y');
+        } else {
+            $mes = ($mes_raw === NULL || $mes_raw === FALSE || $mes_raw === '' || $mes_raw === '0' || $mes_raw === 'todos') ? 0 : (int) $mes_raw;
+            $ano = ($ano_raw === NULL || $ano_raw === FALSE || $ano_raw === '' || $ano_raw === '0' || $ano_raw === 'todos') ? 0 : (int) $ano_raw;
+        }
         if ($mes < 0 || $mes > 12) { $mes = 0; }
         if ($ano < 0 || $ano > 2100) { $ano = 0; }
 
         $situacoes_validas = array('', 'todos', 'aberta', 'quitada', 'emitida', 'cancelada');
         if (!in_array($situacao, $situacoes_validas, true)) { $situacao = ''; }
         if ($situacao === 'todos') { $situacao = ''; }
-
-        $clientes = $this->cliente_model->stats();
-        $produtos = $this->produto_model->stats();
-
-        // fornecedores ativos
-        $rowF = $this->db->query("SELECT count(*) AS total, count(*) FILTER (WHERE ativo) AS ativos FROM " . T_FORNECEDORES)->row_array();
-        $fornecedores_ativos = isset($rowF['ativos']) ? (int) $rowF['ativos'] : 0;
-        $fornecedores_total  = isset($rowF['total']) ? (int) $rowF['total'] : 0;
 
         $wherePeriodoPagar = '';
         $wherePeriodoReceber = '';
@@ -180,13 +180,6 @@ class Dashboard extends MY_Controller
             'mes' => $mes,
             'ano' => $ano,
             'situacao_filtro' => $situacao,
-            'clientes_total'   => (int) $clientes['total'],
-            'clientes_ativos'  => (int) $clientes['ativos'],
-            'fornecedores_total' => $fornecedores_total,
-            'fornecedores_ativos' => $fornecedores_ativos,
-            'produtos_total'   => (int) $produtos['total'],
-            'produtos_ativos'  => (int) $produtos['ativos'],
-            'produtos_valor'   => (float) $produtos['valor_total'],
             'contas_pagar' => $contas_pagar,
             'contas_receber' => $contas_receber,
             'pagar_por_fornecedor' => $pagar_por_fornecedor,

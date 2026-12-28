@@ -10,55 +10,35 @@ $ano_sel = (int) $ano;
 $meses = array(1=>'Janeiro',2=>'Fevereiro',3=>'Março',4=>'Abril',5=>'Maio',6=>'Junho',7=>'Julho',8=>'Agosto',9=>'Setembro',10=>'Outubro',11=>'Novembro',12=>'Dezembro');
 
 function situacao_cp($row) {
-    if (!empty($row['cancelado'])) return 'Cancelado';
-    $s = (int) $row['situacao'];
+    if (bd_bool(isset($row['cancelado']) ? $row['cancelado'] : false)) return 'Cancelado';
+    $s = (int) (isset($row['situacao']) ? $row['situacao'] : 0);
     if ($s === 2) return 'Pago';
     if ($s === 1) return 'Aberto';
-    return (string)$row['situacao'];
+    return (string)(isset($row['situacao']) ? $row['situacao'] : '');
 }
 function situacao_cr($row) {
-    if (!empty($row['cancelado'])) return 'Cancelado';
-    $s = $row['situacao'];
+    if (bd_bool(isset($row['cancelado']) ? $row['cancelado'] : false)) return 'Cancelado';
+    $s = isset($row['situacao']) ? $row['situacao'] : '';
     if ($s === 'Baixada' || $s === 'Recebido' || (int) $s === 2) return 'Baixada';
     if ($s === 'Aberto' || (int) $s === 1) return 'Aberto';
     return (string)$s;
 }
 ?>
 
-<div class="cartoes">
-    <div class="cartao">
-        <div class="rotulo">Clientes</div>
-        <div class="valor"><?= number_format($clientes_total, 0, ',', '.') ?></div>
-        <div class="detalhe"><?= number_format($clientes_ativos, 0, ',', '.') ?> ativos</div>
-    </div>
-
-    <div class="cartao verde">
-        <div class="rotulo">Fornecedores</div>
-        <div class="valor"><?= number_format($fornecedores_total, 0, ',', '.') ?></div>
-        <div class="detalhe"><?= number_format($fornecedores_ativos, 0, ',', '.') ?> ativos</div>
-    </div>
-
-    <div class="cartao">
-        <div class="rotulo">Produtos</div>
-        <div class="valor"><?= number_format($produtos_total, 0, ',', '.') ?></div>
-        <div class="detalhe"><?= number_format($produtos_ativos, 0, ',', '.') ?> ativos</div>
-    </div>
-</div>
-
 <div class="painel" style="margin-bottom:16px;">
     <div class="painel-cabecalho">
-        <h3>Dashboard</h3>
+        <h3>Dashboard <span style="font-weight:normal; font-size:0.9em; color:#5a6a7a;">(<?= ((int)$mes_sel > 0 && isset($meses[(int)$mes_sel])) ? html_escape($meses[(int)$mes_sel]) : 'Todos' ?>/<?= ((int)$ano_sel > 0 ? (int)$ano_sel : 'Todos') ?>)</span></h3>
         <form method="get" action="<?= site_url('dashboard') ?>" class="filtros" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <label for="filtro_mes" style="font-size:12px;color:#555;">M&ecirc;s</label>
+            <label for="filtro_mes" class="dash-filtro-label">M&ecirc;s</label>
             <select name="mes" id="filtro_mes">
                 <option value="0" <?= (int)$mes_sel === 0 ? 'selected' : '' ?>>Todos</option>
                 <?php foreach ($meses as $num => $nome): ?>
                     <option value="<?= $num ?>" <?= $num === (int)$mes_sel ? 'selected' : '' ?>><?= html_escape($nome) ?></option>
                 <?php endforeach; ?>
             </select>
-            <label for="filtro_ano" style="font-size:12px;color:#555;">Ano</label>
+            <label for="filtro_ano" class="dash-filtro-label">Ano</label>
             <input type="number" name="ano" id="filtro_ano" value="<?= ((int)$ano_sel > 0 ? (int)$ano_sel : '') ?>" min="2000" max="2100" style="width:90px;" placeholder="Todos">
-            <label for="filtro_situacao" style="font-size:12px;color:#555;">Situa&ccedil;&atilde;o (CP/CR)</label>
+            <label for="filtro_situacao" class="dash-filtro-label">Situa&ccedil;&atilde;o (CP/CR)</label>
             <select name="situacao" id="filtro_situacao">
                 <option value="" <?= empty($situacao_filtro) ? 'selected' : '' ?>>Todos</option>
                 <option value="aberta" <?= (isset($situacao_filtro) && $situacao_filtro === 'aberta') ? 'selected' : '' ?>>Aberta</option>
@@ -70,12 +50,11 @@ function situacao_cr($row) {
             <a href="<?= site_url('dashboard') ?>" class="botao secundario pequeno">Limpar</a>
         </form>
     </div>
+    <?php if (!empty($situacao_filtro)): ?>
     <div class="painel-corpo" style="padding:10px 16px; color:#5a6a7a; font-size:12px;">
-        Per&iacute;odo: <strong><?= ((int)$mes_sel > 0 && isset($meses[(int)$mes_sel])) ? html_escape($meses[(int)$mes_sel]) : 'Todos' ?>/<?= ((int)$ano_sel > 0 ? (int)$ano_sel : 'Todos') ?></strong>
-        <?php if (!empty($situacao_filtro)): ?>
-            &nbsp;|&nbsp; Situa&ccedil;&atilde;o: <strong><?= html_escape(ucfirst($situacao_filtro)) ?></strong>
-        <?php endif; ?>
+        Situa&ccedil;&atilde;o: <strong><?= html_escape(ucfirst($situacao_filtro)) ?></strong>
     </div>
+    <?php endif; ?>
 </div>
 
 <div class="dash-grid">
@@ -328,7 +307,14 @@ function situacao_cr($row) {
 
 <style>
 .dash-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.dash-scroll { max-height: 320px; overflow:auto; }
+.dash-filtro-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0b3d6b;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.dash-scroll { max-height: 173px; overflow:auto; scrollbar-gutter: stable; }
 .dash-scroll .tabela { font-size: 12px; }
 .dash-scroll .tabela th,
 .dash-scroll .tabela td { padding: 6px 8px; font-size: 12px; }
@@ -344,3 +330,65 @@ function situacao_cr($row) {
 .cartoes .cartao .detalhe { font-size: 12px; }
 @media (max-width: 1100px) { .dash-grid { grid-template-columns:1fr; } }
 </style>
+
+<script>
+(function () {
+    function ajustarTabelasDashboard() {
+        var areas = document.querySelectorAll('.dash-scroll');
+
+        for (var i = 0; i < areas.length; i++) {
+            var area = areas[i];
+            var tabela = area.querySelector('table');
+
+            if ( ! tabela) { continue; }
+
+            var corpo = tabela.tBodies[0];
+            var linhas = corpo ? corpo.rows : [];
+            var visiveis = Math.min(4, linhas.length);
+            var altura = (tabela.tHead ? tabela.tHead.offsetHeight : 0)
+                + (tabela.tFoot ? tabela.tFoot.offsetHeight : 0);
+
+            for (var j = 0; j < visiveis; j++) {
+                altura += linhas[j].offsetHeight;
+            }
+
+            if (altura > 0) {
+                area.style.maxHeight = altura + 'px';
+
+                // Compensa a barra de rolagem horizontal, quando existir,
+                // para nao reduzir a area util das 4 linhas visiveis.
+                var barraHorizontal = area.offsetHeight - area.clientHeight;
+                if (barraHorizontal > 0) {
+                    area.style.maxHeight = (altura + barraHorizontal) + 'px';
+                }
+            }
+        }
+    }
+
+    var agendado = false;
+
+    function agendarAjuste() {
+        if (agendado) { return; }
+        agendado = true;
+
+        var executar = function () {
+            agendado = false;
+            ajustarTabelasDashboard();
+        };
+
+        if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(executar);
+        } else {
+            window.setTimeout(executar, 16);
+        }
+    }
+
+    ajustarTabelasDashboard();
+    window.addEventListener('resize', agendarAjuste);
+    window.addEventListener('load', ajustarTabelasDashboard);
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(ajustarTabelasDashboard);
+    }
+})();
+</script>

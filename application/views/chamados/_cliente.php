@@ -44,7 +44,7 @@ function _cli_campo($rotulo, $valor, $classe = '', $id = '')
                 </div>
                 <div class="campo curto" style="align-self:end">
                     <div style="display:flex; gap:8px; align-items:center;">
-                        <button type="submit" class="botao" <?= $impedimento['ok'] ? '' : 'disabled' ?>>Alterar</button>
+                        <button type="submit" class="botao sucesso" <?= $impedimento['ok'] ? '' : 'disabled' ?>>Alterar</button>
                         <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
                     </div>
                 </div>

@@ -1,7 +1,7 @@
 <div class="painel">
     <div class="painel-cabecalho" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
         <h3 style="margin:0;">Chamados e Ordens de Serviço</h3>
-        <a class="botao" href="<?= site_url('chamados/novo') ?>">+ Novo Chamado / OS</a>
+        <a class="botao sucesso" href="<?= site_url('chamados/novo') ?>">+ Novo Chamado / OS</a>
     </div>
 
     <div class="painel-corpo" style="padding-top:16px;">

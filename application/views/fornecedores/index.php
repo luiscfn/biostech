@@ -50,7 +50,7 @@ $qs = http_build_query(array_filter(array(
                 <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
                     <button type="submit" class="botao">Pesquisar</button>
                     <button type="button" class="botao secundario" id="btn-limpar-filtros-fornecedores">Limpar</button>
-                    <a class="botao" href="<?= site_url('fornecedores/novo') ?>">+ Novo Fornecedor</a>
+                    <a class="botao sucesso" href="<?= site_url('fornecedores/novo') ?>">+ Novo Fornecedor</a>
                     <a class="botao secundario" href="<?= site_url('fornecedores/relatorio_alfabetico' . ($qs ? '?' . $qs : '')) ?>" target="_blank" id="btn-relatorio-fornecedores">Imprimir Fornecedores</a>
                 </div>
             </div>
@@ -93,7 +93,8 @@ $qs = http_build_query(array_filter(array(
                 <tr>
                     <th style="width:80px">Código</th>
                     <th>Razão social</th>
-                    <th style="width:160px">Cidade / UF</th>
+                    <th style="width:190px">Cidade</th>
+                    <th class="centro" style="width:55px">UF</th>
                     <th style="width:130px">Fone</th>
                     <th style="width:150px">Contato</th>
                     <th style="width:140px">Situação</th>
@@ -102,7 +103,7 @@ $qs = http_build_query(array_filter(array(
             </thead>
             <tbody>
                 <?php if (empty($registros)): ?>
-                    <tr><td colspan="7" class="vazio">Nenhum fornecedor encontrado.</td></tr>
+                    <tr><td colspan="8" class="vazio">Nenhum fornecedor encontrado.</td></tr>
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
@@ -113,7 +114,8 @@ $qs = http_build_query(array_filter(array(
                                     <div class="ajuda"><?= html_escape($r['nome_fantasia']) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td><?= html_escape($r['cidade'] ? $r['cidade'] : '-') ?><?= $r['uf'] ? ' / ' . html_escape($r['uf']) : '' ?></td>
+                            <td><?= html_escape($r['cidade'] ? $r['cidade'] : '-') ?></td>
+                            <td class="centro"><?= html_escape($r['uf'] ? $r['uf'] : '-') ?></td>
                             <td><?= html_escape($r['fone'] ? $r['fone'] : '-') ?></td>
                             <td><?= html_escape($r['contato'] ? $r['contato'] : '-') ?></td>
                             <td>
@@ -130,7 +132,7 @@ $qs = http_build_query(array_filter(array(
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao sucesso pequeno" href="<?= site_url('fornecedores/editar/' . (int) $r['codigo']) ?>">Abrir</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('fornecedores/editar/' . (int) $r['codigo']) ?>">Editar</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

@@ -141,7 +141,7 @@ $dinheiro = function ($campo) use ($v) {
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Criar Orçamento' ?></button>
+                <button type="submit" class="botao<?= $edicao ? ' sucesso' : '' ?>"><?= $edicao ? 'Salvar Alterações' : 'Criar Orçamento' ?></button>
                 <?php if (!empty($no_modal)): ?>
                     <button type="button" class="botao secundario" id="btn-cancelar-editar-dados-modal">Fechar Tela</button>
                 <?php else: ?>

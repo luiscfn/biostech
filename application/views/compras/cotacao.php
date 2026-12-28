@@ -98,7 +98,7 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
 
             <div class="form-acoes">
                 <button type="button" class="botao secundario" data-adicionar-item="cotacao">+ Adicionar Item</button>
-                <button type="submit" class="botao">Salvar Cotação</button>
+                <button type="submit" class="botao sucesso">Salvar Cotação</button>
                 <a class="botao secundario" href="<?= site_url('compras/cotacoes') ?>">Cancelar</a>
             </div>
 

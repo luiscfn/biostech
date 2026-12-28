@@ -85,10 +85,10 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao"><?= $edicao ? 'Gravar Alterações' : 'Incluir' ?></button>
+                    <button type="submit" class="botao sucesso" <?= $edicao ? '' : 'data-confirmar-exclusao="Confirma Inclusão do Registro?"' ?>><?= $edicao ? 'Gravar Alterações' : 'Incluir' ?></button>
                     <?php if ($edicao): ?>
                         <a class="botao" href="<?= site_url('tabelas_basicas/categoria/' . $chave) ?>">Cancelar</a>
-                        <a class="botao" href="<?= site_url('tabelas_basicas/categoria/' . $chave) ?>">Novo</a>
+                        <a class="botao sucesso" href="<?= site_url('tabelas_basicas/categoria/' . $chave) ?>">Novo</a>
                     <?php endif; ?>
                     <a class="botao" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas Básicas</a>
                 </div>

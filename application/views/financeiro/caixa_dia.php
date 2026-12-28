@@ -175,7 +175,7 @@ $data = $registro['data'];
                 </div>
 
                 <div class="acoes-historico-caixa">
-                    <button type="submit" class="botao" <?= $bloqueio ?>><?= $edicao ? 'Salvar Movimento' : 'Lancar Movimento' ?></button>
+                    <button type="submit" class="botao<?= $edicao ? ' sucesso' : '' ?>" <?= $bloqueio ?>><?= $edicao ? 'Salvar Movimento' : 'Lancar Movimento' ?></button>
                     <a class="botao secundario" href="<?= site_url('financeiro/caixa_dia/' . $data) ?>">Cancelar</a>
 
                     <?php if ($fechado && $pode_editar): ?>

@@ -285,3 +285,5 @@ $route['tabelas_basicas/modulo_excluir/(:num)']            = 'tabelas_basicas/mo
 $route['tabelas_basicas/programas/(:num)']                 = 'tabelas_basicas/programas/$1';
 $route['tabelas_basicas/programa_salvar/(:num)']           = 'tabelas_basicas/programa_salvar/$1';
 $route['tabelas_basicas/programa_excluir/(:num)/(:num)']   = 'tabelas_basicas/programa_excluir/$1/$2';
+$route['tabelas_basicas/programa_permissoes/(:num)/(:num)'] = 'tabelas_basicas/programa_permissoes/$1/$2';
+$route['tabelas_basicas/programa_permissoes_salvar/(:num)/(:num)'] = 'tabelas_basicas/programa_permissoes_salvar/$1/$2';

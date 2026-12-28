@@ -24,7 +24,7 @@
             <a class="item <?= $menu_ativo === 'dashboard' ? 'ativo' : '' ?>" href="<?= site_url('dashboard') ?>">Painel</a>
 
             <?php
-                $tb_aberto = ($menu_ativo === 'tabelas_basicas');
+                $tb_aberto = ($menu_ativo === 'tabelas_basicas' || $menu_ativo === 'usuarios');
                 $rh_aberto = ($menu_ativo === 'recursos_humanos');
                 $almox_aberto = in_array($menu_ativo, array('produtos', 'compras', 'estoque'), TRUE)
                     || ($menu_ativo === 'compras');
@@ -47,6 +47,7 @@
                 <a class="item sub <?= $menu_sub === 'status_os' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/status_os') ?>">Status da OS</a>
                 <a class="item sub <?= $menu_sub === 'status_equipamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/status_equipamento') ?>">Status do Equipamento</a>
                 <a class="item sub <?= $menu_sub === 'condicoes_pagamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/condicoes_pagamento') ?>">Condições de Pagamento</a>
+                <a class="item sub <?= $menu_sub === 'tipos_pagamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/tipos_pagamento') ?>">Tipos de Pagamentos</a>
                 <a class="item sub <?= $menu_sub === 'situacoes_orcamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/situacoes_orcamento') ?>">Status do Orçamento</a>
                 <a class="item sub <?= $menu_sub === 'locais_atendimento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/locais_atendimento') ?>">Locais de Atendimento</a>
                 <a class="item sub <?= $menu_sub === 'valor_orcamento_nao_aprovado' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/parametros') ?>">Valor Orç. Não Aprovado</a>
@@ -55,7 +56,6 @@
                 <a class="item sub <?= $menu_sub === 'funcoes' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/funcoes') ?>">Cargos e Funções</a>
                 <a class="item sub <?= $menu_ativo === 'usuarios' ? 'ativo' : '' ?>" href="<?= site_url('usuarios') ?>">Usuários</a>
                 <a class="item sub <?= $menu_sub === 'permissoes' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/permissoes') ?>">Permissões de Acesso</a>
-                <a class="item sub <?= $menu_sub === 'tipos_pagamento' ? 'ativo' : '' ?>" href="<?= site_url('tabelas_basicas/categoria/tipos_pagamento') ?>">Tipos de Pagamentos</a>
             </div>
 
             <?php $cli_aberto = ($menu_ativo === 'clientes'); ?>
@@ -415,6 +415,15 @@ document.addEventListener('keydown', function (ev) {
             if (btn.getAttribute('formaction')) {
                 form.setAttribute('action', btn.getAttribute('formaction'));
             }
+            // mantém name/value do botão submit quando possível
+            if (typeof form.requestSubmit === 'function') {
+                try {
+                    form.requestSubmit(btn);
+                    return;
+                } catch (e) {
+                    // fallback abaixo
+                }
+            }
             form.submit();
         }
     });
@@ -436,6 +445,11 @@ document.addEventListener('keydown', function (ev) {
 
         // Botão submit
         if ((el.tagName === 'BUTTON' || el.tagName === 'INPUT') && el.form) {
+            // Valida antes de confirmar (não confirma formulário inválido)
+            if (el.type !== 'button' && typeof el.form.checkValidity === 'function' && !el.form.checkValidity()) {
+                if (typeof el.form.reportValidity === 'function') { el.form.reportValidity(); }
+                return;
+            }
             ev.preventDefault();
             // Guarda referência para submit manual
             // Evita loop: marca form como confirmado

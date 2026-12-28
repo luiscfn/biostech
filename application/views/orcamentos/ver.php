@@ -49,7 +49,7 @@ $abas_rotulos = array(
 
         <div class="acoes-ficha">
             <?php if ($pode_editar): ?>
-                <button type="button" class="botao secundario pequeno" id="btn-status-dados">Alterar Status / Datas</button>
+                <button type="button" class="botao sucesso pequeno" id="btn-status-dados">Alterar Status / Datas</button>
                 <button type="button" class="botao secundario pequeno" id="btn-editar-dados">Editar Dados</button>
 
                 <?php if ( ! $tem_os): ?>

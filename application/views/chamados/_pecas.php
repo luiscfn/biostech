@@ -38,7 +38,7 @@ foreach ($pecas as $p)
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao" id="peca-submit">Incluir Peça</button>
+                    <button type="submit" class="botao sucesso" id="peca-submit">Incluir Peça</button>
 
                     <button type="submit" class="botao secundario" formaction="<?= site_url('chamados/baixar_estoque/' . $registro['numero']) ?>" formmethod="post"
                             data-confirmar-exclusao="Baixar do estoque todas as peças pendentes?">

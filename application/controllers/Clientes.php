@@ -21,6 +21,8 @@ class Clientes extends MY_Controller
         $this->render('clientes/painel', array(
             'resumo'     => $this->cliente_model->stats(),
             'por_cidade' => $this->cliente_model->por_cidade(),
+            'por_tipo'   => $this->cliente_model->por_tipo(),
+            'por_uf'     => $this->cliente_model->por_uf(),
         ));
     }
 
@@ -40,7 +42,8 @@ class Clientes extends MY_Controller
 
         $ordens = array(
             'nome'    => 'nome',
-            'cidade'  => 'cidade, nome',
+            'cidade'  => 'cidade, uf, nome',
+            'uf'      => 'uf NULLS LAST, cidade, nome',
             'recente' => 'id DESC',
         );
 

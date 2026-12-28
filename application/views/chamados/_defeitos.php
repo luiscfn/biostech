@@ -33,7 +33,7 @@ $tem_defeitos = trim((string) $registro['defeito_relatado']) !== ''
 
         <?php if ( ! $encerrado): ?>
             <div class="form-acoes">
-                <button type="submit" class="botao">Salvar Defeitos</button>
+                <button type="submit" class="botao sucesso">Salvar Defeitos</button>
                 <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
                 <?php if ( ! $concluido && $tem_defeitos): ?>
                     <button type="submit" class="botao perigo" form="form-excluir-defeitos"

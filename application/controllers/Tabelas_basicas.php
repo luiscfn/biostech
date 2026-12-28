@@ -287,7 +287,7 @@ class Tabelas_basicas extends MY_Controller
         }
 
         $this->menu_sub = 'permissoes';
-        $this->titulo   = 'Tabelas Básicas - Programas de ' . $registro_modulo['nome'];
+        $this->titulo   = 'Tabelas Básicas - Submódulos de ' . $registro_modulo['nome'];
 
         $editar = (int) $this->input->get('editar');
         $pagina = (int) $this->input->get('pagina');
@@ -361,6 +361,47 @@ class Tabelas_basicas extends MY_Controller
 
         $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'danger');
         redirect('tabelas_basicas/programas/' . $modulo);
+    }
+
+    public function programa_permissoes($modulo, $codigo)
+    {
+        $modulo = (int) $modulo;
+        $codigo = (int) $codigo;
+
+        $registro_modulo = $this->tabelas_basicas_model->modulo($modulo);
+        $programa = $this->tabelas_basicas_model->programa($modulo, $codigo);
+
+        if (empty($registro_modulo) || empty($programa))
+        {
+            show_404();
+        }
+
+        $this->menu_sub = 'permissoes';
+        $this->titulo   = 'Tabelas Básicas - Permissões do Submódulo';
+
+        $this->render('tabelas_basicas/programa_permissoes', array(
+            'modulo'      => $registro_modulo,
+            'programa'    => $programa,
+            'permissoes'  => $this->tabelas_basicas_model->permissoes_programa($modulo, $codigo),
+            'perfis'      => $this->tabelas_basicas_model->perfis_acesso(),
+            'pode_editar' => $this->pode_editar,
+        ));
+    }
+
+    public function programa_permissoes_salvar($modulo, $codigo)
+    {
+        $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
+        $this->_exigir_post();
+
+        $modulo = (int) $modulo;
+        $codigo = (int) $codigo;
+        $permissoes = $this->input->post('permissoes');
+        if ( ! is_array($permissoes)) { $permissoes = array(); }
+
+        $r = $this->tabelas_basicas_model->salvar_permissoes_programa($modulo, $codigo, $permissoes);
+
+        $this->flash($r['ok'] ? $r['mensagem'] : $r['erro'], $r['ok'] ? 'success' : 'danger');
+        redirect('tabelas_basicas/programa_permissoes/' . $modulo . '/' . $codigo);
     }
 
     // ==================================================================

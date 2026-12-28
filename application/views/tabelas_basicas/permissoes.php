@@ -11,20 +11,21 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
 };
 ?>
 <div class="painel">
-    <div class=""painel-cabecalho"">
+    <div class="painel-cabecalho">
         <h3>Permissões de Acesso</h3>
 
-        <div class=""acoes-ficha"">
-            <a class=""botao pequeno"" href=""<?= site_url('usuarios') ?>"">Cadastrar / Editar Usuários</a>
-            <a class=""botao pequeno"" href=""<?= site_url('tabelas_basicas') ?>"">Retornar às Tabelas Básicas</a>
+        <div class="acoes-ficha">
+            <a class="botao pequeno" href="<?= site_url('usuarios') ?>">Cadastrar / Editar Usuários</a>
+            <a class="botao pequeno" href="<?= site_url('tabelas_basicas') ?>">Retornar às Tabelas Básicas</a>
         </div>
     </div>
     <div class="painel-corpo">
         <p class="ajuda" style="margin-top:0">
-            Módulos e programas herdados de <strong>PERMISSOES_MODULO_01</strong> e
-            <strong>PERMISSOES_MODULO_02</strong>. O controle efetivo de acesso do
-            sistema web continua sendo feito pelos perfis de usuário
-            (admin, gestor e operador).
+            Cada módulo possui seus submódulos. Clique em <strong>Submódulos / Permissões</strong> no
+            módulo desejado, escolha o submódulo e defina, por <strong>perfil de usuário</strong>, o que
+            pode ser feito: Pesquisa, Cadastro, Alteração, Exclusão e Impressão.
+            Por enquanto, o controle efetivo de acesso do sistema web continua sendo feito pelos
+            perfis de usuário (admin, gestor e operador).
         </p>
 
         <?php if ($pode_editar): ?>
@@ -46,7 +47,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                     </div>
 
                     <div class="campo terco">
-                        <label for="ordem">Ordem teste</label>
+                        <label for="ordem">Ordem</label>
                         <input type="number" name="ordem" id="ordem" min="0" step="1"
                                value="<?= html_escape($campo('ordem')) ?>">
                     </div>
@@ -61,12 +62,11 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao"><?= $edicao ? 'Gravar Alterações' : 'Incluir Módulo' ?></button>
+                    <button type="submit" class="botao sucesso" <?= $edicao ? '' : 'data-confirmar-exclusao="Confirma Inclusão do Registro?"' ?>><?= $edicao ? 'Gravar Alterações' : 'Incluir Módulo' ?></button>
                     <?php if ($edicao): ?>
                         <a class="botao" href="<?= site_url('tabelas_basicas/permissoes') ?>">Cancelar</a>
-                        <a class="botao" href="<?= site_url('tabelas_basicas/permissoes') ?>">Novo</a>
+                        <a class="botao sucesso" href="<?= site_url('tabelas_basicas/permissoes') ?>">Novo</a>
                     <?php endif; ?>
-                    <a class="botao" href="<?= site_url('tabelas_basicas') ?>">Retornar As Tabelas Básicas</a>
                 </div>
             <?= form_close() ?>
         <?php else: ?>
@@ -95,9 +95,9 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                 <tr>
                     <th style="width:90px">Código</th>
                     <th>Módulo</th>
-                    <th class="num" style="width:110px">Programas</th>
+                    <th class="num" style="width:120px">Submódulos</th>
                     <th style="width:100px">Situação</th>
-                    <th class="centro" style="width:250px">Ações</th>
+                    <th class="centro" style="width:340px">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -119,7 +119,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                             </td>
                             <td class="centro">
                                 <a class="botao secundario pequeno"
-                                   href="<?= site_url('tabelas_basicas/programas/' . (int) $m['codigo']) ?>">Programas</a>
+                                   href="<?= site_url('tabelas_basicas/programas/' . (int) $m['codigo']) ?>">Submódulos / Permissões</a>
 
                                 <?php if ($pode_editar): ?>
                                     <a class="botao pequeno"
@@ -128,7 +128,7 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                                     <?= form_open('tabelas_basicas/modulo_excluir/' . (int) $m['codigo'], array('style' => 'display:inline')) ?>
                                         <?php if ($qtd_programas > 0): ?>
                                             <button type="submit" class="botao perigo pequeno" disabled
-                                                title="Não é possível excluir: existem <?= numero_br($qtd_programas) ?> programa(s) vinculados.">Excluir</button>
+                                                title="Não é possível excluir: existem <?= numero_br($qtd_programas) ?> submódulo(s) vinculados.">Excluir</button>
                                         <?php else: ?>
                                             <button type="submit" class="botao perigo pequeno"
                                                 data-confirmar-exclusao="Excluir este módulo?">Excluir</button>

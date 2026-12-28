@@ -525,6 +525,7 @@ class Fornecedores extends MY_Controller
         $this->render('fornecedores/painel', array(
             'resumo'     => $this->fornecedor_model->resumo(),
             'por_cidade' => $this->fornecedor_model->por_cidade(),
+            'por_uf'     => $this->fornecedor_model->por_uf(),
         ));
     }
 

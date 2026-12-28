@@ -28,7 +28,7 @@ $dias = array(
         </h3>
 
         <div class="acoes-ficha">
-            <button type="submit" form="form-dimensionamento" class="botao pequeno"><?= $edicao ? 'Salvar Alterações' : 'Criar Dimensionamento' ?></button>
+            <button type="submit" form="form-dimensionamento" class="botao<?= $edicao ? ' sucesso' : '' ?> pequeno"><?= $edicao ? 'Salvar Alterações' : 'Criar Dimensionamento' ?></button>
             <?php if (!empty($modal)): ?>
                 <button type="button" class="botao secundario pequeno" id="btn-cancelar-modal">Fechar Tela</button>
             <?php else: ?>

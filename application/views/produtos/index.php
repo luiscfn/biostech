@@ -14,7 +14,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
     <div class="painel-cabecalho">
         <h3>Catálogo de produtos</h3>
         <div>
-            <a class="botao pequeno" href="<?= site_url('produtos/novo') ?>">+ Novo Produto</a>
+            <a class="botao pequeno sucesso" href="<?= site_url('produtos/novo') ?>">+ Novo Produto</a>
         </div>
     </div>
 

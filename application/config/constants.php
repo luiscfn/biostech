@@ -94,6 +94,7 @@ define('T_CONTAS_PAGAR_LOG',       DB_SCHEMA . '.biostech_contas_pagar_log');
 define('T_BASICO_PARAMETROS', DB_SCHEMA . '.biostech_basico_parametros');
 define('T_BASICO_MODULOS',    DB_SCHEMA . '.biostech_basico_modulos');
 define('T_BASICO_PROGRAMAS',  DB_SCHEMA . '.biostech_basico_programas');
+define('T_BASICO_PERMISSOES', DB_SCHEMA . '.biostech_basico_permissoes');
 
 /* Recursos Humanos (Access) */
 define('T_RH_FUNCIONARIOS',          DB_SCHEMA . '.biostech_funcionarios');

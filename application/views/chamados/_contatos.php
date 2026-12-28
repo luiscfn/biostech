@@ -153,6 +153,7 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
         descricao.value = '';
         concluido.checked = false;
         submit.textContent = 'Registrar Contato';
+        submit.classList.remove('sucesso');
     }
 
     document.addEventListener('click', function (e) {
@@ -170,6 +171,7 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
         descricao.value = btn.getAttribute('data-descricao') || '';
         concluido.checked = btn.getAttribute('data-concluido') === '1';
         submit.textContent = 'Salvar Alterações';
+        submit.classList.add('sucesso');
 
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
         descricao.focus();

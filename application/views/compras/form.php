@@ -398,7 +398,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao"><?= $edicao ? 'Salvar Alterações' : 'Criar Pedido' ?></button>
+                <button type="submit" class="botao<?= $edicao ? ' sucesso' : '' ?>"><?= $edicao ? 'Salvar Alterações' : 'Criar Pedido' ?></button>
                 <a class="botao secundario" href="<?= site_url($edicao ? 'compras/ver/' . $registro['numero'] : 'compras') ?>">Cancelar</a>
 
                 <?php if ($edicao): ?>

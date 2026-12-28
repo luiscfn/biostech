@@ -115,7 +115,7 @@ $campos_custo = array(
             </div>
 
             <div class="form-acoes">
-                <button type="submit" class="botao" form="form-custo-final">Salvar Custos</button>
+                <button type="submit" class="botao sucesso" form="form-custo-final">Salvar Custos</button>
                 <button type="submit" class="botao">Gerar Parcelas</button>
                 <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
             </div>

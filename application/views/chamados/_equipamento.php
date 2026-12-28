@@ -62,7 +62,7 @@ $concluido = bd_bool($registro['encerrado'])
         </div>
 
         <div class="form-acoes">
-            <button type="submit" class="botao">Salvar Equipamento</button>
+            <button type="submit" class="botao sucesso">Salvar Equipamento</button>
             <button type="button" class="botao secundario" data-cancelar-form>Cancelar</button>
             <?php if ( ! $concluido && ! empty($equipamento)): ?>
                 <button type="submit" class="botao perigo" form="form-excluir-equipamento"

@@ -15,7 +15,7 @@
                     </label>
                 </div>
                 <div class="campo terco" style="align-self:end; display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="submit" class="botao" id="btn-submit-servico">Incluir Serviço</button>
+                    <button type="submit" class="botao sucesso" id="btn-submit-servico">Incluir Serviço</button>
                     <button type="button" class="botao secundario" id="btn-cancelar-edicao-servico" style="display:none;">Cancelar</button>
                 </div>
             </div>
