@@ -142,7 +142,7 @@ class Usuarios extends MY_Controller
         {
             $this->form_validation->set_rules('senha', 'Senha', 'trim|required|min_length[6]|max_length[64]');
             $this->form_validation->set_rules('senha2', 'Confirmação', 'trim|required|matches[senha]');
-            $this->form_validation->set_error_delimiters('<div class="campo-erro">', '</div>');
+            $this->form_validation->set_error_delimiters('<span class="erro-validacao-inline" style="display:none">', '</span>');
 
             if ($this->form_validation->run() === TRUE)
             {
@@ -209,7 +209,7 @@ class Usuarios extends MY_Controller
             $this->form_validation->set_rules('senha', 'Senha', 'trim|required|min_length[6]|max_length[64]');
         }
 
-        $this->form_validation->set_error_delimiters('<div class="campo-erro">', '</div>');
+        $this->form_validation->set_error_delimiters('<span class="erro-validacao-inline" style="display:none">', '</span>');
     }
 
     // ------------------------------------------------------------------

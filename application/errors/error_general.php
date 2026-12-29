@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
-<title>Error</title>
+<title>Erro</title>
+<meta charset="utf-8">
 <style type="text/css">
 
 ::selection{ background-color: #E13300; color: white; }

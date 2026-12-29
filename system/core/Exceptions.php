@@ -46,15 +46,15 @@ class CI_Exceptions {
 	 * @access public
 	 */
 	var $levels = array(
-						E_ERROR				=>	'Error',
+						E_ERROR				=>	'Erro',
 						E_WARNING			=>	'Warning',
-						E_PARSE				=>	'Parsing Error',
+						E_PARSE				=>	'Erro de análise',
 						E_NOTICE			=>	'Notice',
-						E_CORE_ERROR		=>	'Core Error',
+						E_CORE_ERROR		=>	'Erro de núcleo',
 						E_CORE_WARNING		=>	'Core Warning',
-						E_COMPILE_ERROR		=>	'Compile Error',
+						E_COMPILE_ERROR		=>	'Erro de compilação',
 						E_COMPILE_WARNING	=>	'Compile Warning',
-						E_USER_ERROR		=>	'User Error',
+						E_USER_ERROR		=>	'Erro de usuário',
 						E_USER_WARNING		=>	'User Warning',
 						E_USER_NOTICE		=>	'User Notice',
 						E_STRICT			=>	'Runtime Notice'
@@ -103,8 +103,8 @@ class CI_Exceptions {
 	 */
 	function show_404($page = '', $log_error = TRUE)
 	{
-		$heading = "404 Page Not Found";
-		$message = "The page you requested was not found.";
+		$heading = "404 Página não encontrada";
+		$message = "A página que você solicitou não foi encontrada.";
 
 		// By default we log this, but allow a dev to skip it
 		if ($log_error)

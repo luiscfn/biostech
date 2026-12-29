@@ -12,7 +12,7 @@ $config['uri_protocol'] = 'REQUEST_URI';
 $config['url_suffix'] = '';
 
 /* ------------------------------------------------------------ SISTEMA ---- */
-$config['language'] = 'english';
+$config['language'] = 'portuguese';
 $config['charset'] = 'UTF-8';
 $config['enable_hooks'] = FALSE;
 $config['subclass_prefix'] = 'MY_';

@@ -35,6 +35,36 @@
             </script>
         <?php endif; ?>
     <?php endif; ?>
+    <?php
+    $CI_val =& get_instance();
+    $erros_validacao_html = '';
+    if (isset($CI_val->form_validation) && is_object($CI_val->form_validation)) {
+        $erros_validacao_html = $CI_val->form_validation->error_string('<div class="msg-validacao-item">', '</div>');
+    }
+    ?>
+    <?php if ($erros_validacao_html !== ''): ?>
+        <div class="modal-confirmacao visivel" id="modal-validacao" role="dialog" aria-modal="true" aria-labelledby="modal-validacao-titulo">
+            <div class="modal-confirmacao-caixa">
+                <h4 id="modal-validacao-titulo">Atenção</h4>
+                <div class="alert alert-warning"><?= $erros_validacao_html ?></div>
+                <div class="modal-confirmacao-acoes">
+                    <button type="button" class="botao pequeno" id="modal-validacao-ok">Ok</button>
+                </div>
+            </div>
+        </div>
+        <script>
+        (function () {
+            var modal = document.getElementById('modal-validacao');
+            if (!modal) { return; }
+            var ok = document.getElementById('modal-validacao-ok');
+            function fechar() { modal.classList.remove('visivel'); }
+            if (ok) { ok.addEventListener('click', fechar); ok.focus(); }
+            document.addEventListener('keydown', function (evento) {
+                if (evento.key === 'Escape') { fechar(); }
+            });
+        })();
+        </script>
+    <?php endif; ?>
 
     <?= $conteudo ?>
 </div>

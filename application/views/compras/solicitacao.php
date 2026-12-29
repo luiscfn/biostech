@@ -88,7 +88,7 @@ table.tabela.tabela-itens { font-size:12px; }
 
                 <div class="form-grid sol-campos">
                     <div class="campo sol-setor">
-                        <label for="setor_id">Setor solicitante</label>
+                        <label for="setor_id">Setor solicitante *</label>
                         <select name="setor_id" id="setor_id" <?= $disabled_attr ?>>
                             <option value="">-</option>
                             <?php foreach ($setores as $s): ?>
@@ -101,7 +101,7 @@ table.tabela.tabela-itens { font-size:12px; }
                     </div>
 
                     <div class="campo sol-solicitante">
-                        <label for="funcionario_id">Solicitante</label>
+                        <label for="funcionario_id">Solicitante *</label>
                         <select name="funcionario_id" id="funcionario_id" <?= $disabled_attr ?>>
                             <option value="">-</option>
                             <?php foreach ($funcionarios as $f): ?>
@@ -167,7 +167,7 @@ table.tabela.tabela-itens { font-size:12px; }
                 <div class="sol-item-cadastro">
                     <div class="form-grid">
                         <div class="campo sol-produto">
-                            <label for="pf_novo_produto">Produto:</label>
+                            <label for="pf_novo_produto">Produto: *</label>
                             <div class="autocomplete" data-url="<?= site_url('compras/buscar_produtos') ?>"
                                  data-unidade=".unidade-cad" data-estoque=".saldo-cad">
                                 <input type="text" class="autocomplete-busca" id="pf_novo_produto"
@@ -193,7 +193,7 @@ table.tabela.tabela-itens { font-size:12px; }
                             <input type="checkbox" id="pf_novo_repor" class="repor-cad" value="S" <?= $disabled_attr ?>>
                         </div>
                         <div class="campo sol-botao">
-                            <button type="button" class="botao pequeno" id="btn-adicionar-produto" <?= $disabled_attr ?>>+ Adicionar Item</button>
+                            <button type="button" class="botao sucesso pequeno" id="btn-adicionar-produto" <?= $disabled_attr ?>>+ Adicionar Item</button>
                         </div>
                     </div>
                 </div>
@@ -221,7 +221,7 @@ table.tabela.tabela-itens { font-size:12px; }
                 </div>
 
                 <div class="form-acoes" style="margin-top:6px;padding-top:8px">
-                    <button type="submit" class="botao<?= $edicao ? ' sucesso' : '' ?>" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Alterações' : 'Criar Solicitação' ?></button>
+                    <button type="submit" class="botao sucesso" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Alterações' : 'Salvar Solicitação' ?></button>
                     <a class="botao secundario" href="<?= site_url($edicao ? 'compras/solicitacao/' . $registro['numero'] : 'compras/solicitacoes') ?>"
                        <?= $editavel ? '' : 'aria-disabled="true" tabindex="-1" onclick="return false" style="opacity:.5;pointer-events:none"' ?>>Cancelar</a>
 

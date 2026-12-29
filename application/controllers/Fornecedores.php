@@ -572,7 +572,7 @@ class Fornecedores extends MY_Controller
         $this->form_validation->set_rules('inscricao_estadual', 'Inscrição estadual', 'trim|max_length[20]');
         $this->form_validation->set_rules('email', 'E-mail', 'trim|max_length[50]');
         $this->form_validation->set_rules('uf', 'UF', 'trim|max_length[2]');
-        $this->form_validation->set_error_delimiters('<div class="campo-erro">', '</div>');
+        $this->form_validation->set_error_delimiters('<span class="erro-validacao-inline" style="display:none">', '</span>');
     }
 
     // ------------------------------------------------------------------

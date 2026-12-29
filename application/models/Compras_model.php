@@ -963,7 +963,7 @@ class Compras_model extends MY_Model
         // Atualiza os dados de compra dos produtos.
         foreach ($itens as $item)
         {
-            $this->_atualizar_produto($item, $numero, $data_compra, $num_nf);
+            $this->_atualizar_produto($item, $numero, $data_nf, $num_nf);
         }
 
         // Contas a pagar.
@@ -1721,8 +1721,7 @@ class Compras_model extends MY_Model
                        COALESCE(i.itens, 0) AS qtd_itens
                   FROM " . T_COMPRAS_SOLICITACOES . " s
                   LEFT JOIN " . T_SETORES . " se ON se.id = s.setor_id
-                  LEFT JOIN (SELECT funcionario_id, min(nome) AS nome
-                               FROM " . T_USUARIOS . " GROUP BY funcionario_id) u ON u.funcionario_id = s.funcionario_id
+                  LEFT JOIN " . T_RH_FUNCIONARIOS . " u ON u.codigo = s.funcionario_id
                   LEFT JOIN (SELECT solicitacao_numero, count(*) AS itens
                                FROM " . T_COMPRAS_SOLICITACAO_ITENS . "
                               GROUP BY solicitacao_numero) i ON i.solicitacao_numero = s.numero
@@ -1766,8 +1765,7 @@ class Compras_model extends MY_Model
                     p.situacao AS pedido_situacao
                FROM " . T_COMPRAS_SOLICITACOES . " s
                LEFT JOIN " . T_SETORES . " se ON se.id = s.setor_id
-               LEFT JOIN (SELECT funcionario_id, min(nome) AS nome
-                            FROM " . T_USUARIOS . " GROUP BY funcionario_id) u ON u.funcionario_id = s.funcionario_id
+               LEFT JOIN " . T_RH_FUNCIONARIOS . " u ON u.codigo = s.funcionario_id
                LEFT JOIN " . T_USUARIOS . " uc ON uc.login = s.usuario_cadastro
                LEFT JOIN " . T_USUARIOS . " ua ON ua.login = s.usuario_ultima_alteracao
                LEFT JOIN " . T_USUARIOS . " uf ON uf.login = s.usuario_fechamento
@@ -2749,7 +2747,7 @@ class Compras_model extends MY_Model
 
     // ------------------------------------------------------------------
 
-    private function _atualizar_produto($item, $numero, $data_compra, $num_nf)
+    private function _atualizar_produto($item, $numero, $data_nf, $num_nf)
     {
         $unit = round((float) $item['valor_unitario'], 4);
         $novo = isset($item['novo_valor_unitario']) ? $item['novo_valor_unitario'] : NULL;
@@ -2774,7 +2772,7 @@ class Compras_model extends MY_Model
         $this->db->query(
             "UPDATE " . T_PRODUTOS . "
                 SET valor_compra = ?, valor_compra_desconto = ?,
-                    ultimo_pedido_compra = ?, data_ultima_entrada = ?,
+                    ultimo_pedido_compra = ?, data_ultima_entrada = COALESCE(?, data_ultima_entrada),
                     ultima_nf_entrada = COALESCE(?, ultima_nf_entrada),
                     percentual_lucro = COALESCE(percentual_lucro, ?),
                     valor_venda = COALESCE(?, valor_venda),
@@ -2784,7 +2782,7 @@ class Compras_model extends MY_Model
                 $custo,
                 $custo,
                 (int) $numero,
-                $data_compra,
+                $data_nf,
                 $num_nf,
                 $percentual,
                 $venda,

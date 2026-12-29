@@ -2,20 +2,23 @@
 $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !== '';
 ?>
 <style>
-.filtros.filtros-produtos { align-items:flex-end; gap:12px; }
-.filtros-produtos .filtro-campo { display:flex; flex-direction:column; gap:5px; }
+.filtros.filtros-produtos { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.5fr) 110px; align-items:end; gap:12px; }
+.filtros-produtos .filtro-campo { display:flex; flex-direction:column; gap:5px; min-width:0; }
 .filtros-produtos .filtro-campo > label { font-size:12px; color:#2a3a55; font-weight:600; white-space:nowrap; }
-.filtros-produtos .filtro-busca input[type=text] { width:360px; min-width:360px; }
-.filtros-produtos .filtro-campo select { width:190px; min-width:190px; font-size:12px; }
+.filtros-produtos .filtro-busca input[type=text] { width:100%; min-width:0; }
+.filtros-produtos .filtro-grupo select,
+.filtros-produtos .filtro-subgrupo select { width:100%; min-width:0; font-size:12px; }
 .filtros-produtos .filtro-situacao select { width:110px; min-width:110px; }
-.filtros-produtos .filtro-acoes { display:flex; gap:8px; align-items:center; }
+.filtros-produtos .filtro-acoes { grid-column:1 / -1; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.filtros-produtos .filtro-acoes .botao { width:128px; height:33px; padding:0 10px; justify-content:center; }
+@media (max-width: 900px) {
+    .filtros.filtros-produtos { grid-template-columns:1fr; }
+    .filtros-produtos .filtro-situacao select { width:100%; min-width:0; }
+}
 </style>
 <div class="painel">
     <div class="painel-cabecalho">
         <h3>Catálogo de produtos</h3>
-        <div>
-            <a class="botao pequeno sucesso" href="<?= site_url('produtos/novo') ?>">+ Novo Produto</a>
-        </div>
     </div>
 
     <div class="painel-corpo">
@@ -27,7 +30,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
                 <input type="text" id="filtro-busca" name="busca" value="<?= html_escape($busca) ?>" placeholder="Nome ou código do produto...">
             </div>
 
-            <div class="filtro-campo">
+            <div class="filtro-campo filtro-grupo">
                 <label for="filtro-grupo">Grupo:</label>
                 <select name="grupo" id="filtro-grupo">
                     <option value="">Todos</option>
@@ -39,7 +42,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
                 </select>
             </div>
 
-            <div class="filtro-campo">
+            <div class="filtro-campo filtro-subgrupo">
                 <label for="filtro-subgrupo">Subgrupo:</label>
                 <select name="subgrupo" id="filtro-subgrupo" <?= $grupo === '' ? 'disabled title="Selecione um grupo"' : '' ?>>
                     <option value="">Todos</option>
@@ -61,6 +64,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
             </div>
 
             <div class="filtro-acoes">
+                <a class="botao sucesso" href="<?= site_url('produtos/novo') ?>">+ Novo Produto</a>
                 <button type="submit" class="botao secundario">Pesquisar</button>
 
                 <?php if ($tem_filtro): ?>
@@ -75,7 +79,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
             <thead>
                 <tr>
                     <th style="width:80px">Código</th>
-                    <th style="min-width:420px">Descrição</th>
+                    <th style="min-width:360px">Descrição</th>
                     <th style="width:130px">Grupo</th>
                     <th style="width:130px">Subgrupo</th>
                     <th class="num" style="width:100px">Compra</th>
@@ -119,18 +123,20 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $r['id']) ?>">Ver</a>
-                                <?= form_open('produtos/alternar_ativo/' . (int) $r['id'], array(
-                                    'class'    => 'inline',
-                                    'data-confirmar-exclusao' => $acao . ' o produto ' . (int) $r['id'] . '?',
-                                )) ?>
-                                    <input type="hidden" name="busca" value="<?= html_escape($busca) ?>">
-                                    <input type="hidden" name="grupo" value="<?= html_escape($grupo) ?>">
-                                    <input type="hidden" name="subgrupo" value="<?= html_escape($subgrupo) ?>">
-                                    <input type="hidden" name="situacao" value="<?= html_escape($situacao) ?>">
-                                    <input type="hidden" name="pagina" value="<?= (int) $pag['pagina'] ?>">
-                                    <button type="submit" class="botao <?= $ativo ? 'secundario' : '' ?> pequeno"><?= $acao ?></button>
-                                <?= form_close() ?>
+                                <div class="acoes-tabela">
+                                    <a class="botao sucesso pequeno" href="<?= site_url('produtos/ver/' . $r['id']) ?>">Editar</a>
+                                    <?= form_open('produtos/alternar_ativo/' . (int) $r['id'], array(
+                                        'class'    => 'inline',
+                                        'data-confirmar-exclusao' => $acao . ' o produto ' . (int) $r['id'] . '?',
+                                    )) ?>
+                                        <input type="hidden" name="busca" value="<?= html_escape($busca) ?>">
+                                        <input type="hidden" name="grupo" value="<?= html_escape($grupo) ?>">
+                                        <input type="hidden" name="subgrupo" value="<?= html_escape($subgrupo) ?>">
+                                        <input type="hidden" name="situacao" value="<?= html_escape($situacao) ?>">
+                                        <input type="hidden" name="pagina" value="<?= (int) $pag['pagina'] ?>">
+                                        <button type="submit" class="botao <?= $ativo ? 'perigo' : 'secundario' ?> pequeno"><?= $acao ?></button>
+                                    <?= form_close() ?>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>

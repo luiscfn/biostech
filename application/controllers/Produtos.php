@@ -345,6 +345,7 @@ class Produtos extends MY_Controller
             'especiais'        => $especiais,
             'usuario_cadastro' => $usuario_cadastro,
             'usuario_alteracao'=> $usuario_alteracao,
+            'eventos_auditoria'=> $produto_id ? $this->auditoria->por_entidade('produto', $produto_id, 100) : array(),
             'editar_esp'       => $editar_esp,
             'esp_editar'       => $esp_editar,
         );
@@ -355,7 +356,7 @@ class Produtos extends MY_Controller
     private function _validar_cadastro()
     {
         $this->form_validation->set_rules('descricao', 'Descrição', 'trim|required|max_length[120]');
-        $this->form_validation->set_error_delimiters('<div class="campo-erro">', '</div>');
+        $this->form_validation->set_error_delimiters('<span class="erro-validacao-inline" style="display:none">', '</span>');
 
         return $this->form_validation->run() === TRUE;
     }
@@ -549,6 +550,29 @@ class Produtos extends MY_Controller
             show_404();
         }
 
+        // Se o produto não tem a última NF/data de entrada gravadas, usa os
+        // dados do último pedido de compra (mesma regra do Access).
+        if ((string) $registro['ultima_nf_entrada'] === '' || empty($registro['data_ultima_entrada']))
+        {
+            $pedido = $registro['ultimo_pedido_compra']
+                ? $this->db->query(
+                    "SELECT num_nf, data_nf FROM " . T_COMPRAS_PEDIDOS . " WHERE numero = ?",
+                    array((int) $registro['ultimo_pedido_compra'])
+                )->row_array()
+                : array();
+
+            if ((string) $registro['ultima_nf_entrada'] === ''
+                && trim((string) (isset($pedido['num_nf']) ? $pedido['num_nf'] : '')) !== '')
+            {
+                $registro['ultima_nf_entrada'] = $pedido['num_nf'];
+            }
+
+            if (empty($registro['data_ultima_entrada']) && ! empty($pedido['data_nf']))
+            {
+                $registro['data_ultima_entrada'] = $pedido['data_nf'];
+            }
+        }
+
         $notas = $this->db->query(
             "SELECT p.numero, p.num_nf, p.data_nf, f.razao_social AS fornecedor,
                     i.quantidade, i.valor_unitario, i.valor_total
@@ -561,9 +585,12 @@ class Produtos extends MY_Controller
             array($id)
         )->result_array();
 
+        $modal = $this->input->get('modal') === '1' || $this->input->get('modal') === 'true';
+
         $this->render('produtos/dados_gerais', array(
             'registro' => $registro,
             'notas'    => $notas,
+            'modal'    => $modal,
         ));
     }
 
@@ -668,7 +695,18 @@ class Produtos extends MY_Controller
         }
 
         $bruto = trim((string) $this->input->post('perc_lucro'));
-        $perc  = $bruto === '' ? NULL : (float) str_replace(',', '.', $bruto);
+
+        if ($bruto === '')
+        {
+            $perc = NULL;
+        }
+        else
+        {
+            $bruto = str_replace(' ', '', $bruto);
+            $perc  = (float) (strpos($bruto, ',') !== FALSE
+                ? str_replace(array('.', ','), array('', '.'), $bruto)
+                : $bruto);
+        }
 
         $bruto = trim((string) $this->input->post('valor_venda'));
         $valor = $bruto === '' ? NULL : (float) str_replace(array('.', ','), array('', '.'), $bruto);
@@ -676,6 +714,10 @@ class Produtos extends MY_Controller
         if ($valor === NULL && $perc !== NULL)
         {
             $valor = round((float) $produto['valor_compra'] * (1 + $perc / 100), 2);
+        }
+        elseif ($perc === NULL && $valor !== NULL && (float) $produto['valor_compra'] > 0)
+        {
+            $perc = round((($valor / (float) $produto['valor_compra']) - 1) * 100, 2);
         }
 
         $this->cliente_especial_model->salvar($cliente, (int) $id, $perc, $valor);

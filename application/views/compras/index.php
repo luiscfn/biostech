@@ -89,7 +89,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
                                 <?php endif; ?>
                             </td>
                             <td class="centro acoes-tabela">
-                                <a class="botao secundario pequeno" href="<?= site_url('compras/editar/' . $r['numero']) ?>">Detalhar</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('compras/editar/' . $r['numero']) ?>">Editar</a>
                                 <?php if ($r['situacao'] === 'fechado'): ?>
                                     <button type="button" class="botao pequeno" disabled>Fechar</button>
                                 <?php else: ?>

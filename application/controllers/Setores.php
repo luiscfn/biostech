@@ -131,6 +131,6 @@ class Setores extends MY_Controller
     private function _validar()
     {
         $this->form_validation->set_rules('nome', 'Nome', 'trim|required|min_length[2]|max_length[70]');
-        $this->form_validation->set_error_delimiters('<div class="campo-erro">', '</div>');
+        $this->form_validation->set_error_delimiters('<span class="erro-validacao-inline" style="display:none">', '</span>');
     }
 }

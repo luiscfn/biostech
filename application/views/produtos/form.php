@@ -32,6 +32,11 @@ $estante   = $editando && $registro['estante'] !== NULL ? (string) $registro['es
 $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro['prateleira'] : set_value('prateleira', '');
 ?>
 <style>
+.produto-form .painel-cabecalho .pf-cabecalho-info { display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; }
+.produto-form .painel-cabecalho .badge { font-size:15px; padding:6px 12px; font-weight:700; }
+.produto-form .painel-cabecalho .badge.info { background:#0b3d6b; color:#fff; }
+.produto-form .painel-cabecalho .badge.ok { background:#16a34a; color:#fff; }
+.produto-form .painel-cabecalho .badge.off { background:#b42318; color:#fff; }
 .bloco-pf { border:1px solid #9aa8bd; background:#e9edf6; padding:10px 12px; margin-bottom:10px; }
 .titulo-pf { background:#17cfd0; color:#123; font-weight:700; text-align:center; padding:5px; margin:-10px -12px 10px; text-transform:uppercase; font-size:13px; }
 .linha-pf { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:7px; }
@@ -39,35 +44,71 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
 .campo-pf > label { width:110px; text-align:right; font-size:12px; color:#2a3a55; font-weight:600; white-space:nowrap; }
 .campo-pf > label.pf-lbl-long { width:165px; }
 .campo-pf > label.pf-lbl-left { text-align:left; }
-.pf-cadastro { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 40px; margin-bottom:7px; }
-.pf-grupo { display:grid; align-items:center; gap:7px 6px; }
-.pf-grupo-principal { flex:0 1 820px; max-width:100%; grid-template-columns:max-content minmax(240px,1fr); }
-.pf-grupo-lateral { flex:0 0 auto; grid-template-columns:max-content 120px; }
-.pf-grupo > label { font-size:12px; color:#2a3a55; font-weight:600; white-space:nowrap; text-align:left; }
-.pf-grupo-lateral > label { text-align:left; font-size:13px; }
-.pf-grupo input, .pf-grupo select { border:1px solid #7f90a8; background:#fff; padding:4px 6px; font-size:12px; border-radius:2px; width:120px; height:24px; box-sizing:border-box; }
-.pf-grupo-principal input { width:100%; }
-.pf-grupo input[readonly] { background:#d9dde5; }
+.pf-cadastro { margin-bottom:7px; }
+.pf-grupo-principal { display:flex; flex-direction:column; align-items:stretch; gap:7px; width:100%; min-width:0; }
+.pf-linha-principal { display:flex; align-items:center; gap:6px; min-width:0; }
+.pf-linha-principal > label { flex:0 0 70px; width:70px; font-size:12px; color:#2a3a55; font-weight:600; white-space:nowrap; text-align:left; }
+.pf-linha-campos { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:6px; align-items:center; min-width:0; }
+.pf-campo-inline { display:flex; align-items:center; gap:5px; min-width:0; flex:0 1 auto; }
+.pf-campo-inline > label { flex:0 0 auto; font-size:12px; color:#2a3a55; font-weight:600; white-space:nowrap; }
+.pf-grupo-principal input, .pf-grupo-principal select { border:1px solid #7f90a8; background:#fff; padding:4px 6px; font-size:12px; border-radius:2px; width:120px; height:24px; box-sizing:border-box; }
+.pf-linha-principal > input { width:auto; min-width:0; }
+.pf-linha-principal > input.pf-campo-largo { flex:1 1 auto; }
+.pf-linha-principal > input.pf-campo-medio { flex:1 1 0; }
+.pf-linha-principal > input.pf-campo-descricao { flex:1 1 0; width:0; min-width:0; }
+.pf-linha-principal > label.pf-lbl-codigo { flex:0 0 auto; width:auto; }
+.pf-linha-principal > input.pf-campo-codigo { flex:0 0 95px; width:95px; }
+.pf-campo-inline > input, .pf-campo-inline > select { flex:1 1 0; width:0; min-width:0; }
+.pf-linha-campos .pf-metade { display:flex; align-items:center; min-width:0; }
+.pf-linha-campos .pf-metade-esq { justify-content:space-between; gap:14px; }
+.pf-linha-campos .pf-metade-dir { position:relative; gap:14px; }
+.pf-linha-campos .pf-estoques { flex:1 1 0; display:flex; align-items:center; justify-content:flex-start; gap:14px; min-width:0; }
+.pf-linha-campos .pf-campo-situacao { flex:0 0 auto; }
+.pf-linha-campos .pf-campo-ativo { position:absolute; right:calc(100% + 6px); top:50%; transform:translateY(-50%); }
+.pf-linha-campos .pf-campo-unidade { gap:6px; }
+.pf-linha-campos .pf-campo-unidade > label { flex:0 0 70px; width:70px; }
+.pf-linha-campos .pf-campo-unidade > input { flex:0 1 250px; width:250px; min-width:60px; }
+.pf-linha-campos .pf-campo-ativo > select { flex:0 0 52px; width:52px; }
+.pf-linha-campos .pf-campo-situacao > select { flex:0 0 95px; width:95px; }
+.pf-linha-campos .pf-campo-estoque-atual > input { flex:0 1 70px; width:70px; }
+.pf-linha-campos .pf-campo-estoque-minimo > input { flex:0 1 62px; width:62px; }
+.pf-grupo-principal input[readonly] { background:#d9dde5; }
 .pf-w120 { width:120px !important; }
 .pf-centro { text-align:center; }
-.pf-dados { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 50px; margin-bottom:7px; }
-.pf-dados-esq { display:grid; grid-template-columns:70px 320px; align-items:center; gap:7px 6px; }
+@media (max-width: 1320px) {
+    .pf-linha-campos { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:7px 12px; }
+    .pf-linha-campos .pf-metade,
+    .pf-linha-campos .pf-estoques { display:contents; }
+    .pf-linha-campos .pf-campo-ativo { position:static; transform:none; }
+    .pf-linha-campos .pf-campo-inline > input,
+    .pf-linha-campos .pf-campo-inline > select { flex:1 1 0; width:0; min-width:0; }
+}
+@media (min-width: 1500px) {
+    .pf-linha-campos .pf-metade-dir { justify-content:space-between; }
+    .pf-linha-campos .pf-campo-ativo { position:static; transform:none; flex:0 0 auto; gap:6px; }
+    .pf-linha-campos .pf-campo-ativo > label { flex:0 0 70px; width:70px; }
+    .pf-linha-campos .pf-campo-unidade { flex:1 1 0; }
+    .pf-linha-campos .pf-campo-unidade > input { flex:1 1 0; width:0; min-width:0; }
+    .pf-linha-campos .pf-estoques { flex:0 1 auto; }
+}
+.pf-dados { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px 16px; margin-bottom:7px; }
+.pf-dados-esq { display:grid; grid-template-columns:70px 410px; align-items:center; gap:7px 6px; }
 .pf-dados-dir { display:grid; grid-template-columns:max-content 120px; align-items:center; gap:7px 6px; }
 .pf-dados label { font-size:12px; color:#2a3a55; font-weight:600; white-space:nowrap; }
 .pf-dados-esq label { text-align:left; }
 .pf-dados-dir label { text-align:right; }
 .pf-dados select, .pf-dados input { border:1px solid #7f90a8; background:#fff; padding:4px 6px; font-size:12px; border-radius:2px; height:24px; box-sizing:border-box; }
-.pf-dados-esq select { width:320px; }
+.pf-dados-esq select { width:100%; }
 .pf-dados-dir input { width:120px; text-align:right; font-weight:700; }
 .pf-dados-aplicacao { display:grid; grid-template-columns:70px minmax(240px,1fr); align-items:center; gap:6px; margin-bottom:7px; }
 .pf-dados-aplicacao label { font-size:12px; color:#2a3a55; font-weight:600; white-space:nowrap; }
 .pf-dados-aplicacao input { width:100%; border:1px solid #7f90a8; background:#fff; padding:4px 6px; font-size:12px; border-radius:2px; height:24px; box-sizing:border-box; }
 .pf-dados-acoes { display:flex; flex-direction:column; flex:0 0 auto; gap:8px; align-items:stretch; padding-top:1px; }
 .pf-dados-acoes .botao { white-space:normal; text-align:center; }
-.linha-auditoria { flex-wrap:nowrap; gap:14px; overflow-x:auto; }
+.linha-auditoria { flex-wrap:nowrap; gap:12px; overflow-x:auto; }
 .linha-auditoria .campo-pf > label { width:auto; text-align:left; }
-.linha-auditoria input.pf-usuario { width:210px; }
-.linha-auditoria input.pf-data { width:135px; }
+.linha-auditoria input.pf-usuario { width:180px; }
+.linha-auditoria input.pf-data { width:130px; }
 .linha-auditoria .botao { white-space:nowrap; }
 .esp-cadastro { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 16px; margin-bottom:16px; }
 .esp-campo { display:flex; flex-direction:column; gap:4px; flex:0 0 auto; }
@@ -80,6 +121,13 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
 .esp-campo-botao .botao { height:30px; }
 .bloco-especiais { border:1px solid #c9d5e4; border-radius:6px; background:#fff; padding:12px 14px; margin:0 0 12px; }
 .bloco-especiais > h3 { margin:0 0 10px; padding-bottom:6px; border-bottom:2px solid var(--azul); color:var(--azul); font-size:13px; font-weight:700; }
+.esp-tabela-rolagem { overflow-y:scroll; }
+.esp-tabela-rolagem thead th { position:sticky; top:0; z-index:2; }
+table.tabela.esp-tabela { font-size:11px; }
+table.tabela.esp-tabela thead th { padding:6px 8px; font-size:10px; letter-spacing:.3px; }
+table.tabela.esp-tabela tbody td { padding:5px 8px; font-size:11px; line-height:1.3; }
+table.tabela.esp-tabela tbody td .botao.pequeno { padding:3px 7px; font-size:10px; }
+table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
 .campo-pf input[type=text], .campo-pf input[type=number], .campo-pf select, .campo-pf textarea { border:1px solid #7f90a8; background:#fff; padding:4px 6px; font-size:12px; border-radius:2px; }
 .campo-pf input[readonly] { background:#d9dde5; }
 .pf-largo { flex:1 1 360px; min-width:260px; }
@@ -99,7 +147,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
 <div class="painel produto-form">
     <div class="painel-cabecalho">
         <h3><?= $editando ? 'Produto ' . $id : 'Novo produto' ?></h3>
-        <div>
+        <div class="pf-cabecalho-info">
             <span class="badge info">Último cadastrado: <?= (int) $ultimo ?></span>
             <?php if ($editando): ?>
                 <?php if (bd_bool($registro['ativo'])): ?>
@@ -119,55 +167,72 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                 <div class="titulo-pf">Produtos</div>
 
                 <div class="pf-cadastro">
-                    <div class="pf-grupo pf-grupo-principal">
-                        <label for="pf_descricao">Descrição:</label>
-                        <input type="text" name="descricao" id="pf_descricao" maxlength="120" autofocus
-                               value="<?= html_escape($valor('descricao')) ?>">
+                    <div class="pf-grupo-principal">
+                        <div class="pf-linha-principal">
+                            <label for="pf_descricao">Descrição:</label>
+                            <input type="text" name="descricao" id="pf_descricao" class="pf-campo-descricao" maxlength="120" autofocus
+                                   value="<?= html_escape($valor('descricao')) ?>">
+                            <label for="pf_codigo" class="pf-lbl-codigo">Código:</label>
+                            <input type="text" name="id" id="pf_codigo" class="pf-campo-codigo" maxlength="15"
+                                   value="<?= html_escape($editando ? (string) $id : (string) $proximo_codigo) ?>"
+                                   <?= $editando ? 'readonly' : '' ?>>
+                        </div>
 
-                        <label for="pf_cor">Cor:</label>
-                        <input type="text" name="cor" id="pf_cor" maxlength="100" value="<?= html_escape($valor('cor')) ?>">
+                        <div class="pf-linha-campos">
+                            <div class="pf-metade pf-metade-esq">
+                                <div class="pf-campo-inline pf-campo-unidade">
+                                    <label for="pf_unidade">Unidade:</label>
+                                    <input type="text" name="unidade" id="pf_unidade" maxlength="10" value="<?= html_escape($valor('unidade')) ?>">
+                                </div>
+                            </div>
+                            <div class="pf-metade pf-metade-dir">
+                                <div class="pf-campo-inline pf-campo-ativo">
+                                    <label for="pf_ativo">Ativo:</label>
+                                    <select name="ativo" id="pf_ativo">
+                                        <option value="S" <?= $ativo === 'S' ? 'selected' : '' ?>>S</option>
+                                        <option value="N" <?= $ativo === 'N' ? 'selected' : '' ?>>N</option>
+                                    </select>
+                                </div>
+                                <div class="pf-estoques">
+                                    <div class="pf-campo-inline pf-campo-estoque-atual">
+                                        <label for="pf_estoque_atual">Estoque Atual</label>
+                                        <input type="text" id="pf_estoque_atual" class="pf-verde" value="<?= (int) $saldo ?>" readonly tabindex="-1">
+                                    </div>
+                                    <div class="pf-campo-inline pf-campo-estoque-minimo">
+                                        <label for="pf_estoque_minimo">Estoque Mínimo</label>
+                                        <input type="text" name="estoque_minimo" id="pf_estoque_minimo" class="pf-centro"
+                                               value="<?= html_escape($num('estoque_minimo', 0)) ?>">
+                                    </div>
+                                </div>
+                                <div class="pf-campo-inline pf-campo-situacao">
+                                    <label for="pf_situacao">Situação:</label>
+                                    <select name="situacao" id="pf_situacao">
+                                        <option value="" <?= $situacao === '' ? 'selected' : '' ?>>NÃO INFORMADO</option>
+                                        <option value="1" <?= $situacao === '1' ? 'selected' : '' ?>>NOVO</option>
+                                        <option value="2" <?= $situacao === '2' ? 'selected' : '' ?>>USADO</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
 
-                        <label for="pf_tamanho">Tamanho:</label>
-                        <input type="text" name="tamanho" id="pf_tamanho" maxlength="100" value="<?= html_escape($valor('tamanho')) ?>">
+                        <div class="pf-linha-principal">
+                            <label for="pf_cor">Cor:</label>
+                            <input type="text" name="cor" id="pf_cor" class="pf-campo-medio" maxlength="100" value="<?= html_escape($valor('cor')) ?>">
+                            <label for="pf_tamanho">Tamanho:</label>
+                            <input type="text" name="tamanho" id="pf_tamanho" class="pf-campo-medio" maxlength="100" value="<?= html_escape($valor('tamanho')) ?>">
+                        </div>
 
-                        <label for="pf_capacidade">Capacidade:</label>
-                        <input type="text" name="capacidade" id="pf_capacidade" maxlength="100" value="<?= html_escape($valor('capacidade')) ?>">
+                        <div class="pf-linha-principal">
+                            <label for="pf_capacidade">Capacidade:</label>
+                            <input type="text" name="capacidade" id="pf_capacidade" class="pf-campo-medio" maxlength="100" value="<?= html_escape($valor('capacidade')) ?>">
+                            <label for="pf_marca">Marca:</label>
+                            <input type="text" name="marca" id="pf_marca" class="pf-campo-medio" maxlength="100" value="<?= html_escape($valor('marca')) ?>">
+                        </div>
 
-                        <label for="pf_marca">Marca:</label>
-                        <input type="text" name="marca" id="pf_marca" maxlength="100" value="<?= html_escape($valor('marca')) ?>">
-
-                        <label for="pf_referencia">Referência:</label>
-                        <input type="text" name="referencia" id="pf_referencia" maxlength="100" value="<?= html_escape($valor('referencia')) ?>">
-                    </div>
-
-                    <div class="pf-grupo pf-grupo-lateral">
-                        <label for="pf_codigo">Código:</label>
-                        <input type="text" name="id" id="pf_codigo" class="pf-w120" maxlength="15"
-                               value="<?= html_escape($editando ? (string) $id : (string) $proximo_codigo) ?>"
-                               <?= $editando ? 'readonly' : '' ?>>
-
-                        <label for="pf_unidade">Unidade:</label>
-                        <input type="text" name="unidade" id="pf_unidade" class="pf-w120" maxlength="10" value="<?= html_escape($valor('unidade')) ?>">
-
-                        <label for="pf_ativo">Ativo:</label>
-                        <select name="ativo" id="pf_ativo" class="pf-w120">
-                            <option value="S" <?= $ativo === 'S' ? 'selected' : '' ?>>S</option>
-                            <option value="N" <?= $ativo === 'N' ? 'selected' : '' ?>>N</option>
-                        </select>
-
-                        <label for="pf_situacao">Situação:</label>
-                        <select name="situacao" id="pf_situacao" class="pf-w120">
-                            <option value="" <?= $situacao === '' ? 'selected' : '' ?>>NÃO INFORMADO</option>
-                            <option value="1" <?= $situacao === '1' ? 'selected' : '' ?>>NOVO</option>
-                            <option value="2" <?= $situacao === '2' ? 'selected' : '' ?>>USADO</option>
-                        </select>
-
-                        <label>Estoque Atual</label>
-                        <input type="text" class="pf-verde pf-w120" value="<?= (int) $saldo ?>" readonly tabindex="-1">
-
-                        <label for="pf_estoque_minimo">Estoque Mínimo</label>
-                        <input type="text" name="estoque_minimo" id="pf_estoque_minimo" class="pf-w120 pf-centro"
-                               value="<?= html_escape($num('estoque_minimo', 0)) ?>">
+                        <div class="pf-linha-principal">
+                            <label for="pf_referencia">Referência:</label>
+                            <input type="text" name="referencia" id="pf_referencia" class="pf-campo-largo" maxlength="100" value="<?= html_escape($valor('referencia')) ?>">
+                        </div>
                     </div>
                 </div>
                 <?= form_error('descricao') ?>
@@ -258,30 +323,6 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                 <input type="hidden" name="item" value="<?= html_escape($item) ?>">
             </div>
 
-            <div class="bloco-pf">
-                <div class="linha-pf linha-auditoria">
-                    <div class="campo-pf">
-                        <label>Cadastro:</label>
-                        <input type="text" class="pf-usuario" value="<?= html_escape($usuario_cadastro) ?>" readonly tabindex="-1">
-                    </div>
-                    <div class="campo-pf">
-                        <label>Data:</label>
-                        <input type="text" class="pf-data" value="<?= $editando ? data_hora_br($registro['created_at']) : date('d/m/Y H:i') ?>" readonly tabindex="-1">
-                    </div>
-                    <div class="campo-pf">
-                        <label>Alteração:</label>
-                        <input type="text" class="pf-usuario" value="<?= html_escape($usuario_alteracao) ?>" readonly tabindex="-1">
-                    </div>
-                    <div class="campo-pf">
-                        <label>Data:</label>
-                        <input type="text" class="pf-data" value="<?= $editando && $registro['updated_at'] ? data_hora_br($registro['updated_at']) : '-' ?>" readonly tabindex="-1">
-                    </div>
-                    <?php if ($editando): ?>
-                        <a class="botao secundario pequeno" href="<?= site_url('produtos/alteracoes/' . $id) ?>">Mostrar Alterações</a>
-                    <?php endif; ?>
-                </div>
-            </div>
-
         <?= form_close() ?>
 
         <?php if ($editando): ?>
@@ -310,7 +351,7 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                                    value="<?= $editar_esp && $esp_editar['valor_venda'] !== NULL ? html_escape(numero_br($esp_editar['valor_venda'], 2)) : '' ?>">
                         </div>
                         <div class="esp-campo esp-campo-botao">
-                            <button type="submit" class="botao<?= $editar_esp ? '' : ' sucesso' ?> pequeno"><?= $editar_esp ? 'Atualizar Preço Especial' : 'Salvar Preço Especial' ?></button>
+                            <button type="submit" class="botao<?= $editar_esp ? '' : ' sucesso' ?> pequeno" data-confirmar-exclusao="Confirma inclusão do cliente Especial para este Produto?"><?= $editar_esp ? 'Atualizar Preço Especial' : 'Salvar Preço Especial' ?></button>
                         </div>
                         <?php if ($editar_esp): ?>
                             <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id) ?>">Cancelar Edição</a>
@@ -318,8 +359,8 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
                     </div>
                 <?= form_close() ?>
 
-                <div class="tabela-wrap">
-                    <table class="tabela compacta">
+                <div class="tabela-wrap" id="esp-tabela-wrap">
+                    <table class="tabela compacta esp-tabela">
                         <thead>
                             <tr>
                                 <th>Cliente</th>
@@ -361,10 +402,11 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
         <?php endif; ?>
 
         <div class="pf-acoes">
-            <a class="botao sucesso pequeno" href="<?= site_url('produtos/novo') ?>">Novo</a>
-            <button type="submit" form="form-produto" class="botao<?= $editando ? '' : ' sucesso' ?> pequeno"><?= $editando ? 'Atualizar' : 'Salvar' ?></button>
+            <button type="submit" form="form-produto" class="botao sucesso pequeno"<?= $editando ? ' data-confirmar-exclusao="Confirma Atualização do Produto?"' : '' ?>><?= $editando ? 'Atualizar' : 'Salvar' ?></button>
             <a class="botao secundario pequeno" href="<?= site_url('produtos') ?>">Cancela</a>
-            <a class="botao secundario pequeno" href="<?= $editando ? site_url('produtos/dados_gerais/' . $id) : '#bloco-dados-gerais' ?>">Dados Gerais Do Produto</a>
+            <?php if ($editando): ?>
+                <a class="botao secundario pequeno" id="btn-dados-gerais" href="<?= site_url('produtos/dados_gerais/' . $id) ?>" data-url="<?= site_url('produtos/dados_gerais/' . $id) ?>?modal=1">Dados Gerais Do Produto</a>
+            <?php endif; ?>
 
             <?php if ($editando): ?>
                 <?php foreach (array('primeiro' => 'Primeiro', 'anterior' => 'Anterior', 'proximo' => 'Próximo', 'ultimo' => 'Último') as $chave => $rotulo): ?>
@@ -377,10 +419,86 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
             <?php endif; ?>
 
             <a class="botao secundario pequeno" href="<?= site_url('produtos') ?>">Fechar Tela</a>
-            <a class="botao secundario pequeno" href="<?= site_url('dashboard') ?>">Painel de Início</a>
+            <?php if ($editando): ?>
+                <button type="button" class="botao secundario pequeno" id="btn-mostrar-alteracoes">Mostrar Alterações</button>
+            <?php endif; ?>
         </div>
     </div>
 </div>
+
+<?php if ($editando): ?>
+<div class="modal-overlay" id="modal-dados-gerais" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-dados-gerais-titulo" style="max-width:920px;width:92vw;">
+        <div class="modal-topo" style="display:none;">
+            <h4 id="modal-dados-gerais-titulo">Dados gerais do produto</h4>
+            <button type="button" class="modal-fechar" id="modal-dados-gerais-fechar-topo" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="modal-conteudo" style="padding:0;">
+            <iframe id="modal-dados-gerais-frame" src="about:blank" title="Dados gerais do produto" style="width:100%;height:72vh;min-height:430px;max-height:600px;border:0;display:block;background:#fff;"></iframe>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-alteracoes-produto" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-alteracoes-produto-titulo" style="max-width:1000px;width:96vw;">
+        <div class="modal-topo">
+            <h4 id="modal-alteracoes-produto-titulo">Cadastro e alterações do produto <?= $id ?></h4>
+            <button type="button" class="botao secundario pequeno" id="modal-alteracoes-produto-fechar">Fechar</button>
+        </div>
+        <div class="modal-conteudo" style="padding:16px 18px;">
+            <div class="bloco-pf" style="margin-bottom:14px;">
+                <div class="linha-pf linha-auditoria">
+                    <div class="campo-pf">
+                        <label>Cadastro:</label>
+                        <input type="text" class="pf-usuario" value="<?= html_escape($usuario_cadastro) ?>" readonly tabindex="-1">
+                    </div>
+                    <div class="campo-pf">
+                        <label>Data:</label>
+                        <input type="text" class="pf-data" value="<?= data_hora_br($registro['created_at']) ?>" readonly tabindex="-1">
+                    </div>
+                    <div class="campo-pf">
+                        <label>Alteração:</label>
+                        <input type="text" class="pf-usuario" value="<?= html_escape($usuario_alteracao) ?>" readonly tabindex="-1">
+                    </div>
+                    <div class="campo-pf">
+                        <label>Data:</label>
+                        <input type="text" class="pf-data" value="<?= $registro['updated_at'] ? data_hora_br($registro['updated_at']) : '-' ?>" readonly tabindex="-1">
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="secao-titulo">Histórico de alterações</h4>
+
+            <?php if (empty($eventos_auditoria)): ?>
+                <p class="vazio">Não existe alteração para mostrar.</p>
+            <?php else: ?>
+                <div class="tabela-wrap" style="max-height:48vh;overflow:auto;">
+                    <table class="tabela compacta">
+                        <thead>
+                            <tr>
+                                <th style="width:150px">Data</th>
+                                <th style="width:90px">Ação</th>
+                                <th style="width:120px">Usuário</th>
+                                <th>Detalhes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($eventos_auditoria as $e): ?>
+                                <tr>
+                                    <td><?= data_hora_br($e['created_at']) ?></td>
+                                    <td><?= html_escape($e['acao']) ?></td>
+                                    <td><?= html_escape($e['usuario_login'] ? $e['usuario_login'] : '-') ?></td>
+                                    <td style="font-size:11.5px;white-space:pre-wrap;word-break:break-word;"><?= html_escape($e['detalhe'] ? json_encode(json_decode($e['detalhe'], TRUE), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : '-') ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <?php if ($editando): ?>
     <script src="<?= base_url('assets/js/autocomplete.js') ?>"></script>
@@ -421,3 +539,146 @@ $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro
     }
 })();
 </script>
+
+<?php if ($editando): ?>
+<script>
+(function () {
+    var btn = document.getElementById('btn-dados-gerais');
+    var modal = document.getElementById('modal-dados-gerais');
+    var frame = document.getElementById('modal-dados-gerais-frame');
+    if (!btn || !modal || !frame) return;
+
+    function abrir() {
+        var url = btn.getAttribute('data-url');
+        if (url) frame.src = url;
+        modal.classList.add('aberto');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function fechar() {
+        modal.classList.remove('aberto');
+        modal.setAttribute('aria-hidden', 'true');
+        frame.src = 'about:blank';
+    }
+
+    btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        abrir();
+    });
+
+    // Fecha somente pela acao da tela interna (botao Fechar Tela) ou pelo Fechar do layout modal.
+    window.addEventListener('message', function (e) {
+        var data = e.data || {};
+        if (data.type === 'dados-gerais-fechar' || (data.type === 'fechar-modal-estoque' && !data.saved)) {
+            fechar();
+        }
+    });
+})();
+</script>
+<script>
+(function () {
+    var btn = document.getElementById('btn-mostrar-alteracoes');
+    var modal = document.getElementById('modal-alteracoes-produto');
+    var fecharBtn = document.getElementById('modal-alteracoes-produto-fechar');
+    if (!btn || !modal || !fecharBtn) return;
+
+    function fechar() {
+        modal.classList.remove('aberto');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    btn.addEventListener('click', function () {
+        modal.classList.add('aberto');
+        modal.setAttribute('aria-hidden', 'false');
+    });
+
+    fecharBtn.addEventListener('click', fechar);
+})();
+</script>
+<script>
+(function () {
+    var perc = document.getElementById('pf_esp_perc');
+    var valor = document.getElementById('pf_esp_valor');
+    var custoCampo = document.getElementById('pf_valor_compra');
+    if (!perc || !valor) return;
+
+    function numero(texto) {
+        if (texto === null || texto === undefined) return NaN;
+        var t = String(texto).replace(/R\$\s?/g, '').trim();
+        if (t === '') return NaN;
+        if (t.indexOf(',') !== -1) t = t.replace(/\./g, '').replace(',', '.');
+        return parseFloat(t);
+    }
+
+    function formatarMoeda(v) {
+        return window.moedaBR ? window.moedaBR(v) : Number(v).toFixed(2).replace('.', ',');
+    }
+
+    function formatarPercentual(v) {
+        return Number(v).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
+    function custoAtual() {
+        return custoCampo ? numero(custoCampo.value) : NaN;
+    }
+
+    perc.addEventListener('input', function () {
+        if (String(perc.value).trim() === '') {
+            valor.value = '';
+            return;
+        }
+
+        var p = numero(perc.value);
+        var custo = custoAtual();
+
+        if (isNaN(p) || isNaN(custo) || custo <= 0) return;
+
+        valor.value = formatarMoeda(custo * (1 + p / 100));
+    });
+
+    valor.addEventListener('input', function () {
+        if (String(valor.value).trim() === '') {
+            perc.value = '';
+            return;
+        }
+
+        var v = numero(valor.value);
+        var custo = custoAtual();
+
+        if (isNaN(v) || isNaN(custo) || custo <= 0) return;
+
+        perc.value = formatarPercentual(((v / custo) - 1) * 100);
+    });
+})();
+</script>
+<script>
+(function () {
+    // Mostra 2 precos especiais por vez; o restante fica na rolagem vertical.
+    var VISIVEIS = 2;
+    var wrap = document.getElementById('esp-tabela-wrap');
+    if (!wrap) return;
+
+    var linhas = wrap.querySelectorAll('tbody tr');
+    if (linhas.length <= VISIVEIS) return;
+
+    wrap.classList.add('esp-tabela-rolagem');
+
+    var ajustarAltura = function () {
+        var pos = wrap.scrollTop;
+        wrap.scrollTop = 0;
+        wrap.style.maxHeight = '';
+
+        var topo = wrap.getBoundingClientRect().top;
+        var fim = linhas[VISIVEIS - 1].getBoundingClientRect().bottom;
+        var barraHorizontal = wrap.offsetHeight - wrap.clientHeight;
+
+        wrap.style.maxHeight = (Math.ceil(fim - topo) + barraHorizontal + 1) + 'px';
+        wrap.scrollTop = pos;
+    };
+
+    ajustarAltura();
+    window.addEventListener('load', ajustarAltura);
+    window.addEventListener('resize', ajustarAltura);
+})();
+</script>
+<?php endif; ?>

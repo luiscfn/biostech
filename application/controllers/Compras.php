@@ -508,9 +508,16 @@ class Compras extends MY_Controller
 
         $itens = $this->compras_model->itens_pedido($numero);
 
-        if (empty($itens))
+        $faltando = array();
+        if (empty($pedido['fornecedor_codigo'])) { $faltando[] = 'Fornecedor'; }
+        if (empty($pedido['setor_id'])) { $faltando[] = 'Setor'; }
+        if (trim((string) (isset($pedido['local_entrega']) ? $pedido['local_entrega'] : '')) === '') { $faltando[] = 'Local da entrega'; }
+        if (trim((string) (isset($pedido['centro_custo']) ? $pedido['centro_custo'] : '')) === '') { $faltando[] = 'Centro de custo'; }
+        if (empty($itens)) { $faltando[] = 'Produto'; }
+
+        if ( ! empty($faltando))
         {
-            $this->flash('Inclua pelo menos um item antes de fechar o pedido.', 'erro');
+            $this->flash('Para fechar o pedido, informe: ' . implode(', ', $faltando) . '.', 'erro');
             redirect('compras/editar/' . $numero);
         }
 
@@ -531,6 +538,20 @@ class Compras extends MY_Controller
     {
         // Campos removidos da tela permanecem com os valores ja gravados no pedido.
         $pedido = $this->compras_model->pedido($numero);
+        $itens  = $this->compras_model->itens_pedido($numero);
+
+        $faltando = array();
+        if (empty($pedido['fornecedor_codigo'])) { $faltando[] = 'Fornecedor'; }
+        if (empty($pedido['setor_id'])) { $faltando[] = 'Setor'; }
+        if (trim((string) (isset($pedido['local_entrega']) ? $pedido['local_entrega'] : '')) === '') { $faltando[] = 'Local da entrega'; }
+        if (trim((string) (isset($pedido['centro_custo']) ? $pedido['centro_custo'] : '')) === '') { $faltando[] = 'Centro de custo'; }
+        if (empty($itens)) { $faltando[] = 'Produto'; }
+
+        if ( ! empty($faltando))
+        {
+            $this->flash('Para fechar o pedido, informe: ' . implode(', ', $faltando) . '.', 'erro');
+            redirect('compras/editar/' . $numero);
+        }
 
         $dados = array(
             'data_compra'            => isset($pedido['data_compra']) ? $pedido['data_compra'] : $pedido['data'],
@@ -776,34 +797,55 @@ class Compras extends MY_Controller
         {
             $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
 
-            $dados = array(
-                'numero'                  => $numero,
-                'data'                    => $this->input->post('data'),
-                'hora'                    => $this->input->post('hora'),
-                'setor_id'                => $this->input->post('setor_id'),
-                'funcionario_id'          => $this->input->post('funcionario_id'),
-                'local_entrega'           => $this->input->post('local_entrega'),
-                'responsavel_recebimento' => $this->input->post('responsavel_recebimento'),
-                'fone_responsavel'        => $this->input->post('fone_responsavel'),
-                'observacao'              => $this->input->post('observacao'),
-            );
+            $this->load->library('form_validation');
+            $this->form_validation->set_rules('setor_id', 'Setor solicitante', 'required|integer');
+            $this->form_validation->set_rules('funcionario_id', 'Solicitante', 'required|integer');
 
             $itens = $this->_post_itens_solicitacao();
-
-            $resultado = $this->compras_model->salvar_solicitacao($dados, $itens, $this->usuario);
-
-            if ( ! $resultado['ok'])
+            $itens_validos = array();
+            foreach ($itens as $it)
             {
-                $this->flash($resultado['erro'], 'erro');
-                redirect($numero > 0 ? 'compras/solicitacao/' . $numero : 'compras/solicitacao');
+                if (isset($it['produto_id']) && (int) $it['produto_id'] > 0)
+                {
+                    $itens_validos[] = $it;
+                }
             }
 
-            $this->auditoria->registrar($numero > 0 ? 'alterar' : 'criar', 'compra_solicitacao', $resultado['numero'], array(
-                'itens' => $resultado['itens'],
-            ));
+            if (empty($itens_validos))
+            {
+                $_POST['_produto_obrigatorio'] = '';
+                $this->form_validation->set_rules('_produto_obrigatorio', 'Produto', 'required');
+            }
 
-            $this->flash('Solicitação ' . $resultado['numero'] . ' gravada com ' . $resultado['itens'] . ' item(ns).');
-            redirect('compras/solicitacao/' . $resultado['numero']);
+            if ($this->form_validation->run() !== FALSE)
+            {
+                $dados = array(
+                    'numero'                  => $numero,
+                    'data'                    => $this->input->post('data'),
+                    'hora'                    => $this->input->post('hora'),
+                    'setor_id'                => $this->input->post('setor_id'),
+                    'funcionario_id'          => $this->input->post('funcionario_id'),
+                    'local_entrega'           => $this->input->post('local_entrega'),
+                    'responsavel_recebimento' => $this->input->post('responsavel_recebimento'),
+                    'fone_responsavel'        => $this->input->post('fone_responsavel'),
+                    'observacao'              => $this->input->post('observacao'),
+                );
+
+                $resultado = $this->compras_model->salvar_solicitacao($dados, $itens, $this->usuario);
+
+                if ( ! $resultado['ok'])
+                {
+                    $this->flash($resultado['erro'], 'erro');
+                    redirect($numero > 0 ? 'compras/solicitacao/' . $numero : 'compras/solicitacao');
+                }
+
+                $this->auditoria->registrar($numero > 0 ? 'alterar' : 'criar', 'compra_solicitacao', $resultado['numero'], array(
+                    'itens' => $resultado['itens'],
+                ));
+
+                $this->flash('Solicitação ' . $resultado['numero'] . ' gravada com ' . $resultado['itens'] . ' item(ns).');
+                redirect('compras/solicitacao/' . $resultado['numero']);
+            }
         }
 
         $this->titulo = $numero > 0 ? 'Solicitação ' . $numero : 'Nova solicitação interna';
