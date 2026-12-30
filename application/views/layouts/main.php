@@ -117,7 +117,8 @@
                 <a class="item sub <?= $menu_ativo === 'estoque' && $this->uri->segment(2) === 'catalogos' && $catalogo_tipo === 'prateleiras' ? 'ativo' : '' ?>" href="<?= site_url('estoque/catalogos?tipo=prateleiras') ?>">Prateleiras</a>
                 <a class="item sub <?= $menu_ativo === 'produtos' ? 'ativo' : '' ?>" href="<?= site_url('produtos') ?>">Produtos</a>
                 <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) === 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras/solicitacoes') ?>">Solicita&ccedil;&atilde;o de Compra</a>
-                <a class="item sub <?= $menu_ativo === 'compras' && $this->uri->segment(2) !== 'solicitacoes' ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras de Produtos</a>
+                <a class="item sub <?= $menu_ativo === 'compras' && in_array($this->uri->segment(2), array('cotacoes', 'cotacao'), TRUE) ? 'ativo' : '' ?>" href="<?= site_url('compras/cotacoes') ?>">Cota&ccedil;&atilde;o de Pre&ccedil;os</a>
+                <a class="item sub <?= $menu_ativo === 'compras' && ! in_array($this->uri->segment(2), array('solicitacoes', 'solicitacao', 'cotacoes', 'cotacao'), TRUE) ? 'ativo' : '' ?>" href="<?= site_url('compras') ?>">Compras de Produtos</a>
                 <?php $estoque_seg = $this->uri->segment(2); ?>
                 <a class="item sub <?= $menu_ativo === 'estoque' && ! in_array($estoque_seg, array('catalogos', 'ajuste', 'entrada', 'saida', 'troca_produtos'), TRUE) ? 'ativo' : '' ?>" href="<?= site_url('estoque') ?>">Estoque de Produtos</a>
                 <a class="item sub <?= $menu_ativo === 'estoque' && in_array($estoque_seg, array('entrada', 'entradas'), TRUE) ? 'ativo' : '' ?>" href="<?= site_url('estoque/entradas') ?>">Entrada no Estoque</a>

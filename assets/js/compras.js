@@ -102,13 +102,17 @@
         }
 
         var fragmento = template.content.cloneNode(true);
+        var linha = fragmento.querySelector('tr.linha-item');
+        var detalhe = fragmento.querySelector('tr.linha-detalhe');
 
-        return fragmento.querySelector('tr.linha-item');
+        return { linha: linha, detalhe: detalhe };
     }
 
     function adicionarLinha(tabela, dados) {
-        var linha = clonarLinha(tabela);
+        var par = clonarLinha(tabela);
         var corpo = tabela.querySelector('tbody');
+        var linha = par ? par.linha : null;
+        var detalhe = par ? par.detalhe : null;
 
         if (!linha || !corpo) {
             return null;
@@ -119,10 +123,16 @@
         }
 
         corpo.appendChild(linha);
+        if (detalhe) {
+            corpo.appendChild(detalhe);
+        }
         renumerar(tabela);
 
         if (window.BiostechAutocomplete) {
             window.BiostechAutocomplete.montarTudo(linha);
+            if (detalhe) {
+                window.BiostechAutocomplete.montarTudo(detalhe);
+            }
         }
 
         return linha;
@@ -481,6 +491,29 @@
         });
     }
 
+    function detalheDaLinha(linha) {
+        var prox = linha ? linha.nextElementSibling : null;
+        return prox && prox.classList.contains('linha-detalhe') ? prox : null;
+    }
+
+    function limparCampos(container) {
+        if (!container) { return; }
+        var campos = container.querySelectorAll('input, select, textarea');
+        for (var i = 0; i < campos.length; i++) {
+            if (campos[i].type === 'checkbox' || campos[i].type === 'radio') {
+                campos[i].checked = false;
+            } else if (campos[i].name === 'quantidade[]') {
+                campos[i].value = '1';
+            } else if (campos[i].tagName === 'SELECT') {
+                campos[i].selectedIndex = 0;
+            } else if (!campos[i].readOnly) {
+                campos[i].value = '';
+            } else {
+                campos[i].value = '';
+            }
+        }
+    }
+
     function removerLinha(botao, tabela, recalcular) {
         var linha = botao.closest('tr.linha-item');
 
@@ -488,19 +521,25 @@
             return;
         }
 
-        if (linhas(tabela).length <= 1) {
-            var campos = linha.querySelectorAll('input');
+        var detalhe = detalheDaLinha(linha);
 
-            for (var i = 0; i < campos.length; i++) {
-                if (campos[i].type === 'checkbox') {
-                    campos[i].checked = false;
-                } else if (campos[i].name === 'quantidade[]') {
-                    campos[i].value = '1';
-                } else {
-                    campos[i].value = '';
-                }
+        if (linhas(tabela).length <= 1) {
+            limparCampos(linha);
+            limparCampos(detalhe);
+            // recalcula totais de cotacao se existirem
+            if (detalhe) {
+                [1, 2, 3].forEach(function (n) {
+                    var total = detalhe.querySelector('input[name="total_' + n + '[]"]');
+                    if (total) { total.value = ''; }
+                });
+            }
+            if (buscarNaLinha(linha, '.fornecedor-escolhido')) {
+                atualizarEscolhido(linha);
             }
         } else {
+            if (detalhe && detalhe.parentNode) {
+                detalhe.parentNode.removeChild(detalhe);
+            }
             linha.parentNode.removeChild(linha);
             renumerar(tabela);
         }
@@ -514,8 +553,37 @@
     // Cotacao de precos
     // ==================================================================
 
+    function linhaPrincipal(alvo) {
+        if (!alvo) { return null; }
+        var linha = alvo.closest ? alvo.closest('tr.linha-item') : null;
+        if (linha) { return linha; }
+        var det = alvo.closest ? alvo.closest('tr.linha-detalhe') : null;
+        if (det) {
+            var prev = det.previousElementSibling;
+            return prev && prev.classList.contains('linha-item') ? prev : null;
+        }
+        return null;
+    }
+
+    function buscarNaLinha(linha, seletor) {
+        if (!linha) { return null; }
+        var el = linha.querySelector(seletor);
+        if (el) { return el; }
+        var det = detalheDaLinha(linha);
+        return det ? det.querySelector(seletor) : null;
+    }
+
+    function buscarTodosNaLinha(linha, seletor) {
+        var out = [];
+        if (!linha) { return out; }
+        linha.querySelectorAll(seletor).forEach(function (el) { out.push(el); });
+        var det = detalheDaLinha(linha);
+        if (det) { det.querySelectorAll(seletor).forEach(function (el) { out.push(el); }); }
+        return out;
+    }
+
     function atualizarEscolhido(linha) {
-        var select = linha.querySelector('.fornecedor-escolhido');
+        var select = buscarNaLinha(linha, '.fornecedor-escolhido');
 
         if (!select) {
             return;
@@ -525,8 +593,8 @@
         var opcoes = '<option value="">-</option>';
 
         [1, 2, 3].forEach(function (n) {
-            var oculto = linha.querySelector('input[name="fornecedor_' + n + '[]"]');
-            var busca = linha.querySelector('.fornecedor-' + n + ' .autocomplete-busca');
+            var oculto = buscarNaLinha(linha, 'input[name="fornecedor_' + n + '[]"]');
+            var busca = buscarNaLinha(linha, '.fornecedor-' + n + ' .autocomplete-busca');
 
             if (oculto && oculto.value) {
                 var rotulo = busca && busca.value ? busca.value : 'Fornecedor ' + oculto.value;
@@ -539,6 +607,26 @@
         if (atual) {
             select.value = atual;
         }
+    }
+
+    function recalcularTotaisCotacao(linha) {
+        var det = detalheDaLinha(linha);
+        var escopo = det || linha;
+        if (!escopo) { return; }
+        var qtdCampo = linha.querySelector('.qtd') || linha.querySelector('input[name="quantidade[]"]');
+        var qtd = numero(qtdCampo ? qtdCampo.value : 0);
+
+        [1, 2, 3].forEach(function (n) {
+            var preco = escopo.querySelector('input[name="preco_' + n + '[]"]');
+            var total = escopo.querySelector('input[name="total_' + n + '[]"]');
+            if (!total) { return; }
+            var valor = numero(preco ? preco.value : 0);
+            if (qtd > 0 && valor > 0) {
+                total.value = formatar(qtd * valor);
+            } else {
+                total.value = '';
+            }
+        });
     }
 
     function iniciarCotacao(tabela) {
@@ -556,14 +644,21 @@
                     continue;
                 }
 
+                var valorCompra = buscarNaLinha(linha, '.produto-valor-compra');
+                if (valorCompra && existentes[i].valor_compra !== null && existentes[i].valor_compra !== undefined) {
+                    valorCompra.value = window.moedaBR
+                        ? window.moedaBR(existentes[i].valor_compra)
+                        : formatar(existentes[i].valor_compra);
+                }
+
                 [
                     ['fornecedor_1', 'fornecedor_1_nome', 'preco_1'],
                     ['fornecedor_2', 'fornecedor_2_nome', 'preco_2'],
                     ['fornecedor_3', 'fornecedor_3_nome', 'preco_3'],
                 ].forEach(function (par) {
-                    var oculto = linha.querySelector('input[name="' + par[0] + '[]"]');
-                    var busca = linha.querySelector('.fornecedor-' + par[0].slice(-1) + ' .autocomplete-busca');
-                    var preco = linha.querySelector('input[name="' + par[2] + '[]"]');
+                    var oculto = buscarNaLinha(linha, 'input[name="' + par[0] + '[]"]');
+                    var busca = buscarNaLinha(linha, '.fornecedor-' + par[0].slice(-1) + ' .autocomplete-busca');
+                    var preco = buscarNaLinha(linha, 'input[name="' + par[2] + '[]"]');
 
                     if (oculto && existentes[i][par[0]]) {
                         oculto.value = existentes[i][par[0]];
@@ -578,19 +673,19 @@
                     }
                 });
 
-                var escolhido = linha.querySelector('.fornecedor-escolhido');
-
+                atualizarEscolhido(linha);
+                var escolhido = buscarNaLinha(linha, '.fornecedor-escolhido');
                 if (escolhido) {
-                    atualizarEscolhido(linha);
                     escolhido.value = existentes[i].fornecedor_escolhido || '';
                 }
+                recalcularTotaisCotacao(linha);
             }
         } else {
             adicionarLinha(tabela);
         }
 
         tabela.addEventListener('autocomplete:selecionar', function (ev) {
-            var linha = ev.target.closest('tr.linha-item');
+            var linha = linhaPrincipal(ev.target);
 
             if (linha) {
                 atualizarEscolhido(linha);
@@ -598,11 +693,39 @@
         });
 
         tabela.addEventListener('change', function (ev) {
-            var linha = ev.target.closest('tr.linha-item');
+            var linha = linhaPrincipal(ev.target);
 
             if (linha) {
                 atualizarEscolhido(linha);
+                recalcularTotaisCotacao(linha);
             }
+        });
+
+        tabela.addEventListener('input', function (ev) {
+            var linha = linhaPrincipal(ev.target);
+            if (!linha) { return; }
+            if (ev.target.matches('tr.linha-item .autocomplete-busca')) {
+                var valorCompra = linha.querySelector('.produto-valor-compra');
+                if (valorCompra) { valorCompra.value = ''; }
+            }
+            if (ev.target.matches('.qtd, .preco-cotacao, input[name="quantidade[]"]')) {
+                recalcularTotaisCotacao(linha);
+            }
+        });
+
+        tabela.addEventListener('focusout', function (ev) {
+            var campo = ev.target;
+            if (!campo || !campo.matches || !campo.matches('.preco-cotacao, .qtd, input[name="quantidade[]"]')) {
+                return;
+            }
+            if (campo.value.trim() === '') { return; }
+            if (campo.classList.contains('qtd') || campo.name === 'quantidade[]') {
+                campo.value = formatarInteiro(numero(campo.value));
+            } else {
+                campo.value = formatar(numero(campo.value));
+            }
+            var linha = linhaPrincipal(campo);
+            if (linha) { recalcularTotaisCotacao(linha); }
         });
 
         tabela.addEventListener('click', function (ev) {
