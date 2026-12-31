@@ -312,3 +312,103 @@ if ( ! function_exists('_extenso_ate_999'))
         return implode(' e ', $partes);
     }
 }
+
+if ( ! function_exists('voltar_validar'))
+{
+    /**
+     * Valida uma URI relativa de retorno (ex.: "clientes?pagina=2&busca=foo").
+     * Aceita apenas caminhos internos da aplicacao, sem esquema/host.
+     */
+    function voltar_validar($voltar)
+    {
+        $voltar = trim((string) $voltar);
+
+        if ($voltar === '' || strlen($voltar) > 2000)
+        {
+            return '';
+        }
+
+        if (strpbrk($voltar, "\r\n\t") !== FALSE || strpos($voltar, '\\') !== FALSE)
+        {
+            return '';
+        }
+
+        if ( ! preg_match('#^[a-z0-9_\-]+(?:/[a-z0-9_\-]+)*(?:\?[\x21-\x7E]*)?$#i', $voltar))
+        {
+            return '';
+        }
+
+        return $voltar;
+    }
+}
+
+if ( ! function_exists('retorno_atual'))
+{
+    /**
+     * URI relativa da tela atual (caminho + query string), usada como
+     * contexto de retorno para as telas de edicao abertas a partir de listagens.
+     */
+    function retorno_atual()
+    {
+        $CI =& get_instance();
+        $uri = trim((string) $CI->uri->uri_string(), '/');
+        $qs  = (string) $CI->input->server('QUERY_STRING');
+
+        if ($uri === '')
+        {
+            return '';
+        }
+
+        // Em POST (ex.: erro de validacao), preserva o contexto de retorno
+        // que veio no campo oculto "voltar" do formulario.
+        if ($qs === '')
+        {
+            $voltar = voltar_validar($CI->input->post('voltar'));
+
+            if ($voltar !== '')
+            {
+                $qs = 'voltar=' . rawurlencode($voltar);
+            }
+        }
+
+        return voltar_validar($uri . ($qs !== '' ? '?' . $qs : ''));
+    }
+}
+
+if ( ! function_exists('url_retorno'))
+{
+    /**
+     * Acrescenta o parametro "voltar" a uma URL.
+     */
+    function url_retorno($url, $voltar = NULL)
+    {
+        if ($voltar === NULL)
+        {
+            $voltar = retorno_atual();
+        }
+
+        $voltar = voltar_validar($voltar);
+
+        if ($voltar === '')
+        {
+            return $url;
+        }
+
+        $separador = (strpos($url, '?') === FALSE) ? '?' : '&';
+        return $url . $separador . 'voltar=' . rawurlencode($voltar);
+    }
+}
+
+if ( ! function_exists('voltar_destino'))
+{
+    /**
+     * URL de destino para botoes Voltar/Fechar: usa o contexto recebido ou
+     * a listagem padrao informada.
+     */
+    function voltar_destino($voltar, $padrao)
+    {
+        $voltar = voltar_validar($voltar);
+        return site_url($voltar !== '' ? $voltar : ltrim((string) $padrao, '/'));
+    }
+}
+

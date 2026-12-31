@@ -23,6 +23,7 @@ $condicao_pagamento_nome = isset($condicao_pagamento_nome) ? trim((string) $cond
         .grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 16px; margin-top: 8px; }
         .grade .campo { border-bottom: 1px dotted #bbb; padding-bottom: 4px; }
         .texto { white-space: pre-line; }
+        .centro { text-align: center; }
         .direita { text-align: right; }
         .total { font-size: 14px; font-weight: bold; }
         .assinaturas { margin-top: 50px; display: flex; gap: 40px; }

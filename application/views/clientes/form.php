@@ -13,7 +13,10 @@ function _cli_valor($registro, $campo)
 
 $ativo = $editando ? bd_bool($registro['ativo']) : TRUE;
 $tipo  = $editando ? (string) $registro['tipo'] : set_value('tipo');
-$cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('clientes');
+$voltar = isset($voltar) ? voltar_validar($voltar) : '';
+$cancelar = $editando
+    ? url_retorno(site_url('clientes/ver/' . $registro['id']), $voltar)
+    : voltar_destino($voltar, 'clientes');
 ?>
 
 <div class="painel">
@@ -26,6 +29,9 @@ $cancelar = $editando ? site_url('clientes/ver/' . $registro['id']) : site_url('
 
     <div class="painel-corpo">
         <?= form_open($editando ? 'clientes/editar/' . $registro['id'] : 'clientes/novo', array('id' => 'form-cliente')) ?>
+            <?php if ($voltar !== ''): ?>
+                <input type="hidden" name="voltar" value="<?= html_escape($voltar) ?>">
+            <?php endif; ?>
 
             <div class="form-grid">
                 <div class="campo">

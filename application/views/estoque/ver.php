@@ -256,7 +256,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
 
     if (btnEntrada) btnEntrada.addEventListener('click', function () { abrirModal(btnEntrada.getAttribute('data-url'), 'Entrada de Estoque'); });
     if (btnSaida) btnSaida.addEventListener('click', function () { abrirModal(btnSaida.getAttribute('data-url'), 'Saída de Estoque'); });
-    if (btnAjuste) btnAjuste.addEventListener('click', function () { abrirModal(btnAjuste.getAttribute('data-url'), 'Ajuste de Saldo', '85vh'); });
+    if (btnAjuste) btnAjuste.addEventListener('click', function () { abrirModal(btnAjuste.getAttribute('data-url'), 'Ajuste de Saldo', '60vh'); });
     if (btnMovimentos) btnMovimentos.addEventListener('click', function () { abrirModal(btnMovimentos.getAttribute('data-url'), 'Movimentos do Produto', '75vh'); });
     if (btnFechar) btnFechar.addEventListener('click', function () { fecharModal(true); });
 window.addEventListener('message', function (e) {

@@ -30,6 +30,9 @@ $subgrupo  = $editando ? (string) $registro['subgrupo'] : set_value('subgrupo', 
 $item      = $editando ? (string) $registro['item'] : set_value('item', '');
 $estante   = $editando && $registro['estante'] !== NULL ? (string) $registro['estante'] : set_value('estante', '');
 $prateleira = $editando && $registro['prateleira'] !== NULL ? (string) $registro['prateleira'] : set_value('prateleira', '');
+$voltar     = isset($voltar) ? voltar_validar($voltar) : '';
+$voltar_url = voltar_destino($voltar, 'produtos');
+$retorno_pagina = retorno_atual();
 ?>
 <style>
 .produto-form .painel-cabecalho .pf-cabecalho-info { display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; }
@@ -161,6 +164,9 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
 
     <div class="painel-corpo">
         <?= form_open($editando ? 'produtos/ver/' . $id : 'produtos/novo', array('id' => 'form-produto')) ?>
+            <?php if ($voltar !== ''): ?>
+                <input type="hidden" name="voltar" value="<?= html_escape($voltar) ?>">
+            <?php endif; ?>
             <button type="submit" style="display:none" tabindex="-1" aria-hidden="true"></button>
 
             <div class="bloco-pf">
@@ -329,6 +335,9 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
             <div class="bloco-especiais">
                 <h3>Preços especiais para clientes selecionados</h3>
                 <?= form_open('produtos/especial_salvar/' . $id, array('id' => 'form-especial')) ?>
+                    <?php if ($retorno_pagina !== ''): ?>
+                        <input type="hidden" name="retorno" value="<?= html_escape($retorno_pagina) ?>">
+                    <?php endif; ?>
                     <div class="esp-cadastro">
                         <div class="esp-campo esp-campo-cliente">
                             <label for="pf_cliente">Cliente:</label>
@@ -354,7 +363,7 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
                             <button type="submit" class="botao<?= $editar_esp ? '' : ' sucesso' ?> pequeno" data-confirmar-exclusao="Confirma inclusão do cliente Especial para este Produto?"><?= $editar_esp ? 'Atualizar Preço Especial' : 'Salvar Preço Especial' ?></button>
                         </div>
                         <?php if ($editar_esp): ?>
-                            <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id) ?>">Cancelar Edição</a>
+                            <a class="botao secundario pequeno" href="<?= html_escape(url_retorno(site_url('produtos/ver/' . $id), $voltar)) ?>">Cancelar Edição</a>
                         <?php endif; ?>
                     </div>
                 <?= form_close() ?>
@@ -375,13 +384,16 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
                             <?php else: ?>
                                 <?php foreach ($especiais as $e): ?>
                                     <tr>
-                                        <td><a href="<?= site_url('clientes/ver/' . (int) $e['cliente_id']) ?>"><?= html_escape($e['cliente_nome']) ?></a></td>
+                                        <td><a href="<?= html_escape(url_retorno(site_url('clientes/ver/' . (int) $e['cliente_id']), $retorno_pagina)) ?>"><?= html_escape($e['cliente_nome']) ?></a></td>
                                         <td class="num"><?= $e['perc_lucro'] !== NULL ? numero_br($e['perc_lucro'], 2) . '%' : '-' ?></td>
                                         <td class="num"><?= moeda_br($e['valor_venda']) ?></td>
                                         <td class="acoes-tabela">
-                                            <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . $id . '?editar_esp=' . (int) $e['cliente_id']) ?>">Editar</a>
+                                            <a class="botao secundario pequeno" href="<?= html_escape(url_retorno(site_url('produtos/ver/' . $id . '?editar_esp=' . (int) $e['cliente_id']), $voltar)) ?>">Editar</a>
                                             <?php if (in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE)): ?>
                                                 <?= form_open('produtos/especial_excluir/' . $id . '/' . (int) $e['cliente_id'], array('data-confirmar-exclusao' => 'Excluir o preço especial deste cliente?')) ?>
+                                                    <?php if ($retorno_pagina !== ''): ?>
+                                                        <input type="hidden" name="retorno" value="<?= html_escape($retorno_pagina) ?>">
+                                                    <?php endif; ?>
                                                     <button type="submit" class="botao pequeno perigo">Excluir</button>
                                                 <?= form_close() ?>
                                             <?php endif; ?>
@@ -395,6 +407,9 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
 
                 <?php if ($usuario['perfil'] === PERFIL_ADMIN): ?>
                     <?= form_open('produtos/excluir/' . $id, array('data-confirmar-exclusao' => 'Excluir definitivamente o produto ' . $id . '?')) ?>
+                        <?php if ($voltar !== ''): ?>
+                            <input type="hidden" name="voltar" value="<?= html_escape($voltar) ?>">
+                        <?php endif; ?>
                         <button type="submit" class="botao pequeno perigo">Apaga</button>
                     <?= form_close() ?>
                 <?php endif; ?>
@@ -403,7 +418,7 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
 
         <div class="pf-acoes">
             <button type="submit" form="form-produto" class="botao sucesso pequeno"<?= $editando ? ' data-confirmar-exclusao="Confirma Atualização do Produto?"' : '' ?>><?= $editando ? 'Atualizar' : 'Salvar' ?></button>
-            <a class="botao secundario pequeno" href="<?= site_url('produtos') ?>">Cancela</a>
+            <a class="botao secundario pequeno" href="<?= html_escape($voltar_url) ?>">Cancela</a>
             <?php if ($editando): ?>
                 <a class="botao secundario pequeno" id="btn-dados-gerais" href="<?= site_url('produtos/dados_gerais/' . $id) ?>" data-url="<?= site_url('produtos/dados_gerais/' . $id) ?>?modal=1">Dados Gerais Do Produto</a>
             <?php endif; ?>
@@ -411,14 +426,14 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
             <?php if ($editando): ?>
                 <?php foreach (array('primeiro' => 'Primeiro', 'anterior' => 'Anterior', 'proximo' => 'Próximo', 'ultimo' => 'Último') as $chave => $rotulo): ?>
                     <?php if ( ! empty($vizinhos[$chave])): ?>
-                        <a class="botao secundario pequeno" href="<?= site_url('produtos/ver/' . (int) $vizinhos[$chave]) ?>"><?= $rotulo ?></a>
+                        <a class="botao secundario pequeno" href="<?= html_escape(url_retorno(site_url('produtos/ver/' . (int) $vizinhos[$chave]), $voltar)) ?>"><?= $rotulo ?></a>
                     <?php else: ?>
                         <button type="button" class="botao secundario pequeno" disabled><?= $rotulo ?></button>
                     <?php endif; ?>
                 <?php endforeach; ?>
             <?php endif; ?>
 
-            <a class="botao secundario pequeno" href="<?= site_url('produtos') ?>">Fechar Tela</a>
+            <a class="botao secundario pequeno" href="<?= html_escape($voltar_url) ?>">Fechar Tela</a>
             <?php if ($editando): ?>
                 <button type="button" class="botao secundario pequeno" id="btn-mostrar-alteracoes">Mostrar Alterações</button>
             <?php endif; ?>

@@ -109,10 +109,13 @@ class Compras extends MY_Controller
             show_404();
         }
 
+        $voltar = $this->_voltar_pedido();
+        $qs_voltar = $voltar !== '' ? '?voltar=' . rawurlencode($voltar) : '';
+
         if ($this->eh_post() && $pedido['situacao'] !== 'aberto')
         {
             $this->flash('Somente pedidos abertos podem ser alterados.', 'erro');
-            redirect('compras/editar/' . $numero);
+            redirect('compras/editar/' . $numero . $qs_voltar);
         }
 
         if ($this->eh_post())
@@ -126,7 +129,7 @@ class Compras extends MY_Controller
             if ( ! $resultado['ok'])
             {
                 $this->flash($resultado['erro'], 'erro');
-                redirect('compras/editar/' . $numero);
+                redirect('compras/editar/' . $numero . $qs_voltar);
             }
 
             $this->auditoria->registrar('alterar', 'compra_pedido', $numero, array(
@@ -135,10 +138,11 @@ class Compras extends MY_Controller
             ));
 
             $this->flash('Pedido ' . $numero . ' atualizado.');
-            redirect('compras/editar/' . $numero);
+            redirect('compras/editar/' . $numero . $qs_voltar);
         }
 
         $this->render('compras/form', array(
+            'voltar'      => $voltar,
             'registro'    => $pedido,
             'itens'       => $this->compras_model->itens_pedido($numero),
             'setores'     => $this->compras_model->setores(),
@@ -639,7 +643,7 @@ class Compras extends MY_Controller
 
         $pagina = (int) $this->input->get('pagina');
         $total  = $this->compras_model->total_cotacoes($filtros);
-        $pag    = $this->paginar($total, 25, $pagina);
+        $pag    = $this->paginar($total, 7, $pagina);
 
         $this->titulo = 'Cotações de preços';
         $this->render('compras/cotacoes', array(
@@ -660,6 +664,8 @@ class Compras extends MY_Controller
         {
             show_404();
         }
+
+        $voltar = $this->voltar_ler();
 
         if ($this->eh_post())
         {
@@ -682,7 +688,7 @@ class Compras extends MY_Controller
             if ( ! $resultado['ok'])
             {
                 $this->flash($resultado['erro'], 'erro');
-                redirect($codigo > 0 ? 'compras/cotacao/' . $codigo : 'compras/cotacao');
+                redirect(url_retorno($codigo > 0 ? 'compras/cotacao/' . $codigo : 'compras/cotacao', $voltar));
             }
 
             $this->auditoria->registrar($codigo > 0 ? 'alterar' : 'criar', 'compra_cotacao', $resultado['codigo'], array(
@@ -690,7 +696,7 @@ class Compras extends MY_Controller
             ));
 
             $this->flash('Cotação ' . $resultado['codigo'] . ' gravada com ' . $resultado['itens'] . ' item(ns).');
-            redirect('compras/cotacao/' . $resultado['codigo']);
+            redirect(url_retorno('compras/cotacao/' . $resultado['codigo'], $voltar));
         }
 
         $this->titulo = $codigo > 0 ? 'Cotação ' . $codigo : 'Nova cotação';
@@ -707,9 +713,11 @@ class Compras extends MY_Controller
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
 
+        $voltar = $this->voltar_ler();
+
         if ( ! $this->eh_post())
         {
-            redirect('compras/cotacoes');
+            redirect(url_retorno('compras/cotacao/' . (int) $codigo, $voltar));
         }
 
         $resultado = $this->compras_model->excluir_cotacao((int) $codigo, $this->usuario);
@@ -717,6 +725,7 @@ class Compras extends MY_Controller
         if ( ! $resultado['ok'])
         {
             $this->flash($resultado['erro'], 'erro');
+            redirect(url_retorno('compras/cotacao/' . (int) $codigo, $voltar));
         }
         else
         {
@@ -724,7 +733,7 @@ class Compras extends MY_Controller
             $this->flash('Cotação excluída.');
         }
 
-        redirect('compras/cotacoes');
+        redirect($voltar !== '' ? $voltar : 'compras/cotacoes');
     }
 
     // ------------------------------------------------------------------
@@ -733,9 +742,11 @@ class Compras extends MY_Controller
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
 
+        $voltar = $this->voltar_ler();
+
         if ( ! $this->eh_post())
         {
-            redirect('compras/solicitacao/' . (int) $numero);
+            redirect(url_retorno('compras/solicitacao/' . (int) $numero, $voltar));
         }
 
         $resultado = $this->compras_model->importar_solicitacao_cotacao((int) $numero, $this->usuario);
@@ -743,7 +754,7 @@ class Compras extends MY_Controller
         if ( ! $resultado['ok'])
         {
             $this->flash($resultado['erro'], 'erro');
-            redirect('compras/solicitacao/' . (int) $numero);
+            redirect(url_retorno('compras/solicitacao/' . (int) $numero, $voltar));
         }
 
         $this->auditoria->registrar('criar', 'compra_cotacao', $resultado['codigo'], array(
@@ -793,6 +804,8 @@ class Compras extends MY_Controller
             show_404();
         }
 
+        $voltar = $this->voltar_ler();
+
         if ($this->eh_post())
         {
             $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
@@ -836,7 +849,7 @@ class Compras extends MY_Controller
                 if ( ! $resultado['ok'])
                 {
                     $this->flash($resultado['erro'], 'erro');
-                    redirect($numero > 0 ? 'compras/solicitacao/' . $numero : 'compras/solicitacao');
+                    redirect(url_retorno($numero > 0 ? 'compras/solicitacao/' . $numero : 'compras/solicitacao', $voltar));
                 }
 
                 $this->auditoria->registrar($numero > 0 ? 'alterar' : 'criar', 'compra_solicitacao', $resultado['numero'], array(
@@ -844,7 +857,7 @@ class Compras extends MY_Controller
                 ));
 
                 $this->flash('Solicitação ' . $resultado['numero'] . ' gravada com ' . $resultado['itens'] . ' item(ns).');
-                redirect('compras/solicitacao/' . $resultado['numero']);
+                redirect(url_retorno('compras/solicitacao/' . $resultado['numero'], $voltar));
             }
         }
 
@@ -863,9 +876,11 @@ class Compras extends MY_Controller
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
 
+        $voltar = $this->voltar_ler();
+
         if ( ! $this->eh_post())
         {
-            redirect('compras/solicitacao/' . (int) $numero);
+            redirect(url_retorno('compras/solicitacao/' . (int) $numero, $voltar));
         }
 
         $resultado = $this->compras_model->excluir_solicitacao((int) $numero, $this->usuario);
@@ -873,12 +888,12 @@ class Compras extends MY_Controller
         if ( ! $resultado['ok'])
         {
             $this->flash($resultado['erro'], 'erro');
-            redirect('compras/solicitacao/' . (int) $numero);
+            redirect(url_retorno('compras/solicitacao/' . (int) $numero, $voltar));
         }
 
         $this->auditoria->registrar('excluir', 'compra_solicitacao', (int) $numero, NULL);
         $this->flash('Solicitação excluída.');
-        redirect('compras/solicitacoes');
+        redirect($voltar !== '' ? $voltar : 'compras/solicitacoes');
     }
 
     // ------------------------------------------------------------------
@@ -887,9 +902,11 @@ class Compras extends MY_Controller
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
 
+        $voltar = $this->voltar_ler();
+
         if ( ! $this->eh_post())
         {
-            redirect('compras/solicitacao/' . (int) $numero);
+            redirect(url_retorno('compras/solicitacao/' . (int) $numero, $voltar));
         }
 
         $resultado = $this->compras_model->fechar_solicitacao((int) $numero, $this->usuario);
@@ -904,7 +921,7 @@ class Compras extends MY_Controller
             $this->flash('Solicitação fechada.');
         }
 
-        redirect('compras/solicitacao/' . (int) $numero);
+        redirect(url_retorno('compras/solicitacao/' . (int) $numero, $voltar));
     }
 
     // ------------------------------------------------------------------
@@ -913,9 +930,11 @@ class Compras extends MY_Controller
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
 
+        $voltar = $this->voltar_ler();
+
         if ( ! $this->eh_post())
         {
-            redirect('compras/solicitacao/' . (int) $numero);
+            redirect(url_retorno('compras/solicitacao/' . (int) $numero, $voltar));
         }
 
         $resultado = $this->compras_model->gerar_pedido_solicitacao((int) $numero, $this->usuario);
@@ -923,7 +942,7 @@ class Compras extends MY_Controller
         if ( ! $resultado['ok'])
         {
             $this->flash($resultado['erro'], 'erro');
-            redirect('compras/solicitacao/' . (int) $numero);
+            redirect(url_retorno('compras/solicitacao/' . (int) $numero, $voltar));
         }
 
         $this->auditoria->registrar('criar', 'compra_pedido', $resultado['pedido'], array(
@@ -931,7 +950,7 @@ class Compras extends MY_Controller
         ));
 
         $this->flash('Pedido ' . $resultado['pedido'] . ' gerado a partir da solicitação ' . (int) $numero . '.');
-        redirect('compras/ver/' . $resultado['pedido']);
+        redirect(url_retorno('compras/ver/' . $resultado['pedido'], $voltar));
     }
 
     // ==================================================================
@@ -1116,6 +1135,28 @@ class Compras extends MY_Controller
     // ==================================================================
     // Helpers
     // ==================================================================
+
+    /**
+     * Retorna a URL relativa da listagem de pedidos de onde a edicao foi
+     * aberta (pagina + filtros), para o botao Voltar. Aceita apenas URLs
+     * internas da propria listagem de compras.
+     */
+    private function _voltar_pedido()
+    {
+        $voltar = trim((string) $this->input->get_post('voltar'));
+
+        if ($voltar === 'compras' || strpos($voltar, 'compras?') === 0)
+        {
+            if (strpbrk($voltar, "\r\n") === FALSE)
+            {
+                return $voltar;
+            }
+        }
+
+        return '';
+    }
+
+    // ------------------------------------------------------------------
 
     private function _post_pedido()
     {

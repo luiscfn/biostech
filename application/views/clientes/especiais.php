@@ -12,17 +12,22 @@
 $id      = (int) $registro['id'];
 $base    = site_url('clientes/especiais/' . $id);
 $especial = $quantidade > 0;
+$voltar = isset($voltar) ? voltar_validar($voltar) : '';
+$voltar_pagina = retorno_atual();
 ?>
 
 <div class="painel">
     <div class="painel-cabecalho" style="display:none;"></div>
 
-<?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'especiais')); ?>
+<?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'especiais', 'voltar' => $voltar)); ?>
 
     <div class="painel-corpo">
 <h4 class="secao-titulo">Incluir / atualizar produto <span style="text-transform:none; font-weight:400; letter-spacing:0; color:#51657e;">(Se o produto já tiver preço especial, o cadastro será atualizado.)</span></h4>
 
         <?= form_open('clientes/especial_salvar/' . $id, array('id' => 'form-especial')) ?>
+            <?php if ($voltar_pagina !== ''): ?>
+                <input type="hidden" name="retorno" value="<?= html_escape($voltar_pagina) ?>">
+            <?php endif; ?>
 
             <div class="form-grid">
                 <div class="campo" style="grid-column: span 8;">
@@ -86,6 +91,9 @@ $especial = $quantidade > 0;
             <button type="button" class="botao secundario" id="btn-limpar-especial">Limpar</button>
 
             <?= form_open('clientes/especial_alternar/' . $id, array('style' => 'display:inline', 'class' => 'form-confirmar-acao', 'data-msg' => 'Confirma Inclusão de Todos Os Produtos ativos com  Valor do Preço Especial para este Cliente?', 'data-alerta' => 'Atenção !!! Este cliente passará a ter preços especiais sobre todos os produtos ativos.')) ?>
+                <?php if ($voltar_pagina !== ''): ?>
+                    <input type="hidden" name="retorno" value="<?= html_escape($voltar_pagina) ?>">
+                <?php endif; ?>
                 <input type="hidden" name="acao" value="incluir">
                 <input type="hidden" name="perc_lucro" value="15">
                 <button type="submit" class="botao sucesso">Incluir Produtos Ativos Faltantes</button>
@@ -93,12 +101,15 @@ $especial = $quantidade > 0;
 
             <?php if ($especial): ?>
                 <?= form_open('clientes/especial_alternar/' . $id, array('style' => 'display:inline', 'class' => 'form-confirmar-acao', 'data-msg' => 'Confirma Exclusão de Todos Os Produtos Ativos com  Valor do Preço Especial deste Cliente?', 'data-alerta' => 'Atenção !!! Este cliente deixará de ter preços especiais sobre todos os produtos ativos.')) ?>
+                    <?php if ($voltar_pagina !== ''): ?>
+                        <input type="hidden" name="retorno" value="<?= html_escape($voltar_pagina) ?>">
+                    <?php endif; ?>
                     <input type="hidden" name="acao" value="excluir">
                     <button type="submit" class="botao perigo">Excluir Como Cliente Especial</button>
                 <?= form_close() ?>
             <?php endif; ?>
 
-            <a class="botao secundario" href="<?= site_url('clientes/ver/' . $id) ?>">Voltar Ao Cliente</a>
+            <a class="botao secundario" href="<?= html_escape(url_retorno(site_url('clientes/ver/' . $id), $voltar)) ?>">Voltar Ao Cliente</a>
         </div>
 
         <hr class="divisor">
@@ -189,6 +200,9 @@ $especial = $quantidade > 0;
                                 </td>
                                 <td class="centro" style="white-space:nowrap">
                                     <?= form_open('clientes/especial_salvar/' . $id, array('id' => $form_id)) ?>
+                                        <?php if ($voltar_pagina !== ''): ?>
+                                            <input type="hidden" name="retorno" value="<?= html_escape($voltar_pagina) ?>">
+                                        <?php endif; ?>
                                         <input type="hidden" name="produto_id" value="<?= $pid ?>">
                                     <?= form_close() ?>
 
@@ -196,6 +210,9 @@ $especial = $quantidade > 0;
                                     <button type="submit" form="<?= $form_id ?>" class="botao sucesso pequeno btn-salvar-especial">Salvar</button>
 
                                     <?= form_open('clientes/especial_excluir/' . $id . '/' . $pid, array('style' => 'display:inline', 'class' => 'form-confirmar-acao', 'data-msg' => 'Confirma Exclusão do Produto com  Valor do Preço Especial do Cliente?')) ?>
+                                        <?php if ($voltar_pagina !== ''): ?>
+                                            <input type="hidden" name="retorno" value="<?= html_escape($voltar_pagina) ?>">
+                                        <?php endif; ?>
                                         <button type="submit" class="botao pequeno perigo">Excluir</button>
                                     <?= form_close() ?>
                                 </td>

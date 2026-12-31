@@ -137,9 +137,13 @@ class Clientes extends MY_Controller
             show_404();
         }
 
+        $voltar  = $this->voltar_ler();
+        $retorno = voltar_validar($this->input->get_post('retorno'));
+        $destino = $retorno !== '' ? $retorno : url_retorno('clientes/ver/' . (int) $id, $voltar);
+
         if ( ! $this->eh_post())
         {
-            redirect('clientes/ver/' . (int) $id);
+            redirect(url_retorno('clientes/ver/' . (int) $id, $voltar));
         }
 
         $this->load->model('cliente_especial_model');
@@ -177,7 +181,7 @@ class Clientes extends MY_Controller
             }
         }
 
-        redirect('clientes/ver/' . (int) $id);
+        redirect($destino);
     }
 
     // ------------------------------------------------------------------
@@ -222,9 +226,13 @@ class Clientes extends MY_Controller
             show_404();
         }
 
+        $voltar  = $this->voltar_ler();
+        $retorno = voltar_validar($this->input->get_post('retorno'));
+        $destino = $retorno !== '' ? $retorno : url_retorno('clientes/especiais/' . (int) $id, $voltar);
+
         if ( ! $this->eh_post())
         {
-            redirect('clientes/especiais/' . (int) $id);
+            redirect(url_retorno('clientes/especiais/' . (int) $id, $voltar));
         }
 
         $produto_id = (int) $this->input->post('produto_id');
@@ -232,7 +240,7 @@ class Clientes extends MY_Controller
         if ($produto_id <= 0)
         {
             $this->flash('Selecione um produto.', 'erro');
-            redirect('clientes/especiais/' . (int) $id);
+            redirect($destino);
         }
 
         $this->load->model('produto_model');
@@ -241,7 +249,7 @@ class Clientes extends MY_Controller
         if (empty($produto))
         {
             $this->flash('Produto não encontrado.', 'erro');
-            redirect('clientes/especiais/' . (int) $id);
+            redirect($destino);
         }
 
         $this->load->model('cliente_especial_model');
@@ -264,7 +272,7 @@ class Clientes extends MY_Controller
 
         $this->flash('Preço especial de ' . $produto['descricao'] . ' salvo.');
 
-        redirect('clientes/especiais/' . (int) $id);
+        redirect($destino);
     }
 
     // ------------------------------------------------------------------
@@ -280,9 +288,13 @@ class Clientes extends MY_Controller
             show_404();
         }
 
+        $voltar  = $this->voltar_ler();
+        $retorno = voltar_validar($this->input->get_post('retorno'));
+        $destino = $retorno !== '' ? $retorno : url_retorno('clientes/especiais/' . (int) $id, $voltar);
+
         if ( ! $this->eh_post())
         {
-            redirect('clientes/especiais/' . (int) $id);
+            redirect(url_retorno('clientes/especiais/' . (int) $id, $voltar));
         }
 
         $this->load->model('cliente_especial_model');
@@ -291,7 +303,7 @@ class Clientes extends MY_Controller
         $this->auditoria->registrar('excluir', 'cliente_especial', (int) $id, array('produto_id' => (int) $produto_id));
         $this->flash('Produto removido dos preços especiais.');
 
-        redirect('clientes/especiais/' . (int) $id);
+        redirect($destino);
     }
 
     // ------------------------------------------------------------------
@@ -506,6 +518,8 @@ class Clientes extends MY_Controller
 
     public function novo()
     {
+        $voltar = $this->voltar_ler();
+
         if ($this->input->server('REQUEST_METHOD') === 'POST')
         {
             $this->_validar();
@@ -518,7 +532,7 @@ class Clientes extends MY_Controller
                 $this->auditoria->registrar('criar', 'cliente', $id, array('nome' => $dados['nome']));
                 $this->flash('Cliente cadastrado.');
 
-                redirect('clientes/ver/' . $id);
+                redirect(url_retorno('clientes/ver/' . $id, $voltar));
             }
         }
 
@@ -536,6 +550,8 @@ class Clientes extends MY_Controller
             show_404();
         }
 
+        $voltar = $this->voltar_ler();
+
         if ($this->input->server('REQUEST_METHOD') === 'POST')
         {
             $this->_validar();
@@ -548,7 +564,7 @@ class Clientes extends MY_Controller
                 $this->auditoria->registrar('alterar', 'cliente', (int) $id, array('nome' => $dados['nome']));
                 $this->flash('Cliente atualizado.');
 
-                redirect('clientes/ver/' . (int) $id);
+                redirect(url_retorno('clientes/ver/' . (int) $id, $voltar));
             }
         }
 

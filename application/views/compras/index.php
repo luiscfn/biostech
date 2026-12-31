@@ -2,6 +2,16 @@
 $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
            || $filtros['situacao'] !== '' || $filtros['setor'] > 0
            || $filtros['data_de'] !== '' || $filtros['data_ate'] !== '';
+
+// Contexto da pesquisa (pagina + filtros) para voltar a mesma listagem apos editar.
+$params_voltar = array('pagina' => (int) $pag['pagina']);
+if ($filtros['busca'] !== '')    { $params_voltar['busca'] = $filtros['busca']; }
+if ($filtros['fornecedor'] > 0) { $params_voltar['fornecedor'] = (int) $filtros['fornecedor']; }
+if ($filtros['situacao'] !== ''){ $params_voltar['situacao'] = $filtros['situacao']; }
+if ($filtros['setor'] > 0)      { $params_voltar['setor'] = (int) $filtros['setor']; }
+if ($filtros['data_de'] !== '') { $params_voltar['data_de'] = $filtros['data_de']; }
+if ($filtros['data_ate'] !== ''){ $params_voltar['data_ate'] = $filtros['data_ate']; }
+$voltar_edicao = '?voltar=' . rawurlencode('compras?' . http_build_query($params_voltar));
 ?>
 
 <div class="painel">
@@ -67,7 +77,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
                 <?php else: ?>
                     <?php foreach ($registros as $r): ?>
                         <tr>
-                            <td><a href="<?= site_url('compras/editar/' . $r['numero']) ?>"><strong><?= (int) $r['numero'] ?></strong></a></td>
+                            <td><a href="<?= site_url('compras/editar/' . $r['numero'] . $voltar_edicao) ?>"><strong><?= (int) $r['numero'] ?></strong></a></td>
                             <td><?= data_br($r['data']) ?></td>
                             <td>
                                 <?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : 'Sem fornecedor') ?>
@@ -89,7 +99,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['fornecedor'] > 0
                                 <?php endif; ?>
                             </td>
                             <td class="centro acoes-tabela">
-                                <a class="botao sucesso pequeno" href="<?= site_url('compras/editar/' . $r['numero']) ?>">Editar</a>
+                                <a class="botao sucesso pequeno" href="<?= site_url('compras/editar/' . $r['numero'] . $voltar_edicao) ?>">Editar</a>
                                 <?php if ($r['situacao'] === 'fechado'): ?>
                                     <button type="button" class="botao pequeno" disabled>Fechar</button>
                                 <?php else: ?>

@@ -171,6 +171,38 @@ $id_inv = ! empty($registro) ? (int) $registro['id'] : 0;
                 <input type="hidden" name="inventario_id" value="<?= $id_inv ?>">
             <?= form_close() ?>
         </div>
+
+        <div id="modal-confirmar-inventario" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; padding:20px;">
+            <div style="background:#fff; max-width:560px; width:100%; margin:60px auto; border-radius:6px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.25);">
+                <div style="padding:14px 16px; border-bottom:1px solid #e5e7eb; background:#f8f9fb;">
+                    <strong>Confirmação</strong>
+                </div>
+                <div style="padding:18px 16px; font-size:14px; color:#333; line-height:1.5;">
+                    <div style="font-weight:600; margin-bottom:10px;">Confirma fechamento do inventário?</div>
+                    <div style="padding:12px 14px; border-radius:4px; background:#fff3cd; color:#856404; border:1px solid #ffeeba; font-weight:600;">
+                        ATENÇÃO: ao confirmar, os produtos e quantidades do inventário não poderão ser alterados. O estoque será ajustado pela diferença contada.
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; padding:12px 16px; border-top:1px solid #e5e7eb; background:#fafafa;">
+                    <button type="button" class="botao secundario" id="modal-confirmar-inventario-nao">Não</button>
+                    <button type="button" class="botao sucesso" id="modal-confirmar-inventario-sim">Sim</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-aviso-inventario" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; padding:20px;">
+            <div style="background:#fff; max-width:520px; width:100%; margin:60px auto; border-radius:6px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.25);">
+                <div style="padding:14px 16px; border-bottom:1px solid #e5e7eb; background:#f8f9fb;">
+                    <strong>Aten\u00e7\u00e3o</strong>
+                </div>
+                <div style="padding:18px 16px; font-size:14px; color:#333; line-height:1.5;">
+                    <div id="modal-aviso-inventario-texto"></div>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; padding:12px 16px; border-top:1px solid #e5e7eb; background:#fafafa;">
+                    <button type="button" class="botao secundario" id="modal-aviso-inventario-ok">OK</button>
+                </div>
+            </div>
+        </div>
         <?php endif; ?>
     </div>
 </div>
@@ -180,19 +212,73 @@ $id_inv = ! empty($registro) ? (int) $registro['id'] : 0;
 (function () {
     // Confirmar inventário
     var formConf = document.getElementById('form-confirmar-inv');
+    var modalConf = document.getElementById('modal-confirmar-inventario');
+    var btnConfSim = document.getElementById('modal-confirmar-inventario-sim');
+    var btnConfNao = document.getElementById('modal-confirmar-inventario-nao');
     if (formConf) {
         var confirmado = false;
+        function abrirConfirmacaoInventario() {
+            var erros = [];
+            var data = document.getElementById('data');
+            var cont = document.getElementById('funcionario_contagem_id');
+            var lanc = document.getElementById('funcionario_lancamento_id');
+            if (!data || !data.value) { erros.push('Data da contagem'); }
+            if (!cont || !cont.value) { erros.push('Funcionário que realizou a contagem'); }
+            if (!lanc || !lanc.value) { erros.push('Funcionário que lançou o inventário'); }
+            var itens = document.querySelectorAll('.btn-editar-item-inv');
+            if (!itens || itens.length === 0) { erros.push('Pelo menos um produto lançado no inventário'); }
+            if (erros.length > 0) {
+                var modalAviso = document.getElementById('modal-aviso-inventario');
+                var textoAviso = document.getElementById('modal-aviso-inventario-texto');
+                if (modalAviso && textoAviso) {
+                    var html = '<div style="font-weight:600; margin-bottom:10px;">Para fechar o inventário é obrigatório informar:</div>';
+                    html += '<ul style="margin:0 0 12px 18px; padding:0;">';
+                    for (var i = 0; i < erros.length; i++) { html += '<li>' + erros[i] + '</li>'; }
+                    html += '</ul>';
+                    html += '<div>Preencha os campos e clique em <strong>Gravar Dados</strong> antes de confirmar.</div>';
+                    textoAviso.innerHTML = html;
+                    modalAviso.style.display = 'block';
+                } else {
+                    window.alert('Para fechar o inventário é obrigatório informar:\n- ' + erros.join('\n- ') + '\n\nPreencha os campos e clique em "Gravar Dados" antes de confirmar.');
+                }
+                return;
+            }
+            if (modalConf) { modalConf.style.display = 'block'; }
+            else if (window.confirm('Confirma fechamento do invent?rio?\n\nATEN??O: ao confirmar, os produtos e quantidades do invent?rio n?o poder?o ser alterados. O estoque ser? ajustado pela diferen?a contada.')) {
+                confirmado = true; formConf.submit();
+            }
+        }
+        function fecharConfirmacaoInventario() {
+            if (modalConf) { modalConf.style.display = 'none'; }
+        }
         formConf.addEventListener('submit', function (ev) {
             if (confirmado) return;
             ev.preventDefault();
-            var msg = 'Confirma Fechamento do Inventário?\n\nATENÇÃO: Ao confirmar, os produtos e quantidades do inventário não poderão ser alterados. O estoque será ajustado pela diferença contada.';
-            if (typeof window.confirmarSistema === 'function') {
-                // usa confirm nativo enriquecido para garantir destaque da mensagem
-                if (window.confirm(msg)) { confirmado = true; formConf.submit(); }
-            } else if (window.confirm(msg)) {
-                confirmado = true; formConf.submit();
-            }
+            abrirConfirmacaoInventario();
         });
+        if (btnConfNao) btnConfNao.addEventListener('click', fecharConfirmacaoInventario);
+        if (btnConfSim) btnConfSim.addEventListener('click', function () {
+            confirmado = true;
+            fecharConfirmacaoInventario();
+            formConf.submit();
+        });
+        if (modalConf) {
+            modalConf.addEventListener('click', function (ev) {
+                if (ev.target === modalConf) fecharConfirmacaoInventario();
+            });
+        }
+
+        var modalAviso = document.getElementById('modal-aviso-inventario');
+        var btnAvisoOk = document.getElementById('modal-aviso-inventario-ok');
+        function fecharAvisoInventario() {
+            if (modalAviso) { modalAviso.style.display = 'none'; }
+        }
+        if (btnAvisoOk) btnAvisoOk.addEventListener('click', fecharAvisoInventario);
+        if (modalAviso) {
+            modalAviso.addEventListener('click', function (ev) {
+                if (ev.target === modalAviso) fecharAvisoInventario();
+            });
+        }
     }
 
     // Gravar dados do inventário (cabeçalho)

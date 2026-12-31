@@ -4,6 +4,7 @@ $situacao = isset($filtros['situacao']) ? $filtros['situacao'] : '';
 $especial = isset($filtros['especial']) ? $filtros['especial'] : '';
 $cidade = isset($filtros['cidade']) ? $filtros['cidade'] : '';
 $classificacao = isset($filtros['classificacao']) ? $filtros['classificacao'] : '';
+$voltar_lista = retorno_atual();
 $tem_filtro = ($busca !== '' || $situacao !== '' || $especial !== '' || $cidade !== '' || $classificacao !== '');
 $qs = http_build_query(array_filter(array(
     'busca' => $busca,
@@ -54,7 +55,7 @@ $qs = http_build_query(array_filter(array(
                 </div>
 
                 <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-left:auto;">
-                    <a class="botao btn-filtro-cliente sucesso" href="<?= site_url('clientes/novo') ?>">+ Novo Cliente</a>
+                    <a class="botao btn-filtro-cliente sucesso" href="<?= html_escape(url_retorno(site_url('clientes/novo'), $voltar_lista)) ?>">+ Novo Cliente</a>
                     <a class="botao secundario btn-filtro-cliente" href="<?= site_url('clientes/relatorio_alfabetico' . ($qs ? '?' . $qs : '')) ?>" target="_blank" id="btn-relatorio-clientes">Imprimir Clientes</a>
                 </div>
             </div>
@@ -143,7 +144,7 @@ $qs = http_build_query(array_filter(array(
                         <tr>
                             <td class="num"><?= (int) $r['id'] ?></td>
                             <td>
-                                <a href="<?= site_url('clientes/ver/' . $r['id']) ?>"><strong><?= html_escape($r['nome']) ?></strong></a>
+                                <a href="<?= html_escape(url_retorno(site_url('clientes/ver/' . $r['id']), $voltar_lista)) ?>"><strong><?= html_escape($r['nome']) ?></strong></a>
                                 <?php if ( ! empty($r['fornecedor_codigo'])): ?>
                                     <a class="badge info" style="text-decoration:none"
                                        href="<?= site_url('fornecedores/editar/' . (int) $r['fornecedor_codigo']) ?>"
@@ -167,7 +168,7 @@ $qs = http_build_query(array_filter(array(
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
-                                <a class="botao sucesso pequeno" href="<?= site_url('clientes/ver/' . $r['id']) ?>">Editar</a>
+                                <a class="botao sucesso pequeno" href="<?= html_escape(url_retorno(site_url('clientes/ver/' . $r['id']), $voltar_lista)) ?>">Editar</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

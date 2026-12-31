@@ -1,5 +1,6 @@
 <?php
 $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !== '';
+$voltar_lista = retorno_atual();
 ?>
 <style>
 .filtros.filtros-produtos { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.5fr) 110px; align-items:end; gap:12px; }
@@ -64,7 +65,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
             </div>
 
             <div class="filtro-acoes">
-                <a class="botao sucesso" href="<?= site_url('produtos/novo') ?>">+ Novo Produto</a>
+                <a class="botao sucesso" href="<?= html_escape(url_retorno(site_url('produtos/novo'), $voltar_lista)) ?>">+ Novo Produto</a>
                 <button type="submit" class="botao secundario">Pesquisar</button>
 
                 <?php if ($tem_filtro): ?>
@@ -104,7 +105,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
                         <tr>
                             <td class="num"><?= (int) $r['id'] ?></td>
                             <td style="font-size:12px">
-                                <a href="<?= site_url('produtos/ver/' . $r['id']) ?>"><strong><?= html_escape($r['descricao']) ?></strong></a>
+                                <a href="<?= html_escape(url_retorno(site_url('produtos/ver/' . $r['id']), $voltar_lista)) ?>"><strong><?= html_escape($r['descricao']) ?></strong></a>
                                 <?php if ( ! empty($r['marca'])): ?>
                                     <div style="font-size:11px;color:#6b7785"><?= html_escape($r['marca']) ?></div>
                                 <?php endif; ?>
@@ -124,7 +125,7 @@ $tem_filtro = $busca !== '' || $grupo !== '' || $subgrupo !== '' || $situacao !=
                             </td>
                             <td class="centro">
                                 <div class="acoes-tabela">
-                                    <a class="botao sucesso pequeno" href="<?= site_url('produtos/ver/' . $r['id']) ?>">Editar</a>
+                                    <a class="botao sucesso pequeno" href="<?= html_escape(url_retorno(site_url('produtos/ver/' . $r['id']), $voltar_lista)) ?>">Editar</a>
                                     <?= form_open('produtos/alternar_ativo/' . (int) $r['id'], array(
                                         'class'    => 'inline',
                                         'data-confirmar-exclusao' => $acao . ' o produto ' . (int) $r['id'] . '?',

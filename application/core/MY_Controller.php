@@ -108,6 +108,11 @@ class MY_Controller extends CI_Controller
         $dados['menu_sub']    = $this->menu_sub;
         $dados['titulo']      = $this->titulo;
 
+        if ( ! array_key_exists('voltar', $dados))
+        {
+            $dados['voltar'] = $this->voltar_ler();
+        }
+
         $dados['conteudo']    = $this->load->view($view, $dados, TRUE);
         $dados['flash']       = $this->pegar_flash();
 
@@ -118,6 +123,16 @@ class MY_Controller extends CI_Controller
         }
 
         $this->load->view('layouts/main', $dados);
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Contexto de retorno (pagina/filtros da pesquisa) recebido via GET/POST.
+     */
+    protected function voltar_ler()
+    {
+        return voltar_validar($this->input->get_post('voltar'));
     }
 
     // ------------------------------------------------------------------

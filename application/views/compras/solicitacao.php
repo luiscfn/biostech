@@ -2,6 +2,11 @@
 $registro = is_array($registro) ? $registro : array();
 
 $edicao     = ! empty($registro['numero']);
+$voltar     = isset($voltar) ? voltar_validar($voltar) : '';
+$voltar_url = voltar_destino($voltar, 'compras/solicitacoes');
+$cancelar_url = $edicao
+    ? url_retorno(site_url('compras/solicitacao/' . $registro['numero']), $voltar)
+    : $voltar_url;
 $situacao   = $edicao ? $registro['situacao'] : 'aberta';
 $aberta     = $situacao === 'aberta';
 $pode_gerir = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
@@ -82,6 +87,9 @@ table.tabela.tabela-itens { font-size:12px; }
 
         <div class="painel-corpo" style="padding-bottom:12px">
             <?= form_open($edicao ? 'compras/solicitacao/' . $registro['numero'] : 'compras/solicitacao', array('id' => 'form-solicitacao')) ?>
+                <?php if ($voltar !== ''): ?>
+                    <input type="hidden" name="voltar" value="<?= html_escape($voltar) ?>">
+                <?php endif; ?>
 
                 <input type="hidden" name="data" value="<?= html_escape($data) ?>">
                 <input type="hidden" name="hora" value="<?= html_escape($hora) ?>">
@@ -222,7 +230,7 @@ table.tabela.tabela-itens { font-size:12px; }
 
                 <div class="form-acoes" style="margin-top:6px;padding-top:8px">
                     <button type="submit" class="botao sucesso" <?= $disabled_attr ?>><?= $edicao ? 'Salvar Alterações' : 'Salvar Solicitação' ?></button>
-                    <a class="botao secundario" href="<?= site_url($edicao ? 'compras/solicitacao/' . $registro['numero'] : 'compras/solicitacoes') ?>"
+                    <a class="botao secundario" href="<?= html_escape($cancelar_url) ?>"
                        <?= $editavel ? '' : 'aria-disabled="true" tabindex="-1" onclick="return false" style="opacity:.5;pointer-events:none"' ?>>Cancelar</a>
 
                     <?php if ($edicao && ! $tem_pedido && $pode_gerir): ?>
@@ -236,7 +244,7 @@ table.tabela.tabela-itens { font-size:12px; }
                     <?php endif; ?>
 
                     <?php if ($tem_cotacao): ?>
-                        <a class="botao secundario pequeno" href="<?= site_url('compras/cotacao/' . $registro['cotacao_codigo']) ?>">Cotação</a>
+                        <a class="botao secundario pequeno" href="<?= html_escape(url_retorno(site_url('compras/cotacao/' . $registro['cotacao_codigo']), $voltar)) ?>">Cotação</a>
                     <?php endif; ?>
 
                     <?php if ($edicao): ?>
@@ -249,7 +257,7 @@ table.tabela.tabela-itens { font-size:12px; }
                                 Formaction="<?= site_url('compras/solicitacao_fechar/' . $registro['numero']) ?>">Finalizar Solicitação</button>
                     <?php endif; ?>
 
-                    <a class="botao secundario pequeno" href="<?= site_url('compras/solicitacoes') ?>">Voltar</a>
+                    <a class="botao secundario pequeno" href="<?= html_escape($voltar_url) ?>">Voltar</a>
                 </div>
 
             <?= form_close() ?>

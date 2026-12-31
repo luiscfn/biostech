@@ -223,6 +223,7 @@ class Produtos extends MY_Controller
     public function novo()
     {
         $registro = NULL;
+        $voltar = $this->voltar_ler();
 
         if ($this->eh_post())
         {
@@ -233,7 +234,7 @@ class Produtos extends MY_Controller
                 $id = $this->produto_model->salvar_cadastro($dados, NULL);
                 $this->auditoria->registrar('criar', 'produto', $id, $dados);
                 $this->flash('Produto cadastrado com sucesso.');
-                redirect('produtos/ver/' . $id);
+                redirect(url_retorno('produtos/ver/' . $id, $voltar));
             }
         }
 
@@ -250,6 +251,8 @@ class Produtos extends MY_Controller
             show_404();
         }
 
+        $voltar = $this->voltar_ler();
+
         if ($this->eh_post())
         {
             $dados = $this->_post_cadastro($id);
@@ -259,7 +262,7 @@ class Produtos extends MY_Controller
                 $this->produto_model->salvar_cadastro($dados, $id);
                 $this->auditoria->registrar('alterar', 'produto', $id, $dados);
                 $this->flash('Produto atualizado com sucesso.');
-                redirect('produtos/ver/' . $id);
+                redirect(url_retorno('produtos/ver/' . $id, $voltar));
             }
         }
 
@@ -494,7 +497,8 @@ class Produtos extends MY_Controller
             'produtos'   => $n,
         ));
         $this->flash('Preços de venda atualizados (' . $n . ' produto(s)).');
-        redirect('produtos');
+        $voltar = $this->voltar_ler();
+        redirect($voltar !== '' ? $voltar : 'produtos');
     }
 
     /**
@@ -511,6 +515,7 @@ class Produtos extends MY_Controller
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
 
         $id       = (int) $id;
+        $voltar   = $this->voltar_ler();
         $produto  = $this->produto_model->por_id($id);
 
         if (empty($produto))
@@ -521,7 +526,7 @@ class Produtos extends MY_Controller
         if ($this->cliente_especial_model->clientes_do_produto($id))
         {
             $this->flash('Produto já consta com clientes especiais cadastrados. Cadastre individualmente.', 'erro');
-            redirect('produtos/ver/' . $id);
+            redirect(url_retorno('produtos/ver/' . $id, $voltar));
         }
 
         $bruto = trim((string) $this->input->post('percentual'));
@@ -534,7 +539,7 @@ class Produtos extends MY_Controller
             'clientes'   => $n,
         ));
         $this->flash('Clientes especiais acoplados ao produto (' . $n . ' cliente(s)).');
-        redirect('produtos/ver/' . $id);
+        redirect(url_retorno('produtos/ver/' . $id, $voltar));
     }
 
     /**
@@ -629,6 +634,7 @@ class Produtos extends MY_Controller
         }
 
         $id       = (int) $id;
+        $voltar   = $this->voltar_ler();
         $registro = $this->produto_model->por_id($id);
 
         if (empty($registro))
@@ -659,7 +665,7 @@ class Produtos extends MY_Controller
             }
 
             $this->flash('Não é possível excluir o produto: existem ' . implode(', ', $partes) . ' vinculados.', 'erro');
-            redirect('produtos');
+            redirect($voltar !== '' ? $voltar : 'produtos');
         }
 
         try
@@ -673,16 +679,20 @@ class Produtos extends MY_Controller
             $this->flash('Não foi possível excluir: existem registros vinculados ao produto.', 'erro');
         }
 
-        redirect('produtos');
+        redirect($voltar !== '' ? $voltar : 'produtos');
     }
 
     public function especial_salvar($id)
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
 
+        $voltar  = $this->voltar_ler();
+        $retorno = voltar_validar($this->input->get_post('retorno'));
+        $destino = $retorno !== '' ? $retorno : url_retorno('produtos/ver/' . (int) $id, $voltar);
+
         if ( ! $this->eh_post())
         {
-            redirect('produtos/ver/' . (int) $id);
+            redirect(url_retorno('produtos/ver/' . (int) $id, $voltar));
         }
 
         $produto = $this->produto_model->por_id((int) $id);
@@ -691,7 +701,7 @@ class Produtos extends MY_Controller
         if (empty($produto) || $cliente <= 0)
         {
             $this->flash('Cliente ou produto inválido.', 'erro');
-            redirect('produtos/ver/' . (int) $id);
+            redirect($destino);
         }
 
         $bruto = trim((string) $this->input->post('perc_lucro'));
@@ -727,7 +737,7 @@ class Produtos extends MY_Controller
             'valor_venda' => $valor,
         ));
         $this->flash('Preço especial salvo.');
-        redirect('produtos/ver/' . (int) $id);
+        redirect($destino);
     }
 
     /**
@@ -744,6 +754,9 @@ class Produtos extends MY_Controller
 
         $produto_id = (int) $produto_id;
         $cliente_id = (int) $cliente_id;
+        $voltar     = $this->voltar_ler();
+        $retorno    = voltar_validar($this->input->get_post('retorno'));
+        $destino    = $retorno !== '' ? $retorno : url_retorno('produtos/ver/' . $produto_id, $voltar);
 
         if (empty($this->produto_model->por_id($produto_id)) || $cliente_id <= 0)
         {
@@ -755,7 +768,7 @@ class Produtos extends MY_Controller
             'cliente_id' => $cliente_id,
         ));
         $this->flash('Preço especial excluído.');
-        redirect('produtos/ver/' . $produto_id);
+        redirect($destino);
     }
 
 }

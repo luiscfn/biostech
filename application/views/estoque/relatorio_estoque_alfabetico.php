@@ -31,6 +31,8 @@ $emissao = date('d/m/Y H:i');
         .total { margin-top: 10px; font-weight: bold; font-size: 11px; }
         .th-valores { text-align: center; background: #dcdcdc; }
         .th-sub { background: #ededed; }
+        .destaque-estoque-atual { background: #f2f2f2 !important; color: #222; font-weight: 700; }
+        th.destaque-estoque-atual { background: #e3e3e3 !important; color: #222; }
         /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
         table.moldura-print { width: 100%; border-collapse: collapse; }
         table.moldura-print > thead > tr > td,
@@ -47,6 +49,16 @@ $emissao = date('d/m/Y H:i');
             body { margin: 0; }
             table.moldura-print > thead { display: table-header-group; }
             th, td { font-size: 8.5px; padding: 2px 3px; }
+            .destaque-estoque-atual {
+                background: #f2f2f2 !important;
+                color: #222 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            th.destaque-estoque-atual {
+                background: #e3e3e3 !important;
+                color: #222 !important;
+            }
         }
     </style>
 </head>
@@ -99,7 +111,7 @@ $emissao = date('d/m/Y H:i');
                     <th class="centro" rowspan="2">Unidade</th>
                     <th class="centro" rowspan="2">Ativo</th>
                     <th class="th-valores" colspan="3">Valores</th>
-                    <th class="centro" rowspan="2">Qtd Est</th>
+                    <th class="centro destaque-estoque-atual" rowspan="2">Estoque<br>Atual</th>
                     <th class="th-valores" colspan="2">Valores</th>
                 </tr>
                 <tr>
@@ -127,7 +139,7 @@ $emissao = date('d/m/Y H:i');
                         <td class="num"><?= moeda_br($r['valor_compra']) ?></td>
                         <td class="centro"><?= $r['perc_lucro'] !== null && $r['perc_lucro'] !== '' ? numero_br($r['perc_lucro'], 2) . '%' : '-' ?></td>
                         <td class="num"><?= moeda_br($r['valor_venda']) ?></td>
-                        <td class="centro"><?= numero_br($saldo) ?></td>
+                        <td class="centro destaque-estoque-atual"><?= numero_br($saldo) ?></td>
                         <td class="num"><?= moeda_br($estoque_compra) ?></td>
                         <td class="num"><?= moeda_br($estoque_venda) ?></td>
                     </tr>

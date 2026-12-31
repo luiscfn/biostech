@@ -13,6 +13,8 @@ $extra = ( ! $na_ficha && ! empty($registro))
 $limpar = $na_ficha
     ? site_url('clientes/notas/' . (int) $registro['id'])
     : site_url('clientes/notas');
+
+$voltar_lista = retorno_atual();
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
@@ -21,12 +23,12 @@ $limpar = $na_ficha
         <div class="acoes-ficha">
             <?php if ( ! empty($registro)): ?>
                 <span class="badge info"><?= html_escape($registro['nome']) ?></span>
-                <a class="botao secundario pequeno" href="<?= site_url('clientes/ver/' . (int) $registro['id']) ?>">Voltar Ao Cliente</a>
+                <a class="botao secundario pequeno" href="<?= html_escape(url_retorno(site_url('clientes/ver/' . (int) $registro['id']), isset($voltar) ? $voltar : '')) ?>">Voltar Ao Cliente</a>
             <?php endif; ?>
         </div>
     </div>
 
-    <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'notas')); ?>
+    <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'notas', 'voltar' => isset($voltar) ? $voltar : '')); ?>
 
     <div class="painel-corpo">
         <form method="get" action="<?= $base ?>" class="filtros filtros-largos">
@@ -126,7 +128,7 @@ $limpar = $na_ficha
                                 <td class="centro"><span class="badge <?= $classe_nf ?>"><?= $rotulo_nf ?></span></td>
                                 <td class="centro">
                                     <a class="botao sucesso pequeno"
-                                       href="<?= site_url('clientes/nota/' . (int) $registro['id']) ?>?numero=<?= rawurlencode($r['numero']) ?>">Abrir</a>
+                                       href="<?= html_escape(url_retorno(site_url('clientes/nota/' . (int) $registro['id']) . '?numero=' . rawurlencode($r['numero']), $voltar_lista)) ?>">Abrir</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

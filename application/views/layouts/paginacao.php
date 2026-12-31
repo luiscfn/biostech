@@ -44,6 +44,8 @@ $ate = min($pag['offset'] + $pag['por_pagina'], $pag['total']);
     <?php if ($pag['paginas'] > 1): ?>
         <div class="paginas">
             <a class="<?= $pag['pagina'] <= 1 ? 'desabilitado' : '' ?>"
+               href="<?= _url_pagina($base, 1, $busca, $ordem, $extra) ?>">&laquo; Primeira</a>
+            <a class="<?= $pag['pagina'] <= 1 ? 'desabilitado' : '' ?>"
                href="<?= _url_pagina($base, max(1, $pag['pagina'] - 1), $busca, $ordem, $extra) ?>">&laquo; Anterior</a>
 
             <?php
@@ -61,6 +63,8 @@ $ate = min($pag['offset'] + $pag['por_pagina'], $pag['total']);
 
             <a class="<?= $pag['pagina'] >= $pag['paginas'] ? 'desabilitado' : '' ?>"
                href="<?= _url_pagina($base, min($pag['paginas'], $pag['pagina'] + 1), $busca, $ordem, $extra) ?>">Próxima &raquo;</a>
+            <a class="<?= $pag['pagina'] >= $pag['paginas'] ? 'desabilitado' : '' ?>"
+               href="<?= _url_pagina($base, $pag['paginas'], $busca, $ordem, $extra) ?>">Última &raquo;</a>
         </div>
     <?php endif; ?>
 </div>

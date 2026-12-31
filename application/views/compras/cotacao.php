@@ -1,6 +1,8 @@
 <?php
 $edicao = ! empty($registro['codigo']);
 $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
+$voltar = isset($voltar) ? voltar_validar($voltar) : '';
+$voltar_url = voltar_destino($voltar, 'compras/cotacoes');
 ?>
 <style>
 .cotacao-itens-rolagem { overflow-y: auto; }
@@ -23,9 +25,23 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
 .cotacao-forn-campos .campo input,
 .cotacao-forn-campos .campo .autocomplete-busca { width: 100%; max-width: 100%; min-width: 0; font-size: 12px; padding: 4px 7px; min-height: 30px; box-sizing: border-box; }
 .cotacao-forn-campos .campo-fornecedor .autocomplete { width: 100%; max-width: 100%; }
-.linha-detalhe > td { background: #f7f9fb; border-bottom: 2px solid #d7e0ea; padding-top: 5px; padding-bottom: 7px; }
-.linha-item > td { border-bottom: 0; padding-top: 8px; padding-bottom: 8px; }
+.cotacao-itens-rolagem .tabela-itens tr.linha-detalhe > td { background: #f7f9fb; border-bottom: 2px solid #0b3d6b; padding-top: 5px; padding-bottom: 7px; }
+.cotacao-itens-rolagem .tabela-itens tr.linha-item > td { border-bottom: 0; padding-top: 8px; padding-bottom: 8px; }
+.cotacao-itens-rolagem .produto-valor-compra { min-width: 0; }
 #observacao { min-height: 56px; height: 56px; }
+.cotacao-itens-cabecalho { margin-bottom: 10px; flex-wrap: wrap; }
+.cotacao-itens-cabecalho .secao-titulo { margin: 0; }
+.cotacao-itens-cabecalho .form-acoes { margin: 0; padding: 0; border: 0; flex-wrap: wrap; }
+.mtf-titulo { font-size: 15px; font-weight: 700; color: #0b3d6b; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #cbd5e1; }
+.mtf-lista .mtf-cabecalho,
+.mtf-lista .mtf-linha,
+.mtf-lista .mtf-total { display: grid; grid-template-columns: minmax(0, 1fr) 90px 130px; gap: 16px; align-items: baseline; }
+.mtf-lista .mtf-cabecalho { padding: 0 2px 5px; margin-bottom: 2px; border-bottom: 1px solid #cbd5e1; font-size: 11px; font-weight: 700; color: #4a5a6a; text-transform: uppercase; letter-spacing: .03em; }
+.mtf-lista .mtf-linha { padding: 6px 2px; font-size: 13.5px; }
+.mtf-lista .mtf-qtde,
+.mtf-lista .mtf-valor { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.mtf-lista .mtf-total { margin-top: 4px; padding: 9px 2px 2px; border-top: 2px solid #0b3d6b; font-size: 14px; font-weight: 700; color: #0b3d6b; }
+.mtf-lista .mtf-vazio { color: #64748b; font-size: 13px; padding: 10px 2px; }
 @media (max-width: 1400px) {
     .cotacao-fornecedores { grid-template-columns: 1fr; }
 }
@@ -45,15 +61,19 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
         </div>
 
         <div class="acoes-ficha">
+            <button type="button" class="botao secundario pequeno" id="btn-totais-fornecedor" aria-haspopup="dialog">Mostrar Valor Total da Cotação por Fornecedor</button>
             <?php if ($edicao): ?>
                 <a class="botao secundario pequeno" href="<?= site_url('compras/imprimir_cotacao/' . $registro['codigo']) ?>" target="_blank">Imprimir</a>
             <?php endif; ?>
-            <a class="botao secundario pequeno" href="<?= site_url('compras/cotacoes') ?>">Voltar</a>
+            <a class="botao secundario pequeno" href="<?= html_escape($voltar_url) ?>">Voltar</a>
         </div>
     </div>
 
     <div class="painel-corpo">
         <?= form_open($edicao ? 'compras/cotacao/' . $registro['codigo'] : 'compras/cotacao') ?>
+            <?php if ($voltar !== ''): ?>
+                <input type="hidden" name="voltar" value="<?= html_escape($voltar) ?>">
+            <?php endif; ?>
 
             <?php if ($edicao && ! empty($registro['solicitacao_numero'])): ?>
                 <input type="hidden" name="solicitacao_numero" value="<?= (int) $registro['solicitacao_numero'] ?>">
@@ -105,28 +125,29 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
 
             <hr class="divisor">
 
-            <h4 class="secao-titulo">Itens e propostas (até 3 fornecedores por item)</h4>
+            <div class="secao-titulo-linha cotacao-itens-cabecalho">
+                <h4 class="secao-titulo">Itens e propostas (até 3 fornecedores por item)</h4>
+                <div class="form-acoes">
+                    <button type="button" class="botao secundario" data-adicionar-item="cotacao">+ Adicionar Item</button>
+                    <button type="submit" class="botao sucesso" data-confirmar-exclusao="Confirma Inclusão/Alteração da Cotação?">Salvar Cotação</button>
+                    <a class="botao secundario" href="<?= html_escape($voltar_url) ?>">Cancelar</a>
+                </div>
+            </div>
 
             <div class="tabela-wrap cotacao-itens-rolagem" id="cotacao-itens-wrap">
                 <table class="tabela tabela-itens" data-cotacao data-template="linha-cotacao" data-grupo="cotacao">
                     <thead>
                         <tr>
                             <th class="num" style="width:40px">#</th>
-                            <th style="width:290px">Produto</th>
-                            <th class="num" style="width:110px">Vl. Compra</th>
-                            <th class="centro" style="width:120px">Qtd</th>
+                            <th style="width:340px">Produto</th>
+                            <th class="num" style="width:90px">Vl. Compra</th>
+                            <th class="centro" style="width:80px">Qtd</th>
                             <th style="width:260px">Escolhido</th>
                             <th class="centro" style="width:60px"></th>
                         </tr>
                     </thead>
                     <tbody></tbody>
                 </table>
-            </div>
-
-            <div class="form-acoes">
-                <button type="button" class="botao secundario" data-adicionar-item="cotacao">+ Adicionar Item</button>
-                <button type="submit" class="botao sucesso">Salvar Cotação</button>
-                <a class="botao secundario" href="<?= site_url('compras/cotacoes') ?>">Cancelar</a>
             </div>
 
         <?= form_close() ?>
@@ -139,13 +160,13 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
             <td class="num numero-item" rowspan="2">1</td>
             <td>
                 <div class="autocomplete" data-url="<?= site_url('compras/buscar_produtos') ?>" data-custo=".produto-valor-compra">
-                    <input type="text" class="autocomplete-busca" placeholder="Código ou descrição..." autocomplete="off" style="width:100%;min-width:200px;max-width:270px;font-size:12px;padding:4px 7px;">
+                    <input type="text" class="autocomplete-busca" placeholder="Código ou descrição..." autocomplete="off" style="width:100%;min-width:240px;max-width:340px;font-size:12px;padding:4px 7px;">
                     <input type="hidden" name="produto_id[]">
                     <div class="autocomplete-lista"></div>
                 </div>
             </td>
-            <td><input type="text" class="produto-valor-compra" readonly tabindex="-1" placeholder="-" style="text-align:right;"></td>
-            <td><input type="text" inputmode="decimal" name="quantidade[]" class="qtd" value="1" style="text-align:center;width:100%;min-width:80px;font-size:12px;padding:4px 7px;"></td>
+            <td><input type="text" class="produto-valor-compra" readonly tabindex="-1" placeholder="-" style="text-align:right;width:100%;min-width:50px;"></td>
+            <td><input type="text" inputmode="decimal" name="quantidade[]" class="qtd" value="1" style="text-align:center;width:100%;min-width:50px;font-size:12px;padding:4px 7px;"></td>
             <td><select name="fornecedor_escolhido[]" class="fornecedor-escolhido" style="width:100%;min-width:200px;font-size:12px;padding:4px 7px;"><option value="">-</option></select></td>
             <td class="centro" rowspan="2"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
         </tr>
@@ -199,6 +220,22 @@ $data   = $edicao ? $registro['data_cotacao'] : date('Y-m-d');
         </tr>
     </tbody></table>
 </template>
+
+<div class="modal-overlay" id="modal-totais-fornecedor" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-totais-fornecedor-titulo" style="max-width:760px;width:92vw;">
+        <div class="modal-topo">
+            <h4 id="modal-totais-fornecedor-titulo">Valor Total da Cotação por Fornecedor</h4>
+            <button type="button" class="modal-fechar" id="modal-totais-fornecedor-fechar" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="modal-conteudo" style="padding:18px 20px 20px;">
+            <div class="mtf-titulo">Somatório dos menores valores por fornecedor</div>
+            <div id="mtf-lista" class="mtf-lista"></div>
+            <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+                <button type="button" class="botao secundario pequeno" id="modal-totais-fornecedor-fechar-rodape">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>
 window.BIOSTECH_COTACAO_ITENS = <?= json_encode(array_map(function ($i) {
@@ -259,5 +296,155 @@ window.BIOSTECH_COTACAO_ITENS = <?= json_encode(array_map(function ($i) {
     if (window.MutationObserver) {
         new MutationObserver(agendar).observe(tbody, { childList: true });
     }
+})();
+</script>
+<script>
+(function () {
+    var botao = document.getElementById('btn-totais-fornecedor');
+    var modal = document.getElementById('modal-totais-fornecedor');
+    var lista = document.getElementById('mtf-lista');
+    var fecharTopo = document.getElementById('modal-totais-fornecedor-fechar');
+    var fecharRodape = document.getElementById('modal-totais-fornecedor-fechar-rodape');
+    var tabela = document.querySelector('table[data-cotacao]');
+    if (!botao || !modal || !lista || !tabela) { return; }
+
+    function numero(valor) {
+        if (typeof valor === 'number') { return valor; }
+        var texto = String(valor === undefined || valor === null ? '' : valor).trim();
+        if (!texto) { return 0; }
+        texto = texto.replace(/\s/g, '').replace(/[R$]/g, '');
+        if (texto.indexOf(',') !== -1) {
+            texto = texto.replace(/\./g, '').replace(',', '.');
+        } else if (/^\d{1,3}(\.\d{3})+$/.test(texto)) {
+            texto = texto.replace(/\./g, '');
+        }
+        var n = parseFloat(texto);
+        return isNaN(n) ? 0 : n;
+    }
+
+    function formatar(valor) {
+        var n = Number(valor);
+        if (!isFinite(n)) { n = 0; }
+        return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calcular() {
+        var somas = {};
+        var contagens = {};
+        var linhas = tabela.querySelectorAll('tbody tr.linha-item');
+
+        for (var i = 0; i < linhas.length; i++) {
+            var linha = linhas[i];
+            var detalhe = linha.nextElementSibling;
+            if (!detalhe || !detalhe.classList.contains('linha-detalhe')) { continue; }
+
+            var qtdCampo = linha.querySelector('.qtd') || linha.querySelector('input[name="quantidade[]"]');
+            var qtd = numero(qtdCampo ? qtdCampo.value : 0);
+            var menorPreco = null;
+            var menorNome = '';
+
+            for (var n = 1; n <= 3; n++) {
+                var precoCampo = detalhe.querySelector('input[name="preco_' + n + '[]"]');
+                var preco = numero(precoCampo ? precoCampo.value : 0);
+
+                if (preco > 0 && (menorPreco === null || preco < menorPreco)) {
+                    menorPreco = preco;
+                    var nomeCampo = detalhe.querySelector('.fornecedor-' + n + ' .autocomplete-busca');
+                    var nome = nomeCampo ? String(nomeCampo.value || '').trim() : '';
+                    menorNome = nome !== '' ? nome : 'Fornecedor não informado';
+                }
+            }
+
+            if (menorPreco === null) { continue; }
+            if (!Object.prototype.hasOwnProperty.call(somas, menorNome)) {
+                somas[menorNome] = 0;
+                contagens[menorNome] = 0;
+            }
+            somas[menorNome] += qtd * menorPreco;
+            contagens[menorNome] += 1;
+        }
+
+        var itens = [];
+        for (var nome in somas) {
+            if (Object.prototype.hasOwnProperty.call(somas, nome)) {
+                itens.push({ nome: nome, valor: somas[nome], itens: contagens[nome] });
+            }
+        }
+        itens.sort(function (a, b) { return b.valor - a.valor; });
+        return itens;
+    }
+
+    function preencherLinha(div, nome, qtde, valor) {
+        var esquerda = document.createElement('span');
+        esquerda.textContent = nome;
+        var meio = document.createElement('span');
+        meio.className = 'mtf-qtde';
+        meio.textContent = qtde;
+        var direita = document.createElement('span');
+        direita.className = 'mtf-valor';
+        direita.textContent = valor;
+        div.appendChild(esquerda);
+        div.appendChild(meio);
+        div.appendChild(direita);
+    }
+
+    function criarLinha(nome, qtde, valor) {
+        var div = document.createElement('div');
+        div.className = 'mtf-linha';
+        preencherLinha(div, nome, qtde, valor);
+        return div;
+    }
+
+    function montar() {
+        var itens = calcular();
+        lista.innerHTML = '';
+
+        if (!itens.length) {
+            var vazio = document.createElement('div');
+            vazio.className = 'mtf-vazio';
+            vazio.textContent = 'Nenhum item com preço informado.';
+            lista.appendChild(vazio);
+            return;
+        }
+
+        var cabecalho = document.createElement('div');
+        cabecalho.className = 'mtf-cabecalho';
+        preencherLinha(cabecalho, 'Fornecedor', 'Qtde. Itens', 'Valor');
+        lista.appendChild(cabecalho);
+
+        var total = 0;
+        var totalItens = 0;
+        for (var i = 0; i < itens.length; i++) {
+            lista.appendChild(criarLinha(itens[i].nome, String(itens[i].itens), formatar(itens[i].valor)));
+            total += itens[i].valor;
+            totalItens += itens[i].itens;
+        }
+
+        var linhaTotal = document.createElement('div');
+        linhaTotal.className = 'mtf-total';
+        preencherLinha(linhaTotal, 'VALOR TOTAL', String(totalItens), formatar(total));
+        lista.appendChild(linhaTotal);
+    }
+
+    function abrir() {
+        montar();
+        modal.classList.add('aberto');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function fechar() {
+        modal.classList.remove('aberto');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    botao.addEventListener('click', abrir);
+    if (fecharTopo) { fecharTopo.addEventListener('click', fechar); }
+    if (fecharRodape) { fecharRodape.addEventListener('click', fechar); }
+    modal.addEventListener('click', function (ev) {
+        if (ev.target === modal) { fechar(); }
+    });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modal.classList.contains('aberto')) { fechar(); }
+    });
 })();
 </script>

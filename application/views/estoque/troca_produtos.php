@@ -16,7 +16,7 @@
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start;">
             <div class="painel" style="margin:0;">
-                <div class="painel-cabecalho"><h3>Produto a Ser Trocado (sai)</h3></div>
+                <div class="painel-cabecalho"><h3>Produto Base a Ser Trocado (sai)</h3></div>
                 <div class="painel-corpo">
                     <div class="form-grid">
                         <div class="campo full">
@@ -90,7 +90,7 @@
 
         <div style="margin-top:16px; padding:12px 14px; border:1px solid #f0d9a8; background:#fffaf0; border-radius:4px;">
             <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
-                <input type="checkbox" name="apagar_destino" id="apagar_destino" value="1" style="margin-top:3px;">
+                <input type="checkbox" name="apagar_base" id="apagar_base" value="1" style="margin-top:3px;">
                 <span>
                     <strong>Apagar o produto de destino do cadastro após a troca.</strong>
                     <div class="ajuda">Se marcado, o produto trocado será excluído após a transferência das referências e do saldo. Se houver referências pendentes, a operação será cancelada.</div>
@@ -99,9 +99,9 @@
         </div>
 
         <div class="form-acoes">
-            <button type="submit" class="botao" id="btn-executar-troca">Efetuar a Troca</button>
+            <button type="submit" class="botao sucesso" id="btn-executar-troca">Efetuar a Troca</button>
             <button type="button" class="botao secundario" id="btn-limpar-troca">Limpar</button>
-            <a class="botao secundario" href="<?= site_url('estoque') ?>">Fechar</a>
+            <a class="botao secundario" href="<?= site_url('estoque/troca_produtos') ?>">Fechar</a>
         </div>
 
         <?= form_close() ?>
@@ -194,7 +194,7 @@
             ['cod_prod_fica','cod_prod_sai','busca_fica','busca_sai'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
             limpar('fica');
             limpar('sai');
-            var ck = document.getElementById('apagar_destino'); if (ck) ck.checked = false;
+            var ck = document.getElementById('apagar_base'); if (ck) ck.checked = false;
         });
     }
 
@@ -207,7 +207,7 @@
 
     function abrirConfirmacao() {
         if (!modal) return;
-        var apagar = document.getElementById('apagar_destino').checked;
+        var apagar = document.getElementById('apagar_base').checked;
         if (aviso) aviso.style.display = apagar ? 'block' : 'none';
         modal.style.display = 'block';
     }

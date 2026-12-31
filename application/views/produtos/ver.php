@@ -1,3 +1,7 @@
+<?php
+$voltar = isset($voltar) ? voltar_validar($voltar) : '';
+$voltar_url = voltar_destino($voltar, 'produtos');
+?>
 <div class="painel">
     <div class="painel-cabecalho">
         <h3><?= html_escape($registro['descricao']) ?></h3>
@@ -63,7 +67,7 @@
         <?php endif; ?>
 
         <div class="form-acoes">
-            <a class="botao secundario" href="<?= site_url('produtos') ?>">Voltar</a>
+            <a class="botao secundario" href="<?= html_escape($voltar_url) ?>">Voltar</a>
         </div>
     </div>
 </div>

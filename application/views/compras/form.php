@@ -1,5 +1,8 @@
 <?php
 $edicao  = ! empty($registro['numero']);
+$voltar  = isset($voltar) ? (string) $voltar : '';
+if ($voltar !== 'compras' && strpos($voltar, 'compras?') !== 0) { $voltar = ''; }
+$voltar_url = site_url($voltar !== '' ? $voltar : 'compras');
 $fechado = $edicao && isset($registro['situacao']) && $registro['situacao'] === 'fechado';
 $hora    = $edicao && $registro['hora'] ? substr((string) $registro['hora'], 0, 5) : date('H:i');
 $data    = $edicao ? $registro['data'] : date('Y-m-d');
@@ -145,6 +148,9 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
 
     <div class="painel-corpo">
         <?= form_open($edicao ? 'compras/editar/' . $registro['numero'] : 'compras/novo', array('id' => 'form-pedido')) ?>
+            <?php if ($voltar !== ''): ?>
+                <input type="hidden" name="voltar" value="<?= html_escape($voltar) ?>">
+            <?php endif; ?>
 
             <div class="pedido-grid">
                 <div class="campo p3">
@@ -413,7 +419,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                     <?php else: ?>
                         <button type="button" class="botao secundario" disabled>Contas a pagar</button>
                     <?php endif; ?>
-                    <a class="botao secundario" href="<?= site_url('compras') ?>">Voltar</a>
+                    <a class="botao secundario" href="<?= html_escape($voltar_url) ?>">Voltar</a>
                     <button type="submit" class="botao pequeno perigo" style="margin-left:auto"
                             formaction="<?= site_url('compras/excluir/' . $registro['numero']) ?>"
                             data-confirmar-exclusao="Confirma Exclusão do Registro Pedido <?= (int) $registro['numero'] ?>?">Apaga</button>

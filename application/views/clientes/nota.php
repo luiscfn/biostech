@@ -1,6 +1,8 @@
 <?php
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
 $link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta_receber_ver/';
+$voltar = isset($voltar) ? voltar_validar($voltar) : '';
+$voltar_nota = retorno_atual();
 $emissao    = NULL;
 $primeiro   = NULL;
 $ultimo     = NULL;
@@ -64,11 +66,11 @@ else
         <div class="acoes-ficha">
             <span class="badge <?= $classe_nf ?>"><?= $rotulo_nf ?></span>
             <span class="badge info"><?= html_escape($registro['nome']) ?></span>
-            <a class="botao secundario pequeno" href="<?= site_url('clientes/notas/' . (int) $registro['id']) ?>">Voltar As Notas</a>
+            <a class="botao secundario pequeno" href="<?= html_escape(voltar_destino($voltar, 'clientes/notas/' . (int) $registro['id'])) ?>">Voltar As Notas</a>
         </div>
     </div>
 
-    <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'notas')); ?>
+    <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'notas', 'voltar' => $voltar)); ?>
 
     <div class="painel-corpo">
         <div class="detalhes">
@@ -100,7 +102,7 @@ else
             <div class="detalhe">
                 <div class="rotulo">Cliente</div>
                 <div class="valor">
-                    <a href="<?= site_url('clientes/ver/' . (int) $registro['id']) ?>"><?= html_escape($registro['nome']) ?></a>
+                    <a href="<?= html_escape(url_retorno(site_url('clientes/ver/' . (int) $registro['id']), $voltar)) ?>"><?= html_escape($registro['nome']) ?></a>
                 </div>
             </div>
         </div>
@@ -142,7 +144,7 @@ else
                     ?>
                     <tr>
                         <td>
-                            <a href="<?= site_url($link_cr . (int) $p['codigo']) ?>">
+                            <a href="<?= html_escape(url_retorno(site_url($link_cr . (int) $p['codigo']), $voltar_nota)) ?>">
                                 <strong><?= (int) $p['codigo'] ?>/<?= (int) $p['parcela'] ?></strong>
                             </a>
                             <?php if (bd_bool($p['arquivada'])): ?>
@@ -158,7 +160,7 @@ else
                         <td class="centro"><span class="badge <?= $classe ?>"><?= $rotulo ?></span></td>
                         <td class="centro">
                             <a class="botao sucesso pequeno"
-                               href="<?= site_url($link_cr . (int) $p['codigo']) ?>">Abrir</a>
+                               href="<?= html_escape(url_retorno(site_url($link_cr . (int) $p['codigo']), $voltar_nota)) ?>">Abrir</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

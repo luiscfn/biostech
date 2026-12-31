@@ -14,6 +14,8 @@ $limpar = $na_ficha
     ? site_url('clientes/orcamentos/' . (int) $registro['id'])
     : site_url('clientes/orcamentos');
 
+$voltar_lista = retorno_atual();
+
 $rotulo_situacao = array();
 foreach ($situacoes as $s) { $rotulo_situacao[(int) $s['codigo']] = $s['nome']; }
 
@@ -27,12 +29,12 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
         <div class="acoes-ficha">
             <?php if ( ! empty($registro)): ?>
                 <span class="badge info"><?= html_escape($registro['nome']) ?></span>
-                <a class="botao secundario pequeno" href="<?= site_url('clientes/ver/' . (int) $registro['id']) ?>">Voltar Ao Cliente</a>
+                <a class="botao secundario pequeno" href="<?= html_escape(url_retorno(site_url('clientes/ver/' . (int) $registro['id']), isset($voltar) ? $voltar : '')) ?>">Voltar Ao Cliente</a>
             <?php endif; ?>
         </div>
     </div>
 
-    <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'orcamentos')); ?>
+    <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'orcamentos', 'voltar' => isset($voltar) ? $voltar : '')); ?>
 
     <div class="painel-corpo">
         <form method="get" action="<?= $base ?>" class="filtros filtros-largos">
@@ -89,13 +91,13 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                         <?php foreach ($registros as $r): ?>
                             <tr>
                                 <td>
-                                    <a href="<?= site_url('orcamentos/ver/' . $r['numero']) ?>"><strong><?= (int) $r['numero'] ?></strong></a>
+                                    <a href="<?= html_escape(url_retorno(site_url('orcamentos/ver/' . $r['numero']), $voltar_lista)) ?>"><strong><?= (int) $r['numero'] ?></strong></a>
                                 </td>
                                 <td><?= data_br($r['data']) ?></td>
                                 <td><?= html_escape($r['atencao'] ? $r['atencao'] : '-') ?></td>
                                 <td class="centro">
                                     <?php if ( ! empty($r['chamado_numero'])): ?>
-                                        <a href="<?= site_url('chamados/ver/' . $r['chamado_numero']) ?>"><?= html_escape($r['chamado_numero']) ?></a>
+                                        <a href="<?= html_escape(url_retorno(site_url('chamados/ver/' . $r['chamado_numero']), $voltar_lista)) ?>"><?= html_escape($r['chamado_numero']) ?></a>
                                     <?php elseif ( ! empty($r['chamado_numero_legado'])): ?>
                                         <span title="OS não existente na base de chamados"><?= html_escape($r['chamado_numero_legado']) ?></span>
                                     <?php else: ?>
@@ -133,7 +135,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                                     <?php endif; ?>
                                 </td>
                                 <td class="centro">
-                                    <a class="botao sucesso pequeno js-abrir-orcamento-modal" href="<?= site_url('orcamentos/ver/' . $r['numero']) ?>" data-url="<?= site_url('orcamentos/ver/' . $r['numero']) ?>?modal=1">Abrir</a>
+                                    <a class="botao sucesso pequeno js-abrir-orcamento-modal" href="<?= html_escape(url_retorno(site_url('orcamentos/ver/' . $r['numero']), $voltar_lista)) ?>" data-url="<?= html_escape(url_retorno(site_url('orcamentos/ver/' . $r['numero']), $voltar_lista)) ?>?modal=1">Abrir</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

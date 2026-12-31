@@ -1,6 +1,9 @@
 <?php
 $tipo  = (string) $registro['tipo'];
 $ativo = bd_bool($registro['ativo']);
+$voltar = isset($voltar) ? voltar_validar($voltar) : '';
+$voltar_url = voltar_destino($voltar, 'clientes');
+$retorno_pagina = retorno_atual();
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
@@ -24,10 +27,13 @@ $ativo = bd_bool($registro['ativo']);
         </div>
     </div>
 
-    <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'dados')); ?>
+    <?php $this->load->view('clientes/_abas', array('registro' => $registro, 'aba' => 'dados', 'voltar' => $voltar)); ?>
 
     <div class="painel-corpo">
         <?= form_open('clientes/editar/' . (int) $registro['id'], array('id' => 'form-cliente')) ?>
+            <?php if ($voltar !== ''): ?>
+                <input type="hidden" name="voltar" value="<?= html_escape($voltar) ?>">
+            <?php endif; ?>
 
             <div class="form-grid">
                 <div class="campo">
@@ -141,11 +147,14 @@ $ativo = bd_bool($registro['ativo']);
             <button type="submit" form="form-cliente" class="botao sucesso" id="btn-salvar-cliente">Salvar Alterações</button>
 
             <?php if ( ! empty($especial_qtd)): ?>
-                <a class="botao secundario" href="<?= site_url('clientes/especiais/' . $registro['id']) ?>">
+                <a class="botao secundario" href="<?= html_escape(url_retorno(site_url('clientes/especiais/' . $registro['id']), $voltar)) ?>">
                     Preços Especiais (<?= (int) $especial_qtd ?>)
                 </a>
 
                 <?= form_open('clientes/especial_alternar/' . $registro['id'], array('style' => 'display:inline')) ?>
+                    <?php if ($retorno_pagina !== ''): ?>
+                        <input type="hidden" name="retorno" value="<?= html_escape($retorno_pagina) ?>">
+                    <?php endif; ?>
                     <input type="hidden" name="acao" value="excluir">
                     <button type="submit" class="botao perigo" data-confirmar-exclusao="Confirma Exclusão do Registro Cliente Especial <?= (int) $registro['id'] ?>? Os <?= (int) $especial_qtd ?> preço(s) cadastrado(s) serão removidos.">Excluir Como Cliente Especial</button>
                 <?= form_close() ?>
@@ -154,13 +163,16 @@ $ativo = bd_bool($registro['ativo']);
                     'style'    => 'display:inline',
                     'data-confirmar-exclusao' => 'Inserir este cliente como cliente especial? Serão criados preços para todos os produtos ativos, com 15% sobre o custo.',
                 )) ?>
+                    <?php if ($retorno_pagina !== ''): ?>
+                        <input type="hidden" name="retorno" value="<?= html_escape($retorno_pagina) ?>">
+                    <?php endif; ?>
                     <input type="hidden" name="acao" value="incluir">
                     <button type="submit" class="botao">Inserir Como Cliente Especial</button>
                 <?= form_close() ?>
             <?php endif; ?>
 
             <a class="botao secundario" href="<?= site_url('clientes/relatorio_alfabetico') ?>" target="_blank">Imprimir Clientes - Alfabético</a>
-            <a class="botao secundario" href="<?= site_url('clientes') ?>">Voltar</a>
+            <a class="botao secundario" href="<?= html_escape($voltar_url) ?>">Voltar</a>
         </div>
     </div>
 </div>

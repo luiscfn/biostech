@@ -12,8 +12,8 @@ $modal         = ! empty($modal);
     <div class="painel-corpo">
         <?= form_open('estoque/ajuste' . ($modal ? '?modal=1' : ''), array('id' => 'form-ajuste-estoque')) ?>
 
-            <div class="form-grid">
-                <div class="campo full">
+            <div class="form-grid" style="row-gap:10px;">
+                <div class="campo full" style="margin-bottom:0;">
                     <label for="produto_busca">Produto *</label>
                     <div class="autocomplete"
                          data-url="<?= site_url('estoque/buscar_produtos') ?>"
@@ -30,41 +30,42 @@ $modal         = ! empty($modal);
                     <?= form_error('produto_id') ?>
                 </div>
 
-                <div class="campo" style="max-width:420px; min-width:320px;">
-                    <label>Unidade</label>
-                    <input type="text" id="unidade_atual" readonly tabindex="-1"
-                           value="<?= $edita_produto ? html_escape($produto['unidade']) : '' ?>">
-                </div>
-
                 <div class="campo full" style="padding:0; margin:0;">
-                    <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
-                        <div class="campo" style="max-width:140px; margin:0;">
-                            <label>Saldo Atual</label>
+                    <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; justify-content:flex-start;">
+                        <div class="campo" style="max-width:420px; min-width:260px; margin:0; flex:1 1 320px;">
+                            <label>Unidade</label>
+                            <input type="text" id="unidade_atual" readonly tabindex="-1"
+                                   value="<?= $edita_produto ? html_escape($produto['unidade']) : '' ?>">
+                        </div>
+
+                        <div class="campo" style="max-width:150px; margin:0; flex:0 0 150px; text-align:center;">
+                            <label style="display:block; text-align:center; color:#0b3d6b; font-weight:700;">Saldo Atual</label>
                             <input type="text" id="saldo_atual" readonly tabindex="-1" data-sem-moeda
-                                   value="<?= $edita_produto ? (int) $produto['saldo'] : '' ?>">
+                                   value="<?= $edita_produto ? (int) $produto['saldo'] : '' ?>"
+                                   style="text-align:center; font-size:18px; font-weight:700; color:#0b3d6b; background:#eaf2fb; border:2px solid #0b3d6b;">
                         </div>
 
-                        <div class="campo" style="max-width:170px; margin:0;">
-                            <label for="quantidade_contada">Quantidade contada *</label>
-                            <input type="number" name="quantidade_contada" id="quantidade_contada" min="0" step="1" value="0" style="height:38px;" oninput="if(this.value!=='' && Number(this.value)<0){this.value=0;}">
+                        <div class="campo" style="max-width:180px; margin:0; flex:0 0 180px; text-align:center;">
+                            <label for="quantidade_contada" style="display:block; text-align:center;">Quantidade contada *</label>
+                            <input type="number" name="quantidade_contada" id="quantidade_contada" min="0" step="1" value="0" style="height:38px; text-align:center;" oninput="if(this.value!=='' && Number(this.value)<0){this.value=0;}">
                         </div>
 
-                        <div class="campo" style="max-width:180px; margin:0;">
-                            <label for="data">Data da contagem *</label>
-                            <input type="date" name="data" id="data" value="<?= html_escape($data_padrao) ?>" style="height:38px;">
+                        <div class="campo" style="max-width:180px; margin:0; flex:0 0 180px; text-align:center;">
+                            <label for="data" style="display:block; text-align:center;">Data da contagem *</label>
+                            <input type="date" name="data" id="data" value="<?= html_escape($data_padrao) ?>" style="height:38px; text-align:center;">
                         </div>
                     </div>
                 </div>
 
-                <div class="campo full">
+                <div class="campo full" style="margin-bottom:0;">
                     <label for="motivo">Motivo / observação</label>
                     <input type="text" name="motivo" id="motivo" maxlength="200" placeholder="Contagem mensal, perda, avaria, correção...">
                     <div class="ajuda">Informe o saldo físico encontrado. A diferença será lançada como ajuste.</div>
                 </div>
             </div>
 
-            <div class="form-acoes">
-                <button type="submit" class="botao" id="btn-confirmar-ajuste">Confirmar Ajuste</button>
+            <div class="form-acoes" style="margin-top:10px;">
+                <button type="submit" class="botao sucesso" id="btn-confirmar-ajuste">Confirmar Ajuste</button>
                 <button type="reset" class="botao secundario">Cancelar</button>
                 <button type="button" class="botao secundario" id="btn-fechar-ajuste">Fechar</button>
             </div>

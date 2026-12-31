@@ -47,48 +47,64 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['grupo'] !== '' || $filtros['
     </div>
 
     <div class="painel-corpo">
-        <form method="get" action="<?= site_url('estoque') ?>" class="filtros" id="form-filtros-estoque">
-            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="C&oacute;digo ou descri&ccedil;&atilde;o do produto..." style="min-width:380px;flex:2;">
+        <form method="get" action="<?= site_url('estoque') ?>" class="filtros" id="form-filtros-estoque" style="align-items:flex-end;">
+            <div class="campo" style="min-width:380px; flex:2 1 320px;">
+                <label for="filtro-busca" style="display:block; margin-bottom:4px;">C&oacute;digo ou descri&ccedil;&atilde;o</label>
+                <input type="text" name="busca" id="filtro-busca" value="<?= html_escape($filtros['busca']) ?>" placeholder="C&oacute;digo ou descri&ccedil;&atilde;o do produto..." style="width:100%; min-width:0;">
+            </div>
 
-            <select name="grupo" id="filtro-grupo" style="min-width:220px;">
-                <option value="">Grupo</option>
-                <?php foreach ($grupos as $g): ?>
-                    <option value="<?= html_escape($g['codigo']) ?>" <?= (string) $g['codigo'] === $filtros['grupo'] ? 'selected' : '' ?>>
-                        <?= html_escape($g['nome']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <div class="campo" style="min-width:220px;">
+                <label for="filtro-grupo" style="display:block; margin-bottom:4px;">Grupo</label>
+                <select name="grupo" id="filtro-grupo" style="width:100%; min-width:220px;">
+                    <option value="">Todos</option>
+                    <?php foreach ($grupos as $g): ?>
+                        <option value="<?= html_escape($g['codigo']) ?>" <?= (string) $g['codigo'] === $filtros['grupo'] ? 'selected' : '' ?>>
+                            <?= html_escape($g['nome']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-            <select name="subgrupo" id="filtro-subgrupo" style="min-width:220px;">
-                <option value="">Subgrupo</option>
-                <?php foreach ($subgrupos as $sg): ?>
-                    <option value="<?= html_escape($sg['codigo']) ?>" <?= (string) $sg['codigo'] === $filtros['subgrupo'] ? 'selected' : '' ?>>
-                        <?= html_escape($sg['nome']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <div class="campo" style="min-width:220px;">
+                <label for="filtro-subgrupo" style="display:block; margin-bottom:4px;">Subgrupo</label>
+                <select name="subgrupo" id="filtro-subgrupo" style="width:100%; min-width:220px;">
+                    <option value="">Todos</option>
+                    <?php foreach ($subgrupos as $sg): ?>
+                        <option value="<?= html_escape($sg['codigo']) ?>" <?= (string) $sg['codigo'] === $filtros['subgrupo'] ? 'selected' : '' ?>>
+                            <?= html_escape($sg['nome']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-            <select name="situacao" style="min-width:170px;">
-                <option value="">Situa&ccedil;&atilde;o</option>
-                <option value="ativos"   <?= $filtros['situacao'] === 'ativos' ? 'selected' : '' ?>>Somente ativos</option>
-                <option value="inativos" <?= $filtros['situacao'] === 'inativos' ? 'selected' : '' ?>>Inativos</option>
-                <option value="abaixo"   <?= $filtros['situacao'] === 'abaixo' ? 'selected' : '' ?>>Abaixo do mínimo</option>
-                <option value="zerado"   <?= $filtros['situacao'] === 'zerado' ? 'selected' : '' ?>>Saldo zero</option>
-                <option value="saldo"    <?= $filtros['situacao'] === 'saldo' ? 'selected' : '' ?>>Com saldo</option>
-            </select>
+            <div class="campo" style="min-width:170px;">
+                <label for="filtro-situacao" style="display:block; margin-bottom:4px;">Situa&ccedil;&atilde;o</label>
+                <select name="situacao" id="filtro-situacao" style="width:100%; min-width:170px;">
+                    <option value="">Todas</option>
+                    <option value="ativos"   <?= $filtros['situacao'] === 'ativos' ? 'selected' : '' ?>>Somente ativos</option>
+                    <option value="inativos" <?= $filtros['situacao'] === 'inativos' ? 'selected' : '' ?>>Inativos</option>
+                    <option value="abaixo"   <?= $filtros['situacao'] === 'abaixo' ? 'selected' : '' ?>>Abaixo do mínimo</option>
+                    <option value="zerado"   <?= $filtros['situacao'] === 'zerado' ? 'selected' : '' ?>>Saldo zero</option>
+                    <option value="saldo"    <?= $filtros['situacao'] === 'saldo' ? 'selected' : '' ?>>Com saldo</option>
+                </select>
+            </div>
 
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap;">
-                <select name="estante" id="filtro-estante" style="min-width:200px;">
-                    <option value="">Estante</option>
+            <div class="campo" style="min-width:200px;">
+                <label for="filtro-estante" style="display:block; margin-bottom:4px;">Estante</label>
+                <select name="estante" id="filtro-estante" style="width:100%; min-width:200px;">
+                    <option value="">Todas</option>
                     <?php foreach ($estantes as $e): ?>
                         <option value="<?= (int) $e['codigo'] ?>" <?= (string) $e['codigo'] === $filtros['estante'] ? 'selected' : '' ?>>
                             <?= html_escape($e['nome']) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
+            </div>
 
-                <select name="prateleira" id="filtro-prateleira" style="min-width:200px;">
-                    <option value="">Prateleira</option>
+            <div class="campo" style="min-width:200px;">
+                <label for="filtro-prateleira" style="display:block; margin-bottom:4px;">Prateleira</label>
+                <select name="prateleira" id="filtro-prateleira" style="width:100%; min-width:200px;">
+                    <option value="">Todas</option>
                     <?php foreach ($prateleiras as $pr): ?>
                         <option value="<?= (int) $pr['codigo'] ?>" <?= (string) $pr['codigo'] === $filtros['prateleira'] ? 'selected' : '' ?>>
                             <?= html_escape($pr['nome']) ?>

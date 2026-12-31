@@ -2087,15 +2087,17 @@ class Estoque_model extends MY_Model
             $this->db->query("DELETE FROM {$materiais} WHERE produto_id = ?", array($id_sai));
 
             $pend = $this->db->query(
-                "SELECT 'orcamento_item' AS ref FROM " . T_ORCAMENTO_ITENS . " WHERE produto_id = ? LIMIT 1
-                 UNION ALL SELECT 'orc_dim_item' FROM " . T_ORCAMENTO_DIMENSIONAMENTO_ITENS . " WHERE produto_id = ? LIMIT 1
-                 UNION ALL SELECT 'orc_dim_cot' FROM " . T_ORCAMENTO_DIMENSIONAMENTO_COTACOES . " WHERE produto_id = ? LIMIT 1
-                 UNION ALL SELECT 'chamado_peca' FROM " . T_CHAMADO_PECAS . " WHERE produto_id = ? LIMIT 1
-                 UNION ALL SELECT 'chamado_material' FROM {$materiais} WHERE produto_id = ? LIMIT 1
-                 UNION ALL SELECT 'movimento' FROM " . T_ESTOQUE_MOVIMENTOS . " WHERE produto_id = ? LIMIT 1
-                 UNION ALL SELECT 'compra_item' FROM " . T_COMPRAS_ITENS . " WHERE produto_id = ? LIMIT 1
-                 UNION ALL SELECT 'cotacao_item' FROM " . T_COMPRAS_COTACAO_ITENS . " WHERE produto_id = ? LIMIT 1
-                 UNION ALL SELECT 'solicitacao_item' FROM " . T_COMPRAS_SOLICITACAO_ITENS . " WHERE produto_id = ? LIMIT 1",
+                "SELECT ref FROM (
+                    SELECT 'orcamento_item' AS ref FROM " . T_ORCAMENTO_ITENS . " WHERE produto_id = ?
+                    UNION ALL SELECT 'orc_dim_item' FROM " . T_ORCAMENTO_DIMENSIONAMENTO_ITENS . " WHERE produto_id = ?
+                    UNION ALL SELECT 'orc_dim_cot' FROM " . T_ORCAMENTO_DIMENSIONAMENTO_COTACOES . " WHERE produto_id = ?
+                    UNION ALL SELECT 'chamado_peca' FROM " . T_CHAMADO_PECAS . " WHERE produto_id = ?
+                    UNION ALL SELECT 'chamado_material' FROM {$materiais} WHERE produto_id = ?
+                    UNION ALL SELECT 'movimento' FROM " . T_ESTOQUE_MOVIMENTOS . " WHERE produto_id = ?
+                    UNION ALL SELECT 'compra_item' FROM " . T_COMPRAS_ITENS . " WHERE produto_id = ?
+                    UNION ALL SELECT 'cotacao_item' FROM " . T_COMPRAS_COTACAO_ITENS . " WHERE produto_id = ?
+                    UNION ALL SELECT 'solicitacao_item' FROM " . T_COMPRAS_SOLICITACAO_ITENS . " WHERE produto_id = ?
+                 ) refs LIMIT 1",
                 array($id_sai, $id_sai, $id_sai, $id_sai, $id_sai, $id_sai, $id_sai, $id_sai, $id_sai)
             )->row_array();
 

@@ -8,6 +8,7 @@
  */
 
 $aba = isset($aba) ? $aba : 'dados';
+$voltar = isset($voltar) ? voltar_validar($voltar) : '';
 
 if (empty($registro))
 {
@@ -32,6 +33,6 @@ else
 ?>
 <div class="abas">
     <?php foreach ($itens as $chave => $item): ?>
-        <a class="aba <?= $aba === $chave ? 'ativa' : '' ?>" href="<?= $item['url'] ?>"><?= html_escape($item['rotulo']) ?></a>
+        <a class="aba <?= $aba === $chave ? 'ativa' : '' ?>" href="<?= html_escape(url_retorno($item['url'], $voltar)) ?>"><?= html_escape($item['rotulo']) ?></a>
     <?php endforeach; ?>
 </div>

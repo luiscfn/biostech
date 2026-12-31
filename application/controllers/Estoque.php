@@ -513,6 +513,42 @@ class Estoque extends MY_Controller
     {
         $this->exigir_perfil(array(PERFIL_ADMIN, PERFIL_GESTOR));
         $id = (int) $this->input->post('inventario_id');
+
+        $inventario = $this->estoque_model->obter_inventario($id);
+        if (empty($inventario))
+        {
+            $this->flash('Inventário não encontrado.', 'erro');
+            redirect('estoque/inventarios');
+            return;
+        }
+
+        $erros = array();
+        if (empty($inventario['data']))
+        {
+            $erros[] = 'Data da contagem';
+        }
+        if (empty($inventario['funcionario_contagem_id']))
+        {
+            $erros[] = 'Funcionário que realizou a contagem';
+        }
+        if (empty($inventario['funcionario_lancamento_id']))
+        {
+            $erros[] = 'Funcionário que lançou o inventário';
+        }
+
+        $itens = $this->estoque_model->itens_inventario($id);
+        if (empty($itens))
+        {
+            $erros[] = 'Pelo menos um produto lançado no inventário';
+        }
+
+        if ( ! empty($erros))
+        {
+            $this->flash('Para fechar o inventário é obrigatório informar: ' . implode(', ', $erros) . '.', 'erro');
+            redirect('estoque/inventario/' . $id);
+            return;
+        }
+
         $res = $this->estoque_model->confirmar_inventario($id, $this->usuario);
         if ( ! $res['ok'])
         {
@@ -521,7 +557,7 @@ class Estoque extends MY_Controller
         else
         {
             $this->auditoria->registrar('criar', 'estoque_inventario', $id, array('status' => 'fechado'));
-            $this->flash('Inventário confirmado e estoque ajustado.');
+            $this->flash('Invent?rio confirmado e estoque ajustado.');
         }
         redirect('estoque/inventario/' . $id);
     }
@@ -597,7 +633,7 @@ class Estoque extends MY_Controller
         {
             $id_fica = (int) $this->input->post('cod_prod_fica');
             $id_sai  = (int) $this->input->post('cod_prod_sai');
-            $apagar  = $this->input->post('apagar_destino') ? TRUE : FALSE;
+            $apagar  = ($this->input->post('apagar_base') || $this->input->post('apagar_destino')) ? TRUE : FALSE;
 
             $resultado = $this->estoque_model->trocar_produtos($id_fica, $id_sai, $apagar, $this->usuario);
 
@@ -614,13 +650,13 @@ class Estoque extends MY_Controller
                 'saldo_final'        => $resultado['saldo_final'],
             ));
 
-            $msg = 'Troca efetuada com sucesso. Todas as referências do produto ' . $id_sai
-                 . ' foram transferidas para o produto ' . $id_fica . '.';
+            $msg = 'Troca efetuada com sucesso. Todas as referências do produto Base ' . $id_sai
+                 . ' foram transferidas para o produto Destino ' . $id_fica . '.';
             if ($resultado['apagado'])
             {
-                $msg .= ' O produto ' . $id_sai . ' foi apagado do cadastro.';
+                $msg .= ' O produto Base ' . $id_sai . ' foi apagado do cadastro.';
             }
-            $msg .= ' Saldo final do produto base: ' . numero_br($resultado['saldo_final']) . '.';
+            $msg .= ' Saldo final do produto Destino é: ' . numero_br($resultado['saldo_final']) . '.';
 
             $this->flash($msg);
             redirect('estoque/troca_produtos?cod_prod_fica=' . $id_fica);
