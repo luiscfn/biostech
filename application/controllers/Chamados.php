@@ -70,7 +70,7 @@ class Chamados extends MY_Controller
 
         $aba = (string) $this->input->get('aba');
         $abas = array('dados', 'cliente', 'equipamento', 'atendimento', 'defeitos', 'intervencoes',
-                      'pecas', 'servicos', 'contatos', 'financeiro', 'historico');
+                      'pecas', 'servicos', 'contatos', 'financeiro', 'encerramento', 'historico');
 
         if ( ! in_array($aba, $abas, TRUE))
         {
@@ -473,42 +473,89 @@ class Chamados extends MY_Controller
 
     public function encerrar($numero)
     {
-        $registro = $this->_exigir_registro($numero);
+        $this->_exigir_registro($numero);
 
-        if ($this->eh_post())
+        if ( ! $this->eh_post())
         {
-            $r = $this->chamado_model->encerrar($numero, $this->input->post(), $this->usuario);
+            redirect('chamados/ver/' . $numero . '?aba=encerramento');
+        }
 
-            if ($r['ok'])
+        $r = $this->chamado_model->encerrar($numero, $this->_dados_encerramento($numero), $this->usuario);
+
+        if ($r['ok'])
+        {
+            $msg = 'Encerramento efetuado. Total ' . moeda_br($r['total']) . '.';
+
+            if ( ! empty($r['foi_cr']))
             {
-                $msg = 'Encerramento efetuado. Total ' . moeda_br($r['total']) . '.';
-
-                if ( ! empty($r['foi_cr']))
-                {
-                    $msg .= ' Enviado para o Contas a Receber.';
-                }
-
-                if ( ! empty($r['baixa']['ignoradas']))
-                {
-                    $msg .= ' ' . $r['baixa']['ignoradas'] . ' peça(s) sem saldo não baixada(s).';
-                }
-
-                $this->flash($msg);
-                redirect('chamados/ver/' . $numero);
+                $msg .= ' Enviado para o Contas a Receber.';
             }
 
+            if ( ! empty($r['baixa']['ignoradas']))
+            {
+                $msg .= ' ' . $r['baixa']['ignoradas'] . ' peça(s) sem saldo não baixada(s).';
+            }
+
+            $this->flash($msg);
+            redirect('chamados/ver/' . $numero);
+        }
+
+        $this->flash($r['erro'], 'danger');
+        redirect('chamados/ver/' . $numero . '?aba=encerramento');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function gerar_recibo($numero)
+    {
+        $this->_exigir_registro($numero);
+
+        if ( ! $this->eh_post())
+        {
+            redirect('chamados/ver/' . $numero . '?aba=encerramento');
+        }
+
+        $r = $this->chamado_model->gerar_recibo($numero, $this->_dados_encerramento($numero), $this->usuario);
+
+        if ($r['ok'])
+        {
+            $this->flash('Recibo nº ' . $r['numero_recibo'] . ' gerado.');
+        }
+        else
+        {
             $this->flash($r['erro'], 'danger');
         }
 
-        $this->render('chamados/encerrar', array(
-            'registro'    => $registro,
-            'atendimento' => $this->chamado_model->atendimento($numero),
-            'pecas'       => $this->chamado_model->pecas($numero),
-            'servicos'    => $this->chamado_model->servicos($numero),
-            'parcelas'    => $this->chamado_model->parcelas($numero),
-            'plano'       => $this->chamado_model->plano($numero),
-            'total'       => $this->chamado_model->total_encerramento($numero),
-            'dominios'    => $this->mosaico_dominios(),
+        redirect('chamados/ver/' . $numero . '?aba=encerramento');
+    }
+
+    // ------------------------------------------------------------------
+
+    public function recibo($numero)
+    {
+        $registro = $this->chamado_model->por_numero($numero);
+
+        if (empty($registro))
+        {
+            show_404();
+        }
+
+        $plano = $this->chamado_model->plano($numero);
+
+        if (empty($plano['numero_recibo']))
+        {
+            $this->flash('Gere o recibo antes de abri-lo.', 'danger');
+            redirect('chamados/ver/' . $numero . '?aba=encerramento');
+        }
+
+        $this->load->view('chamados/recibo', array(
+            'registro'  => $registro,
+            'plano'     => $plano,
+            'parcelas'  => $this->chamado_model->parcelas($numero),
+            'pecas'     => $this->chamado_model->pecas($numero),
+            'servicos'  => $this->chamado_model->servicos($numero),
+            'total'     => $this->chamado_model->total_encerramento($numero),
+            'dominios'  => $this->mosaico_dominios(),
         ));
     }
 
@@ -928,6 +975,34 @@ class Chamados extends MY_Controller
 
         $ok = $this->chamado_model->alterar($numero, $dados, $this->usuario);
 
+        if ($ok)
+        {
+            $post = $this->input->post();
+            $plano = array();
+
+            foreach (array(
+                'condicao_pagamento_codigo',
+                'forma_recebimento_codigo',
+                'documento_codigo',
+                'valor_total',
+                'quantidade_parcelas',
+                'data_emissao',
+                'primeiro_vencimento',
+                'intervalo_dias',
+            ) as $campo)
+            {
+                if (array_key_exists($campo, $post))
+                {
+                    $plano[$campo] = $post[$campo];
+                }
+            }
+
+            if ( ! empty($plano))
+            {
+                $ok = $this->chamado_model->salvar_condicoes_pagamento($numero, $plano);
+            }
+        }
+
         $this->flash(
             $ok ? 'Custos atualizados.' : 'Não foi possível salvar. Registro encerrado não pode ser alterado.',
             $ok ? 'success' : 'danger'
@@ -1005,6 +1080,65 @@ class Chamados extends MY_Controller
     // ==================================================================
     // Helpers
     // ==================================================================
+
+    private function _dados_encerramento($numero)
+    {
+        $post = $this->input->post();
+        $registro = $this->chamado_model->por_numero($numero);
+        $plano = $this->chamado_model->plano($numero);
+        $at = $this->chamado_model->atendimento($numero);
+
+        $valor = function ($campo, $atual) use ($post) {
+            if (array_key_exists($campo, $post))
+            {
+                return $post[$campo];
+            }
+
+            return ($atual === NULL) ? '' : $atual;
+        };
+
+        $data_vencimento = ! empty($plano['data_vencimento_base']) ? $plano['data_vencimento_base'] : '';
+
+        $solucao_data = (array_key_exists('solucao_data', $post) && trim((string) $post['solucao_data']) !== '')
+            ? $post['solucao_data']
+            : ( ! empty($at['solucao_data']) ? $at['solucao_data'] : $data_vencimento);
+
+        $solucao_hora = (array_key_exists('solucao_hora', $post) && trim((string) $post['solucao_hora']) !== '')
+            ? $post['solucao_hora']
+            : ( ! empty($at['solucao_hora']) ? $at['solucao_hora'] : date('H:i'));
+
+        $tem_material = array_key_exists('tem_material_trabalho', $post)
+            ? strtoupper(trim((string) $post['tem_material_trabalho'])) === 'S'
+            : ( ! empty($plano['tem_material_trabalho']) && bd_bool($plano['tem_material_trabalho']));
+
+        $material_devolvido = array_key_exists('material_devolvido', $post)
+            ? strtoupper(trim((string) $post['material_devolvido'])) === 'S'
+            : ( ! empty($plano['material_devolvido']) && bd_bool($plano['material_devolvido']));
+
+        if ( ! $tem_material)
+        {
+            $material_devolvido = FALSE;
+        }
+
+        return array(
+            'valor_mao_obra'             => $valor('valor_mao_obra', $registro['valor_mao_obra']),
+            'material_fixacao'           => $valor('material_fixacao', $registro['material_fixacao']),
+            'acrescimo_custo'            => $valor('acrescimo_custo', $registro['acrescimo_custo']),
+            'valor_imposto'              => $valor('valor_imposto', $registro['valor_imposto']),
+            'valor_desconto'             => $valor('valor_desconto', $registro['valor_desconto']),
+            'data_emissao'               => ! empty($plano['data_emissao']) ? $plano['data_emissao'] : '',
+            'data_vencimento'            => $data_vencimento,
+            'forma_recebimento_codigo'   => ! empty($plano['forma_recebimento_codigo']) ? $plano['forma_recebimento_codigo'] : '',
+            'documento_codigo'           => ! empty($plano['documento_codigo']) ? $plano['documento_codigo'] : '',
+            'condicao_pagamento_codigo'  => ! empty($plano['condicao_pagamento_codigo']) ? $plano['condicao_pagamento_codigo'] : '',
+            'tem_material_trabalho'      => $tem_material,
+            'material_devolvido'         => $material_devolvido,
+            'solucao_data'               => $solucao_data,
+            'solucao_hora'               => $solucao_hora,
+        );
+    }
+
+    // ------------------------------------------------------------------
 
     private function _post_chamado()
     {

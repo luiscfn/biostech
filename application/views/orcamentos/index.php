@@ -9,6 +9,66 @@ foreach ($situacoes as $s) { $rotulo_situacao[(int) $s['codigo']] = $s['nome']; 
 $rotulo_resultado = array();
 foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']; }
 ?>
+<style>
+/* Pesquisa de orcamentos: rotulos acima dos campos, duas linhas de filtros */
+.filtros.filtros-orcamento {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 12px;
+}
+.filtros-orcamento .filtros-orcamento-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 14px;
+}
+.filtros-orcamento .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+}
+.filtros-orcamento .campo > label {
+    display: block;
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+.filtros-orcamento .campo input[type=text],
+.filtros-orcamento .campo input[type=date],
+.filtros-orcamento .campo select {
+    width: 100%;
+    min-width: 0;
+}
+.filtros-orcamento .campo-busca { flex: 1 1 300px; min-width: 260px; }
+.filtros-orcamento .campo-cliente { flex: 1 1 320px; min-width: 280px; }
+.filtros-orcamento .campo-cliente .autocomplete { min-width: 0; width: 100%; }
+.filtros-orcamento .campo-data { flex: 0 0 165px; }
+.filtros-orcamento .campo-situacao { flex: 0 1 180px; min-width: 150px; }
+.filtros-orcamento .campo-resultado { flex: 0 1 215px; min-width: 175px; }
+.filtros-orcamento .campo-os { flex: 0 1 140px; min-width: 125px; }
+.filtros-orcamento .campo-dim { flex: 0 1 210px; min-width: 175px; }
+.filtros-orcamento .filtro-acoes {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+    .filtros-orcamento .campo,
+    .filtros-orcamento .campo-busca,
+    .filtros-orcamento .campo-cliente,
+    .filtros-orcamento .campo-data,
+    .filtros-orcamento .campo-situacao,
+    .filtros-orcamento .campo-resultado,
+    .filtros-orcamento .campo-os,
+    .filtros-orcamento .campo-dim { flex: 1 1 100%; min-width: 0; }
+}
+</style>
 <div class="cartoes cartoes-estoque">
     <div class="cartao">
         <div class="rotulo">Orçamentos abertos</div>
@@ -48,58 +108,86 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
     </div>
 
     <div class="painel-corpo">
-        <form method="get" action="<?= site_url('orcamentos') ?>" class="filtros">
-            <input type="text" name="busca" value="<?= html_escape($filtros['busca']) ?>"
-                   placeholder="Número, atenção, cliente ou OS...">
+        <form method="get" action="<?= site_url('orcamentos') ?>" class="filtros filtros-orcamento">
+            <div class="filtros-orcamento-linha">
+                <div class="campo campo-busca">
+                    <label for="filtro-orc-busca">Número / atenção / cliente / OS</label>
+                    <input type="text" id="filtro-orc-busca" name="busca" value="<?= html_escape($filtros['busca']) ?>"
+                           placeholder="Número, atenção, cliente ou OS...">
+                </div>
 
-            <div class="autocomplete" data-url="<?= site_url('orcamentos/buscar_clientes') ?>" style="min-width:490px">
-                <input type="text" class="autocomplete-busca" placeholder="Cliente..."
-                       value="<?= $filtros['cliente'] > 0 ? html_escape($filtros['cliente_nome']) : '' ?>"
-                       autocomplete="off">
-                <input type="hidden" name="cliente" value="<?= $filtros['cliente'] > 0 ? (int) $filtros['cliente'] : '' ?>">
-                <div class="autocomplete-lista"></div>
+                <div class="campo campo-cliente">
+                    <label for="filtro-orc-cliente">Cliente</label>
+                    <div class="autocomplete" data-url="<?= site_url('orcamentos/buscar_clientes') ?>">
+                        <input type="text" id="filtro-orc-cliente" class="autocomplete-busca" placeholder="Cliente..."
+                               value="<?= $filtros['cliente'] > 0 ? html_escape($filtros['cliente_nome']) : '' ?>"
+                               autocomplete="off">
+                        <input type="hidden" name="cliente" value="<?= $filtros['cliente'] > 0 ? (int) $filtros['cliente'] : '' ?>">
+                        <div class="autocomplete-lista"></div>
+                    </div>
+                </div>
+
+                <div class="campo campo-data">
+                    <label for="filtro-orc-data-de">Data inicial</label>
+                    <input type="date" id="filtro-orc-data-de" name="data_de" value="<?= html_escape($filtros['data_de']) ?>" title="Data inicial">
+                </div>
+
+                <div class="campo campo-data">
+                    <label for="filtro-orc-data-ate">Data final</label>
+                    <input type="date" id="filtro-orc-data-ate" name="data_ate" value="<?= html_escape($filtros['data_ate']) ?>" title="Data final">
+                </div>
             </div>
 
-            <input type="date" name="data_de" value="<?= html_escape($filtros['data_de']) ?>" title="Data inicial">
-            <input type="date" name="data_ate" value="<?= html_escape($filtros['data_ate']) ?>" title="Data final">
+            <div class="filtros-orcamento-linha">
+                <div class="campo campo-situacao">
+                    <label for="filtro-orc-situacao">Situação</label>
+                    <select name="situacao" id="filtro-orc-situacao">
+                        <option value="">Todas</option>
+                        <?php foreach ($situacoes as $s): ?>
+                            <option value="<?= (int) $s['codigo'] ?>" <?= $filtros['situacao'] === (string) $s['codigo'] ? 'selected' : '' ?>>
+                                <?= html_escape($s['nome']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
 
-            <button type="submit" class="botao secundario">Pesquisar</button>
+                <div class="campo campo-resultado">
+                    <label for="filtro-orc-resultado">Resultado</label>
+                    <select name="resultado" id="filtro-orc-resultado">
+                        <option value="">Todos</option>
+                        <?php foreach ($resultados as $r): ?>
+                            <option value="<?= (int) $r['codigo'] ?>" <?= $filtros['resultado'] === (string) $r['codigo'] ? 'selected' : '' ?>>
+                                <?= html_escape($r['nome']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
 
-            <?php if ($tem_filtro): ?>
-                <a class="botao secundario" href="<?= site_url('orcamentos') ?>">Limpar</a>
-            <?php endif; ?>
+                <div class="campo campo-os">
+                    <label for="filtro-orc-os">OS</label>
+                    <select name="com_os" id="filtro-orc-os">
+                        <option value="">Todos</option>
+                        <option value="S" <?= $filtros['com_os'] === 'S' ? 'selected' : '' ?>>Com OS</option>
+                        <option value="N" <?= $filtros['com_os'] === 'N' ? 'selected' : '' ?>>Sem OS</option>
+                    </select>
+                </div>
 
-            <span class="quebra-filtros"></span>
+                <div class="campo campo-dim">
+                    <label for="filtro-orc-dim">Dimensionamento</label>
+                    <select name="com_dim" id="filtro-orc-dim">
+                        <option value="">Todos</option>
+                        <option value="S" <?= $filtros['com_dim'] === 'S' ? 'selected' : '' ?>>Com dimensionamento</option>
+                        <option value="N" <?= $filtros['com_dim'] === 'N' ? 'selected' : '' ?>>Sem dimensionamento</option>
+                    </select>
+                </div>
 
-            <select name="situacao">
-                <option value="">Situação</option>
-                <?php foreach ($situacoes as $s): ?>
-                    <option value="<?= (int) $s['codigo'] ?>" <?= $filtros['situacao'] === (string) $s['codigo'] ? 'selected' : '' ?>>
-                        <?= html_escape($s['nome']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-
-            <select name="resultado">
-                <option value="">Resultado</option>
-                <?php foreach ($resultados as $r): ?>
-                    <option value="<?= (int) $r['codigo'] ?>" <?= $filtros['resultado'] === (string) $r['codigo'] ? 'selected' : '' ?>>
-                        <?= html_escape($r['nome']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-
-            <select name="com_os">
-                <option value="">OS</option>
-                <option value="S" <?= $filtros['com_os'] === 'S' ? 'selected' : '' ?>>Com OS</option>
-                <option value="N" <?= $filtros['com_os'] === 'N' ? 'selected' : '' ?>>Sem OS</option>
-            </select>
-
-            <select name="com_dim">
-                <option value="">Dimensionamento</option>
-                <option value="S" <?= $filtros['com_dim'] === 'S' ? 'selected' : '' ?>>Com dimensionamento</option>
-                <option value="N" <?= $filtros['com_dim'] === 'N' ? 'selected' : '' ?>>Sem dimensionamento</option>
-            </select>
+                <div class="filtro-acoes">
+                    <button type="submit" class="botao secundario">Pesquisar</button>
+                    <?php if ($tem_filtro): ?>
+                        <a class="botao secundario" href="<?= site_url('orcamentos') ?>">Limpar</a>
+                    <?php endif; ?>
+                </div>
+            </div>
         </form>
     </div>
 

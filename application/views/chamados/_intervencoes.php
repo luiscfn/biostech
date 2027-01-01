@@ -13,6 +13,7 @@ $usuario_nome = isset($usuario_logado['nome'])
             <?= form_open('chamados/intervencoes/' . $registro['numero'], array(
                 'id'               => 'form-intervencao',
                 'data-confirmacao' => 'Confirma Inclusão do Registro?',
+                'novalidate'       => 'novalidate',
             )) ?>
                 <div class="form-grid">
                     <div class="campo curto">
@@ -55,7 +56,7 @@ $usuario_nome = isset($usuario_logado['nome'])
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao" id="intervencao-submit">Registrar Intervenção</button>
+                    <button type="submit" class="botao sucesso" id="intervencao-submit">Salvar Intervenção</button>
                     <button type="button" class="botao secundario" id="intervencao-cancelar">Cancelar</button>
                 </div>
             <?= form_close() ?>
@@ -157,6 +158,25 @@ $usuario_nome = isset($usuario_logado['nome'])
     var cancelar = document.getElementById('intervencao-cancelar');
     var usuarioAtual = usuario.value;
 
+    form.validarObrigatorios = function () {
+        var faltando = [];
+        if (data.value.trim() === '') { faltando.push('Data *'); }
+        if (hora.value.trim() === '') { faltando.push('Hora *'); }
+        if (usuario.value.trim() === '') { faltando.push('Usuário que cadastrou'); }
+        if (executou.value === '') { faltando.push('Técnico que executou o serviço'); }
+        if (descricao.value.trim() === '') { faltando.push('Descrição *'); }
+
+        if (faltando.length > 0) {
+            if (typeof window.chamadoAvisarCamposObrigatorios === 'function') {
+                window.chamadoAvisarCamposObrigatorios(faltando);
+            } else {
+                window.alert('Preencha os campos obrigatórios:\n- ' + faltando.join('\n- '));
+            }
+            return false;
+        }
+        return true;
+    };
+
     function modoIncluir() {
         form.setAttribute('action', acaoIncluir);
         form.setAttribute('data-confirmacao', 'Confirma Inclusão do Registro?');
@@ -169,8 +189,8 @@ $usuario_nome = isset($usuario_logado['nome'])
         fim.value = '';
         descricao.value = '';
         resolveu.checked = false;
-        submit.textContent = 'Registrar Intervenção';
-        submit.classList.remove('sucesso');
+        submit.textContent = 'Salvar Intervenção';
+        submit.classList.add('sucesso');
     }
 
     document.addEventListener('click', function (e) {

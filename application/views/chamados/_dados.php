@@ -10,8 +10,37 @@ $defeito_constatado = trim((string) $registro['defeito_constatado']) !== '' ? $r
 $servico_executado  = trim((string) $registro['servico_executado']) !== '' ? $registro['servico_executado'] : '';
 $observacao         = trim((string) $registro['observacao']) !== '' ? $registro['observacao'] : '';
 ?>
+<style>
+/* Aba Dados do chamado: rotulos fora da caixa, acima de cada campo */
+.chamado-aba-dados .detalhes-borda .detalhe {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.chamado-aba-dados .detalhe .rotulo {
+    margin-bottom: 0;
+    line-height: 1.3;
+}
+.chamado-aba-dados .detalhe .valor {
+    flex: 1 1 auto;
+    border: 1px solid #b9c6d8;
+    border-radius: 5px;
+    background: #fff;
+    padding: 8px 10px;
+    min-height: 35px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #1c2b3e;
+    box-sizing: border-box;
+}
+</style>
 
-<div class="painel-corpo">
+<div class="painel-corpo chamado-aba-dados">
     <div class="detalhes detalhes-borda">
         <div class="detalhe" style="grid-column: span 2;">
             <div class="rotulo">Defeito relatado</div>

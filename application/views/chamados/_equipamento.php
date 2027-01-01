@@ -12,7 +12,7 @@ $concluido = bd_bool($registro['encerrado'])
 <div class="painel-corpo">
     <?= form_open('chamados/equipamento/' . $registro['numero'], array('data-confirmacao' => 'Confirma Alteração do Registro?')) ?>
 
-        <h4 class="secao-titulo">Identificação</h4>
+        <h4 class="secao-titulo destaque">Identificação</h4>
 
         <div class="form-grid">
             <div class="campo quarto">

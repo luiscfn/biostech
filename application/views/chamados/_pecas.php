@@ -15,6 +15,7 @@ foreach ($pecas as $p)
             <?= form_open('chamados/pecas/' . $registro['numero'], array(
                 'id'               => 'form-peca-chamado',
                 'data-confirmacao' => 'Confirma Inclusão do Registro?',
+                'novalidate'       => 'novalidate',
             )) ?>
                 <div class="form-grid">
                     <div class="campo oitavo">
@@ -137,6 +138,32 @@ foreach ($pecas as $p)
     var valor = document.getElementById('valor_unitario');
     var submit = document.getElementById('peca-submit');
     var cancelar = document.getElementById('peca-cancelar');
+
+    form.validarObrigatorios = function (ev) {
+        var submitter = ev && ev.submitter ? ev.submitter : null;
+        if (submitter && submitter !== submit) {
+            return true;
+        }
+
+        var faltando = [];
+        if (String(produtoId.value || '').trim() === '') {
+            faltando.push('Produto *');
+        }
+        var qtd = parseInt(quantidade.value, 10);
+        if (quantidade.value.trim() === '' || isNaN(qtd) || qtd <= 0) {
+            faltando.push('Quantidade *');
+        }
+
+        if (faltando.length > 0) {
+            if (typeof window.chamadoAvisarCamposObrigatorios === 'function') {
+                window.chamadoAvisarCamposObrigatorios(faltando);
+            } else {
+                window.alert('Preencha os campos obrigatórios:\n- ' + faltando.join('\n- '));
+            }
+            return false;
+        }
+        return true;
+    };
 
     function modoIncluir() {
         form.setAttribute('action', acaoIncluir);

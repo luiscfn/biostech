@@ -25,7 +25,7 @@ $descricao_item = function ($item) {
     return trim((string) $item['descricao']);
 };
 
-// Quantidade sem separador de milhar (o layout legado exibe "1006", "100").
+// Quantidade com mascara de milhar (ex.: 1.006); preserva decimais quando existirem.
 $qtd_br = function ($valor) {
     if ($valor === NULL || $valor === '')
     {
@@ -34,9 +34,9 @@ $qtd_br = function ($valor) {
     $numero = (float) $valor;
     if (abs($numero - round($numero)) < 0.00001)
     {
-        return (string) (int) round($numero);
+        return number_format($numero, 0, ',', '.');
     }
-    return str_replace('.', ',', rtrim(rtrim(number_format($numero, 2, '.', ''), '0'), ','));
+    return rtrim(rtrim(number_format($numero, 2, ',', '.'), '0'), ',');
 };
 
 $subtotal = 0.0;
@@ -117,7 +117,7 @@ $valor_linha_unica = ($modelo === 'servicos');
             background: #e5e7eb;
             color: #000;
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 10pt;
+            font-size: 9.5pt;
             line-height: 1.35;
         }
 
@@ -174,24 +174,24 @@ $valor_linha_unica = ($modelo === 'servicos');
         .cab-b .logo { width: 34mm; }
         .cab-b .logo svg { width: 34mm; }
         .cab-b .empresa {
-            font-size: 12.2pt;
+            font-size: 11.6pt;
             letter-spacing: 0;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        .cab-b .doc-titulo { font-size: 18.5pt; letter-spacing: 1px; }
+        .cab-b .doc-titulo { font-size: 17.5pt; letter-spacing: 1px; }
         .logo { width: 36mm; line-height: 0; }
         .logo svg { width: 36mm; height: auto; display: block; }
         .empresa {
             text-align: center;
-            font-size: 16.5pt;
+            font-size: 15.5pt;
             font-weight: 700;
             white-space: nowrap;
             letter-spacing: .2px;
             min-width: 0;
         }
         .doc-titulo {
-            font-size: 21pt;
+            font-size: 19.5pt;
             font-weight: 700;
             letter-spacing: 1.5px;
             white-space: nowrap;
@@ -207,7 +207,7 @@ $valor_linha_unica = ($modelo === 'servicos');
             display: flex;
             align-items: baseline;
             gap: 11mm;
-            font-size: 11pt;
+            font-size: 10.5pt;
             white-space: nowrap;
         }
         .meta b { font-weight: 700; }
@@ -216,51 +216,59 @@ $valor_linha_unica = ($modelo === 'servicos');
             justify-content: center;
             gap: 13mm;
             margin-top: 1.5mm;
-            font-size: 11pt;
+            font-size: 10.5pt;
             white-space: nowrap;
         }
         .cab-b .doc-titulo { text-align: right; }
 
         /* ============ Bloco do cliente ============ */
+        /* Grade unica do cliente: as tres colunas mantem Cidade/Telefone
+           alinhados com Numero e Compl./Celular/At. na coluna da direita. */
         .cliente {
-            margin-top: 2px;
-            font-size: 10pt;
-            line-height: 1.55;
-        }
-        .cli-linha {
             display: grid;
+            grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.15fr) minmax(0, 1.35fr);
             column-gap: 6mm;
             align-items: baseline;
+            margin-top: 2px;
+            font-size: 9.6pt;
+            line-height: 1.65;
         }
-        .cli-1 { grid-template-columns: 1fr auto; }
-        .cli-2 { grid-template-columns: 2.5fr 1fr 1.3fr; }
-        .cli-3 { grid-template-columns: 1fr 1.3fr 1.2fr; }
-        .cli-4 { grid-template-columns: 1.1fr 1.6fr 1.3fr .9fr; }
-        .campo-cli {
+        .campo-cli,
+        .at {
             min-width: 0;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .cli-cliente { grid-column: 1 / 3; grid-row: 1; }
+        .cli-at      { grid-column: 3; grid-row: 1; }
+        .cli-end     { grid-column: 1; grid-row: 2; }
+        .cli-numero  { grid-column: 2; grid-row: 2; }
+        .cli-compl   { grid-column: 3; grid-row: 2; }
+        .cli-bairro  { grid-column: 1; grid-row: 3; }
+        .cli-cidade  { grid-column: 2; grid-row: 3; }
+        .cli-cep     { grid-column: 1; grid-row: 4; }
+        .cli-tel     { grid-column: 2; grid-row: 4; }
+        .cli-cel     { grid-column: 3; grid-row: 4; }
         .campo-cli .rot,
         .at .rot { font-weight: 700; margin-right: 5px; }
-        .at { white-space: nowrap; font-size: 11pt; }
+        .at { font-size: 10pt; }
 
         /* ============ Saudação / texto ============ */
         .saudacao {
-            font-size: 11.5pt;
+            font-size: 11pt;
             font-weight: 700;
             margin: 5px 0 3px;
         }
         .apresentacao {
-            font-size: 9.4pt;
+            font-size: 9pt;
             line-height: 1.4;
             text-align: justify;
             margin: 0 0 3px;
         }
         .servicos-corpo {
             margin: 5px 0 7px;
-            font-size: 10.3pt;
+            font-size: 9.8pt;
             font-weight: 700;
             line-height: 1.5;
             text-transform: uppercase;
@@ -280,26 +288,26 @@ $valor_linha_unica = ($modelo === 'servicos');
         table.produtos col.c-vu   { width: 25mm; }
         table.produtos col.c-vt   { width: 27mm; }
         table.produtos th {
-            font-size: 10.5pt;
+            font-size: 10pt;
             font-weight: 700;
             text-align: left;
             padding: 2px 5px 3px;
             border-bottom: 1.4px dashed #1a1a1a;
         }
-        table.produtos th.un,
-        table.produtos th.qt { text-align: center; }
+        table.produtos th.un { text-align: left; }
+        table.produtos th.qt { text-align: right; }
         table.produtos th.vu,
         table.produtos th.vt { text-align: right; }
         table.produtos td {
             padding: 2.5px 5px;
-            font-size: 9.6pt;
+            font-size: 9.2pt;
             line-height: 1.25;
             vertical-align: top;
             overflow-wrap: break-word;
         }
         table.produtos td.desc { padding-left: 4px; }
-        table.produtos td.un { text-align: center; white-space: nowrap; }
-        table.produtos td.qt { text-align: center; white-space: nowrap; }
+        table.produtos td.un { text-align: left; white-space: nowrap; }
+        table.produtos td.qt { text-align: right; white-space: nowrap; }
         table.produtos td.vu,
         table.produtos td.vt { text-align: right; white-space: nowrap; }
         table.produtos tbody tr { page-break-inside: avoid; break-inside: avoid; }
@@ -320,13 +328,13 @@ $valor_linha_unica = ($modelo === 'servicos');
         }
         .valor-bloco { padding-top: 3px; }
         .valor-linha {
-            font-size: 11.5pt;
+            font-size: 11pt;
             margin-bottom: 5px;
             white-space: nowrap;
         }
         .valor-linha .vb-val { font-weight: 700; margin-left: 14px; }
         .extenso {
-            font-size: 8.6pt;
+            font-size: 8.2pt;
             line-height: 1.5;
         }
         .extenso .xxxx { letter-spacing: 3px; margin-left: 6px; }
@@ -337,12 +345,12 @@ $valor_linha_unica = ($modelo === 'servicos');
             flex-wrap: wrap;
             gap: 6px 14px;
             margin: 8px 0 4px;
-            font-size: 12pt;
+            font-size: 11pt;
         }
         .valor-linha-unica .vb-val { font-weight: 700; }
-        .valor-linha-unica .extenso { font-size: 8.4pt; }
+        .valor-linha-unica .extenso { font-size: 8pt; }
 
-        .totais { font-size: 10pt; }
+        .totais { font-size: 9.6pt; }
         .linha-total {
             display: flex;
             align-items: baseline;
@@ -363,10 +371,10 @@ $valor_linha_unica = ($modelo === 'servicos');
             white-space: nowrap;
             font-variant-numeric: tabular-nums;
         }
-        .linha-total.destaque { font-weight: 700; font-size: 11.5pt; margin-top: 2px; }
-        .linha-total.destaque .lt-val { font-size: 12pt; }
-        .linha-total.sem-valor .lt-pontos { display: none; }
-        .linha-total.sem-valor .lt-unid { margin-right: 0; }
+        .linha-total.destaque { font-weight: 700; font-size: 11pt; margin-top: 2px; }
+        .linha-total.destaque .lt-val { font-size: 11.5pt; }
+        /* A linha de Custo Indireto mantem os mesmos pontos e unidade
+           "( R$)" alinhados das demais linhas, mesmo com valor em branco. */
 
         /* ============ Condições comerciais ============ */
         .condicoes {
@@ -381,7 +389,7 @@ $valor_linha_unica = ($modelo === 'servicos');
             display: flex;
             align-items: center;
             padding: 8px 10px;
-            font-size: 13.5pt;
+            font-size: 12.5pt;
             font-weight: 700;
             line-height: 1.25;
             border-right: 1.6px solid #000;
@@ -397,7 +405,7 @@ $valor_linha_unica = ($modelo === 'servicos');
             white-space: nowrap;
             gap: 6px;
             padding: 5px 8px;
-            font-size: 9.7pt;
+            font-size: 9.3pt;
             border-bottom: 1.2px solid #000;
         }
         .cond-cel > span { white-space: nowrap; }
@@ -415,7 +423,7 @@ $valor_linha_unica = ($modelo === 'servicos');
             grid-template-columns: 28mm 1fr;
             column-gap: 4mm;
             margin-top: 5px;
-            font-size: 10pt;
+            font-size: 9.6pt;
             line-height: 1.4;
             page-break-inside: avoid;
             break-inside: avoid;
@@ -425,7 +433,7 @@ $valor_linha_unica = ($modelo === 'servicos');
             white-space: pre-line;
             text-transform: uppercase;
             font-weight: 700;
-            font-size: 10pt;
+            font-size: 9.6pt;
         }
 
         /* ============ Assinaturas ============ */
@@ -438,8 +446,8 @@ $valor_linha_unica = ($modelo === 'servicos');
             break-inside: avoid;
         }
         .ass-rot {
-            font-size: 10.5pt;
-            margin-bottom: 5mm;
+            font-size: 10pt;
+            margin-bottom: 10mm;
             white-space: nowrap;
         }
         .ass-linha { border-top: 1.4px solid #000; }
@@ -452,10 +460,10 @@ $valor_linha_unica = ($modelo === 'servicos');
 
         /* ============ Rodapé ============ */
         .rodape {
-            margin-top: 4mm;
+            margin-top: 3mm;
             padding-top: 3px;
             border-top: 1.4px dashed #1a1a1a;
-            font-size: 8.6pt;
+            font-size: 8.2pt;
             white-space: nowrap;
         }
 
@@ -538,28 +546,21 @@ $valor_linha_unica = ($modelo === 'servicos');
 
     <!-- ============ CLIENTE ============ -->
     <section class="cliente">
-        <div class="cli-linha cli-1">
-            <div class="campo-cli"><span class="rot">Cliente :</span> <?= html_escape($cliente_nome) ?></div>
-            <?php if ($mostra_at): ?>
-                <div class="at"><span class="rot">At.:</span> <?= html_escape($atencao) ?></div>
-            <?php endif; ?>
-        </div>
-        <div class="cli-linha cli-2">
-            <div class="campo-cli"><span class="rot">End. :</span> <?= html_escape($cliente_end) ?></div>
-            <div class="campo-cli"><span class="rot">Número :</span> <?= html_escape($cliente_num) ?></div>
-            <div class="campo-cli"><span class="rot">Compl. :</span> <?= html_escape($cliente_compl) ?></div>
-        </div>
-        <div class="cli-linha cli-3">
-            <div class="campo-cli"><span class="rot">Bairro :</span> <?= html_escape($cliente_bairro) ?></div>
-            <div class="campo-cli"><span class="rot">Cidade :</span> <?= html_escape($cliente_cidade) ?></div>
-            <div></div>
-        </div>
-        <div class="cli-linha cli-4">
-            <div class="campo-cli"><span class="rot">CEP :</span> <?= html_escape($cliente_cep) ?></div>
-            <div class="campo-cli"><span class="rot">Telefone :</span> <?= html_escape($cliente_tel) ?></div>
-            <div class="campo-cli"><span class="rot">Celular :</span> <?= html_escape($cliente_cel) ?></div>
-            <div class="campo-cli"><span class="rot">Fax :</span> <?= html_escape($cliente_fax) ?></div>
-        </div>
+        <div class="campo-cli cli-cliente"><span class="rot">Cliente :</span> <?= html_escape($cliente_nome) ?></div>
+        <?php if ($mostra_at): ?>
+            <div class="at cli-at"><span class="rot">At.:</span> <?= html_escape($atencao) ?></div>
+        <?php endif; ?>
+
+        <div class="campo-cli cli-end"><span class="rot">End. :</span> <?= html_escape($cliente_end) ?></div>
+        <div class="campo-cli cli-numero"><span class="rot">Número :</span> <?= html_escape($cliente_num) ?></div>
+        <div class="campo-cli cli-compl"><span class="rot">Compl. :</span> <?= html_escape($cliente_compl) ?></div>
+
+        <div class="campo-cli cli-bairro"><span class="rot">Bairro :</span> <?= html_escape($cliente_bairro) ?></div>
+        <div class="campo-cli cli-cidade"><span class="rot">Cidade :</span> <?= html_escape($cliente_cidade) ?></div>
+
+        <div class="campo-cli cli-cep"><span class="rot">CEP :</span> <?= html_escape($cliente_cep) ?></div>
+        <div class="campo-cli cli-tel"><span class="rot">Telefone :</span> <?= html_escape($cliente_tel) ?></div>
+        <div class="campo-cli cli-cel"><span class="rot">Celular :</span> <?= html_escape($cliente_cel) ?></div>
     </section>
 
     <hr class="tracejada">
@@ -631,12 +632,13 @@ $valor_linha_unica = ($modelo === 'servicos');
 
     if ($totais_com_indireto)
     {
+        // Nulo/vazio exibe zero, mantendo o alinhamento da linha.
         $linhas_totais[] = array(
             'rotulo' => 'Custo Indireto',
-            'valor' => $custo_indireto > 0 ? moeda_br($custo_indireto) : '',
+            'valor' => moeda_br($custo_indireto),
             'unidade' => true,
             'destaque' => false,
-            'vazio' => $custo_indireto <= 0,
+            'vazio' => false,
         );
     }
 

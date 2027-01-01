@@ -36,12 +36,27 @@
 
         e.preventDefault();
 
+        if (typeof form.validarObrigatorios === 'function' && !form.validarObrigatorios(e)) {
+            return;
+        }
+
         if (typeof form.reportValidity === 'function' && !form.reportValidity()) {
             return;
         }
 
         confirmar(mensagem, function () { form.submit(); });
     });
+
+    // Exibe, em dialogo com botao Ok, a lista de campos obrigatorios faltando.
+    window.chamadoAvisarCamposObrigatorios = function (campos) {
+        var mensagem = 'Preencha os campos obrigatórios:\n- ' + campos.join('\n- ');
+
+        if (typeof window.avisoSistema === 'function') {
+            window.avisoSistema(mensagem);
+        } else {
+            window.alert(mensagem);
+        }
+    };
 
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-cancelar-form]');

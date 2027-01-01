@@ -3,6 +3,24 @@ $encerrado = bd_bool($registro['encerrado']);
 $total_previsto = (float) $total_previsto;
 $valor_plano = ! empty($plano['valor_total']) ? (float) $plano['valor_total'] : $total_previsto;
 $qtd_plano = ! empty($plano['quantidade_parcelas']) ? (int) $plano['quantidade_parcelas'] : 1;
+$intervalo_plano = 30;
+
+if (isset($plano['intervalo_dias']) && $plano['intervalo_dias'] !== NULL && $plano['intervalo_dias'] !== '')
+{
+    $intervalo_plano = (int) $plano['intervalo_dias'];
+}
+elseif ( ! empty($parcelas) && count($parcelas) > 1)
+{
+    $dias = (int) $parcelas[1]['dias'];
+    if ($dias >= 0)
+    {
+        $intervalo_plano = $dias;
+    }
+}
+elseif ( ! empty($parcelas) && count($parcelas) === 1)
+{
+    $intervalo_plano = 0;
+}
 
 $campos_custo = array(
     array('rotulo' => 'Vlr do Material',     'campo' => 'valor_material',   'soma' => 1,  'fixo' => TRUE,  'valor' => $registro['total_pecas']),
@@ -55,17 +73,40 @@ $campos_custo = array(
             </tbody>
         </table>
 
+        <?php if ( ! $encerrado): ?>
+            <input type="hidden" name="condicao_pagamento_codigo" id="custo_condicao_pagamento_codigo"
+                   value="<?= ! empty($plano['condicao_pagamento_codigo']) ? (int) $plano['condicao_pagamento_codigo'] : '' ?>">
+            <input type="hidden" name="forma_recebimento_codigo" id="custo_forma_recebimento_codigo"
+                   value="<?= ! empty($plano['forma_recebimento_codigo']) ? (int) $plano['forma_recebimento_codigo'] : '' ?>">
+            <input type="hidden" name="documento_codigo" id="custo_documento_codigo"
+                   value="<?= ! empty($plano['documento_codigo']) ? (int) $plano['documento_codigo'] : '' ?>">
+            <input type="hidden" name="valor_total" id="custo_valor_total"
+                   value="<?= moeda_br($valor_plano) ?>">
+            <input type="hidden" name="quantidade_parcelas" id="custo_quantidade_parcelas"
+                   value="<?= (int) $qtd_plano ?>">
+            <input type="hidden" name="data_emissao" id="custo_data_emissao"
+                   value="<?= html_escape( ! empty($plano['data_emissao']) ? $plano['data_emissao'] : date('Y-m-d')) ?>">
+            <input type="hidden" name="primeiro_vencimento" id="custo_primeiro_vencimento"
+                   value="<?= html_escape( ! empty($plano['data_vencimento_base']) ? $plano['data_vencimento_base'] : date('Y-m-d')) ?>">
+            <input type="hidden" name="intervalo_dias" id="custo_intervalo_dias"
+                   value="<?= isset($intervalo_plano) ? (int) $intervalo_plano : 30 ?>">
+        <?php endif; ?>
+
     <?php if ( ! $encerrado): ?>
         <?= form_close() ?>
     <?php endif; ?>
 
     <?php if ( ! $encerrado): ?>
-        <?= form_open('chamados/financeiro/' . $registro['numero'], array('data-confirmacao' => 'Confirma Alteração do Registro?')) ?>
+        <?= form_open('chamados/financeiro/' . $registro['numero'], array(
+            'id'               => 'form-financeiro-chamado',
+            'data-confirmacao' => 'Confirma Geração de Parcelas?',
+            'novalidate'       => 'novalidate',
+        )) ?>
             <div class="form-grid">
                 <div class="campo curto">
-                    <label for="valor_total">Valor total</label>
+                    <label for="valor_total">Valor total do custo</label>
                     <input type="text" inputmode="decimal" name="valor_total" id="valor_total"
-                           value="<?= moeda_br($valor_plano) ?>">
+                           value="<?= moeda_br($total_previsto) ?>" readonly>
                 </div>
                 <div class="campo curto">
                     <label for="quantidade_parcelas">Qtde Parcelas</label>
@@ -83,7 +124,7 @@ $campos_custo = array(
                 </div>
                 <div class="campo quarto">
                     <label for="intervalo_dias">Intervalo entre parcelas (dias)</label>
-                    <input type="number" min="1" name="intervalo_dias" id="intervalo_dias" value="30">
+                    <input type="number" min="0" name="intervalo_dias" id="intervalo_dias" value="<?= (int) $intervalo_plano ?>">
                 </div>
                 <div class="campo terco">
                     <label for="condicao_pagamento_codigo">Condição de pagamento</label>
@@ -213,6 +254,8 @@ $campos_custo = array(
     if (!tabela) { return; }
 
     var total = document.getElementById('custo_total');
+    var totalPlano = document.getElementById('valor_total');
+    var totalPlanoHidden = document.getElementById('custo_valor_total');
 
     function numero(valor) {
         if (typeof window.moedaNumero === 'function') {
@@ -236,7 +279,10 @@ $campos_custo = array(
             soma += numero(campo.value) * Number(campo.getAttribute('data-soma') || 1);
         });
 
-        total.value = formatar(soma);
+        var valor = formatar(soma);
+        total.value = valor;
+        if (totalPlano) { totalPlano.value = valor; }
+        if (totalPlanoHidden) { totalPlanoHidden.value = valor; }
     }
 
     tabela.addEventListener('input', function (e) {
@@ -244,5 +290,125 @@ $campos_custo = array(
             calcular();
         }
     });
+
+    calcular();
+})();
+</script>
+
+<script>
+(function () {
+    var mapa = [
+        ['condicao_pagamento_codigo', 'custo_condicao_pagamento_codigo'],
+        ['forma_recebimento_codigo', 'custo_forma_recebimento_codigo'],
+        ['documento_codigo', 'custo_documento_codigo'],
+        ['valor_total', 'custo_valor_total'],
+        ['quantidade_parcelas', 'custo_quantidade_parcelas'],
+        ['data_emissao', 'custo_data_emissao'],
+        ['primeiro_vencimento', 'custo_primeiro_vencimento'],
+        ['intervalo_dias', 'custo_intervalo_dias']
+    ];
+
+    function sincronizar() {
+        mapa.forEach(function (par) {
+            var origem = document.getElementById(par[0]);
+            var destino = document.getElementById(par[1]);
+            if (origem && destino) {
+                destino.value = origem.value;
+            }
+        });
+    }
+
+    mapa.forEach(function (par) {
+        var origem = document.getElementById(par[0]);
+        if (origem) {
+            origem.addEventListener('change', sincronizar);
+            origem.addEventListener('input', sincronizar);
+        }
+    });
+
+    var formCustos = document.getElementById('form-custo-final');
+    if (formCustos) {
+        formCustos.addEventListener('submit', sincronizar);
+    }
+
+    sincronizar();
+})();
+</script>
+
+<script>
+(function () {
+    var form = document.getElementById('form-financeiro-chamado');
+    if (!form) { return; }
+
+    var valorTotal = document.getElementById('valor_total');
+    var quantidade = document.getElementById('quantidade_parcelas');
+    var dataEmissao = document.getElementById('data_emissao');
+    var primeiroVencimento = document.getElementById('primeiro_vencimento');
+    var intervalo = document.getElementById('intervalo_dias');
+    var forma = document.getElementById('forma_recebimento_codigo');
+    var documento = document.getElementById('documento_codigo');
+
+    function numero(valor) {
+        if (typeof window.moedaNumero === 'function') {
+            return window.moedaNumero(valor);
+        }
+        var n = parseFloat(String(valor || '').replace(/\./g, '').replace(',', '.'));
+        return isNaN(n) ? 0 : n;
+    }
+
+    function inteiro(valor) {
+        var texto = String(valor === undefined || valor === null ? '' : valor).trim();
+        if (texto === '' || !/^-?\d+$/.test(texto)) { return NaN; }
+        return parseInt(texto, 10);
+    }
+
+    form.validarObrigatorios = function () {
+        var faltando = [];
+
+        if (String(valorTotal.value || '').trim() === '' || numero(valorTotal.value) <= 0) {
+            faltando.push('Valor Total (maior que zero)');
+        }
+
+        var qtd = inteiro(quantidade.value);
+        if (String(quantidade.value || '').trim() === '' || isNaN(qtd) || qtd <= 0) {
+            faltando.push('Qtde Parcelas (maior que zero)');
+        } else if (qtd > 12) {
+            faltando.push('Qtde Parcelas (máximo 12)');
+        }
+
+        if (String(dataEmissao.value || '').trim() === '') {
+            faltando.push('Data de emissão');
+        }
+
+        if (String(primeiroVencimento.value || '').trim() === '') {
+            faltando.push('1º Vencimento');
+        }
+
+        var dias = inteiro(intervalo.value);
+        if (String(intervalo.value || '').trim() === '' || isNaN(dias) || dias < 0) {
+            faltando.push('Intervalo entre parcelas (dias) (não pode ser negativo)');
+        }
+
+        if (String(forma.value || '').trim() === '') {
+            faltando.push('Forma de recebimento');
+        }
+
+        if (String(documento.value || '').trim() === '') {
+            faltando.push('Documento');
+        }
+
+        if (faltando.length > 0) {
+            if (typeof window.chamadoAvisarCamposObrigatorios === 'function') {
+                window.chamadoAvisarCamposObrigatorios(faltando);
+            } else if (typeof window.avisoSistema === 'function') {
+                window.avisoSistema('Preencha os campos obrigatórios:\n- ' + faltando.join('\n- '));
+            } else {
+                window.alert('Preencha os campos obrigatórios:\n- ' + faltando.join('\n- '));
+            }
+            return false;
+        }
+
+        return true;
+    };
 })();
 </script>

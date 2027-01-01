@@ -1470,26 +1470,55 @@ class Chamado_model extends MY_Model
     public function emite_parcelas($numero, $dados, $usuario)
     {
         $total = isset($dados['valor_total']) ? (float) moeda_para_float($dados['valor_total']) : 0;
-        $qtd   = isset($dados['quantidade_parcelas']) ? (int) $dados['quantidade_parcelas'] : 1;
 
-        if ($qtd < 1 || $qtd > 12)
+        if ($total <= 0)
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe o Valor Total maior que zero.');
+        }
+
+        $qtd_txt = isset($dados['quantidade_parcelas']) ? trim((string) $dados['quantidade_parcelas']) : '';
+
+        if ($qtd_txt === '' || ! ctype_digit($qtd_txt) || (int) $qtd_txt <= 0)
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe a Quantidade de Parcelas maior que zero.');
+        }
+
+        $qtd = (int) $qtd_txt;
+
+        if ($qtd > 12)
         {
             return array('ok' => FALSE, 'erro' => 'Quantidade de Parcelas deve ser entre 1 e 12.');
         }
-        if (empty($dados['data_emissao']))
+        if (empty($dados['data_emissao']) || trim((string) $dados['data_emissao']) === '')
         {
             return array('ok' => FALSE, 'erro' => 'Informe a Data de Emissão.');
         }
-        if (empty($dados['primeiro_vencimento']))
+        if (empty($dados['primeiro_vencimento']) || trim((string) $dados['primeiro_vencimento']) === '')
         {
             return array('ok' => FALSE, 'erro' => 'Informe a Data de vencimento.');
         }
 
-        $intervalo = isset($dados['intervalo_dias']) ? (int) $dados['intervalo_dias'] : 30;
+        $intervalo_txt = isset($dados['intervalo_dias']) ? trim((string) $dados['intervalo_dias']) : '';
 
-        if ($intervalo < 1)
+        if ($intervalo_txt === '' || ! preg_match('/^-?\d+$/', $intervalo_txt) || (int) $intervalo_txt < 0)
         {
-            return array('ok' => FALSE, 'erro' => 'Informe o Intervalo de Dias das Parcelas.');
+            return array('ok' => FALSE, 'erro' => 'Informe o Intervalo de Dias das Parcelas (não pode ser negativo).');
+        }
+
+        $intervalo = (int) $intervalo_txt;
+
+        $forma = isset($dados['forma_recebimento_codigo']) ? trim((string) $dados['forma_recebimento_codigo']) : '';
+
+        if ($forma === '' || (int) $forma <= 0)
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe a Forma de Recebimento.');
+        }
+
+        $documento = isset($dados['documento_codigo']) ? trim((string) $dados['documento_codigo']) : '';
+
+        if ($documento === '' || (int) $documento <= 0)
+        {
+            return array('ok' => FALSE, 'erro' => 'Informe o Documento.');
         }
 
         $valores = $this->distribuir($total, $qtd);
@@ -1608,6 +1637,44 @@ class Chamado_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Registro já está encerrado.');
         }
 
+        $data_vencimento = isset($dados['data_vencimento']) ? trim((string) $dados['data_vencimento']) : '';
+        $forma_codigo = isset($dados['forma_recebimento_codigo']) ? trim((string) $dados['forma_recebimento_codigo']) : '';
+        $documento_codigo = isset($dados['documento_codigo']) ? trim((string) $dados['documento_codigo']) : '';
+        $condicao_codigo = isset($dados['condicao_pagamento_codigo']) ? trim((string) $dados['condicao_pagamento_codigo']) : '';
+        $parcelas = $this->parcelas($numero);
+        $sem_valor = ((int) $forma_codigo === 8);
+
+        $faltando = array();
+
+        if ($data_vencimento === '')
+        {
+            $faltando[] = 'Data de Vencimento';
+        }
+        if ($documento_codigo === '' || (int) $documento_codigo <= 0)
+        {
+            $faltando[] = 'Tipo de Documento';
+        }
+        if ($forma_codigo === '' || (int) $forma_codigo <= 0)
+        {
+            $faltando[] = 'Forma de Recebimento';
+        }
+        if ($condicao_codigo === '' || (int) $condicao_codigo <= 0)
+        {
+            $faltando[] = 'Prazo de Pagamento';
+        }
+        if ( ! $sem_valor && empty($parcelas))
+        {
+            $faltando[] = 'Parcelas geradas';
+        }
+
+        if ( ! empty($faltando))
+        {
+            return array(
+                'ok'   => FALSE,
+                'erro' => "Preencha os campos obrigatórios:\n- " . implode("\n- ", $faltando),
+            );
+        }
+
         if ((int) $c['qtd_intervencoes'] === 0)
         {
             return array('ok' => FALSE, 'erro' => 'Deve haver pelo menos uma intervenção.');
@@ -1628,24 +1695,13 @@ class Chamado_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Informe a Data e Hora da Conclusão.');
         }
 
-        $forma = isset($dados['forma_recebimento_codigo']) && $dados['forma_recebimento_codigo'] !== ''
-            ? (int) $dados['forma_recebimento_codigo']
-            : NULL;
-
-        $sem_valor = ($forma === 8);
+        $forma = (int) $forma_codigo;
 
         $total = $this->total_encerramento($numero, $dados);
 
         if ( ! $sem_valor && $total <= 0)
         {
             return array('ok' => FALSE, 'erro' => 'Informe o Valor do Pagamento na aba do Financeiro.');
-        }
-
-        $parcelas = $this->parcelas($numero);
-
-        if ( ! $sem_valor && empty($parcelas))
-        {
-            return array('ok' => FALSE, 'erro' => 'Para cadastrar no Contas a Receber pelo menos a 1a parcela deve ser informada na aba do Financeiro.');
         }
 
         $this->db->trans_start();
@@ -1661,6 +1717,9 @@ class Chamado_model extends MY_Model
             'valor_desconto'   => $this->dinheiro(moeda_para_float(isset($dados['valor_desconto']) ? $dados['valor_desconto'] : $c['valor_desconto'])),
             'qtd_parcelas'     => $sem_valor ? 0 : count($parcelas),
         ));
+
+        // 1.1) dados do pagamento / recibo (plano do encerramento)
+        $this->_salvar_plano_pagamento($numero, $dados, $total);
 
         // 2) contas a receber (somente se ainda nao existir titulo para a OS)
         $foi_cr = FALSE;
@@ -1694,6 +1753,7 @@ class Chamado_model extends MY_Model
                         'chamado_numero'  => $numero,
                         'tipo'            => 1,
                         'forma_recebimento_codigo' => $forma,
+                        'documento_codigo' => isset($dados['documento_codigo']) ? $this->inteiro_ou_nulo($dados['documento_codigo']) : NULL,
                         'dias'            => (int) $p['dias'],
                         'data_vencimento' => $p['vencimento'],
                         'valor'           => $this->dinheiro($p['valor']),
@@ -1758,6 +1818,280 @@ class Chamado_model extends MY_Model
             'baixa'   => $baixa,
             'total'   => $total,
         );
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Gera o numero sequencial do recibo e grava os dados do pagamento.
+     */
+    public function gerar_recibo($numero, $dados, $usuario)
+    {
+        $c = $this->por_numero($numero);
+
+        if (empty($c))
+        {
+            return array('ok' => FALSE, 'erro' => 'Registro não encontrado.');
+        }
+
+        $plano = $this->plano($numero);
+
+        if ( ! empty($plano['numero_recibo']))
+        {
+            return array(
+                'ok'   => FALSE,
+                'erro' => 'Recibo nº ' . (int) $plano['numero_recibo'] . ' já foi gerado para este registro.',
+            );
+        }
+
+        $numero_recibo = $this->numeracao->numero('RECIBO');
+
+        if ($numero_recibo === FALSE)
+        {
+            return array('ok' => FALSE, 'erro' => 'Não foi possível gerar o número do recibo.');
+        }
+
+        $dados['numero_recibo'] = $numero_recibo;
+
+        $this->db->trans_start();
+
+        if ( ! bd_bool($c['encerrado']))
+        {
+            $this->_update(T_CHAMADOS, 'numero', $numero, array(
+                'valor_material'   => $this->dinheiro((float) $c['total_pecas']),
+                'valor_servico'    => $this->dinheiro((float) $c['total_servicos']),
+                'valor_mao_obra'   => $this->dinheiro(moeda_para_float(isset($dados['valor_mao_obra']) ? $dados['valor_mao_obra'] : $c['valor_mao_obra'])),
+                'valor_imposto'    => $this->dinheiro(moeda_para_float(isset($dados['valor_imposto']) ? $dados['valor_imposto'] : $c['valor_imposto'])),
+                'acrescimo_custo'  => $this->dinheiro(moeda_para_float(isset($dados['acrescimo_custo']) ? $dados['acrescimo_custo'] : $c['acrescimo_custo'])),
+                'material_fixacao' => $this->dinheiro(moeda_para_float(isset($dados['material_fixacao']) ? $dados['material_fixacao'] : $c['material_fixacao'])),
+                'valor_desconto'   => $this->dinheiro(moeda_para_float(isset($dados['valor_desconto']) ? $dados['valor_desconto'] : $c['valor_desconto'])),
+            ));
+        }
+
+        $this->_salvar_plano_pagamento($numero, $dados, $this->total_encerramento($numero, $dados));
+        $this->_evento($numero, 'recibo', 'Recibo ' . $numero_recibo . ' gerado', $usuario['login']);
+
+        $this->db->trans_complete();
+
+        if ( ! $this->db->trans_status())
+        {
+            return array('ok' => FALSE, 'erro' => 'Não foi possível gerar o recibo.');
+        }
+
+        return array('ok' => TRUE, 'erro' => NULL, 'numero_recibo' => $numero_recibo);
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Grava as condicoes de pagamento (plano) sem gerar/alterar parcelas.
+     */
+    public function salvar_condicoes_pagamento($numero, $dados)
+    {
+        $c = $this->por_numero($numero);
+
+        if (empty($c) || bd_bool($c['encerrado']))
+        {
+            return FALSE;
+        }
+
+        $campos = array();
+
+        foreach (array('condicao_pagamento_codigo', 'forma_recebimento_codigo', 'documento_codigo') as $campo)
+        {
+            if (array_key_exists($campo, $dados))
+            {
+                $campos[$campo] = $this->inteiro_ou_nulo($dados[$campo]);
+            }
+        }
+
+        if (array_key_exists('data_emissao', $dados))
+        {
+            $campos['data_emissao'] = $this->nullify($dados['data_emissao']);
+        }
+
+        $primeiro_vencimento = NULL;
+        if (array_key_exists('primeiro_vencimento', $dados))
+        {
+            $primeiro_vencimento = $this->nullify($dados['primeiro_vencimento']);
+            $campos['data_vencimento'] = $primeiro_vencimento;
+        }
+        elseif (array_key_exists('data_vencimento', $dados))
+        {
+            $primeiro_vencimento = $this->nullify($dados['data_vencimento']);
+            $campos['data_vencimento'] = $primeiro_vencimento;
+        }
+
+        if (array_key_exists('valor_total', $dados))
+        {
+            $total = moeda_para_float($dados['valor_total']);
+            if ($total !== NULL && (float) $total > 0)
+            {
+                $campos['valor_total'] = $this->dinheiro($total);
+            }
+        }
+
+        $qtd = NULL;
+        if (array_key_exists('quantidade_parcelas', $dados))
+        {
+            $qtd_txt = trim((string) $dados['quantidade_parcelas']);
+            if ($qtd_txt !== '' && ctype_digit($qtd_txt) && (int) $qtd_txt > 0)
+            {
+                $qtd = (int) $qtd_txt;
+                if ($qtd > 12)
+                {
+                    $qtd = 12;
+                }
+                $campos['quantidade_parcelas'] = $qtd;
+            }
+        }
+
+        $intervalo = NULL;
+        if (array_key_exists('intervalo_dias', $dados))
+        {
+            $intervalo_txt = trim((string) $dados['intervalo_dias']);
+            if ($intervalo_txt !== '' && preg_match('/^-?\d+$/', $intervalo_txt) && (int) $intervalo_txt >= 0)
+            {
+                $intervalo = (int) $intervalo_txt;
+                $campos['intervalo_dias'] = $intervalo;
+            }
+        }
+
+        if (empty($campos))
+        {
+            return TRUE;
+        }
+
+        $plano = $this->plano($numero);
+
+        $this->db->trans_start();
+        $this->_salvar_plano_pagamento($numero, $campos, $this->total_encerramento($numero));
+
+        // Se ja existem parcelas e os dados de vencimento/intervalo foram informados,
+        // atualiza as parcelas existentes sem regerar valores/quantidade.
+        if ($primeiro_vencimento !== NULL || $intervalo !== NULL)
+        {
+            $parcelas = $this->parcelas($numero);
+
+            if ( ! empty($parcelas))
+            {
+                if ($primeiro_vencimento === NULL && ! empty($plano['data_vencimento_base']))
+                {
+                    $primeiro_vencimento = $plano['data_vencimento_base'];
+                }
+
+                if ($intervalo === NULL)
+                {
+                    $intervalo = (count($parcelas) > 1) ? (int) $parcelas[1]['dias'] : 0;
+                }
+
+                if ($primeiro_vencimento !== NULL)
+                {
+                    foreach ($parcelas as $p)
+                    {
+                        $numero_parcela = (int) $p['numero'];
+                        $dias = ($numero_parcela === 1) ? 0 : $intervalo;
+                        $venc = date('Y-m-d', strtotime($primeiro_vencimento . ' +' . (($numero_parcela - 1) * $intervalo) . ' days'));
+
+                        $this->db->query(
+                            "UPDATE " . T_CHAMADO_PARCELAS . "
+                                SET dias = ?, vencimento = ?
+                              WHERE chamado_numero = ? AND numero = ?",
+                            array($dias, $venc, $numero, $numero_parcela)
+                        );
+                    }
+                }
+            }
+        }
+
+        $this->db->trans_complete();
+
+        return $this->db->trans_status();
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Grava os campos do plano de pagamento usados no encerramento/recibo.
+     */
+    private function _salvar_plano_pagamento($numero, $dados, $total = NULL)
+    {
+        $campos = array();
+
+        if (array_key_exists('data_emissao', $dados))
+        {
+            $campos['data_emissao'] = $this->nullify($dados['data_emissao']);
+        }
+        if (array_key_exists('data_vencimento', $dados))
+        {
+            $campos['data_vencimento_base'] = $this->nullify($dados['data_vencimento']);
+        }
+        if (array_key_exists('forma_recebimento_codigo', $dados))
+        {
+            $campos['forma_recebimento_codigo'] = $this->inteiro_ou_nulo($dados['forma_recebimento_codigo']);
+        }
+        if (array_key_exists('documento_codigo', $dados))
+        {
+            $campos['documento_codigo'] = $this->inteiro_ou_nulo($dados['documento_codigo']);
+        }
+        if (array_key_exists('condicao_pagamento_codigo', $dados))
+        {
+            $campos['condicao_pagamento_codigo'] = $this->inteiro_ou_nulo($dados['condicao_pagamento_codigo']);
+        }
+        if (array_key_exists('tem_material_trabalho', $dados))
+        {
+            $campos['tem_material_trabalho'] = ! empty($dados['tem_material_trabalho']);
+        }
+        if (array_key_exists('material_devolvido', $dados))
+        {
+            $campos['material_devolvido'] = ! empty($dados['material_devolvido']);
+        }
+        if (array_key_exists('numero_recibo', $dados))
+        {
+            $campos['numero_recibo'] = $this->inteiro_ou_nulo($dados['numero_recibo']);
+        }
+        if (array_key_exists('valor_total', $dados))
+        {
+            $campos['valor_total'] = $this->dinheiro(moeda_para_float($dados['valor_total']));
+        }
+        if (array_key_exists('quantidade_parcelas', $dados))
+        {
+            $qtd = (int) $dados['quantidade_parcelas'];
+            if ($qtd > 0)
+            {
+                $campos['quantidade_parcelas'] = $qtd;
+            }
+        }
+        if (array_key_exists('intervalo_dias', $dados))
+        {
+            $intervalo_txt = trim((string) $dados['intervalo_dias']);
+            if ($intervalo_txt !== '' && preg_match('/^-?\d+$/', $intervalo_txt) && (int) $intervalo_txt >= 0)
+            {
+                $campos['intervalo_dias'] = (int) $intervalo_txt;
+            }
+        }
+
+        $plano = $this->plano($numero);
+
+        if (empty($plano))
+        {
+            $novo = array_merge(array(
+                'chamado_numero'        => $numero,
+                'valor_total'           => $this->dinheiro($total !== NULL ? $total : 0),
+                'quantidade_parcelas'   => 1,
+                'tem_material_trabalho' => FALSE,
+                'material_devolvido'    => FALSE,
+            ), $campos);
+
+            $this->_insert(T_CHAMADO_PLANOS, $novo);
+            return;
+        }
+
+        if ( ! empty($campos))
+        {
+            $campos['updated_at'] = date('Y-m-d H:i:s');
+            $this->_update(T_CHAMADO_PLANOS, 'chamado_numero', $numero, $campos);
+        }
     }
 
     // ------------------------------------------------------------------

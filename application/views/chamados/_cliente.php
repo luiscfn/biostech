@@ -23,7 +23,7 @@ function _cli_campo($rotulo, $valor, $classe = '', $id = '')
     <div class="bloco-inclusao">
         <h4 class="secao-titulo">Alterar cliente</h4>
 
-        <?php if ( ! $impedimento['ok']): ?>
+        <?php if ( ! $impedimento['ok'] && strpos((string) $impedimento['motivo'], 'já possui o orçamento') === FALSE): ?>
             <div class="flash erro" style="margin-bottom:12px"><?= html_escape($impedimento['motivo']) ?></div>
         <?php endif; ?>
 

@@ -11,6 +11,7 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
             <?= form_open('chamados/contatos/' . $registro['numero'], array(
                 'id'               => 'form-contato-chamado',
                 'data-confirmacao' => 'Confirma Inclusão do Registro?',
+                'novalidate'       => 'novalidate',
             )) ?>
                 <div class="form-grid">
                     <div class="campo curto">
@@ -43,7 +44,7 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
                 </div>
 
                 <div class="form-acoes">
-                    <button type="submit" class="botao" id="contato-submit">Registrar Contato</button>
+                    <button type="submit" class="botao sucesso" id="contato-submit">Salvar Contato</button>
                     <button type="button" class="botao secundario" id="contato-cancelar" data-cancelar-form>Cancelar</button>
                 </div>
             <?= form_close() ?>
@@ -141,6 +142,24 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
     var submit = document.getElementById('contato-submit');
     var cancelar = document.getElementById('contato-cancelar');
 
+    form.validarObrigatorios = function () {
+        var faltando = [];
+        if (data.value.trim() === '') { faltando.push('Data *'); }
+        if (hora.value.trim() === '') { faltando.push('Hora *'); }
+        if (contato.value.trim() === '') { faltando.push('Pessoa contatada'); }
+        if (descricao.value.trim() === '') { faltando.push('Descrição *'); }
+
+        if (faltando.length > 0) {
+            if (typeof window.chamadoAvisarCamposObrigatorios === 'function') {
+                window.chamadoAvisarCamposObrigatorios(faltando);
+            } else {
+                window.alert('Preencha os campos obrigatórios:\n- ' + faltando.join('\n- '));
+            }
+            return false;
+        }
+        return true;
+    };
+
     function modoIncluir() {
         form.setAttribute('action', acaoIncluir);
         form.setAttribute('data-confirmacao', 'Confirma Inclusão do Registro?');
@@ -152,8 +171,8 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
         proximoHora.value = '';
         descricao.value = '';
         concluido.checked = false;
-        submit.textContent = 'Registrar Contato';
-        submit.classList.remove('sucesso');
+        submit.textContent = 'Salvar Contato';
+        submit.classList.add('sucesso');
     }
 
     document.addEventListener('click', function (e) {

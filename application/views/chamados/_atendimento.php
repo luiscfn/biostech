@@ -73,7 +73,7 @@ $concluido = bd_bool($registro['encerrado'])
         </div>
 
         <div class="form-grid">
-            <div class="campo oitavo">
+            <div class="campo full">
                 <label for="local_atendimento">Local de atendimento</label>
                 <input type="text" name="local_atendimento" id="local_atendimento" value="<?= html_escape(_at_valor($atendimento, 'local_atendimento')) ?>" maxlength="50">
             </div>

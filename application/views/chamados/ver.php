@@ -18,6 +18,7 @@ $abas = array(
     'pecas'        => 'Peças',
     'contatos'     => 'Contatos',
     'financeiro'   => 'Financeiro',
+    'encerramento' => 'Encerramento',
     'historico'    => 'Histórico',
 );
 ?>
@@ -42,7 +43,7 @@ $abas = array(
                         <button type="submit" class="botao secundario pequeno">Gerar <?= $registro['categoria'] === 'Chamado' ? 'Ordem de Serviço' : 'Chamado' ?></button>
                     <?= form_close() ?>
                 <?php endif; ?>
-                <a class="botao pequeno" href="<?= site_url('chamados/encerrar/' . $registro['numero']) ?>">Encerrar</a>
+                <a class="botao pequeno" href="<?= site_url('chamados/ver/' . $registro['numero']) ?>?aba=encerramento">Encerrar</a>
             <?php endif; ?>
 
             <a class="botao secundario pequeno" href="<?= site_url('chamados/imprimir/' . $registro['numero']) ?>" target="_blank">Imprimir</a>

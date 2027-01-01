@@ -466,6 +466,7 @@ CREATE TABLE IF NOT EXISTS {schema}.biostech_chamado_planos_pagamento (
     cliente_nota_id         integer REFERENCES {schema}.biostech_clientes(id),
     valor_total             numeric(15,2) NOT NULL DEFAULT 0,
     quantidade_parcelas     smallint NOT NULL DEFAULT 1,
+    intervalo_dias          smallint,
     tem_material_trabalho   boolean NOT NULL DEFAULT false,
     material_devolvido      boolean NOT NULL DEFAULT false,
     numero_recibo           integer,

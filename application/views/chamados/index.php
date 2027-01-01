@@ -59,7 +59,7 @@
                 </select>
             </div>
 
-            <div class="campo" style="min-width:180px; flex:0 1 200px;">
+            <div class="campo" style="min-width:230px; flex:0 1 250px;">
                 <label>Situação</label>
                 <select name="situacao">
                     <option value="">Todas</option>

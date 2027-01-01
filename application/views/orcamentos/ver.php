@@ -1,3 +1,13 @@
+<style>
+/* Cartoes do topo do orcamento: 5 campos na mesma fileira em telas largas */
+.orc-detalhes-topo { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 16px; }
+@media (max-width: 1280px) {
+    .orc-detalhes-topo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+    .orc-detalhes-topo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
 <?php
 $pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
 $tem_os      = ! empty($registro['chamado_numero']);
@@ -49,6 +59,15 @@ $abas_rotulos = array(
 
         <div class="acoes-ficha">
             <?php if ($pode_editar): ?>
+                <?= form_open('orcamentos/excluir/' . $registro['numero'], array('style' => 'display:inline')) ?>
+                    <button type="submit" class="botao perigo pequeno"
+                            <?= empty($impedimentos_exclusao) ? '' : 'disabled title="' . html_escape(implode(' ', $impedimentos_exclusao)) . '"' ?>
+                            data-confirmar-exclusao="Confirma Exclusão do Registro Orçamento <?= (int) $registro['numero'] ?>?"
+                            data-confirmar-detalhe="A exclusão remove itens, serviços, contatos e o log do orçamento. A operação não pode ser desfeita.">
+                        Excluir Orçamento
+                    </button>
+                <?= form_close() ?>
+
                 <button type="button" class="botao sucesso pequeno" id="btn-status-dados">Alterar Status / Datas</button>
                 <button type="button" class="botao secundario pequeno" id="btn-editar-dados">Editar Dados</button>
 
@@ -75,7 +94,7 @@ $abas_rotulos = array(
     </div>
 
     <div class="painel-corpo">
-        <div class="detalhes">
+        <div class="detalhes detalhes-borda orc-detalhes-topo">
             <div class="detalhe">
                 <div class="rotulo">Cliente</div>
                 <div class="valor">

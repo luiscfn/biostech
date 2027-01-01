@@ -295,6 +295,7 @@ if (isset($CI_val->form_validation) && is_object($CI_val->form_validation)) {
     <div class="modal-confirmacao-caixa">
         <h4 id="modal-confirmar-exclusao-titulo">Confirma&ccedil;&atilde;o</h4>
         <p id="modal-confirmar-exclusao-msg" style="margin:10px 0 24px; font-size:14px; color:#2a3a55;"></p>
+        <div id="modal-confirmar-exclusao-detalhe" class="alert alert-warning" style="display:none; margin:-10px 0 20px; text-align:left; font-size:13px; line-height:1.45;"></div>
         <div class="modal-confirmacao-acoes" style="justify-content:center;">
             <button type="button" class="botao perigo pequeno" id="modal-confirmar-exclusao-sim">Sim</button>
             <button type="button" class="botao secundario pequeno" id="modal-confirmar-exclusao-nao">N&atilde;o</button>
@@ -365,6 +366,7 @@ if (isset($CI_val->form_validation) && is_object($CI_val->form_validation)) {
 (function () {
     var modal = document.getElementById('modal-confirmar-exclusao');
     var msgEl = document.getElementById('modal-confirmar-exclusao-msg');
+    var detalheEl = document.getElementById('modal-confirmar-exclusao-detalhe');
     var btnSim = document.getElementById('modal-confirmar-exclusao-sim');
     var btnNao = document.getElementById('modal-confirmar-exclusao-nao');
     if (!modal || !msgEl || !btnSim || !btnNao) { return; }
@@ -378,8 +380,12 @@ if (isset($CI_val->form_validation) && is_object($CI_val->form_validation)) {
         aoConfirmar = null;
     }
 
-    function abrir(mensagem, acao, callback) {
+    function abrir(mensagem, acao, callback, detalhe) {
         msgEl.textContent = mensagem || 'Confirma Exclusão do Registro?';
+        if (detalheEl) {
+            detalheEl.textContent = detalhe || '';
+            detalheEl.style.display = detalhe ? 'block' : 'none';
+        }
         pendente = acao || null;
         aoConfirmar = typeof callback === 'function' ? callback : null;
         modal.classList.add('visivel');
@@ -387,8 +393,8 @@ if (isset($CI_val->form_validation) && is_object($CI_val->form_validation)) {
     }
 
     // API global: confirmacao personalizada com callback (Sim/Nao).
-    window.confirmarSistema = function (mensagem, callback) {
-        abrir(mensagem, null, callback);
+    window.confirmarSistema = function (mensagem, callback, detalhe) {
+        abrir(mensagem, null, callback, detalhe);
     };
 
     // API global: aviso simples com botao Ok.
@@ -406,7 +412,9 @@ if (isset($CI_val->form_validation) && is_object($CI_val->form_validation)) {
             + '<div class="alert alert-warning"></div>'
             + '<div class="modal-confirmacao-acoes"><button type="button" class="botao pequeno">Ok</button></div>'
             + '</div>';
-        aviso.querySelector('.alert').textContent = mensagem || '';
+        var alertaAviso = aviso.querySelector('.alert');
+        alertaAviso.textContent = mensagem || '';
+        alertaAviso.style.whiteSpace = 'pre-line';
         document.body.appendChild(aviso);
 
         var ok = aviso.querySelector('button');
@@ -443,7 +451,18 @@ document.addEventListener('keydown', function (ev) {
         if (!acao) { fechar(); return; }
         fechar();
         if (acao.tipo === 'form') {
-            acao.el.submit();
+            var form = acao.el;
+            var submitter = acao.submitter;
+            if (submitter && typeof form.requestSubmit === 'function') {
+                form.__confirmadoExclusao = true;
+                try {
+                    form.requestSubmit(submitter);
+                    return;
+                } catch (e) {
+                    form.__confirmadoExclusao = false;
+                }
+            }
+            form.submit();
         } else if (acao.tipo === 'link') {
             window.location.href = acao.href;
         } else if (acao.tipo === 'button-form') {
@@ -473,11 +492,12 @@ document.addEventListener('keydown', function (ev) {
 
         var mensagem = el.getAttribute('data-confirmar-exclusao');
         if (!mensagem) { return; }
+        var detalhe = el.getAttribute('data-confirmar-detalhe') || '';
 
         // Link
         if (el.tagName === 'A' && el.href) {
             ev.preventDefault();
-            abrir(mensagem, { tipo: 'link', href: el.href });
+            abrir(mensagem, { tipo: 'link', href: el.href }, null, detalhe);
             return;
         }
 
@@ -491,7 +511,7 @@ document.addEventListener('keydown', function (ev) {
             ev.preventDefault();
             // Guarda referência para submit manual
             // Evita loop: marca form como confirmado
-            abrir(mensagem, { tipo: 'button-form', btn: el, form: el.form });
+            abrir(mensagem, { tipo: 'button-form', btn: el, form: el.form }, null, detalhe);
             return;
         }
     });
@@ -502,9 +522,15 @@ document.addEventListener('keydown', function (ev) {
         if (!form || !form.getAttribute) { return; }
         var mensagem = form.getAttribute('data-confirmar-exclusao');
         if (!mensagem) { return; }
+        if (ev.submitter && ev.submitter.hasAttribute && ev.submitter.hasAttribute('data-sem-confirmar')) { return; }
+        var detalhe = form.getAttribute('data-confirmar-detalhe') || '';
         if (form.__confirmadoExclusao) { form.__confirmadoExclusao = false; return; }
+        if (typeof form.validarObrigatorios === 'function' && form.validarObrigatorios(ev) === false) {
+            ev.preventDefault();
+            return;
+        }
         ev.preventDefault();
-        abrir(mensagem, { tipo: 'form', el: form });
+        abrir(mensagem, { tipo: 'form', el: form, submitter: ev.submitter || null }, null, detalhe);
     });
 })();
 </script>
