@@ -73,7 +73,7 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
                             <td class="produto">
                                 <strong><?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : $item['descricao']) ?></strong>
                             </td>
-                            <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?></td>
+                            <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '') ?></td>
                             <td class="centro"><?= numero_br($item['quantidade']) ?></td>
                             <td class="num"><?= moeda_br($item['ultima_compra']) ?></td>
                             <td class="num"><?= moeda_br($item['valor_compra']) ?></td>
@@ -120,7 +120,7 @@ $percentual_lucro_liquido = $composicao_sem_desconto > 0
             <tbody>
                 <tr>
                     <td>Valor das peças (itens)</td>
-                    <td class="num">-</td>
+                    <td class="num"></td>
                     <td class="num"><?= moeda_br($composicao_base) ?></td>
                     <td class="num fin-destaque" id="dim-acum-material"><?= moeda_br($composicao_base) ?></td>
                 </tr>

@@ -1684,7 +1684,7 @@ class Chamado_model extends MY_Model
                     $historico = 'Parcela ' . (int) $p['numero'] . '/' . $qtd
                         . ' - Valor ' . number_format((float) $p['valor'], 2, ',', '.')
                         . ' - OS/CT ' . $numero
-                        . ' - Orc ' . ($c['orcamento_numero'] ? $c['orcamento_numero'] : '-')
+                        . ($c['orcamento_numero'] ? ' - Orc ' . $c['orcamento_numero'] : '')
                         . ' - Cliente ' . $c['cliente_nome'];
 
                     $this->_insert(T_CONTAS_RECEBER, array(

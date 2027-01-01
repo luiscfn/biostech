@@ -42,7 +42,7 @@ body { background: #fff; }
         <div class="detalhes dg-detalhes">
             <div class="detalhe">
                 <div class="rotulo">Última NF de entrada</div>
-                <div class="valor"><?= html_escape($registro['ultima_nf_entrada'] ? $registro['ultima_nf_entrada'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['ultima_nf_entrada'] ? $registro['ultima_nf_entrada'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Data última entrada</div>
@@ -50,7 +50,7 @@ body { background: #fff; }
             </div>
             <div class="detalhe">
                 <div class="rotulo">Último pedido de compra</div>
-                <div class="valor"><?= $registro['ultimo_pedido_compra'] ? (int) $registro['ultimo_pedido_compra'] : '-' ?></div>
+                <div class="valor"><?= $registro['ultimo_pedido_compra'] ? (int) $registro['ultimo_pedido_compra'] : '' ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Valor de compra</div>
@@ -86,9 +86,9 @@ body { background: #fff; }
                         <?php foreach ($notas as $n): ?>
                             <tr>
                                 <td><a href="<?= site_url('compras/ver/' . (int) $n['numero']) ?>"><?= (int) $n['numero'] ?></a></td>
-                                <td><?= html_escape($n['num_nf'] ? $n['num_nf'] : '-') ?></td>
+                                <td><?= html_escape($n['num_nf'] ? $n['num_nf'] : '') ?></td>
                                 <td><?= data_br($n['data_nf']) ?></td>
-                                <td><?= html_escape($n['fornecedor'] ? $n['fornecedor'] : '-') ?></td>
+                                <td><?= html_escape($n['fornecedor'] ? $n['fornecedor'] : '') ?></td>
                                 <td class="num"><?= numero_br($n['quantidade'], 3) ?></td>
                                 <td class="num"><?= moeda_br($n['valor_unitario']) ?></td>
                                 <td class="num"><?= moeda_br($n['valor_total']) ?></td>

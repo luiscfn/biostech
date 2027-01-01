@@ -56,7 +56,7 @@ $dinheiro = function ($campo) use ($v) {
                 <div class="campo longo">
                     <label for="finalidade">Finalidade</label>
                     <select name="finalidade" id="finalidade">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($finalidades as $f): ?>
                             <option value="<?= (int) $f['codigo'] ?>"
                                 <?= (int) $v('finalidade', 0) === (int) $f['codigo'] ? 'selected' : '' ?>>
@@ -74,7 +74,7 @@ $dinheiro = function ($campo) use ($v) {
                 <div class="campo quarto">
                     <label for="condicao_pagamento">Condição de pagamento</label>
                     <select name="condicao_pagamento" id="condicao_pagamento">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($condicoes_pagamento as $cp): ?>
                             <option value="<?= (int) $cp['codigo'] ?>"
                                 <?= (int) $v('condicao_pagamento', 0) === (int) $cp['codigo'] ? 'selected' : '' ?>>

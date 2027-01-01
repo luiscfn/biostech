@@ -94,9 +94,9 @@
                             <td><a href="<?= site_url('orcamentos/dimensionamento/' . $r['numero']) ?>"><strong><?= (int) $r['numero'] ?></strong></a></td>
                             <td><?= data_br($r['data']) ?></td>
                             <td><?= html_escape($r['cliente_nome'] ? $r['cliente_nome'] : 'Sem cliente') ?></td>
-                            <td><?= html_escape($r['local_instalacao'] ? $r['local_instalacao'] : '-') ?></td>
-                            <td><?= html_escape($r['contato'] ? $r['contato'] : '-') ?></td>
-                            <td><?= html_escape($r['tecnico_nome'] ? $r['tecnico_nome'] : '-') ?></td>
+                            <td><?= html_escape($r['local_instalacao'] ? $r['local_instalacao'] : '') ?></td>
+                            <td><?= html_escape($r['contato'] ? $r['contato'] : '') ?></td>
+                            <td><?= html_escape($r['tecnico_nome'] ? $r['tecnico_nome'] : '') ?></td>
                             <td class="num"><strong><?= moeda_br($r['valor_total_dimensionado']) ?></strong></td>
                             <td class="centro">
                                 <?php if ( ! empty($r['orcamento_numero'])): ?>
@@ -109,7 +109,7 @@
                                 <?php if ( ! empty($r['chamado_numero'])): ?>
                                     <a href="<?= site_url('chamados/ver/' . $r['chamado_numero']) ?>"><?= html_escape($r['chamado_numero']) ?></a>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                             <td class="centro">

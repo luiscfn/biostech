@@ -45,7 +45,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                     $chave_grupo  = NULL;
                     $rotulo_anterior = '';
 
-                    $txt = function ($valor, $vazio = '-') {
+                    $txt = function ($valor, $vazio = '') {
                         return html_escape($valor !== NULL && $valor !== '' ? $valor : $vazio);
                     };
                     $linha_total = function ($rotulo, $valores) use ($campos_moeda) {

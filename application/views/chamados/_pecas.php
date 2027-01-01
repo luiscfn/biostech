@@ -76,7 +76,7 @@ foreach ($pecas as $p)
                         <?php $baixada = bd_bool($p['saiu_estoque']); ?>
                         <tr>
                             <td class="num"><?= (int) $p['numero_item'] ?></td>
-                            <td><?= html_escape($p['descricao_produto'] ? $p['descricao_produto'] : '-') ?></td>
+                            <td><?= html_escape($p['descricao_produto'] ? $p['descricao_produto'] : '') ?></td>
                             <td class="centro"><?= (int) $p['quantidade'] ?></td>
                             <td class="num"><?= moeda_br($p['valor_unitario']) ?></td>
                             <td class="num"><?= moeda_br($p['valor_total']) ?></td>
@@ -105,7 +105,7 @@ foreach ($pecas as $p)
                                         <?= form_close() ?>
                                     </div>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                         </tr>

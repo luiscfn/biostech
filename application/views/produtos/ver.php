@@ -19,29 +19,29 @@ $voltar_url = voltar_destino($voltar, 'produtos');
         <div class="detalhes">
             <div class="detalhe">
                 <div class="rotulo">Código completo</div>
-                <div class="valor"><?= html_escape($registro['codigo'] ? $registro['codigo'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['codigo'] ? $registro['codigo'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Unidade</div>
-                <div class="valor"><?= html_escape($registro['unidade'] ? $registro['unidade'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['unidade'] ? $registro['unidade'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Marca</div>
-                <div class="valor"><?= html_escape($registro['marca'] ? $registro['marca'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['marca'] ? $registro['marca'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Grupo / Subgrupo</div>
                 <div class="valor">
-                    <?= html_escape($registro['grupo'] ? $registro['grupo'] : '-') ?>
+                    <?= html_escape($registro['grupo'] ? $registro['grupo'] : '') ?>
                     <?= $registro['subgrupo'] ? ' / ' . html_escape($registro['subgrupo']) : '' ?>
                 </div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Estante / Prateleira</div>
                 <div class="valor">
-                    <?= $registro['estante'] !== NULL ? (int) $registro['estante'] : '-' ?>
+                    <?= $registro['estante'] !== NULL ? (int) $registro['estante'] : '' ?>
                     /
-                    <?= $registro['prateleira'] !== NULL ? (int) $registro['prateleira'] : '-' ?>
+                    <?= $registro['prateleira'] !== NULL ? (int) $registro['prateleira'] : '' ?>
                 </div>
             </div>
             <div class="detalhe">

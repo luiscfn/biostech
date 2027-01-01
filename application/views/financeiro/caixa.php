@@ -1,5 +1,5 @@
 <?php
-$ultimo_data  = ! empty($ultimo_movimento['data']) ? data_br($ultimo_movimento['data']) : '-';
+$ultimo_data  = ! empty($ultimo_movimento['data']) ? data_br($ultimo_movimento['data']) : '';
 $ultimo_valor = moeda_br($ultimo_movimento['valor']);
 ?>
 <style>

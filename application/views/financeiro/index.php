@@ -84,8 +84,8 @@ foreach ($posicao as $p)
                     <?php foreach ($posicao as $p): ?>
                         <tr>
                             <td><?= html_escape($p['banco_nome'] ? $p['banco_nome'] : $p['banco_codigo']) ?></td>
-                            <td><?= html_escape(!empty($p['agencia_nome']) ? $p['agencia_nome'] : ($p['agencia'] ? $p['agencia'] : '-')) ?></td>
-                            <td><?= html_escape($p['conta'] ? $p['conta'] : '-') ?></td>
+                            <td><?= html_escape(!empty($p['agencia_nome']) ? $p['agencia_nome'] : ($p['agencia'] ? $p['agencia'] : '')) ?></td>
+                            <td><?= html_escape($p['conta'] ? $p['conta'] : '') ?></td>
                             <td class="num"><strong><?= moeda_br($p['saldo']) ?></strong></td>
                         </tr>
                     <?php endforeach; ?>
@@ -183,7 +183,7 @@ foreach ($posicao as $p)
                         <?php foreach ($vencendo as $r): $total_vencendo += (float) $r['valor']; ?>
                             <tr>
                                 <td><a href="<?= site_url('financeiro/conta_pagar_editar/' . $r['id']) ?>"><?= (int) $r['numero'] ?>/<?= (int) $r['parcela'] ?></a></td>
-                                <td><?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : '-') ?></td>
+                                <td><?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : '') ?></td>
                                 <td><?= data_br($r['vencimento']) ?></td>
                                 <td class="num"><?= moeda_br($r['valor']) ?></td>
                             </tr>
@@ -219,7 +219,7 @@ foreach ($posicao as $p)
                         <?php foreach ($recebendo as $r): $total_recebendo += (float) $r['valor']; ?>
                             <tr>
                                 <td><a href="<?= site_url($link_cr . $r['codigo']) ?>"><?= (int) $r['codigo'] ?>/<?= (int) $r['parcela'] ?></a></td>
-                                <td><?= html_escape($r['cliente_nome'] ? $r['cliente_nome'] : '-') ?></td>
+                                <td><?= html_escape($r['cliente_nome'] ? $r['cliente_nome'] : '') ?></td>
                                 <td><?= data_br($r['data_vencimento']) ?></td>
                                 <td class="num"><?= moeda_br($r['valor']) ?></td>
                             </tr>

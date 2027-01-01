@@ -196,19 +196,19 @@ foreach ($menores_por_fornecedor as $dados_fornecedor)
             <div class="grade">
                 <div class="campo" style="grid-column: span 2;">
                     <div class="rotulo">Solicitante</div>
-                    <?= html_escape($registro['solicitante_nome'] ? $registro['solicitante_nome'] : '-') ?>
+                    <?= html_escape($registro['solicitante_nome'] ? $registro['solicitante_nome'] : '') ?>
                 </div>
                 <div class="campo" style="grid-column: span 2;">
                     <div class="rotulo">Responsável pela cotação</div>
-                    <?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '-') ?>
+                    <?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '') ?>
                 </div>
                 <div class="campo">
                     <div class="rotulo">Solicitação interna</div>
-                    <?= $registro['solicitacao_numero'] !== NULL ? (int) $registro['solicitacao_numero'] : '-' ?>
+                    <?= $registro['solicitacao_numero'] !== NULL ? (int) $registro['solicitacao_numero'] : '' ?>
                 </div>
                 <div class="campo" style="grid-column: span 3;">
                     <div class="rotulo">Observações</div>
-                    <?= html_escape($registro['observacao'] ? $registro['observacao'] : '-') ?>
+                    <?= html_escape($registro['observacao'] ? $registro['observacao'] : '') ?>
                 </div>
             </div>
         </td></tr>

@@ -18,13 +18,13 @@
                     <?php foreach ($cotacoes as $cotacao): ?>
                         <tr>
                             <td>
-                                <?= html_escape($cotacao['produto_descricao'] ? $cotacao['produto_descricao'] : ($cotacao['descricao_produto'] ? $cotacao['descricao_produto'] : '-')) ?>
+                                <?= html_escape($cotacao['produto_descricao'] ? $cotacao['produto_descricao'] : ($cotacao['descricao_produto'] ? $cotacao['descricao_produto'] : '')) ?>
                             </td>
                             <td>
                                 <?php if ( ! empty($cotacao['fornecedor_codigo'])): ?>
                                     <a href="<?= site_url('estoque/fornecedor/' . $cotacao['fornecedor_codigo']) ?>"><?= (int) $cotacao['fornecedor_codigo'] ?></a>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                             <td><?= data_br($cotacao['data']) ?></td>

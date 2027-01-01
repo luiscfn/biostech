@@ -252,7 +252,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo um">
                     <label for="forma_recebimento_codigo">Forma de recebimento</label>
                     <select name="forma_recebimento_codigo" id="forma_recebimento_codigo">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['forma_recebimento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>"
                                 <?= $edicao && (int) $registro['forma_recebimento_codigo'] === (int) $d['codigo'] ? 'selected' : '' ?>>
@@ -264,7 +264,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo um">
                     <label for="documento_codigo">Tipo de documento</label>
                     <select name="documento_codigo" id="documento_codigo">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['documento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>"
                                 <?= $edicao && (int) $registro['documento_codigo'] === (int) $d['codigo'] ? 'selected' : '' ?>>
@@ -276,7 +276,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo um">
                     <label for="segmento_codigo">Segmento</label>
                     <select name="segmento_codigo" id="segmento_codigo">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['segmento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>"
                                 <?= $edicao && isset($registro['segmento_codigo']) && (int) $registro['segmento_codigo'] === (int) $d['codigo'] ? 'selected' : '' ?>>
@@ -429,9 +429,9 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                                             <?php foreach ($parcelas as $p): ?>
                                                 <tr class="linha-item">
                                                     <td class="num"><?= (int) $p['parcela'] ?></td>
-                                                    <td><?= html_escape(isset($formaNomes[(int) $p['forma_recebimento_codigo']]) ? $formaNomes[(int) $p['forma_recebimento_codigo']] : '-') ?></td>
-                                                    <td><?= html_escape(isset($documentoNomes[(int) $p['documento_codigo']]) ? $documentoNomes[(int) $p['documento_codigo']] : '-') ?></td>
-                                                    <td><?= html_escape(isset($p['chamado_numero']) && $p['chamado_numero'] !== '' ? $p['chamado_numero'] : '-') ?></td>
+                                                    <td><?= html_escape(isset($formaNomes[(int) $p['forma_recebimento_codigo']]) ? $formaNomes[(int) $p['forma_recebimento_codigo']] : '') ?></td>
+                                                    <td><?= html_escape(isset($documentoNomes[(int) $p['documento_codigo']]) ? $documentoNomes[(int) $p['documento_codigo']] : '') ?></td>
+                                                    <td><?= html_escape(isset($p['chamado_numero']) && $p['chamado_numero'] !== '' ? $p['chamado_numero'] : '') ?></td>
                                                     <td class="num valor-parcela"><?= moeda_br($p['valor']) ?></td>
                                                     <td class="num"><?= $moedaOpcional($p['desconto_especial']) ?></td>
                                                     <td class="num"><?= $moedaOpcional($p['vdesp']) ?></td>

@@ -99,7 +99,7 @@ foreach ($contas as $c)
                 <div class="campo">
                     <label for="banco_codigo">Banco</label>
                     <select name="banco_codigo" id="banco_codigo" <?= $bloqueio ?>>
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($bancos as $b): ?>
                             <option value="<?= html_escape($b['codigo']) ?>"
                                 <?= $banco_atual === (string) $b['codigo'] ? 'selected' : '' ?>>
@@ -112,7 +112,7 @@ foreach ($contas as $c)
                 <div class="campo">
                     <label for="agencia">Agência</label>
                     <select name="agencia" id="agencia" <?= $bloqueio ?>>
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php if ($agencia_atual !== '' && ! $agencia_listada): ?>
                             <option value="<?= html_escape($agencia_atual) ?>" data-banco="<?= html_escape($banco_atual) ?>" selected>
                                 <?= html_escape($agencia_atual) ?>
@@ -130,7 +130,7 @@ foreach ($contas as $c)
                 <div class="campo">
                     <label for="conta">Conta</label>
                     <select name="conta" id="conta" <?= $bloqueio ?>>
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php if ($conta_atual !== '' && ! $conta_listada): ?>
                             <option value="<?= html_escape($conta_atual) ?>" data-banco="<?= html_escape($banco_atual) ?>" data-agencia="<?= html_escape($agencia_atual) ?>" selected>
                                 <?= html_escape($conta_atual) ?>
@@ -170,7 +170,7 @@ foreach ($contas as $c)
 
                 <div class="campo campo-leitura">
                     <label>Saldo da conta</label>
-                    <div class="valor-campo" id="saldo_conta" title="<?= $edicao ? 'Movimento: saldo anterior ' . moeda_br($registro['saldo_anterior']) . ' | saldo atual ' . moeda_br($registro['saldo_atual']) : '' ?>">-</div>
+                    <div class="valor-campo" id="saldo_conta" title="<?= $edicao ? 'Movimento: saldo anterior ' . moeda_br($registro['saldo_anterior']) . ' | saldo atual ' . moeda_br($registro['saldo_atual']) : '' ?>"></div>
                 </div>
             </div>
 
@@ -257,7 +257,7 @@ foreach ($contas as $c)
         var chave = banco.value + '|' + conta.value;
         saldo.textContent = (banco.value && conta.value && saldos.hasOwnProperty(chave))
             ? formatar(saldos[chave])
-            : '-';
+            : '';
     }
 
     banco.addEventListener('change', function () {

@@ -40,7 +40,7 @@ else { $pode_gerar[] = 'ERRO: o orçamento não possui cliente'; }
                 <div class="campo" style="grid-column:span 3">
                     <label for="situacao">Situação</label>
                     <select name="situacao" id="situacao">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($situacoes as $s): ?>
                             <option value="<?= (int) $s['codigo'] ?>"
                                 <?= (int) $registro['situacao'] === (int) $s['codigo'] ? 'selected' : '' ?>>
@@ -54,7 +54,7 @@ else { $pode_gerar[] = 'ERRO: o orçamento não possui cliente'; }
                 <div class="campo" style="grid-column:span 4">
                     <label for="resultado">Resultado</label>
                     <select name="resultado" id="resultado">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($resultados as $r): ?>
                             <option value="<?= (int) $r['codigo'] ?>"
                                 <?= (int) $registro['resultado'] === (int) $r['codigo'] ? 'selected' : '' ?>>

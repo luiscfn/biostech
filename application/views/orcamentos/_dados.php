@@ -2,39 +2,39 @@
     <div class="ficha-grade">
         <div class="dado">
             <div class="rotulo">Equipamento / série</div>
-            <?= html_escape($registro['equipamento_serie'] ? $registro['equipamento_serie'] : '-') ?>
+            <?= html_escape($registro['equipamento_serie'] ? $registro['equipamento_serie'] : '') ?>
         </div>
         <div class="dado">
             <div class="rotulo">Nota fiscal de chegada</div>
-            <?= html_escape($registro['nota_fiscal_chegada'] ? $registro['nota_fiscal_chegada'] : '-') ?>
+            <?= html_escape($registro['nota_fiscal_chegada'] ? $registro['nota_fiscal_chegada'] : '') ?>
         </div>
         <div class="dado">
             <div class="rotulo">Finalidade</div>
-            <?= $registro['finalidade'] !== NULL ? (int) $registro['finalidade'] : '-' ?>
+            <?= $registro['finalidade'] !== NULL ? (int) $registro['finalidade'] : '' ?>
         </div>
         <div class="dado">
             <div class="rotulo">Condição de pagamento</div>
-            <?= $registro['condicao_pagamento'] !== NULL ? (int) $registro['condicao_pagamento'] : '-' ?>
+            <?= $registro['condicao_pagamento'] !== NULL ? (int) $registro['condicao_pagamento'] : '' ?>
         </div>
         <div class="dado">
             <div class="rotulo">Entrega</div>
-            <?= $registro['entrega'] !== NULL ? (int) $registro['entrega'] . ' dia(s)' : '-' ?>
+            <?= $registro['entrega'] !== NULL ? (int) $registro['entrega'] . ' dia(s)' : '' ?>
         </div>
         <div class="dado">
             <div class="rotulo">Garantia</div>
-            <?= $registro['garantia'] !== NULL ? (int) $registro['garantia'] . ' dia(s)' : '-' ?>
+            <?= $registro['garantia'] !== NULL ? (int) $registro['garantia'] . ' dia(s)' : '' ?>
         </div>
         <div class="dado">
             <div class="rotulo">Validade da proposta</div>
-            <?= $registro['validade'] !== NULL ? (int) $registro['validade'] . ' dia(s)' : '-' ?>
+            <?= $registro['validade'] !== NULL ? (int) $registro['validade'] . ' dia(s)' : '' ?>
         </div>
         <div class="dado">
             <div class="rotulo">Validade das peças</div>
-            <?= $registro['validade_pecas'] !== NULL ? (int) $registro['validade_pecas'] . ' dia(s)' : '-' ?>
+            <?= $registro['validade_pecas'] !== NULL ? (int) $registro['validade_pecas'] . ' dia(s)' : '' ?>
         </div>
         <div class="dado">
             <div class="rotulo">Assinatura</div>
-            <?= html_escape($registro['assinatura'] ? $registro['assinatura'] : '-') ?>
+            <?= html_escape($registro['assinatura'] ? $registro['assinatura'] : '') ?>
         </div>
         <div class="dado">
             <div class="rotulo">Data de envio</div>
@@ -53,7 +53,7 @@
 
     <h4 class="secao-titulo destaque">Observações</h4>
     <div class="dado">
-        <div class="texto-longo"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '-')) ?></div>
+        <div class="texto-longo"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '')) ?></div>
     </div>
 
     <hr class="divisor">

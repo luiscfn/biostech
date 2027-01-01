@@ -156,7 +156,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                 <div class="campo p3">
                     <label for="setor_id">Setor</label>
                     <select name="setor_id" id="setor_id">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($setores as $s): ?>
                             <option value="<?= (int) $s['id'] ?>" <?= $edicao && (int) $registro['setor_id'] === (int) $s['id'] ? 'selected' : '' ?>>
                                 <?= html_escape($s['nome']) ?>
@@ -168,7 +168,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                 <div class="campo p3">
                     <label for="funcionario_id">Solicitante</label>
                     <select name="funcionario_id" id="funcionario_id">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($funcionarios as $f): ?>
                             <option value="<?= (int) $f['id'] ?>" <?= $edicao && (int) $registro['funcionario_id'] === (int) $f['id'] ? 'selected' : '' ?>>
                                 <?= html_escape($f['nome']) ?>
@@ -258,7 +258,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                 <div class="campo p2">
                     <label for="centro_custo">Centro de custo</label>
                     <select name="centro_custo" id="centro_custo">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($centros_custo as $cc): ?>
                             <option value="<?= (int) $cc['codigo'] ?>" <?= $edicao && (int) $registro['centro_custo'] === (int) $cc['codigo'] ? 'selected' : '' ?>>
                                 <?= html_escape($cc['nome']) ?>
@@ -270,7 +270,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                 <div class="campo p2">
                     <label for="forma_recebimento">Tipo de Pagto</label>
                     <select name="forma_recebimento" id="forma_recebimento">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['forma_recebimento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>" <?= $edicao && (int) $registro['forma_recebimento'] === (int) $d['codigo'] ? 'selected' : '' ?>>
                                 <?= html_escape($d['nome']) ?>
@@ -282,7 +282,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                 <div class="campo p2">
                     <label for="condicao_pagamento">Condi&ccedil;&atilde;o de pagamento</label>
                     <select name="condicao_pagamento" id="condicao_pagamento">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['condicao_pagamento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>" <?= $edicao && (int) $registro['condicao_pagamento'] === (int) $d['codigo'] ? 'selected' : '' ?>>
                                 <?= html_escape($d['nome']) ?>
@@ -294,7 +294,7 @@ table.tabela-itens tfoot td { position:sticky; bottom:0; z-index:2; background:#
                 <div class="campo p2">
                     <label for="documento_recebimento">Documento</label>
                     <select name="documento_recebimento" id="documento_recebimento">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['documento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>" <?= $edicao && (int) $registro['documento_recebimento'] === (int) $d['codigo'] ? 'selected' : '' ?>>
                                 <?= html_escape($d['nome']) ?>

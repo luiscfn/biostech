@@ -26,11 +26,11 @@ $rotulos = array(
 $situacao_rotulo = isset($rotulos[$situacao]) ? $rotulos[$situacao] : array($situacao, 'off');
 
 $nome_cadastro = ! empty($registro['usuario_cadastro_nome']) ? $registro['usuario_cadastro_nome']
-               : (! empty($registro['usuario_cadastro']) ? $registro['usuario_cadastro'] : '-');
+               : (! empty($registro['usuario_cadastro']) ? $registro['usuario_cadastro'] : '');
 $nome_alteracao = ! empty($registro['usuario_alteracao_nome']) ? $registro['usuario_alteracao_nome']
-                : (! empty($registro['usuario_ultima_alteracao']) ? $registro['usuario_ultima_alteracao'] : '-');
+                : (! empty($registro['usuario_ultima_alteracao']) ? $registro['usuario_ultima_alteracao'] : '');
 $nome_fechamento = ! empty($registro['usuario_fechamento_nome']) ? $registro['usuario_fechamento_nome']
-                 : (! empty($registro['usuario_fechamento']) ? $registro['usuario_fechamento'] : '-');
+                 : (! empty($registro['usuario_fechamento']) ? $registro['usuario_fechamento'] : '');
 
 $disabled_attr = $editavel ? '' : ' disabled';
 ?>
@@ -73,13 +73,13 @@ table.tabela.tabela-itens { font-size:12px; }
         <div class="cabecalho-titulo">
             <h3>Solicitação de Compra</h3>
             <div class="dados-solicitacao">
-                <span>N&deg;: <strong><?= $edicao ? (int) $registro['numero'] : '-' ?></strong></span>
+                <span>N&deg;: <strong><?= $edicao ? (int) $registro['numero'] : '' ?></strong></span>
                 <span>Data: <strong><?= data_br($data) ?></strong></span>
                 <?php if ($edicao): ?>
                     <span class="badge <?= $situacao_rotulo[1] ?>"><?= html_escape($situacao_rotulo[0]) ?></span>
                 <?php endif; ?>
-                <span>N&deg; PC: <strong><?= $edicao && ! empty($registro['pedido_numero']) ? (int) $registro['pedido_numero'] : '-' ?></strong></span>
-                <span>Cota&ccedil;&atilde;o: <strong><?= $edicao && ! empty($registro['cotacao_codigo']) ? (int) $registro['cotacao_codigo'] : '-' ?></strong></span>
+                <span>N&deg; PC: <strong><?= $edicao && ! empty($registro['pedido_numero']) ? (int) $registro['pedido_numero'] : '' ?></strong></span>
+                <span>Cota&ccedil;&atilde;o: <strong><?= $edicao && ! empty($registro['cotacao_codigo']) ? (int) $registro['cotacao_codigo'] : '' ?></strong></span>
             </div>
         </div>
 
@@ -98,7 +98,7 @@ table.tabela.tabela-itens { font-size:12px; }
                     <div class="campo sol-setor">
                         <label for="setor_id">Setor solicitante *</label>
                         <select name="setor_id" id="setor_id" <?= $disabled_attr ?>>
-                            <option value="">-</option>
+                            <option value=""></option>
                             <?php foreach ($setores as $s): ?>
                                 <option value="<?= (int) $s['id'] ?>"
                                     <?= $edicao && (int) $registro['setor_id'] === (int) $s['id'] ? 'selected' : '' ?>>
@@ -111,7 +111,7 @@ table.tabela.tabela-itens { font-size:12px; }
                     <div class="campo sol-solicitante">
                         <label for="funcionario_id">Solicitante *</label>
                         <select name="funcionario_id" id="funcionario_id" <?= $disabled_attr ?>>
-                            <option value="">-</option>
+                            <option value=""></option>
                             <?php foreach ($funcionarios as $f): ?>
                                 <option value="<?= (int) $f['id'] ?>"
                                     <?= $edicao && (int) $registro['funcionario_id'] === (int) $f['id'] ? 'selected' : '' ?>>

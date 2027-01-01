@@ -28,7 +28,7 @@ $dias = array(
         </h3>
 
         <div class="acoes-ficha">
-            <button type="submit" form="form-dimensionamento" class="botao<?= $edicao ? ' sucesso' : '' ?> pequeno"><?= $edicao ? 'Salvar Alterações' : 'Criar Dimensionamento' ?></button>
+            <button type="submit" form="form-dimensionamento" class="botao sucesso pequeno"><?= $edicao ? 'Salvar Alterações' : 'Criar Dimensionamento' ?></button>
             <?php if (!empty($modal)): ?>
                 <button type="button" class="botao secundario pequeno" id="btn-cancelar-modal">Fechar Tela</button>
             <?php else: ?>
@@ -57,7 +57,7 @@ $dias = array(
                 <div class="campo compacto" style="grid-column: span 3;">
                     <label for="tecnico_id">Técnico responsável</label>
                     <select name="tecnico_id" id="tecnico_id">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($funcionarios as $f): ?>
                             <option value="<?= (int) $f['funcionario_id'] ?>"
                                 <?= (int) $v('tecnico_id', 0) === (int) $f['funcionario_id'] ? 'selected' : '' ?>>
@@ -118,7 +118,7 @@ $dias = array(
                     <label for="tipo_contato">Tipo de contato</label>
                     <?php $tipo_contato = $v('tipo_contato'); ?>
                     <select name="tipo_contato" id="tipo_contato">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach (array('E-mail', 'Telefone', 'WhatsApp', 'Na Empresa') as $opcao): ?>
                             <option value="<?= html_escape($opcao) ?>" <?= $tipo_contato === $opcao ? 'selected' : '' ?>>
                                 <?= html_escape($opcao) ?>
@@ -230,6 +230,10 @@ $dias = array(
 
     form.addEventListener('submit', function (e) {
         e.preventDefault();
+
+        // Validar campos obrigatórios para novo dimensionamento
+        if (!<?= $edicao ? 'true' : 'validar_campos_obrigatorios()' ?>) { return; }
+
         if (!form.reportValidity()) { return; }
 
         var msg = <?= $edicao ? "'Confirma Alteração do Registro?'" : "'Confirma Inclusão do Registro?'" ?>;
@@ -241,7 +245,84 @@ $dias = array(
         }
     });
 })();
+
+function validar_campos_obrigatorios() {
+    var tecnico = document.getElementById('tecnico_id').value;
+    var qtd_tecnicos = document.getElementById('qtd_tecnicos').value;
+    var qtd_dias = document.getElementById('qtd_dias').value;
+    var cliente_id = document.getElementById('cliente_id').value;
+    var cliente_busca = document.getElementById('cliente_busca').value;
+
+    var faltando = [];
+
+    if (!tecnico) {
+        faltando.push('Técnico responsável');
+    }
+    if (!qtd_tecnicos) {
+        faltando.push('Qtd. técnicos');
+    }
+    if (!qtd_dias) {
+        faltando.push('Dias previstos');
+    }
+    if (!cliente_id && !cliente_busca) {
+        faltando.push('Cliente');
+    }
+
+    if (faltando.length > 0) {
+        mostrar_dialogo_campos_obrigatorios(faltando);
+        return false;
+    }
+    return true;
+}
+
+function mostrar_dialogo_campos_obrigatorios(campos) {
+    var modal = document.getElementById('modal-campos-obrigatorios');
+    var lista = document.getElementById('modal-campos-obrigatorios-lista');
+    var ok = document.getElementById('modal-campos-obrigatorios-ok');
+    if (!modal || !lista || !ok) {
+        alert('Campos obrigatórios para Criar um novo dimensionamento:\n- ' + campos.join('\n- '));
+        return;
+    }
+
+    lista.innerHTML = '';
+    for (var i = 0; i < campos.length; i++) {
+        var li = document.createElement('li');
+        li.textContent = campos[i];
+        lista.appendChild(li);
+    }
+
+    modal.classList.add('visivel');
+    ok.focus();
+
+    function fechar() {
+        modal.classList.remove('visivel');
+        ok.removeEventListener('click', fechar);
+        modal.removeEventListener('click', aoClicarFora);
+        document.removeEventListener('keydown', aoEsc);
+    }
+    function aoClicarFora(e) {
+        if (e.target === modal) { fechar(); }
+    }
+    function aoEsc(e) {
+        if (e.key === 'Escape') { fechar(); }
+    }
+
+    ok.addEventListener('click', fechar);
+    modal.addEventListener('click', aoClicarFora);
+    document.addEventListener('keydown', aoEsc);
+}
 </script>
+
+<div class="modal-confirmacao" id="modal-campos-obrigatorios" role="dialog" aria-modal="true" aria-labelledby="modal-campos-obrigatorios-titulo">
+    <div class="modal-confirmacao-caixa">
+        <h4 id="modal-campos-obrigatorios-titulo">Campos obrigatórios para Criar um novo dimensionamento:</h4>
+        <ul id="modal-campos-obrigatorios-lista" style="margin: 0 0 10px 18px; padding: 0; color: var(--texto); font-size: 14px; line-height: 1.6;"></ul>
+        <div class="modal-confirmacao-acoes">
+            <button type="button" class="botao pequeno" id="modal-campos-obrigatorios-ok">Ok</button>
+        </div>
+    </div>
+</div>
+
 <?php if (!empty($modal)): ?>
 <script>
 (function () {

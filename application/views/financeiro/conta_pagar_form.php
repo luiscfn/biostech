@@ -183,7 +183,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="forma_recebimento">Forma de pagamento</label>
                     <select name="forma_recebimento" id="forma_recebimento">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['forma_recebimento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>"
                                 <?= $edicao && (int) $registro['forma_recebimento'] === (int) $d['codigo'] ? 'selected' : '' ?>>
@@ -195,7 +195,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="documento_recebimento">Tipo de documento</label>
                     <select name="documento_recebimento" id="documento_recebimento">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['documento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>"
                                 <?= $edicao && (int) $registro['documento_recebimento'] === (int) $d['codigo'] ? 'selected' : '' ?>>
@@ -207,7 +207,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="centro_custo">Centro de custos</label>
                     <select name="centro_custo" id="centro_custo">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($centros as $c): ?>
                             <option value="<?= (int) $c['codigo'] ?>"
                                 <?= $edicao && (int) $registro['centro_custo'] === (int) $c['codigo'] ? 'selected' : '' ?>>
@@ -221,7 +221,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="banco">Banco</label>
                     <select name="banco" id="banco">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($bancos as $b): ?>
                             <option value="<?= html_escape($b['codigo']) ?>"
                                 <?= $edicao && (string) $registro['banco'] === (string) $b['codigo'] ? 'selected' : '' ?>>
@@ -233,7 +233,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="agencia">Agência</label>
                     <select name="agencia" id="agencia">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($agencias as $a): ?>
                             <option value="<?= html_escape($a['agencia']) ?>"
                                     data-banco="<?= html_escape($a['banco_codigo']) ?>"
@@ -246,7 +246,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="conta">Conta</label>
                     <select name="conta" id="conta">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($contas as $c): ?>
                             <option value="<?= html_escape($c['conta']) ?>"
                                     data-banco="<?= html_escape($c['banco_codigo']) ?>"
@@ -262,7 +262,7 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                 <div class="campo meio">
                     <label for="portador_setor">Setor da despesa</label>
                     <select name="portador_setor" id="portador_setor">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($setores as $s): ?>
                             <option value="<?= (int) $s['id'] ?>"
                                 <?= $edicao && (int) $registro['portador_setor'] === (int) $s['id'] ? 'selected' : '' ?>>
@@ -306,8 +306,8 @@ a[disabled], button[disabled] { opacity:.55; pointer-events:none; }
                                         <?php foreach ($parcelas as $p): ?>
                                             <tr class="linha-item">
                                                 <td class="num"><?= (int) $p['parcela'] ?></td>
-                                                <td><?= html_escape(isset($formaNomes[(int) $p['forma_recebimento']]) ? $formaNomes[(int) $p['forma_recebimento']] : '-') ?></td>
-                                                <td><?= html_escape(isset($documentoNomes[(int) $p['documento_recebimento']]) ? $documentoNomes[(int) $p['documento_recebimento']] : '-') ?></td>
+                                                <td><?= html_escape(isset($formaNomes[(int) $p['forma_recebimento']]) ? $formaNomes[(int) $p['forma_recebimento']] : '') ?></td>
+                                                <td><?= html_escape(isset($documentoNomes[(int) $p['documento_recebimento']]) ? $documentoNomes[(int) $p['documento_recebimento']] : '') ?></td>
                                                 <td class="num valor-parcela"><?= moeda_br($p['valor']) ?></td>
                                                 <td><?= data_br($p['vencimento']) ?></td>
                                                 <td class="centro"><?= cp_situacao_texto($p['situacao']) ?></td>

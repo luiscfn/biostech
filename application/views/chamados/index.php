@@ -116,7 +116,7 @@
                                + (float) $r['valor_mao_obra'] - (float) $r['valor_desconto'];
                         $equipamento = isset($r['equipamento_exibicao']) && $r['equipamento_exibicao'] !== '' && $r['equipamento_exibicao'] !== NULL
                             ? $r['equipamento_exibicao']
-                            : '-';
+                            : '';
                         ?>
                         <tr>
                             <td>
@@ -126,15 +126,15 @@
                                 <?php endif; ?>
                             </td>
                             <td><?= data_br($r['data_abertura']) ?></td>
-                            <td><?= html_escape($r['cliente_nome'] ? $r['cliente_nome'] : '-') ?></td>
+                            <td><?= html_escape($r['cliente_nome'] ? $r['cliente_nome'] : '') ?></td>
                             <td>
                                 <span class="badge <?= $r['categoria'] === 'Chamado' ? 'info' : 'alerta' ?>">
                                     <?= html_escape($r['categoria']) ?>
                                 </span>
                             </td>
                             <td><?= html_escape($equipamento) ?></td>
-                            <td><?= html_escape($r['status_nome'] ? $r['status_nome'] : '-') ?></td>
-                            <td><?= html_escape($r['situacao_nome'] ? $r['situacao_nome'] : '-') ?></td>
+                            <td><?= html_escape($r['status_nome'] ? $r['status_nome'] : '') ?></td>
+                            <td><?= html_escape($r['situacao_nome'] ? $r['situacao_nome'] : '') ?></td>
                             <td class="num"><?= moeda_br($total) ?></td>
                             <td class="centro" style="white-space:nowrap;">
                                 <a class="botao sucesso pequeno" href="<?= site_url('chamados/ver/' . $r['numero']) ?>">Abrir</a>

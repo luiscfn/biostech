@@ -85,10 +85,10 @@ $voltar_edicao = '?voltar=' . rawurlencode('compras?' . http_build_query($params
                                     <div class="ajuda"><?= html_escape($r['fornecedor_fantasia']) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td><?= html_escape($r['fornecedor_cidade'] ? $r['fornecedor_cidade'] : '-') ?></td>
+                            <td><?= html_escape($r['fornecedor_cidade'] ? $r['fornecedor_cidade'] : '') ?></td>
                             <td class="num"><strong><?= moeda_br($r['total']) ?></strong></td>
-                            <td class="centro"><?= html_escape($r['num_nf'] ? $r['num_nf'] : '-') ?></td>
-                            <td class="centro"><?= ! empty($r['conta_pagar_numero']) ? (int) $r['conta_pagar_numero'] : '-' ?></td>
+                            <td class="centro"><?= html_escape($r['num_nf'] ? $r['num_nf'] : '') ?></td>
+                            <td class="centro"><?= ! empty($r['conta_pagar_numero']) ? (int) $r['conta_pagar_numero'] : '' ?></td>
                             <td class="centro">
                                 <?php if ($r['situacao'] === 'aberto'): ?>
                                     <span class="badge alerta">Aberto</span>

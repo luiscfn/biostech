@@ -233,7 +233,7 @@ foreach ($parcelas as $p)
             html += '<tr class="linha-item">'
                   + '<td class="num numero-item">' + p.parcela + '</td>'
                   + '<td class="num valor-parcela">' + formatar(p.valor) + '</td>'
-                  + '<td class="num">' + (dias === '' ? '-' : dias) + '</td>'
+                  + '<td class="num">' + (dias === '' ? '' : dias) + '</td>'
                   + '<td>' + formatarData(p.vencimento) + '</td>'
                   + '</tr>';
         });

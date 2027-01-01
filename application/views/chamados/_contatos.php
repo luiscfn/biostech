@@ -77,14 +77,14 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
                             <td><?= data_br($c['data_movimento']) ?></td>
                             <td><?= html_escape(substr((string) $c['hora_movimento'], 0, 5)) ?></td>
                             <td class="texto-longo"><?= nl2br(html_escape($c['descricao'])) ?></td>
-                            <td><?= html_escape($c['contato'] ? $c['contato'] : '-') ?></td>
-                            <td><?= html_escape($c['responsavel_nome'] ? $c['responsavel_nome'] : '-') ?></td>
+                            <td><?= html_escape($c['contato'] ? $c['contato'] : '') ?></td>
+                            <td><?= html_escape($c['responsavel_nome'] ? $c['responsavel_nome'] : '') ?></td>
                             <td>
                                 <?php if ( ! empty($c['proximo_contato_data'])): ?>
                                     <?= data_br($c['proximo_contato_data']) ?>
                                     <?= $c['proximo_contato_hora'] ? ' ' . html_escape(substr((string) $c['proximo_contato_hora'], 0, 5)) : '' ?>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
@@ -112,7 +112,7 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
                                         <?= form_close() ?>
                                     </div>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                         </tr>

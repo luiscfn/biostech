@@ -37,7 +37,7 @@ $rotulos = array(
                                     <span class="badge off">Cancelado</span>
                                 <?php endif; ?>
                             </td>
-                            <td><?= html_escape($c['historico'] ? $c['historico'] : '-') ?></td>
+                            <td><?= html_escape($c['historico'] ? $c['historico'] : '') ?></td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>

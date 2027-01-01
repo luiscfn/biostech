@@ -359,8 +359,8 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
                         <?php foreach ($prazos as $p): ?>
                             <tr>
                                 <td class="num"><?= (int) $p['codigo'] ?></td>
-                                <td><?= html_escape($p['forma_pagamento'] ? $p['forma_pagamento'] : '-') ?></td>
-                                <td><?= html_escape($p['prazo'] ? $p['prazo'] : '-') ?></td>
+                                <td><?= html_escape($p['forma_pagamento'] ? $p['forma_pagamento'] : '') ?></td>
+                                <td><?= html_escape($p['prazo'] ? $p['prazo'] : '') ?></td>
                                 <td class="centro">
                                     <a class="botao secundario pequeno"
                                        href="<?= site_url('fornecedores/editar/' . (int) $registro['codigo'] . '?aba=prazos&prazo=' . (int) $p['codigo']) ?>">Editar</a>
@@ -470,10 +470,10 @@ $motivo_nao_excluir = isset($motivo_nao_excluir) && $motivo_nao_excluir !== ''
                             <tr>
                                 <td class="num"><?= (int) $p['produto_id'] ?></td>
                                 <td><a href="<?= site_url('estoque/ver/' . (int) $p['produto_id']) ?>"><?= html_escape($p['descricao']) ?></a></td>
-                                <td class="centro"><?= html_escape($p['unidade'] ? $p['unidade'] : '-') ?></td>
-                                <td><?= html_escape($p['codigo_fornecedor'] ? $p['codigo_fornecedor'] : '-') ?></td>
-                                <td><?= html_escape($p['nome_fornecedor'] ? $p['nome_fornecedor'] : '-') ?></td>
-                                <td class="num"><?= $p['preco_venda'] !== NULL ? moeda_br($p['preco_venda']) : '-' ?></td>
+                                <td class="centro"><?= html_escape($p['unidade'] ? $p['unidade'] : '') ?></td>
+                                <td><?= html_escape($p['codigo_fornecedor'] ? $p['codigo_fornecedor'] : '') ?></td>
+                                <td><?= html_escape($p['nome_fornecedor'] ? $p['nome_fornecedor'] : '') ?></td>
+                                <td class="num"><?= $p['preco_venda'] !== NULL ? moeda_br($p['preco_venda']) : '' ?></td>
                                 <td class="centro">
                                     <button type="button" class="botao secundario pequeno btn-editar-produto-fornecedor"
                                             data-produto-id="<?= (int) $p['produto_id'] ?>"

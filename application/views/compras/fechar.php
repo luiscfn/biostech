@@ -42,7 +42,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
         <div class="detalhes detalhes-fechamento">
             <div class="detalhe detalhe-fornecedor">
                 <div class="rotulo">Fornecedor</div>
-                <div class="valor"><?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '') ?></div>
             </div>
             <div class="detalhe detalhe-data">
                 <div class="rotulo">Data do pedido</div>
@@ -81,7 +81,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                 <div class="campo quarto">
                     <label for="<?= $pf ?>forma_recebimento">Forma de pagamento</label>
                     <select name="forma_recebimento" id="<?= $pf ?>forma_recebimento"<?= $ro ?>>
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['forma_recebimento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>"
                                 <?= (int) $registro['forma_recebimento'] === (int) $d['codigo'] ? 'selected' : '' ?>>
@@ -94,7 +94,7 @@ if ($somenteLeitura && ! empty($parcelas)) {
                 <div class="campo quarto">
                     <label for="<?= $pf ?>condicao_pagamento">Condição de pagamento</label>
                     <select name="condicao_pagamento" id="<?= $pf ?>condicao_pagamento"<?= $ro ?>>
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['condicao_pagamento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>"
                                 <?= (int) $registro['condicao_pagamento'] === (int) $d['codigo'] ? 'selected' : '' ?>>
@@ -215,8 +215,8 @@ if ($somenteLeitura && ! empty($parcelas)) {
                             <?php foreach ($prazos as $p): ?>
                                 <tr>
                                     <td><?= (int) $p['codigo'] ?></td>
-                                    <td><?= html_escape($p['forma_pagamento'] ? $p['forma_pagamento'] : '-') ?></td>
-                                    <td><?= html_escape($p['prazo'] ? $p['prazo'] : '-') ?></td>
+                                    <td><?= html_escape($p['forma_pagamento'] ? $p['forma_pagamento'] : '') ?></td>
+                                    <td><?= html_escape($p['prazo'] ? $p['prazo'] : '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

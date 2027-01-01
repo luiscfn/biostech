@@ -82,11 +82,11 @@ $total_geral = $total_pecas + $total_servicos
     </div>
     <div class="campo">
         <div class="rotulo">CPF / CNPJ</div>
-        <?= html_escape($registro['cpf_cnpj'] ? $registro['cpf_cnpj'] : '-') ?>
+        <?= html_escape($registro['cpf_cnpj'] ? $registro['cpf_cnpj'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Telefone</div>
-        <?= html_escape($registro['celular'] ? $registro['celular'] : ($registro['telefone'] ? $registro['telefone'] : '-')) ?>
+        <?= html_escape($registro['celular'] ? $registro['celular'] : ($registro['telefone'] ? $registro['telefone'] : '')) ?>
     </div>
 </div>
 
@@ -94,33 +94,33 @@ $total_geral = $total_pecas + $total_servicos
 <div class="grade">
     <div class="campo">
         <div class="rotulo">Número de série</div>
-        <?= html_escape( ! empty($equipamento['equipamento_serie']) ? $equipamento['equipamento_serie'] : '-') ?>
+        <?= html_escape( ! empty($equipamento['equipamento_serie']) ? $equipamento['equipamento_serie'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Patrimonio</div>
-        <?= html_escape( ! empty($equipamento['patrimonio']) ? $equipamento['patrimonio'] : '-') ?>
+        <?= html_escape( ! empty($equipamento['patrimonio']) ? $equipamento['patrimonio'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Garantia</div>
         <?= ! empty($equipamento['tipo_garantia_codigo']) && isset($dominios['tipo_garantia'][(int) $equipamento['tipo_garantia_codigo']])
             ? html_escape($dominios['tipo_garantia'][(int) $equipamento['tipo_garantia_codigo']])
-            : '-' ?>
+            : '' ?>
     </div>
     <div class="campo">
         <div class="rotulo">Nota fiscal</div>
-        <?= html_escape( ! empty($equipamento['nota_fiscal_chegada']) ? $equipamento['nota_fiscal_chegada'] : '-') ?>
+        <?= html_escape( ! empty($equipamento['nota_fiscal_chegada']) ? $equipamento['nota_fiscal_chegada'] : '') ?>
     </div>
 </div>
 
 <h2>Defeitos e serviços</h2>
 <div class="rotulo">Defeito relatado</div>
-<div class="texto"><?= html_escape($registro['defeito_relatado'] ? $registro['defeito_relatado'] : '-') ?></div>
+<div class="texto"><?= html_escape($registro['defeito_relatado'] ? $registro['defeito_relatado'] : '') ?></div>
 
 <div class="rotulo" style="margin-top:8px">Defeito constatado</div>
-<div class="texto"><?= html_escape($registro['defeito_constatado'] ? $registro['defeito_constatado'] : '-') ?></div>
+<div class="texto"><?= html_escape($registro['defeito_constatado'] ? $registro['defeito_constatado'] : '') ?></div>
 
 <div class="rotulo" style="margin-top:8px">Serviço executado</div>
-<div class="texto"><?= html_escape($registro['servico_executado'] ? $registro['servico_executado'] : '-') ?></div>
+<div class="texto"><?= html_escape($registro['servico_executado'] ? $registro['servico_executado'] : '') ?></div>
 
 <h2>Intervenções</h2>
 <table>
@@ -135,7 +135,7 @@ $total_geral = $total_pecas + $total_servicos
                 <tr>
                     <td><?= data_br($i['data_movimento']) ?></td>
                     <td><?= html_escape(substr((string) $i['hora_movimento'], 0, 5)) ?></td>
-                    <td><?= html_escape($i['tecnico_nome'] ? $i['tecnico_nome'] : '-') ?></td>
+                    <td><?= html_escape($i['tecnico_nome'] ? $i['tecnico_nome'] : '') ?></td>
                     <td class="texto"><?= html_escape($i['descricao']) ?></td>
                 </tr>
             <?php endforeach; ?>

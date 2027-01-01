@@ -1035,7 +1035,7 @@ class Financeiro extends MY_Controller
             : $this->financeiro_model->caixa_ultimo_movimento($dia);
 
         $this->_json(array(
-            'data'     => $u['data'] !== NULL ? data_br($u['data']) : '-',
+            'data'     => $u['data'] !== NULL ? data_br($u['data']) : '',
             'valor'    => $u['valor'],
             'valor_br' => moeda_br($u['valor']),
         ));

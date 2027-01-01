@@ -87,7 +87,7 @@
         form.setAttribute('action', acaoIncluir);
         titulo.textContent = 'Incluir material';
         descricao.value = '';
-        quantidade.value = '1';
+        quantidade.value = '';
         submit.textContent = 'Incluir Material';
     }
 

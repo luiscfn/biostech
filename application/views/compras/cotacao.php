@@ -94,7 +94,7 @@ $voltar_url = voltar_destino($voltar, 'compras/cotacoes');
                 <div class="campo terco">
                     <label for="funcionario_id">Responsável pela cotação *</label>
                     <select name="funcionario_id" id="funcionario_id" required>
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($funcionarios as $f): ?>
                             <option value="<?= (int) $f['id'] ?>"
                                 <?= $edicao && (int) $registro['funcionario_id'] === (int) $f['id'] ? 'selected' : '' ?>>
@@ -107,7 +107,7 @@ $voltar_url = voltar_destino($voltar, 'compras/cotacoes');
                 <div class="campo terco">
                     <label for="solicitante_id">Solicitante</label>
                     <select name="solicitante_id" id="solicitante_id">
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($funcionarios as $f): ?>
                             <option value="<?= (int) $f['id'] ?>"
                                 <?= $edicao && (int) $registro['solicitante_id'] === (int) $f['id'] ? 'selected' : '' ?>>
@@ -165,9 +165,9 @@ $voltar_url = voltar_destino($voltar, 'compras/cotacoes');
                     <div class="autocomplete-lista"></div>
                 </div>
             </td>
-            <td><input type="text" class="produto-valor-compra" readonly tabindex="-1" placeholder="-" style="text-align:right;width:100%;min-width:50px;"></td>
+            <td><input type="text" class="produto-valor-compra" readonly tabindex="-1" style="text-align:right;width:100%;min-width:50px;"></td>
             <td><input type="text" inputmode="decimal" name="quantidade[]" class="qtd" value="1" style="text-align:center;width:100%;min-width:50px;font-size:12px;padding:4px 7px;"></td>
-            <td><select name="fornecedor_escolhido[]" class="fornecedor-escolhido" style="width:100%;min-width:200px;font-size:12px;padding:4px 7px;"><option value="">-</option></select></td>
+            <td><select name="fornecedor_escolhido[]" class="fornecedor-escolhido" style="width:100%;min-width:200px;font-size:12px;padding:4px 7px;"><option value=""></option></select></td>
             <td class="centro" rowspan="2"><button type="button" class="botao perigo pequeno remover-item" title="Remover item">×</button></td>
         </tr>
         <tr class="linha-detalhe">

@@ -65,31 +65,31 @@
 <div class="grade">
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Razão social</div>
-        <?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '-') ?>
+        <?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Nome fantasia</div>
-        <?= html_escape($registro['fornecedor_fantasia'] ? $registro['fornecedor_fantasia'] : '-') ?>
+        <?= html_escape($registro['fornecedor_fantasia'] ? $registro['fornecedor_fantasia'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">CNPJ / CPF</div>
-        <?= html_escape($registro['fornecedor_cnpj'] ? $registro['fornecedor_cnpj'] : '-') ?>
+        <?= html_escape($registro['fornecedor_cnpj'] ? $registro['fornecedor_cnpj'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Inscrição estadual</div>
-        <?= html_escape($registro['fornecedor_inscricao_estadual'] ? $registro['fornecedor_inscricao_estadual'] : '-') ?>
+        <?= html_escape($registro['fornecedor_inscricao_estadual'] ? $registro['fornecedor_inscricao_estadual'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Telefone</div>
-        <?= html_escape($registro['fornecedor_fone'] ? $registro['fornecedor_fone'] : '-') ?>
+        <?= html_escape($registro['fornecedor_fone'] ? $registro['fornecedor_fone'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Email</div>
-        <?= html_escape($registro['fornecedor_email'] ? $registro['fornecedor_email'] : '-') ?>
+        <?= html_escape($registro['fornecedor_email'] ? $registro['fornecedor_email'] : '') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Contato</div>
-        <?= html_escape($registro['fornecedor_contato'] ? $registro['fornecedor_contato'] : '-') ?>
+        <?= html_escape($registro['fornecedor_contato'] ? $registro['fornecedor_contato'] : '') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Endereço</div>
@@ -102,7 +102,7 @@
         $endereco = trim($endereco . ($registro['fornecedor_cidade'] ? ', ' . $registro['fornecedor_cidade'] : ''));
         $endereco = trim($endereco . ($registro['fornecedor_uf'] ? ' - ' . $registro['fornecedor_uf'] : ''));
         ?>
-        <?= html_escape($endereco !== '' ? $endereco : '-') ?>
+        <?= html_escape($endereco !== '' ? $endereco : '') ?>
     </div>
 </div>
 
@@ -110,28 +110,28 @@
 <div class="grade">
     <div class="campo">
         <div class="rotulo">Setor solicitante</div>
-        <?= html_escape($registro['setor_nome'] ? $registro['setor_nome'] : '-') ?>
+        <?= html_escape($registro['setor_nome'] ? $registro['setor_nome'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Funcionário</div>
-        <?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '-') ?>
+        <?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Local de entrega</div>
-        <?= html_escape($registro['local_entrega'] ? $registro['local_entrega'] : '-') ?>
+        <?= html_escape($registro['local_entrega'] ? $registro['local_entrega'] : '') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Responsável pelo recebimento</div>
-        <?= html_escape($registro['responsavel_recebimento'] ? $registro['responsavel_recebimento'] : '-') ?>
+        <?= html_escape($registro['responsavel_recebimento'] ? $registro['responsavel_recebimento'] : '') ?>
         <?= $registro['fone_responsavel'] ? ' - ' . html_escape($registro['fone_responsavel']) : '' ?>
     </div>
     <div class="campo">
         <div class="rotulo">Prazo de entrega</div>
-        <?= $registro['prazo_entrega'] !== NULL ? (int) $registro['prazo_entrega'] . ' dia(s)' : '-' ?>
+        <?= $registro['prazo_entrega'] !== NULL ? (int) $registro['prazo_entrega'] . ' dia(s)' : '' ?>
     </div>
     <div class="campo">
         <div class="rotulo">Solicitação interna</div>
-        <?= $registro['solicitacao_numero'] !== NULL ? (int) $registro['solicitacao_numero'] : '-' ?>
+        <?= $registro['solicitacao_numero'] !== NULL ? (int) $registro['solicitacao_numero'] : '' ?>
     </div>
 </div>
 

@@ -22,7 +22,7 @@ if ( ! function_exists('bd_bool'))
 
 if ( ! function_exists('data_br'))
 {
-    function data_br($data, $vazio = '-')
+    function data_br($data, $vazio = '')
     {
         if (empty($data) || $data === '0000-00-00')
         {
@@ -36,7 +36,7 @@ if ( ! function_exists('data_br'))
 
 if ( ! function_exists('data_hora_br'))
 {
-    function data_hora_br($data, $vazio = '-')
+    function data_hora_br($data, $vazio = '')
     {
         if (empty($data))
         {

@@ -3,12 +3,12 @@
     <div class="ficha-grade" style="margin-bottom: 18px;">
         <div class="dado">
             <div class="rotulo">Cadastro (Usuário)</div>
-            <?= html_escape(isset($registro['usuario_cadastro']) && $registro['usuario_cadastro'] ? $registro['usuario_cadastro'] : '-') ?>
+            <?= html_escape(isset($registro['usuario_cadastro']) && $registro['usuario_cadastro'] ? $registro['usuario_cadastro'] : '') ?>
             <div class="ajuda">Data/Hora: <?= data_hora_br(isset($registro['data_cadastro']) ? $registro['data_cadastro'] : null) ?></div>
         </div>
         <div class="dado">
             <div class="rotulo">Última Alteração (Usuário)</div>
-            <?= html_escape(isset($registro['usuario_alteracao']) && $registro['usuario_alteracao'] ? $registro['usuario_alteracao'] : '-') ?>
+            <?= html_escape(isset($registro['usuario_alteracao']) && $registro['usuario_alteracao'] ? $registro['usuario_alteracao'] : '') ?>
             <?php if (! empty($registro['data_alteracao'])): ?>
                 <div class="ajuda">Data/Hora: <?= data_hora_br($registro['data_alteracao']) ?></div>
             <?php else: ?>
@@ -17,7 +17,7 @@
         </div>
         <div class="dado">
             <div class="rotulo">Fechamento (Usuário)</div>
-            <?= html_escape(isset($registro['usuario_fechamento']) && $registro['usuario_fechamento'] ? $registro['usuario_fechamento'] : '-') ?>
+            <?= html_escape(isset($registro['usuario_fechamento']) && $registro['usuario_fechamento'] ? $registro['usuario_fechamento'] : '') ?>
             <?php if (! empty($registro['data_fechamento'])): ?>
                 <div class="ajuda">Data/Hora: <?= data_hora_br($registro['data_fechamento']) ?></div>
             <?php else: ?>
@@ -76,7 +76,7 @@
             }
         }
 
-        return empty($partes) ? '-' : implode(' | ', $partes);
+        return empty($partes) ? '' : implode(' | ', $partes);
     };
     ?>
 
@@ -100,12 +100,12 @@
                 <tbody>
                 <?php foreach ($log as $evento): ?>
                     <?php
-                        $usuario_evt = ! empty($evento['usuario_nome']) ? $evento['usuario_nome'] : (! empty($evento['usuario']) ? $evento['usuario'] : '-');
+                        $usuario_evt = ! empty($evento['usuario_nome']) ? $evento['usuario_nome'] : (! empty($evento['usuario']) ? $evento['usuario'] : '');
                         if ($evento['tipo_mov'] === 'C') {
                             $acao_evt = 'Criação';
-                            $campo_evt = '-';
-                            $anterior_evt = '-';
-                            $novo_evt = '-';
+                            $campo_evt = '';
+                            $anterior_evt = '';
+                            $novo_evt = '';
                         } elseif (! empty($evento['campo'])) {
                             $acao_evt = 'Alteração';
                             $campo_evt = $evento['campo'];
@@ -113,9 +113,9 @@
                             $novo_evt = $evento['valor_novo'] !== null && $evento['valor_novo'] !== '' ? $evento['valor_novo'] : '(vazio)';
                         } else {
                             $acao_evt = 'Alteração';
-                            $campo_evt = '-';
-                            $anterior_evt = '-';
-                            $novo_evt = '-';
+                            $campo_evt = '';
+                            $anterior_evt = '';
+                            $novo_evt = '';
                         }
                     ?>
                     <tr>
@@ -151,7 +151,7 @@
                 <tbody>
                 <?php foreach ($log_alteracoes as $evento): ?>
                     <?php
-                        $usuario_evt = ! empty($evento['usuario_nome']) ? $evento['usuario_nome'] : (! empty($evento['usuario']) ? $evento['usuario'] : '-');
+                        $usuario_evt = ! empty($evento['usuario_nome']) ? $evento['usuario_nome'] : (! empty($evento['usuario']) ? $evento['usuario'] : '');
                         $acao_evt = $evento['tipo_mov'] === 'C' ? 'Criação' : 'Alteração';
                         $detalhe_evt = $detalhes_log($evento);
                     ?>

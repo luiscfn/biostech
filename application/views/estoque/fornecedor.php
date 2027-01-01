@@ -167,11 +167,11 @@ function _forn_valor($registro, $campo, $padrao = '')
                         <?php foreach ($produtos as $p): ?>
                             <tr>
                                 <td><a href="<?= site_url('estoque/ver/' . $p['produto_id']) ?>"><?= html_escape($p['descricao']) ?></a></td>
-                                <td class="centro"><?= html_escape($p['unidade'] ? $p['unidade'] : '-') ?></td>
+                                <td class="centro"><?= html_escape($p['unidade'] ? $p['unidade'] : '') ?></td>
                                 <td class="num"><?= numero_br($p['saldo']) ?></td>
-                                <td><?= html_escape($p['codigo_fornecedor'] ? $p['codigo_fornecedor'] : '-') ?></td>
-                                <td><?= html_escape($p['nome_fornecedor'] ? $p['nome_fornecedor'] : '-') ?></td>
-                                <td class="num"><?= $p['preco_venda'] !== NULL ? moeda_br($p['preco_venda']) : '-' ?></td>
+                                <td><?= html_escape($p['codigo_fornecedor'] ? $p['codigo_fornecedor'] : '') ?></td>
+                                <td><?= html_escape($p['nome_fornecedor'] ? $p['nome_fornecedor'] : '') ?></td>
+                                <td class="num"><?= $p['preco_venda'] !== NULL ? moeda_br($p['preco_venda']) : '' ?></td>
                                 <td class="centro">
                                     <?= form_open('estoque/fornecedor_desvincular', array('class' => 'inline')) ?>
                                         <input type="hidden" name="fornecedor_codigo" value="<?= (int) $registro['codigo'] ?>">

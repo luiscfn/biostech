@@ -9,7 +9,7 @@
                     <div class="campo quarto">
                         <label for="contato_funcionario">Funcionário</label>
                         <select name="funcionario_id" id="contato_funcionario">
-                            <option value="">-</option>
+                            <option value=""></option>
                             <?php foreach ($funcionarios as $f): ?>
                                 <option value="<?= (int) $f['funcionario_id'] ?>"><?= html_escape($f['nome']) ?></option>
                             <?php endforeach; ?>
@@ -80,17 +80,17 @@
                         ?>
                         <tr>
                             <td><?= data_br($contato['data_mov']) ?></td>
-                            <td><?= $hora_mov ? html_escape($hora_mov) : '-' ?></td>
-                            <td><?= html_escape($contato['assunto'] ? $contato['assunto'] : '-') ?></td>
-                            <td><?= html_escape($contato['funcionario_nome'] ? $contato['funcionario_nome'] : '-') ?></td>
-                            <td><?= html_escape($contato['contato'] ? $contato['contato'] : '-') ?></td>
-                            <td><?= nl2br(html_escape($contato['descricao'] ? $contato['descricao'] : '-')) ?></td>
+                            <td><?= $hora_mov ? html_escape($hora_mov) : '' ?></td>
+                            <td><?= html_escape($contato['assunto'] ? $contato['assunto'] : '') ?></td>
+                            <td><?= html_escape($contato['funcionario_nome'] ? $contato['funcionario_nome'] : '') ?></td>
+                            <td><?= html_escape($contato['contato'] ? $contato['contato'] : '') ?></td>
+                            <td><?= nl2br(html_escape($contato['descricao'] ? $contato['descricao'] : '')) ?></td>
                             <td>
                                 <?php if ( ! empty($contato['data_proximo_contato'])): ?>
                                     <?= data_br($contato['data_proximo_contato']) ?>
                                     <?= $hora_prox ? ' as ' . html_escape($hora_prox) : '' ?>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                             <?php if ($pode_editar): ?>

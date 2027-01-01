@@ -23,7 +23,7 @@ $conta_texto = trim((string) $registro['conta']
         <div class="detalhes" style="margin-bottom:18px">
             <div class="detalhe">
                 <div class="rotulo">Fornecedor</div>
-                <div class="valor"><?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Vencimento</div>
@@ -35,7 +35,7 @@ $conta_texto = trim((string) $registro['conta']
             </div>
             <div class="detalhe">
                 <div class="rotulo">Documento</div>
-                <div class="valor"><?= html_escape($registro['documento'] ? $registro['documento'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['documento'] ? $registro['documento'] : '') ?></div>
             </div>
         </div>
 
@@ -72,20 +72,20 @@ $conta_texto = trim((string) $registro['conta']
                 <div class="campo terco">
                     <label for="banco">Banco</label>
                     <input type="text" id="banco" readonly
-                           value="<?= html_escape($banco_texto !== '' ? $banco_texto : '-') ?>"
+                           value="<?= html_escape($banco_texto !== '' ? $banco_texto : '') ?>"
                            style="font-size:12px;">
                 </div>
 
                 <div class="campo terco">
                     <label for="agencia">Agência</label>
                     <input type="text" id="agencia" readonly
-                           value="<?= html_escape($agencia_texto !== '' ? $agencia_texto : '-') ?>">
+                           value="<?= html_escape($agencia_texto !== '' ? $agencia_texto : '') ?>">
                 </div>
 
                 <div class="campo terco">
                     <label for="conta_codigo">Conta bancária</label>
                     <input type="text" id="conta_codigo" readonly
-                           value="<?= html_escape($conta_texto !== '' ? $conta_texto : '-') ?>">
+                           value="<?= html_escape($conta_texto !== '' ? $conta_texto : '') ?>">
                     <input type="hidden" name="conta_codigo" value="<?= (int) $registro['conta_bancaria_id'] ?>">
                 </div>
 

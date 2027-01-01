@@ -100,9 +100,9 @@ $voltar_lista = retorno_atual();
                                         <?= html_escape($r['categoria']) ?>
                                     </span>
                                 </td>
-                                <td><?= html_escape($r['equipamento_serie'] ? $r['equipamento_serie'] : '-') ?></td>
-                                <td class="compacta"><?= html_escape($r['status_nome'] ? $r['status_nome'] : '-') ?></td>
-                                <td class="compacta"><?= html_escape($r['situacao_nome'] ? $r['situacao_nome'] : '-') ?></td>
+                                <td><?= html_escape($r['equipamento_serie'] ? $r['equipamento_serie'] : '') ?></td>
+                                <td class="compacta"><?= html_escape($r['status_nome'] ? $r['status_nome'] : '') ?></td>
+                                <td class="compacta"><?= html_escape($r['situacao_nome'] ? $r['situacao_nome'] : '') ?></td>
                                 <td class="num"><?= moeda_br($total) ?></td>
                                 <td class="centro">
                                     <a class="botao sucesso pequeno" href="<?= html_escape(url_retorno(site_url('chamados/ver/' . $r['numero']), $voltar_lista)) ?>">Abrir</a>

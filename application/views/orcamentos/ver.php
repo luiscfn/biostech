@@ -69,7 +69,7 @@ $abas_rotulos = array(
                 <?php endif; ?>
             <?php endif; ?>
 
-            <a class="botao secundario pequeno" href="<?= site_url('orcamentos/imprimir/' . $registro['numero']) ?>" target="_blank">Imprimir</a>
+            <button type="button" class="botao secundario pequeno" id="btn-imprimir-orcamento">Imprimir</button>
             <a class="botao secundario pequeno" href="<?= site_url('orcamentos') ?>">Voltar</a>
         </div>
     </div>
@@ -85,14 +85,14 @@ $abas_rotulos = array(
                             <div class="ajuda"><?= html_escape($registro['cliente_fantasia']) ?></div>
                         <?php endif; ?>
                     <?php else: ?>
-                        <?= html_escape($registro['atencao'] ? $registro['atencao'] : '-') ?>
+                        <?= html_escape($registro['atencao'] ? $registro['atencao'] : '') ?>
                     <?php endif; ?>
                 </div>
             </div>
 
             <div class="detalhe">
                 <div class="rotulo">Atenção</div>
-                <div class="valor"><?= html_escape($registro['atencao'] ? $registro['atencao'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['atencao'] ? $registro['atencao'] : '') ?></div>
             </div>
 
             <div class="detalhe">
@@ -108,7 +108,7 @@ $abas_rotulos = array(
                     <?php elseif ( ! empty($registro['chamado_numero_legado'])): ?>
                         <span title="OS não existente na base de chamados"><?= html_escape($registro['chamado_numero_legado']) ?></span>
                     <?php else: ?>
-                        -
+
                     <?php endif; ?>
                 </div>
             </div>
@@ -119,7 +119,7 @@ $abas_rotulos = array(
                     <?php if ( ! empty($registro['dimensionamento_numero'])): ?>
                         <a href="<?= site_url('orcamentos/dimensionamento/' . $registro['dimensionamento_numero']) ?>"><?= (int) $registro['dimensionamento_numero'] ?></a>
                     <?php else: ?>
-                        -
+
                     <?php endif; ?>
                 </div>
             </div>
@@ -166,6 +166,16 @@ $abas_rotulos = array(
 
 <?php if ($pode_editar): ?>
 <?php endif; ?>
+
+<div class="modal-confirmacao" id="modal-imprimir-orcamento" role="dialog" aria-modal="true" aria-labelledby="modal-imprimir-orc-titulo">
+    <div class="modal-confirmacao-caixa">
+        <h4 id="modal-imprimir-orc-titulo">Imprime Orçamento de Produtos?</h4>
+        <div class="modal-confirmacao-acoes">
+            <button type="button" class="botao sucesso pequeno" id="imp-orc-sim">Sim</button>
+            <button type="button" class="botao secundario pequeno" id="imp-orc-nao">Não</button>
+        </div>
+    </div>
+</div>
 
 <?php if ($pode_editar): ?>
     <div class="modal-confirmacao" id="modal-status-dados" aria-hidden="true" style="padding:16px;">
@@ -267,6 +277,90 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fech
             if (modalStatusDados) modalStatusDados.classList.remove('visivel');
             if (modalEditarDados) modalEditarDados.classList.remove('visivel');
             if (modalConfirmarDados) modalConfirmarDados.classList.remove('visivel');
+        }
+    });
+})();
+</script>
+
+<script>
+(function () {
+    // Assistente de impressao do orcamento:
+    // 1) Imprime Orcamento de Produtos?  Nao -> layout classico (anexo 1)
+    // 2) Imprime com relacao de Precos?  Nao -> layout servicos (anexo 2)
+    // 3) Imprime por ordem alfabetica?    Sim -> anexo 3 alfabetico;
+    //                                    Nao -> anexo 3 na ordem de cadastro
+    var btn = document.getElementById('btn-imprimir-orcamento');
+    var modal = document.getElementById('modal-imprimir-orcamento');
+    var titulo = document.getElementById('modal-imprimir-orc-titulo');
+    var sim = document.getElementById('imp-orc-sim');
+    var nao = document.getElementById('imp-orc-nao');
+    if (!btn || !modal || !titulo || !sim || !nao) return;
+
+    var baseUrl = <?= json_encode(site_url('orcamentos/imprimir/' . (int) $registro['numero'])) ?>;
+    var passo = 1;
+    var TEXTOS = {
+        1: 'Imprime Orçamento de Produtos?',
+        2: 'Imprime com relação de Preços?',
+        3: 'Imprime por ordem alfabética?'
+    };
+
+    function abrirRelatorio(query) {
+        window.open(baseUrl + '?' + query, '_blank');
+    }
+    function fechar() {
+        modal.classList.remove('visivel');
+    }
+    function resetar() {
+        passo = 1;
+        titulo.textContent = TEXTOS[1];
+    }
+
+    btn.addEventListener('click', function () {
+        resetar();
+        modal.classList.add('visivel');
+        sim.focus();
+    });
+
+    sim.addEventListener('click', function () {
+        if (passo === 1) {
+            passo = 2;
+            titulo.textContent = TEXTOS[2];
+            sim.focus();
+        } else if (passo === 2) {
+            passo = 3;
+            titulo.textContent = TEXTOS[3];
+            sim.focus();
+        } else {
+            fechar();
+            resetar();
+            abrirRelatorio('modelo=precos&ordem=alfabetica');
+        }
+    });
+
+    nao.addEventListener('click', function () {
+        if (passo === 1) {
+            fechar();
+            resetar();
+            abrirRelatorio('modelo=classico');
+        } else if (passo === 2) {
+            fechar();
+            resetar();
+            abrirRelatorio('modelo=servicos');
+        } else {
+            fechar();
+            resetar();
+            abrirRelatorio('modelo=precos&ordem=cadastro');
+        }
+    });
+
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) { fechar(); resetar(); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('visivel')) {
+            fechar();
+            resetar();
         }
     });
 })();

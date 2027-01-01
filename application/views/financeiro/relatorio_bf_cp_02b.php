@@ -8,7 +8,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 $niveis = array(
     array('campo' => 'CC', 'rotulo' => 'Total do Centro de Custo .:', 'vazio' => 'Não Informado'),
-    array('campo' => 'DATAVENC', 'rotulo' => 'Total da Data ......................:', 'vazio' => '-', 'data' => TRUE),
+    array('campo' => 'DATAVENC', 'rotulo' => 'Total da Data ......................:', 'vazio' => '', 'data' => TRUE),
 );
 $abertos = array();
 $somas = array();
@@ -98,8 +98,8 @@ $linha_total = function ($rotulo, $valor) {
                                         <tr>
                                             <td><?= html_escape(! empty($r['CC']) ? $r['CC'] : 'Não Informado') ?></td>
                                             <td><?= data_br($r['DATAVENC']) ?></td>
-                                            <td class="centro"><?= html_escape(! empty($r['NOM_RECEB']) ? $r['NOM_RECEB'] : '-') ?></td>
-                                            <td class="centro"><?= html_escape(! empty($r['NOM_DOC_REC']) ? $r['NOM_DOC_REC'] : '-') ?></td>
+                                            <td class="centro"><?= html_escape(! empty($r['NOM_RECEB']) ? $r['NOM_RECEB'] : '') ?></td>
+                                            <td class="centro"><?= html_escape(! empty($r['NOM_DOC_REC']) ? $r['NOM_DOC_REC'] : '') ?></td>
                                             <td><?= html_escape(! empty($r['NOMFOR']) ? $r['NOMFOR'] : '—') ?></td>
                                             <td class="centro"><?= (int) ($r['CODIGO'] ?? 0) ?>/<?= (int) ($r['PARCELA'] ?? 0) ?></td>
                                             <td class="num"><strong><?= moeda_br($r['V_LIQ']) ?></strong></td>

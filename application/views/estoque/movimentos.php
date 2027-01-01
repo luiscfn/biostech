@@ -86,7 +86,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
                             </td>
                             <td class="num"><?= numero_br($m['quantidade']) ?></td>
                             <td class="num"><?= numero_br($m['saldo_anterior']) ?> &rarr; <strong><?= numero_br($m['saldo_posterior']) ?></strong></td>
-                            <td><?= html_escape($m['origem'] ? $m['origem'] : '-') ?></td>
+                            <td><?= html_escape($m['origem'] ? $m['origem'] : '') ?></td>
                             <td>
                                 <?php if ($m['fornecedor_nome']): ?>
                                     <div>Fornecedor: <?= html_escape($m['fornecedor_nome']) ?></div>
@@ -114,7 +114,7 @@ $tem_filtro = $filtros['busca'] !== '' || $filtros['tipo'] !== '' || $filtros['o
                                 <?php elseif ($m['origem'] === 'chamado'): ?>
                                     <span class="ajuda">estorno pelo chamado</span>
                                 <?php elseif ($m['origem'] === 'estorno'): ?>
-                                    <span class="ajuda">-</span>
+                                    <span class="ajuda"></span>
                                 <?php else: ?>
                                     <?= form_open('estoque/estornar/' . $m['id'], array('class' => 'inline', 'data-confirmar-exclusao' => 'Confirma Estorno do Movimento da ' . $data_mov . '?')) ?>
                                         <input type="hidden" name="voltar" value="estoque/movimentos">

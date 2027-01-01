@@ -147,7 +147,7 @@ $eh_setor     = ($cfg['fonte'] === 'setores');
 
                             <?php if ($mostra_valor): ?>
                                 <td class="num">
-                                    <?= $r['valor'] !== NULL ? numero_br($r['valor'], 2) : '-' ?>
+                                    <?= $r['valor'] !== NULL ? numero_br($r['valor'], 2) : '' ?>
                                 </td>
                             <?php endif; ?>
 

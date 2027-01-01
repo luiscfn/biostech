@@ -82,32 +82,32 @@ foreach ($baixas as $b)
 <div class="grade">
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Nome</div>
-        <?= html_escape($registro['cliente_nome'] ? $registro['cliente_nome'] : '-') ?>
+        <?= html_escape($registro['cliente_nome'] ? $registro['cliente_nome'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">CPF / CNPJ</div>
-        <?= html_escape($registro['cliente_cnpj'] ? $registro['cliente_cnpj'] : '-') ?>
+        <?= html_escape($registro['cliente_cnpj'] ? $registro['cliente_cnpj'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">OS / Chamado</div>
-        <?= html_escape($registro['chamado_numero'] ? $registro['chamado_numero'] : '-') ?>
+        <?= html_escape($registro['chamado_numero'] ? $registro['chamado_numero'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Documento</div>
-        <?= html_escape($registro['numero_documento'] ? $registro['numero_documento'] : '-') ?>
+        <?= html_escape($registro['numero_documento'] ? $registro['numero_documento'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Nota fiscal</div>
-        <?= html_escape($registro['numero_nota_fiscal'] ? $registro['numero_nota_fiscal'] : '-') ?>
+        <?= html_escape($registro['numero_nota_fiscal'] ? $registro['numero_nota_fiscal'] : '') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Centro de custo</div>
-        <?= html_escape($registro['centro_custo_nome'] ? $registro['centro_custo_nome'] : '-') ?>
+        <?= html_escape($registro['centro_custo_nome'] ? $registro['centro_custo_nome'] : '') ?>
     </div>
 </div>
 
 <h2>Histórico</h2>
-<div class="texto"><?= html_escape($registro['historico'] ? $registro['historico'] : '-') ?></div>
+<div class="texto"><?= html_escape($registro['historico'] ? $registro['historico'] : '') ?></div>
 
 <h2>Recebimentos</h2>
 <table>

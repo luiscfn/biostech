@@ -90,7 +90,7 @@ $concluido = $encerrado || in_array((int) $registro['status_codigo'], array(4, 5
                                         <?php endif; ?>
                                     </div>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                         </tr>

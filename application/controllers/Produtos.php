@@ -287,8 +287,8 @@ class Produtos extends MY_Controller
         $especiais = $produto_id ? $this->cliente_especial_model->clientes_do_produto($produto_id) : array();
 
         // Usuario que cadastrou / que fez a ultima alteracao (trilha de auditoria).
-        $usuario_cadastro  = $novo && isset($this->usuario['nome']) ? $this->usuario['nome'] : '-';
-        $usuario_alteracao = '-';
+        $usuario_cadastro  = $novo && isset($this->usuario['nome']) ? $this->usuario['nome'] : '';
+        $usuario_alteracao = '';
 
         if ($produto_id)
         {
@@ -303,13 +303,13 @@ class Produtos extends MY_Controller
 
             if ($eventos)
             {
-                $usuario_cadastro = $eventos[0]['nome'] ? $eventos[0]['nome'] : '-';
+                $usuario_cadastro = $eventos[0]['nome'] ? $eventos[0]['nome'] : '';
 
                 foreach (array_reverse($eventos) as $evento)
                 {
                     if ($evento['acao'] === 'alterar')
                     {
-                        $usuario_alteracao = $evento['nome'] ? $evento['nome'] : '-';
+                        $usuario_alteracao = $evento['nome'] ? $evento['nome'] : '';
                         break;
                     }
                 }

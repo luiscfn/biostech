@@ -1,6 +1,7 @@
 <?php
-$pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE);
 $tem_orcamento = ! empty($registro['orcamento_numero']);
+$bloqueado = $tem_orcamento;
+$pode_editar = in_array($usuario['perfil'], array(PERFIL_ADMIN, PERFIL_GESTOR), TRUE) && ! $bloqueado;
 
 $total_venda = 0.0;
 foreach ($itens as $item) { $total_venda += (float) $item['total_venda']; }
@@ -90,7 +91,7 @@ $partial = isset($classificacoes[$aba])
                 <?php endif; ?>
             <?php endif; ?>
 
-            <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamento_imprimir/' . $registro['numero']) ?>" target="_blank">Imprimir</a>
+            <button type="button" class="botao secundario pequeno" id="btn-imprimir-dimensionamento">Imprimir</button>
             <a class="botao secundario pequeno" href="<?= site_url('orcamentos/dimensionamentos') ?>">Voltar</a>
         </div>
     </div>
@@ -107,13 +108,13 @@ $partial = isset($classificacoes[$aba])
                     <?php if ( ! empty($registro['cliente_id'])): ?>
                         <a href="<?= site_url('clientes/ver/' . $registro['cliente_id']) ?>"><?= html_escape($registro['cliente_nome']) ?></a>
                     <?php else: ?>
-                        -
+
                     <?php endif; ?>
                 </div>
             </div>
             <div class="detalhe detalhe-contato">
                 <div class="rotulo">Contato</div>
-                <div class="valor"><?= html_escape($registro['contato'] ? $registro['contato'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['contato'] ? $registro['contato'] : '') ?></div>
             </div>
             <div class="detalhe detalhe-chamado">
                 <div class="rotulo">Chamado / OS</div>
@@ -121,7 +122,7 @@ $partial = isset($classificacoes[$aba])
                     <?php if ( ! empty($registro['chamado_numero'])): ?>
                         <a href="<?= site_url('chamados/ver/' . $registro['chamado_numero']) ?>"><?= html_escape($registro['chamado_numero']) ?></a>
                     <?php else: ?>
-                        -
+
                     <?php endif; ?>
                 </div>
             </div>
@@ -134,12 +135,18 @@ $partial = isset($classificacoes[$aba])
                             <span class="orcamento-data"><?= data_br($registro['orcamento_data']) ?></span>
                         <?php endif; ?>
                     <?php else: ?>
-                        -
+
                     <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
+
+    <?php if ($bloqueado && $aba !== 'dados'): ?>
+        <div class="alert alert-warning" style="margin:12px 16px 10px;">
+            O dimensionamento já gerou o orçamento <?= (int) $registro['orcamento_numero'] ?> e não permite inclusão, alteração ou exclusão.
+        </div>
+    <?php endif; ?>
 
     <div class="abas abas-orcamento">
         <?php foreach ($abas_rotulos as $chave => $rotulo): ?>
@@ -156,6 +163,7 @@ $partial = isset($classificacoes[$aba])
             'servicos'           => $servicos,
             'materiais'          => $materiais,
             'pode_editar'        => $pode_editar,
+            'bloqueado'          => $bloqueado,
             'total_venda'        => $total_venda,
             'aba'                => $aba,
             'classificacao'      => $classificacao,
@@ -221,6 +229,48 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fech
 })();
 </script>
 <?php endif; ?>
+
+<div class="modal-confirmacao" id="modal-imprimir-dimensionamento" role="dialog" aria-modal="true" aria-labelledby="modal-imprimir-dim-titulo">
+    <div class="modal-confirmacao-caixa">
+        <h4 id="modal-imprimir-dim-titulo">Imprime com Valor?</h4>
+        <div class="modal-confirmacao-acoes">
+            <button type="button" class="botao sucesso pequeno" id="imprimir-dim-sim">Sim</button>
+            <button type="button" class="botao secundario pequeno" id="imprimir-dim-nao">Não</button>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var abrir = document.getElementById('btn-imprimir-dimensionamento');
+    var modal = document.getElementById('modal-imprimir-dimensionamento');
+    var sim = document.getElementById('imprimir-dim-sim');
+    var nao = document.getElementById('imprimir-dim-nao');
+    if (!abrir || !modal || !sim || !nao) return;
+
+    var baseUrl = <?= json_encode(site_url('orcamentos/dimensionamento_imprimir/' . (int) $registro['numero'])) ?>;
+
+    function fechar() {
+        modal.classList.remove('visivel');
+    }
+
+    function abrirRelatorio(comValor) {
+        fechar();
+        // A escolha (com/sem valor) e feita aqui; o relatorio abre em tela
+        // e o botao Imprimir do relatorio gera o PDF sem perguntar novamente.
+        window.open(baseUrl + '?com_valor=' + (comValor ? '1' : '0'), '_blank');
+    }
+
+    abrir.addEventListener('click', function () {
+        modal.classList.add('visivel');
+        sim.focus();
+    });
+
+    sim.addEventListener('click', function () { abrirRelatorio(true); });
+    nao.addEventListener('click', function () { abrirRelatorio(false); });
+    modal.addEventListener('click', function (e) { if (e.target === modal) fechar(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
+})();
+</script>
 
 <?php if (!empty($pode_editar)): ?>
 <div class="modal-overlay" id="modal-editar-dimensionamento" aria-hidden="true">

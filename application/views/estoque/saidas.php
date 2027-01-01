@@ -71,13 +71,13 @@
                         <tr>
                             <td><?= data_br(substr((string) $r['data_movimento'], 0, 10)) ?></td>
                             <td><?= (int) $r['lote'] ?></td>
-                            <td><?= html_escape($r['setor_nome'] ? $r['setor_nome'] : '-') ?></td>
-                            <td><?= html_escape($r['funcionario_nome'] ? $r['funcionario_nome'] : '-') ?></td>
-                            <td><?= html_escape($r['motivo'] ? $r['motivo'] : '-') ?></td>
+                            <td><?= html_escape($r['setor_nome'] ? $r['setor_nome'] : '') ?></td>
+                            <td><?= html_escape($r['funcionario_nome'] ? $r['funcionario_nome'] : '') ?></td>
+                            <td><?= html_escape($r['motivo'] ? $r['motivo'] : '') ?></td>
                             <td class="centro"><?= (int) $r['itens'] ?></td>
                             <td class="centro"><?= numero_br($r['quantidade_total'], 0) ?></td>
                             <td class="num"><?= moeda_br($r['valor_total']) ?></td>
-                            <td><?= html_escape($r['usuario'] ? $r['usuario'] : '-') ?></td>
+                            <td><?= html_escape($r['usuario'] ? $r['usuario'] : '') ?></td>
                             <td class="centro">
                                 <a class="botao sucesso pequeno" href="<?= site_url('estoque/saida?lote=' . (int) $r['lote']) ?>">Editar</a>
                             </td>

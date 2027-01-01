@@ -84,16 +84,16 @@ $rotulos = array(
                                 </a>
                             </td>
                             <td><?= data_br($r['data']) ?></td>
-                            <td><?= html_escape($r['setor_nome'] ? $r['setor_nome'] : '-') ?></td>
-                            <td><?= html_escape($r['funcionario_nome'] ? $r['funcionario_nome'] : '-') ?></td>
-                            <td><?= html_escape($r['local_entrega'] ? $r['local_entrega'] : '-') ?></td>
+                            <td><?= html_escape($r['setor_nome'] ? $r['setor_nome'] : '') ?></td>
+                            <td><?= html_escape($r['funcionario_nome'] ? $r['funcionario_nome'] : '') ?></td>
+                            <td><?= html_escape($r['local_entrega'] ? $r['local_entrega'] : '') ?></td>
                             <td class="centro"><span class="badge <?= $situacao[1] ?>"><?= html_escape($situacao[0]) ?></span></td>
                             <td class="num"><?= numero_br($r['qtd_itens']) ?></td>
                             <td class="centro">
                                 <?php if ( ! empty($r['pedido_numero'])): ?>
                                     <a href="<?= site_url('compras/ver/' . $r['pedido_numero']) ?>"><?= (int) $r['pedido_numero'] ?></a>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                             <td class="centro">

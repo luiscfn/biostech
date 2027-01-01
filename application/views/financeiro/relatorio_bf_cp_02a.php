@@ -99,8 +99,8 @@ $linha_total = function ($rotulo, $valor) {
                                             <td><?= html_escape(! empty($r['CC']) ? $r['CC'] : 'Não Informado') ?></td>
                                             <td><?= html_escape(! empty($r['NOMFOR']) ? $r['NOMFOR'] : '—') ?></td>
                                             <td><?= data_br($r['DATA_PAGTO']) ?></td>
-                                            <td class="centro"><?= html_escape(! empty($r['NOM_RECEB']) ? $r['NOM_RECEB'] : '-') ?></td>
-                                            <td class="centro"><?= html_escape(! empty($r['NOM_DOC_REC']) ? $r['NOM_DOC_REC'] : '-') ?></td>
+                                            <td class="centro"><?= html_escape(! empty($r['NOM_RECEB']) ? $r['NOM_RECEB'] : '') ?></td>
+                                            <td class="centro"><?= html_escape(! empty($r['NOM_DOC_REC']) ? $r['NOM_DOC_REC'] : '') ?></td>
                                             <td class="centro"><?= (int) ($r['CODIGO'] ?? 0) ?>/<?= (int) ($r['PARCELA'] ?? 0) ?></td>
                                             <td class="num"><strong><?= moeda_br($r['V_LIQ']) ?></strong></td>
                                         </tr>

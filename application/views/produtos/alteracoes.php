@@ -30,8 +30,8 @@
                             <tr>
                                 <td><?= data_hora_br($e['created_at']) ?></td>
                                 <td><?= html_escape($e['acao']) ?></td>
-                                <td><?= html_escape($e['usuario_login'] ? $e['usuario_login'] : '-') ?></td>
-                                <td style="font-size:11.5px"><?= html_escape($e['detalhe'] ? json_encode(json_decode($e['detalhe'], TRUE), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : '-') ?></td>
+                                <td><?= html_escape($e['usuario_login'] ? $e['usuario_login'] : '') ?></td>
+                                <td style="font-size:11.5px"><?= html_escape($e['detalhe'] ? json_encode(json_decode($e['detalhe'], TRUE), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : '') ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

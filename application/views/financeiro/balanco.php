@@ -74,7 +74,7 @@ $tem_filtro = $filtros['de'] !== '' || $filtros['ate'] !== '';
                                 <?= data_br($r['data_inicio']) ?>
                                 <div class="ajuda">até <?= data_br($r['data_fim']) ?></div>
                             </td>
-                            <td><?= html_escape($r['mes_ano'] ? $r['mes_ano'] : '-') ?></td>
+                            <td><?= html_escape($r['mes_ano'] ? $r['mes_ano'] : '') ?></td>
                             <td class="num"><?= moeda_br($r['bruto_faturado']) ?></td>
                             <td class="num"><?= moeda_br($r['iss_faturado']) ?></td>
                             <td class="num"><strong><?= moeda_br($r['liquido_faturado']) ?></strong></td>
@@ -87,7 +87,7 @@ $tem_filtro = $filtros['de'] !== '' || $filtros['ate'] !== '';
                                         <button type="submit" class="botao perigo pequeno" data-confirmar-exclusao="Confirma Exclusão do Registro Balanço <?= (int) $r['id'] ?>?">Excluir</button>
                                     <?= form_close() ?>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                         </tr>

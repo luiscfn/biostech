@@ -87,6 +87,7 @@
     var cancelar = document.getElementById('dim-servico-cancelar');
 
     function modoIncluir() {
+        form.reset();
         form.setAttribute('action', acaoIncluir);
         titulo.textContent = 'Incluir serviço';
         descricao.value = '';

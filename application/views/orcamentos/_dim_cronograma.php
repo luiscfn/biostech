@@ -35,9 +35,9 @@ $total = 0.0;
                         <td class="centro">
                             <?= bd_bool($registro[$chave]) ? '<span class="badge ok">Sim</span>' : '<span class="badge off">Nao</span>' ?>
                         </td>
-                        <td class="num"><?= $inicio > 0 ? numero_br($inicio, 2) : '-' ?></td>
-                        <td class="num"><?= $fim > 0 ? numero_br($fim, 2) : '-' ?></td>
-                        <td class="num"><?= $horas > 0 ? numero_br($horas, 2) : '-' ?></td>
+                        <td class="num"><?= $inicio > 0 ? numero_br($inicio, 2) : '' ?></td>
+                        <td class="num"><?= $fim > 0 ? numero_br($fim, 2) : '' ?></td>
+                        <td class="num"><?= $horas > 0 ? numero_br($horas, 2) : '' ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -51,7 +51,7 @@ $total = 0.0;
     </div>
 
     <div class="ajuda" style="margin-top:8px">
-        Dias previstos: <?= $registro['qtd_dias'] !== NULL ? (int) $registro['qtd_dias'] : '-' ?>.
+        Dias previstos: <?= $registro['qtd_dias'] !== NULL ? (int) $registro['qtd_dias'] : '' ?>.
         Os horários são informados em horas decimais (ex.: 8,5 = 8h30).
     </div>
 

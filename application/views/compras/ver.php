@@ -54,7 +54,7 @@ $abas_rotulos = array(
                     <?php if ( ! empty($registro['fornecedor_codigo'])): ?>
                         <a href="<?= site_url('estoque/fornecedor/' . $registro['fornecedor_codigo']) ?>"><?= html_escape($registro['fornecedor_nome']) ?></a>
                     <?php else: ?>
-                        -
+
                     <?php endif; ?>
                 </div>
             </div>
@@ -68,8 +68,8 @@ $abas_rotulos = array(
             <div class="detalhe">
                 <div class="rotulo">Setor / Funcionário</div>
                 <div class="valor">
-                    <?= html_escape($registro['setor_nome'] ? $registro['setor_nome'] : '-') ?>
-                    <div class="ajuda"><?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '-') ?></div>
+                    <?= html_escape($registro['setor_nome'] ? $registro['setor_nome'] : '') ?>
+                    <div class="ajuda"><?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '') ?></div>
                 </div>
             </div>
             <div class="detalhe">

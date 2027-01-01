@@ -9,7 +9,7 @@
                 <?php foreach ($eventos as $e): ?>
                     <li>
                         <span class="quando"><?= data_hora_br($e['created_at']) ?></span>
-                        <span class="quem"><?= html_escape($e['usuario'] ? $e['usuario'] : '-') ?></span>
+                        <span class="quem"><?= html_escape($e['usuario'] ? $e['usuario'] : '') ?></span>
                         <span class="badge info"><?= html_escape($e['tipo']) ?></span>
                         <?= html_escape($e['descricao'] ? $e['descricao'] : '') ?>
                     </li>
@@ -39,10 +39,10 @@
                         <?php foreach ($log as $l): ?>
                             <tr>
                                 <td><?= data_hora_br($l['created_at']) ?></td>
-                                <td><?= html_escape($l['usuario'] ? $l['usuario'] : '-') ?></td>
+                                <td><?= html_escape($l['usuario'] ? $l['usuario'] : '') ?></td>
                                 <td><code><?= html_escape($l['campo']) ?></code></td>
-                                <td><?= html_escape($l['valor_anterior'] !== NULL ? $l['valor_anterior'] : '-') ?></td>
-                                <td><?= html_escape($l['valor_novo'] !== NULL ? $l['valor_novo'] : '-') ?></td>
+                                <td><?= html_escape($l['valor_anterior'] !== NULL ? $l['valor_anterior'] : '') ?></td>
+                                <td><?= html_escape($l['valor_novo'] !== NULL ? $l['valor_novo'] : '') ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>

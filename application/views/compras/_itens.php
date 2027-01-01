@@ -38,14 +38,14 @@ $bruto  = 0.0;
                             <td class="centro"><?= html_escape($item['unidade']) ?></td>
                             <td class="num"><?= numero_br($item['quantidade'], 3) ?></td>
                             <td class="num"><?= moeda_br($item['valor_unitario']) ?></td>
-                            <td class="num"><?= $item['novo_valor_unitario'] !== NULL ? moeda_br($item['novo_valor_unitario']) : '-' ?></td>
-                            <td class="num"><?= $item['desconto_percentual'] !== NULL ? numero_br($item['desconto_percentual'], 2) : '-' ?></td>
+                            <td class="num"><?= $item['novo_valor_unitario'] !== NULL ? moeda_br($item['novo_valor_unitario']) : '' ?></td>
+                            <td class="num"><?= $item['desconto_percentual'] !== NULL ? numero_br($item['desconto_percentual'], 2) : '' ?></td>
                             <td class="num"><?= moeda_br($item['desconto_item']) ?></td>
                             <td class="num"><strong><?= moeda_br($item['valor_total']) ?></strong></td>
                             <td class="centro">
                                 <?= bd_bool($item['atualiza_preco_compra']) ? '<span class="badge info">Sim</span>' : '<span class="badge off">Nao</span>' ?>
                             </td>
-                            <td><?= html_escape($item['observacao'] ? $item['observacao'] : '-') ?></td>
+                            <td><?= html_escape($item['observacao'] ? $item['observacao'] : '') ?></td>
                             <?php if ($aberto && $pode_editar): ?>
                                 <td class="centro">
                                     <?= form_open('compras/transferir_item/' . $registro['numero'], array('style' => 'display:flex;gap:4px;justify-content:center')) ?>

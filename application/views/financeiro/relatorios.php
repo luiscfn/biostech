@@ -114,9 +114,9 @@ $link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta
                             <?php $soma_posicao += (float) $p['saldo']; ?>
                             <tr>
                                 <td><?= html_escape($p['banco_nome'] ? $p['banco_nome'] : $p['banco_codigo']) ?></td>
-                                <td><?= html_escape($p['agencia'] ? $p['agencia'] : '-') ?></td>
-                                <td><?= html_escape($p['conta'] ? $p['conta'] : '-') ?></td>
-                                <td><?= html_escape($p['titular'] ? $p['titular'] : '-') ?></td>
+                                <td><?= html_escape($p['agencia'] ? $p['agencia'] : '') ?></td>
+                                <td><?= html_escape($p['conta'] ? $p['conta'] : '') ?></td>
+                                <td><?= html_escape($p['titular'] ? $p['titular'] : '') ?></td>
                                 <td class="num"><strong><?= moeda_br($p['saldo']) ?></strong></td>
                             </tr>
                         <?php endforeach; ?>
@@ -195,7 +195,7 @@ $link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta
                         <?php foreach ($registros as $r): ?>
                             <tr>
                                 <td><?= data_br($r['data_inicio']) ?> a <?= data_br($r['data_fim']) ?></td>
-                                <td><?= html_escape($r['mes_ano'] ? $r['mes_ano'] : '-') ?></td>
+                                <td><?= html_escape($r['mes_ano'] ? $r['mes_ano'] : '') ?></td>
                                 <td class="num"><?= moeda_br($r['bruto_faturado']) ?></td>
                                 <td class="num"><?= moeda_br($r['iss_faturado']) ?></td>
                                 <td class="num"><strong><?= moeda_br($r['liquido_faturado']) ?></strong></td>
@@ -234,7 +234,7 @@ $link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta
                                 </td>
                                 <td><?= data_br($r['data_emissao']) ?></td>
                                 <td><?= html_escape($r['cliente_nome'] ? $r['cliente_nome'] : 'Sem cliente') ?></td>
-                                <td><?= html_escape($r['numero_documento'] ? $r['numero_documento'] : '-') ?></td>
+                                <td><?= html_escape($r['numero_documento'] ? $r['numero_documento'] : '') ?></td>
                                 <td><?= data_br($r['data_vencimento']) ?></td>
                                 <td class="num"><?= moeda_br($r['valor']) ?></td>
                                 <td class="num"><strong><?= moeda_br($r['vliq']) ?></strong></td>
@@ -287,9 +287,9 @@ $link_cr = $pode_editar ? 'financeiro/conta_receber_editar/' : 'financeiro/conta
                                 </td>
                                 <td><?= data_br($r['emissao']) ?></td>
                                 <td><?= html_escape($r['fornecedor_nome'] ? $r['fornecedor_nome'] : 'Sem fornecedor') ?></td>
-                                <td><?= html_escape($r['documento'] ? $r['documento'] : '-') ?></td>
+                                <td><?= html_escape($r['documento'] ? $r['documento'] : '') ?></td>
                                 <td><?= data_br($r['vencimento']) ?></td>
-                                <td><?= html_escape($r['centro_custo_nome'] ? $r['centro_custo_nome'] : '-') ?></td>
+                                <td><?= html_escape($r['centro_custo_nome'] ? $r['centro_custo_nome'] : '') ?></td>
                                 <td class="num"><?= moeda_br($r['valor']) ?></td>
                                 <td class="centro">
                                     <?php if ((int) $r['situacao'] === 2): ?>

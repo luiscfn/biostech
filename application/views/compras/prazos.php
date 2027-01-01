@@ -45,15 +45,15 @@ $selecionado = ! empty($fornecedor['codigo']);
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">CNPJ / CPF</div>
-                    <div class="valor"><?= html_escape($fornecedor['cnpj'] ? $fornecedor['cnpj'] : '-') ?></div>
+                    <div class="valor"><?= html_escape($fornecedor['cnpj'] ? $fornecedor['cnpj'] : '') ?></div>
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Telefone</div>
-                    <div class="valor"><?= html_escape($fornecedor['fone'] ? $fornecedor['fone'] : '-') ?></div>
+                    <div class="valor"><?= html_escape($fornecedor['fone'] ? $fornecedor['fone'] : '') ?></div>
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Contato</div>
-                    <div class="valor"><?= html_escape($fornecedor['contato'] ? $fornecedor['contato'] : '-') ?></div>
+                    <div class="valor"><?= html_escape($fornecedor['contato'] ? $fornecedor['contato'] : '') ?></div>
                 </div>
             </div>
         </div>
@@ -79,8 +79,8 @@ $selecionado = ! empty($fornecedor['codigo']);
                             <?php foreach ($registros as $p): ?>
                                 <tr>
                                     <td><?= (int) $p['codigo'] ?></td>
-                                    <td><?= html_escape($p['forma_pagamento'] ? $p['forma_pagamento'] : '-') ?></td>
-                                    <td><?= html_escape($p['prazo'] ? $p['prazo'] : '-') ?></td>
+                                    <td><?= html_escape($p['forma_pagamento'] ? $p['forma_pagamento'] : '') ?></td>
+                                    <td><?= html_escape($p['prazo'] ? $p['prazo'] : '') ?></td>
                                     <td class="centro">
                                         <button type="button" class="botao secundario pequeno"
                                                 data-editar-prazo

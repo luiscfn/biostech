@@ -57,10 +57,10 @@ $voltar_lista = retorno_atual();
                         <tr>
                             <td><a href="<?= html_escape(url_retorno(site_url('compras/cotacao/' . $r['codigo']), $voltar_lista)) ?>"><strong><?= (int) $r['codigo'] ?></strong></a></td>
                             <td><?= data_br($r['data_cotacao']) ?></td>
-                            <td><?= html_escape($r['num_os'] ? $r['num_os'] : '-') ?></td>
-                            <td><?= html_escape($r['funcionario_nome'] ? $r['funcionario_nome'] : '-') ?></td>
+                            <td><?= html_escape($r['num_os'] ? $r['num_os'] : '') ?></td>
+                            <td><?= html_escape($r['funcionario_nome'] ? $r['funcionario_nome'] : '') ?></td>
                             <td class="num"><?= numero_br($r['qtd_itens']) ?></td>
-                            <td><?= html_escape($r['observacao'] ? $r['observacao'] : '-') ?></td>
+                            <td><?= html_escape($r['observacao'] ? $r['observacao'] : '') ?></td>
                             <td class="centro">
                                 <div class="acoes-tabela">
                                     <a class="botao sucesso pequeno" href="<?= html_escape(url_retorno(site_url('compras/cotacao/' . $r['codigo']), $voltar_lista)) ?>">Editar</a>

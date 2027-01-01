@@ -95,7 +95,7 @@ $classe_perfil = array(
                         <tr>
                             <td><strong><?= html_escape($r['login']) ?></strong></td>
                             <td><?= html_escape($r['nome']) ?></td>
-                            <td><?= html_escape($r['setor_nome'] ? $r['setor_nome'] : '-') ?></td>
+                            <td><?= html_escape($r['setor_nome'] ? $r['setor_nome'] : '') ?></td>
                             <td>
                                 <span class="badge <?= isset($classe_perfil[$r['perfil']]) ? $classe_perfil[$r['perfil']] : 'off' ?>">
                                     <?= isset($rotulo_perfil[$r['perfil']]) ? $rotulo_perfil[$r['perfil']] : html_escape($r['perfil']) ?>

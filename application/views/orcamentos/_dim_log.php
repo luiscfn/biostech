@@ -6,7 +6,7 @@
             <?php foreach ($log as $evento): ?>
                 <li>
                     <span class="quando"><?= data_hora_br($evento['data_mov']) ?></span>
-                    <span class="quem"><?= html_escape( ! empty($evento['usuario_nome']) ? $evento['usuario_nome'] : ($evento['usuario'] ? $evento['usuario'] : '-')) ?></span>
+                    <span class="quem"><?= html_escape( ! empty($evento['usuario_nome']) ? $evento['usuario_nome'] : ($evento['usuario'] ? $evento['usuario'] : '')) ?></span>
 
                     <?php if ($evento['tipo_mov'] === 'C'): ?>
                         Criacao do dimensionamento

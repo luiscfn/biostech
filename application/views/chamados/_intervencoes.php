@@ -90,11 +90,11 @@ $usuario_nome = isset($usuario_logado['nome'])
                             <td><?= html_escape(substr((string) $i['hora_movimento'], 0, 5)) ?></td>
                             <td class="texto-longo"><?= nl2br(html_escape($i['descricao'])) ?></td>
                             <td>
-                                <?= $i['hora_inicio'] ? html_escape(substr((string) $i['hora_inicio'], 0, 5)) : '-' ?>
+                                <?= $i['hora_inicio'] ? html_escape(substr((string) $i['hora_inicio'], 0, 5)) : '' ?>
                                 /
-                                <?= $i['hora_fim'] ? html_escape(substr((string) $i['hora_fim'], 0, 5)) : '-' ?>
+                                <?= $i['hora_fim'] ? html_escape(substr((string) $i['hora_fim'], 0, 5)) : '' ?>
                             </td>
-                            <td><?= html_escape($i['tecnico_nome'] ? $i['tecnico_nome'] : '-') ?></td>
+                            <td><?= html_escape($i['tecnico_nome'] ? $i['tecnico_nome'] : '') ?></td>
                             <td><?= data_hora_br($i['created_at']) ?></td>
                             <td class="centro">
                                 <?php if (bd_bool($i['resolveu'])): ?>
@@ -126,7 +126,7 @@ $usuario_nome = isset($usuario_logado['nome'])
                                         <?= form_close() ?>
                                     </div>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                         </tr>

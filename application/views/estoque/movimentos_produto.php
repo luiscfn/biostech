@@ -54,7 +54,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
                         </td>
                         <td class="num"><?= numero_br($m['quantidade']) ?></td>
                         <td class="num"><?= numero_br($m['saldo_anterior']) ?> &rarr; <strong><?= numero_br($m['saldo_posterior']) ?></strong></td>
-                        <td><?= html_escape($m['origem'] ? $m['origem'] : '-') ?></td>
+                        <td><?= html_escape($m['origem'] ? $m['origem'] : '') ?></td>
                         <td>
                             <?php if ($m['fornecedor_nome']): ?>
                                 <div>Fornecedor: <?= html_escape($m['fornecedor_nome']) ?></div>
@@ -78,7 +78,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
                                     <button type="button" class="botao perigo pequeno btn-estornar-movimento" data-mensagem="Confirma Estorno do Movimento da <?= html_escape($data_mov) ?>?">Estornar</button>
                                 <?= form_close() ?>
                             <?php else: ?>
-                                <span class="ajuda">-</span>
+                                <span class="ajuda"></span>
                             <?php endif; ?>
                         </td>
                     </tr>

@@ -79,23 +79,23 @@ foreach ($itens as $i)
 <div class="grade">
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Setor</div>
-        <?= html_escape($registro['setor_nome'] ? $registro['setor_nome'] : '-') ?>
+        <?= html_escape($registro['setor_nome'] ? $registro['setor_nome'] : '') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Funcionário</div>
-        <?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '-') ?>
+        <?= html_escape($registro['funcionario_nome'] ? $registro['funcionario_nome'] : '') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Local de entrega</div>
-        <?= html_escape($registro['local_entrega'] ? $registro['local_entrega'] : '-') ?>
+        <?= html_escape($registro['local_entrega'] ? $registro['local_entrega'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Responsável pelo recebimento</div>
-        <?= html_escape($registro['responsavel_recebimento'] ? $registro['responsavel_recebimento'] : '-') ?>
+        <?= html_escape($registro['responsavel_recebimento'] ? $registro['responsavel_recebimento'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Telefone</div>
-        <?= html_escape($registro['fone_responsavel'] ? $registro['fone_responsavel'] : '-') ?>
+        <?= html_escape($registro['fone_responsavel'] ? $registro['fone_responsavel'] : '') ?>
     </div>
 </div>
 

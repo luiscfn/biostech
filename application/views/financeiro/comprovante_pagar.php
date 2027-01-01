@@ -82,34 +82,34 @@ foreach ($baixas as $b)
 <div class="grade">
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Razão social</div>
-        <?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '-') ?>
+        <?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">CNPJ / CPF</div>
-        <?= html_escape($registro['fornecedor_cnpj'] ? $registro['fornecedor_cnpj'] : '-') ?>
+        <?= html_escape($registro['fornecedor_cnpj'] ? $registro['fornecedor_cnpj'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Documento</div>
-        <?= html_escape($registro['documento'] ? $registro['documento'] : '-') ?>
+        <?= html_escape($registro['documento'] ? $registro['documento'] : '') ?>
     </div>
     <div class="campo" style="grid-column: span 2;">
         <div class="rotulo">Centro de custo</div>
-        <?= html_escape($registro['centro_custo_nome'] ? $registro['centro_custo_nome'] : '-') ?>
+        <?= html_escape($registro['centro_custo_nome'] ? $registro['centro_custo_nome'] : '') ?>
     </div>
     <div class="campo">
         <div class="rotulo">Banco / Agência / Conta</div>
-        <?= html_escape($registro['banco'] ? $registro['banco'] : '-') ?>
+        <?= html_escape($registro['banco'] ? $registro['banco'] : '') ?>
         <?= $registro['agencia'] ? ' / ' . html_escape($registro['agencia']) : '' ?>
         <?= $registro['conta'] ? ' / ' . html_escape($registro['conta']) : '' ?>
     </div>
     <div class="campo">
         <div class="rotulo">Origem</div>
-        <?= html_escape($registro['origem'] ? $registro['origem'] : '-') ?>
+        <?= html_escape($registro['origem'] ? $registro['origem'] : '') ?>
     </div>
 </div>
 
 <h2>Histórico</h2>
-<div class="texto"><?= html_escape($registro['historico'] ? $registro['historico'] : '-') ?></div>
+<div class="texto"><?= html_escape($registro['historico'] ? $registro['historico'] : '') ?></div>
 
 <h2>Pagamentos</h2>
 <table>

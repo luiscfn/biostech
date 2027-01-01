@@ -113,8 +113,8 @@ $campo = function ($nome, $default = '') use ($registro, $edicao) {
                         <tr>
                             <td><strong><?= html_escape($p['codigo']) ?></strong></td>
                             <td><?= html_escape($p['nome']) ?></td>
-                            <td><?= $p['formulario'] !== NULL ? html_escape($p['formulario']) : '-' ?></td>
-                            <td class="num"><?= $p['ordem'] !== NULL ? (int) $p['ordem'] : '-' ?></td>
+                            <td><?= $p['formulario'] !== NULL ? html_escape($p['formulario']) : '' ?></td>
+                            <td class="num"><?= $p['ordem'] !== NULL ? (int) $p['ordem'] : '' ?></td>
                             <td>
                                 <?php if (bd_bool($p['ativo'])): ?>
                                     <span class="badge ok">Ativo</span>

@@ -49,7 +49,7 @@ $pode_baixar = empty($pendencias);
         <div class="detalhes" style="margin-bottom:18px">
             <div class="detalhe">
                 <div class="rotulo">Cliente</div>
-                <div class="valor"><?= html_escape($registro['cliente_nome'] ? $registro['cliente_nome'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['cliente_nome'] ? $registro['cliente_nome'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Vencimento</div>
@@ -66,7 +66,7 @@ $pode_baixar = empty($pendencias);
             </div>
             <div class="detalhe">
                 <div class="rotulo">Documento</div>
-                <div class="valor"><?= html_escape($registro['numero_documento'] ? $registro['numero_documento'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['numero_documento'] ? $registro['numero_documento'] : '') ?></div>
             </div>
         </div>
 

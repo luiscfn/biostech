@@ -94,21 +94,21 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                                     <a href="<?= html_escape(url_retorno(site_url('orcamentos/ver/' . $r['numero']), $voltar_lista)) ?>"><strong><?= (int) $r['numero'] ?></strong></a>
                                 </td>
                                 <td><?= data_br($r['data']) ?></td>
-                                <td><?= html_escape($r['atencao'] ? $r['atencao'] : '-') ?></td>
+                                <td><?= html_escape($r['atencao'] ? $r['atencao'] : '') ?></td>
                                 <td class="centro">
                                     <?php if ( ! empty($r['chamado_numero'])): ?>
                                         <a href="<?= html_escape(url_retorno(site_url('chamados/ver/' . $r['chamado_numero']), $voltar_lista)) ?>"><?= html_escape($r['chamado_numero']) ?></a>
                                     <?php elseif ( ! empty($r['chamado_numero_legado'])): ?>
                                         <span title="OS não existente na base de chamados"><?= html_escape($r['chamado_numero_legado']) ?></span>
                                     <?php else: ?>
-                                        -
+
                                     <?php endif; ?>
                                 </td>
                                 <td class="num"><?= numero_br($r['qtd_itens']) ?></td>
                                 <td class="num"><strong><?= moeda_br($r['valor_total']) ?></strong></td>
                                 <td class="centro">
                                     <?php if ($r['situacao'] === NULL): ?>
-                                        <span class="badge off">-</span>
+                                        
                                     <?php else: ?>
                                         <?php
                                         $rotulo = isset($rotulo_situacao[(int) $r['situacao']])
@@ -121,7 +121,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                                 </td>
                                 <td class="centro">
                                     <?php if ($r['resultado'] === NULL): ?>
-                                        <span class="badge off">-</span>
+                                        
                                     <?php else: ?>
                                         <?php
                                         $rotulo = isset($rotulo_resultado[(int) $r['resultado']])

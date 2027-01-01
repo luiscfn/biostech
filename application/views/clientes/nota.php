@@ -153,8 +153,8 @@ else
                         </td>
                         <td><?= data_br($p['data_emissao']) ?></td>
                         <td><?= data_br($p['data_vencimento']) ?></td>
-                        <td><?= html_escape($p['numero_documento'] ? $p['numero_documento'] : '-') ?></td>
-                        <td><?= html_escape($p['chamado_numero'] ? $p['chamado_numero'] : '-') ?></td>
+                        <td><?= html_escape($p['numero_documento'] ? $p['numero_documento'] : '') ?></td>
+                        <td><?= html_escape($p['chamado_numero'] ? $p['chamado_numero'] : '') ?></td>
                         <td class="num"><?= moeda_br($p['valor']) ?></td>
                         <td class="num"><?= moeda_br($p['vliq']) ?></td>
                         <td class="centro"><span class="badge <?= $classe ?>"><?= $rotulo ?></span></td>

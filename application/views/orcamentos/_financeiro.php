@@ -49,7 +49,7 @@ $modo = function ($percentual) {
     )) ?>
         <div class="fin-grade">
             <div class="fin-bloco fin-composicao">
-                <h4 class="secao-titulo destaque">Composição do total</h4>
+                <h4 class="secao-titulo destaque" style="margin-bottom:6px; line-height:1.3">Composição do total</h4>
 
                 <table class="tabela fin-tabela">
                     <thead>
@@ -63,7 +63,7 @@ $modo = function ($percentual) {
                     <tbody>
                         <tr>
                             <td>Valor das peças (itens)</td>
-                            <td class="num">-</td>
+                            <td class="num"></td>
                             <td class="num"><?= moeda_br($material) ?></td>
                             <td class="num fin-destaque" id="fin-acum-material"><?= moeda_br($material) ?></td>
                         </tr>
@@ -178,3 +178,18 @@ $modo = function ($percentual) {
         <?php endif; ?>
     <?= form_close() ?>
 </div>
+
+<!-- Height consistency for fin-campo inputs -->
+<style>
+.fin-campo.fin-perc,
+.fin-campo.fin-valor {
+    min-height: 38px;
+    padding: 6px 10px;
+    box-sizing: border-box;
+}
+.fin-bloco fin-h4,
+.fin-bloco h4 {
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+</style>

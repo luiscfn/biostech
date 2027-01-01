@@ -343,11 +343,69 @@ class Orcamentos extends MY_Controller
             show_404();
         }
 
+        // Modelos de impressao:
+        //  - classico: layout antigo com tabela de produtos (anexo 1)
+        //  - servicos: relatorio sem tabela de produtos, apenas servicos/totais (anexo 2)
+        //  - precos:   relatorio "com relacao de precos" (anexo 3), itens na ordem
+        //              alfabetica ou de cadastro
+        $modelo = $this->input->get('modelo');
+        if ( ! in_array($modelo, array('classico', 'servicos', 'precos'), TRUE))
+        {
+            $modelo = 'classico';
+        }
+
+        $ordem = $this->input->get('ordem') === 'alfabetica' ? 'alfabetica' : 'cadastro';
+
+        $itens = $this->orcamentos_model->itens($numero);
+
+        if ($ordem === 'alfabetica')
+        {
+            $normalizar = function ($texto) {
+                $texto = trim((string) $texto);
+                if (function_exists('iconv'))
+                {
+                    $convertido = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $texto);
+                    if ($convertido !== FALSE && $convertido !== '')
+                    {
+                        $texto = $convertido;
+                    }
+                }
+                // Fallback para ambientes sem iconv.
+                $de = array('á','à','ã','â','ä','é','è','ê','ë','í','ì','î','ï','ó','ò','õ','ô','ö','ú','ù','û','ü','ç','Á','À','Ã','Â','Ä','É','È','Ê','Ë','Í','Ì','Î','Ï','Ó','Ò','Õ','Ô','Ö','Ú','Ù','Û','Ü','Ç');
+                $para = array('a','a','a','a','a','e','e','e','e','i','i','i','i','o','o','o','o','o','u','u','u','u','c','A','A','A','A','A','E','E','E','E','I','I','I','I','O','O','O','O','O','U','U','U','U','C');
+                return strtoupper(str_replace($de, $para, $texto));
+            };
+
+            usort($itens, function ($a, $b) use ($normalizar) {
+                $descA = trim((string) ($a['descricao_produto'] !== NULL && $a['descricao_produto'] !== ''
+                    ? $a['descricao_produto']
+                    : ($a['produto_descricao'] ? $a['produto_descricao'] : $a['descricao'])));
+                $descB = trim((string) ($b['descricao_produto'] !== NULL && $b['descricao_produto'] !== ''
+                    ? $b['descricao_produto']
+                    : ($b['produto_descricao'] ? $b['produto_descricao'] : $b['descricao'])));
+
+                return strcasecmp($normalizar($descA), $normalizar($descB));
+            });
+        }
+
+        $condicao_nome = '';
+        foreach ($this->orcamentos_model->condicoes_pagamento() as $condicao)
+        {
+            if ((int) $condicao['codigo'] === (int) $orcamento['condicao_pagamento'])
+            {
+                $condicao_nome = $condicao['nome'];
+                break;
+            }
+        }
+
         $this->load->view('orcamentos/imprimir', array(
-            'registro'         => $orcamento,
-            'itens'            => $this->orcamentos_model->itens($numero),
-            'servicos'         => $this->orcamentos_model->servicos($numero),
-            'servicos_valores' => $this->orcamentos_model->servicos_valores($numero),
+            'registro'              => $orcamento,
+            'itens'                 => $itens,
+            'servicos'              => $this->orcamentos_model->servicos($numero),
+            'servicos_valores'      => $this->orcamentos_model->servicos_valores($numero),
+            'modelo'                => $modelo,
+            'ordem'                 => $ordem,
+            'condicao_pagamento_nome' => $condicao_nome,
         ));
     }
 
@@ -923,6 +981,13 @@ class Orcamentos extends MY_Controller
             show_404();
         }
 
+        if ( ! empty($registro['orcamento_numero']))
+        {
+            $this->flash('O dimensionamento já gerou o orçamento ' . (int) $registro['orcamento_numero']
+                . ' e não permite inclusão, alteração ou exclusão.', 'erro');
+            redirect('orcamentos/dimensionamento/' . $numero);
+        }
+
         $modal = $this->input->get('modal') === '1' || $this->input->post('modal') === '1';
 
         if ($this->eh_post())
@@ -1148,6 +1213,8 @@ class Orcamentos extends MY_Controller
             redirect('orcamentos/dimensionamento/' . $numero . '?aba=levantamento');
         }
 
+        $this->_barra_dimensionamento_travado($numero, 'levantamento');
+
         $resultado = $this->orcamentos_model->salvar_composicao_dimensionamento(
             $numero, $this->input->post(), $this->usuario
         );
@@ -1175,6 +1242,8 @@ class Orcamentos extends MY_Controller
         {
             redirect('orcamentos/dimensionamento/' . (int) $numero);
         }
+
+        $this->_barra_dimensionamento_travado($numero, 'dados');
 
         $resultado = $this->orcamentos_model->excluir_dimensionamento((int) $numero, $this->usuario);
 
@@ -1229,11 +1298,17 @@ class Orcamentos extends MY_Controller
             show_404();
         }
 
+        $com_valor = $this->input->get('com_valor');
+        $com_valor = ($com_valor === NULL || $com_valor === '') ? TRUE : ($com_valor === '1');
+        $imprimir_auto = $this->input->get('imprimir') === '1';
+
         $this->load->view('orcamentos/dimensionamento_imprimir', array(
-            'registro'  => $registro,
-            'itens'     => $this->orcamentos_model->itens_dimensionamento($numero),
-            'servicos'  => $this->orcamentos_model->servicos_dimensionamento($numero),
-            'materiais' => $this->orcamentos_model->materiais_dimensionamento($numero),
+            'registro'      => $registro,
+            'itens'         => $this->orcamentos_model->itens_dimensionamento($numero),
+            'servicos'      => $this->orcamentos_model->servicos_dimensionamento($numero),
+            'materiais'     => $this->orcamentos_model->materiais_dimensionamento($numero),
+            'com_valor'     => $com_valor,
+            'imprimir_auto' => $imprimir_auto,
         ));
     }
 
@@ -1249,6 +1324,8 @@ class Orcamentos extends MY_Controller
         {
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=itens');
         }
+
+        $this->_barra_dimensionamento_travado($numero, 'itens', $this->_aba_classificacao_post($numero));
 
         $resultado = $this->orcamentos_model->adicionar_item_dimensionamento((int) $numero, array(
             'produto_id'        => $this->input->post('produto_id'),
@@ -1290,6 +1367,8 @@ class Orcamentos extends MY_Controller
         {
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=dados');
         }
+
+        $this->_barra_dimensionamento_travado($numero, $aba, $this->_aba_classificacao_post($numero));
 
         $this->load->model('estoque_model');
 
@@ -1355,6 +1434,8 @@ class Orcamentos extends MY_Controller
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=itens');
         }
 
+        $this->_barra_dimensionamento_travado($numero, 'itens', $this->_aba_classificacao_post($numero));
+
         $resultado = $this->orcamentos_model->atualizar_item_dimensionamento((int) $id, array(
             'quantidade'   => $this->input->post('quantidade'),
             'valor_compra' => $this->input->post('valor_compra'),
@@ -1385,6 +1466,8 @@ class Orcamentos extends MY_Controller
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=itens');
         }
 
+        $this->_barra_dimensionamento_travado($numero, 'itens', $this->_aba_classificacao_post($numero));
+
         $resultado = $this->orcamentos_model->excluir_item_dimensionamento((int) $id, $this->usuario);
 
         if ( ! $resultado['ok'])
@@ -1410,6 +1493,8 @@ class Orcamentos extends MY_Controller
         {
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=servicos');
         }
+
+        $this->_barra_dimensionamento_travado($numero, 'servicos');
 
         $resultado = $this->orcamentos_model->adicionar_servico_dimensionamento((int) $numero, array(
             'descricao' => $this->input->post('descricao'),
@@ -1440,6 +1525,8 @@ class Orcamentos extends MY_Controller
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=servicos');
         }
 
+        $this->_barra_dimensionamento_travado($numero, 'servicos');
+
         $resultado = $this->orcamentos_model->atualizar_servico_dimensionamento((int) $id, array(
             'descricao' => $this->input->post('descricao'),
             'concluido' => $this->input->post('concluido'),
@@ -1469,6 +1556,8 @@ class Orcamentos extends MY_Controller
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=servicos');
         }
 
+        $this->_barra_dimensionamento_travado($numero, 'servicos');
+
         $resultado = $this->orcamentos_model->excluir_servico_dimensionamento((int) $id, $this->usuario);
 
         if ( ! $resultado['ok'])
@@ -1494,6 +1583,8 @@ class Orcamentos extends MY_Controller
         {
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=materiais');
         }
+
+        $this->_barra_dimensionamento_travado($numero, 'materiais');
 
         $resultado = $this->orcamentos_model->adicionar_material_dimensionamento((int) $numero, array(
             'descricao'  => $this->input->post('descricao'),
@@ -1524,6 +1615,8 @@ class Orcamentos extends MY_Controller
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=materiais');
         }
 
+        $this->_barra_dimensionamento_travado($numero, 'materiais');
+
         $resultado = $this->orcamentos_model->atualizar_material_dimensionamento((int) $id, array(
             'descricao'  => $this->input->post('descricao'),
             'quantidade' => $this->input->post('quantidade'),
@@ -1552,6 +1645,8 @@ class Orcamentos extends MY_Controller
         {
             redirect('orcamentos/dimensionamento/' . (int) $numero . '?aba=materiais');
         }
+
+        $this->_barra_dimensionamento_travado($numero, 'materiais');
 
         $resultado = $this->orcamentos_model->excluir_material_dimensionamento((int) $id, $this->usuario);
 
@@ -1600,6 +1695,27 @@ class Orcamentos extends MY_Controller
         $codigo = ltrim(trim((string) $codigo), '0');
 
         return $codigo === '' ? '0' : $codigo;
+    }
+
+    private function _barra_dimensionamento_travado($numero, $aba = 'dados', $url = '')
+    {
+        $numero   = (int) $numero;
+        $registro = $this->orcamentos_model->dimensionamento($numero);
+
+        if (empty($registro) || empty($registro['orcamento_numero']))
+        {
+            return;
+        }
+
+        $this->flash('O dimensionamento já gerou o orçamento ' . (int) $registro['orcamento_numero']
+            . ' e não permite inclusão, alteração ou exclusão.', 'erro');
+
+        if ($url === '')
+        {
+            $url = 'orcamentos/dimensionamento/' . $numero . '?aba=' . rawurlencode($aba);
+        }
+
+        redirect($url);
     }
 
     private function _url_dim_classificacao($numero, $aba, $grupo = '', $subgrupo = '')

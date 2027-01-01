@@ -58,9 +58,9 @@
                     <tr>
                         <td><?= (int) $r['id'] ?></td>
                         <td><?= data_br($r['data']) ?></td>
-                        <td><?= html_escape($r['observacao'] ? $r['observacao'] : '-') ?></td>
-                        <td><?= html_escape($r['funcionario_contagem_nome'] ? $r['funcionario_contagem_nome'] : '-') ?></td>
-                        <td><?= html_escape($r['funcionario_lancamento_nome'] ? $r['funcionario_lancamento_nome'] : '-') ?></td>
+                        <td><?= html_escape($r['observacao'] ? $r['observacao'] : '') ?></td>
+                        <td><?= html_escape($r['funcionario_contagem_nome'] ? $r['funcionario_contagem_nome'] : '') ?></td>
+                        <td><?= html_escape($r['funcionario_lancamento_nome'] ? $r['funcionario_lancamento_nome'] : '') ?></td>
                         <td class="centro"><?= (int) $r['itens'] ?></td>
                         <td class="centro">
                             <span class="badge <?= $r['status'] === 'fechado' ? 'ok' : 'alerta' ?>"><?= html_escape(ucfirst($r['status'])) ?></span>

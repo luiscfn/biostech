@@ -20,7 +20,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
         <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
             <h3 style="margin:0;"><?= (int) $produto['id'] ?> - <?= html_escape($produto['descricao']) ?></h3>
             <div style="font-size:1.17em; color:#333;">
-                <strong>Unidade:</strong> <?= html_escape($produto['unidade'] ? $produto['unidade'] : '-') ?>
+                <strong>Unidade:</strong> <?= html_escape($produto['unidade'] ? $produto['unidade'] : '') ?>
             </div>
         </div>
     </div>
@@ -29,22 +29,22 @@ if ( ! function_exists('_estoque_tipo_badge'))
         <div class="ficha-grade" style="grid-template-columns:repeat(4, minmax(180px, 1fr));">
             <div>
                 <div class="rotulo">Grupo</div>
-                <div class="dado" style="font-size:16px;"><?= html_escape($produto['grupo_nome'] ? $produto['grupo_nome'] : '-') ?></div>
+                <div class="dado" style="font-size:16px;"><?= html_escape($produto['grupo_nome'] ? $produto['grupo_nome'] : '') ?></div>
             </div>
 
             <div>
                 <div class="rotulo">Subgrupo</div>
-                <div class="dado" style="font-size:16px;"><?= html_escape($produto['subgrupo_nome'] ? $produto['subgrupo_nome'] : '-') ?></div>
+                <div class="dado" style="font-size:16px;"><?= html_escape($produto['subgrupo_nome'] ? $produto['subgrupo_nome'] : '') ?></div>
             </div>
 
             <div>
                 <div class="rotulo">Estante</div>
-                <div class="dado" style="font-size:16px;"><?= html_escape($produto['estante_nome'] ? $produto['estante_nome'] : ($produto['estante'] ? $produto['estante'] : '-')) ?></div>
+                <div class="dado" style="font-size:16px;"><?= html_escape($produto['estante_nome'] ? $produto['estante_nome'] : ($produto['estante'] ? $produto['estante'] : '')) ?></div>
             </div>
 
             <div>
                 <div class="rotulo">Prateleira</div>
-                <div class="dado" style="font-size:16px;"><?= html_escape($produto['prateleira_nome'] ? $produto['prateleira_nome'] : '-') ?></div>
+                <div class="dado" style="font-size:16px;"><?= html_escape($produto['prateleira_nome'] ? $produto['prateleira_nome'] : '') ?></div>
             </div>
 
             <div>
@@ -120,7 +120,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
                                 </td>
                                 <td class="num"><?= numero_br($m['quantidade']) ?></td>
                                 <td class="num"><?= numero_br($m['saldo_anterior']) ?> &rarr; <strong><?= numero_br($m['saldo_posterior']) ?></strong></td>
-                                <td><?= html_escape($m['origem'] ? $m['origem'] : '-') ?></td>
+                                <td><?= html_escape($m['origem'] ? $m['origem'] : '') ?></td>
                                 <td>
                                     <?php if ($m['fornecedor_nome']): ?>
                                         <div>Fornecedor: <?= html_escape($m['fornecedor_nome']) ?></div>
@@ -143,7 +143,7 @@ if ( ! function_exists('_estoque_tipo_badge'))
                                             <button type="button" class="botao perigo pequeno btn-estornar-movimento" data-mensagem="Confirma Estorno do Movimento da <?= html_escape($data_mov) ?>?">Estornar</button>
                                         <?= form_close() ?>
                                     <?php else: ?>
-                                        <span class="ajuda">-</span>
+                                        <span class="ajuda"></span>
                                     <?php endif; ?>
                                 </td>
                             </tr>

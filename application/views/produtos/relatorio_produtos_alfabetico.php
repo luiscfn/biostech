@@ -108,11 +108,11 @@ $emissao = date('d/m/Y H:i');
                     <tr>
                         <td><?= (int) $r['id'] ?></td>
                         <td><?= html_escape($r['descricao']) ?></td>
-                        <td><?= html_escape($r['unidade'] ? $r['unidade'] : '-') ?></td>
+                        <td><?= html_escape($r['unidade'] ? $r['unidade'] : '') ?></td>
                         <td class="centro"><?= bd_bool($r['ativo']) ? 'Ativo' : 'Inativo' ?></td>
                         <td class="num col-custo"><?= moeda_br($r['valor_compra']) ?></td>
                         <td class="num col-venda"><?= moeda_br($r['valor_venda']) ?></td>
-                        <td class="centro col-lucro"><?= $r['perc_lucro'] !== null && $r['perc_lucro'] !== '' ? numero_br($r['perc_lucro'], 2) : '-' ?></td>
+                        <td class="centro col-lucro"><?= $r['perc_lucro'] !== null && $r['perc_lucro'] !== '' ? numero_br($r['perc_lucro'], 2) : '' ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

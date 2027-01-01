@@ -6,35 +6,35 @@ $cancelado = $registro['situacao'] === 'cancelado';
     <div class="ficha-grade">
         <div class="dado">
             <div class="rotulo">Número da proposta</div>
-            <?= html_escape($registro['numero_proposta'] ? $registro['numero_proposta'] : '-') ?>
+            <?= html_escape($registro['numero_proposta'] ? $registro['numero_proposta'] : '') ?>
         </div>
         <div class="dado">
             <div class="rotulo">Solicitação interna</div>
             <?php if ( ! empty($registro['solicitacao_numero'])): ?>
                 <a href="<?= site_url('compras/solicitacao/' . $registro['solicitacao_numero']) ?>"><?= (int) $registro['solicitacao_numero'] ?></a>
             <?php else: ?>
-                -
+
             <?php endif; ?>
         </div>
         <div class="dado">
             <div class="rotulo">Condição de pagamento</div>
-            <?= html_escape($registro['condicao_pagamento'] !== NULL ? $registro['condicao_pagamento'] : '-') ?>
+            <?= html_escape($registro['condicao_pagamento'] !== NULL ? $registro['condicao_pagamento'] : '') ?>
         </div>
         <div class="dado">
             <div class="rotulo">Prazo de entrega</div>
-            <?= $registro['prazo_entrega'] !== NULL ? (int) $registro['prazo_entrega'] . ' dia(s)' : '-' ?>
+            <?= $registro['prazo_entrega'] !== NULL ? (int) $registro['prazo_entrega'] . ' dia(s)' : '' ?>
         </div>
         <div class="dado">
             <div class="rotulo">Forma de pagamento</div>
-            <?= html_escape($registro['forma_recebimento'] !== NULL ? $registro['forma_recebimento'] : '-') ?>
+            <?= html_escape($registro['forma_recebimento'] !== NULL ? $registro['forma_recebimento'] : '') ?>
         </div>
         <div class="dado">
             <div class="rotulo">Documento</div>
-            <?= html_escape($registro['documento_recebimento'] !== NULL ? $registro['documento_recebimento'] : '-') ?>
+            <?= html_escape($registro['documento_recebimento'] !== NULL ? $registro['documento_recebimento'] : '') ?>
         </div>
         <div class="dado">
             <div class="rotulo">Centro de custo</div>
-            <?= $registro['centro_custo'] !== NULL ? (int) $registro['centro_custo'] : '-' ?>
+            <?= $registro['centro_custo'] !== NULL ? (int) $registro['centro_custo'] : '' ?>
         </div>
         <div class="dado">
             <div class="rotulo">1o vencimento</div>
@@ -42,43 +42,43 @@ $cancelado = $registro['situacao'] === 'cancelado';
         </div>
         <div class="dado">
             <div class="rotulo">Nota fiscal</div>
-            <?= html_escape($registro['num_nf'] ? $registro['num_nf'] : '-') ?>
+            <?= html_escape($registro['num_nf'] ? $registro['num_nf'] : '') ?>
             <?php if ( ! empty($registro['data_nf'])): ?>
                 <div class="ajuda"><?= data_br($registro['data_nf']) ?></div>
             <?php endif; ?>
         </div>
         <div class="dado">
             <div class="rotulo">Local de entrega</div>
-            <?= html_escape($registro['local_entrega'] ? $registro['local_entrega'] : '-') ?>
+            <?= html_escape($registro['local_entrega'] ? $registro['local_entrega'] : '') ?>
         </div>
         <div class="dado">
             <div class="rotulo">Responsável pelo recebimento</div>
-            <?= html_escape($registro['responsavel_recebimento'] ? $registro['responsavel_recebimento'] : '-') ?>
+            <?= html_escape($registro['responsavel_recebimento'] ? $registro['responsavel_recebimento'] : '') ?>
             <?php if ( ! empty($registro['fone_responsavel'])): ?>
                 <div class="ajuda"><?= html_escape($registro['fone_responsavel']) ?></div>
             <?php endif; ?>
         </div>
         <div class="dado">
             <div class="rotulo">Cadastro</div>
-            <?= html_escape($registro['usuario_cadastro'] ? $registro['usuario_cadastro'] : '-') ?>
+            <?= html_escape($registro['usuario_cadastro'] ? $registro['usuario_cadastro'] : '') ?>
             <div class="ajuda"><?= data_hora_br($registro['data_cadastro']) ?></div>
         </div>
         <div class="dado">
             <div class="rotulo">Fechamento</div>
-            <?= html_escape($registro['usuario_fechamento'] ? $registro['usuario_fechamento'] : '-') ?>
+            <?= html_escape($registro['usuario_fechamento'] ? $registro['usuario_fechamento'] : '') ?>
             <?php if ( ! empty($registro['data_fechamento'])): ?>
                 <div class="ajuda"><?= data_hora_br($registro['data_fechamento']) ?></div>
             <?php endif; ?>
         </div>
         <div class="dado">
             <div class="rotulo">Conta a pagar</div>
-            <?= $registro['conta_pagar_numero'] !== NULL ? (int) $registro['conta_pagar_numero'] : '-' ?>
+            <?= $registro['conta_pagar_numero'] !== NULL ? (int) $registro['conta_pagar_numero'] : '' ?>
         </div>
     </div>
 
     <div class="dado" style="margin-top:16px">
         <div class="rotulo">Observações</div>
-        <div class="texto-longo"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '-')) ?></div>
+        <div class="texto-longo"><?= nl2br(html_escape($registro['observacao'] ? $registro['observacao'] : '')) ?></div>
     </div>
 
     <?php if ($registro['situacao'] === 'cancelado'): ?>
@@ -102,8 +102,8 @@ $cancelado = $registro['situacao'] === 'cancelado';
                     <?php foreach ($prazos as $p): ?>
                         <tr>
                             <td><?= (int) $p['codigo'] ?></td>
-                            <td><?= html_escape($p['forma_pagamento'] ? $p['forma_pagamento'] : '-') ?></td>
-                            <td><?= html_escape($p['prazo'] ? $p['prazo'] : '-') ?></td>
+                            <td><?= html_escape($p['forma_pagamento'] ? $p['forma_pagamento'] : '') ?></td>
+                            <td><?= html_escape($p['prazo'] ? $p['prazo'] : '') ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

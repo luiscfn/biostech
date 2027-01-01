@@ -152,13 +152,13 @@ $qs = http_build_query(array_filter(array(
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <?= html_escape($r['cidade'] ? $r['cidade'] : '-') ?>
+                                <?= html_escape($r['cidade'] ? $r['cidade'] : '') ?>
                             </td>
                             <td class="centro">
-                                <?= html_escape($r['uf'] ? $r['uf'] : '-') ?>
+                                <?= html_escape($r['uf'] ? $r['uf'] : '') ?>
                             </td>
                             <td>
-                                <?= html_escape($r['celular'] ? $r['celular'] : ($r['telefone'] ? $r['telefone'] : '-')) ?>
+                                <?= html_escape($r['celular'] ? $r['celular'] : ($r['telefone'] ? $r['telefone'] : '')) ?>
                             </td>
                             <td>
                                 <?php if (bd_bool($r['ativo'])): ?>

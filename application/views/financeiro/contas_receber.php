@@ -309,7 +309,7 @@ $pag_extra = array(
                                     <div class="ajuda"><?= html_escape(mb_substr($r['historico'], 0, 60)) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td><?= html_escape($r['chamado_numero'] ? $r['chamado_numero'] : '-') ?></td>
+                            <td><?= html_escape($r['chamado_numero'] ? $r['chamado_numero'] : '') ?></td>
                             <td>
                                 <?= data_br($r['data_vencimento']) ?>
                                 <?php if ($r['situacao'] === 'aberta' && ! empty($r['data_vencimento']) && $r['data_vencimento'] < date('Y-m-d')): ?>

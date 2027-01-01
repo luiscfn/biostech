@@ -48,13 +48,13 @@
                                     <span class="badge off">inativo</span>
                                 <?php endif; ?>
                             </td>
-                            <td><?= html_escape($r['cnpj'] ? $r['cnpj'] : '-') ?></td>
+                            <td><?= html_escape($r['cnpj'] ? $r['cnpj'] : '') ?></td>
                             <td>
-                                <?= html_escape($r['cidade'] ? $r['cidade'] : '-') ?>
+                                <?= html_escape($r['cidade'] ? $r['cidade'] : '') ?>
                                 <?= $r['uf'] ? ' / ' . html_escape($r['uf']) : '' ?>
                             </td>
-                            <td><?= html_escape($r['fone'] ? $r['fone'] : '-') ?></td>
-                            <td><?= html_escape($r['contato'] ? $r['contato'] : '-') ?></td>
+                            <td><?= html_escape($r['fone'] ? $r['fone'] : '') ?></td>
+                            <td><?= html_escape($r['contato'] ? $r['contato'] : '') ?></td>
                             <td class="num"><?= numero_br($r['produtos']) ?></td>
                             <td class="centro">
                                 <a class="botao sucesso pequeno" href="<?= site_url('estoque/fornecedor/' . $r['codigo']) ?>">Abrir</a>

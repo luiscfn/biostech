@@ -110,10 +110,10 @@ $voltar_lista = retorno_atual();
                                     <div style="font-size:11px;color:#6b7785"><?= html_escape($r['marca']) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td style="font-size:11px"><?= html_escape($grupo_nome ? $grupo_nome : '-') ?></td>
-                            <td style="font-size:11px"><?= html_escape($subgrupo_nome ? $subgrupo_nome : '-') ?></td>
+                            <td style="font-size:11px"><?= html_escape($grupo_nome ? $grupo_nome : '') ?></td>
+                            <td style="font-size:11px"><?= html_escape($subgrupo_nome ? $subgrupo_nome : '') ?></td>
                             <td class="num"><?= moeda_br($r['valor_compra']) ?></td>
-                            <td class="num"><?= $r['perc_lucro'] !== NULL ? numero_br($r['perc_lucro'], 2) . '%' : '-' ?></td>
+                            <td class="num"><?= $r['perc_lucro'] !== NULL ? numero_br($r['perc_lucro'], 2) . '%' : '' ?></td>
                             <td class="num"><?= moeda_br($r['valor_venda']) ?></td>
                             <td class="num"><?= numero_br($r['saldo']) ?></td>
                             <td>

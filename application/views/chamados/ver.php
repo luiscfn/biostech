@@ -1,7 +1,7 @@
 <?php
 $encerrado = bd_bool($registro['encerrado']);
-$status_nome = $registro['status_nome'] ? $registro['status_nome'] : '-';
-$situacao_nome = $registro['situacao_nome'] ? $registro['situacao_nome'] : '-';
+$status_nome = $registro['status_nome'] ? $registro['status_nome'] : '';
+$situacao_nome = $registro['situacao_nome'] ? $registro['situacao_nome'] : '';
 $total = (float) $registro['valor_material'] + (float) $registro['valor_servico']
        + (float) $registro['valor_mao_obra'] + (float) $registro['material_fixacao']
        + (float) $registro['valor_imposto'] + (float) $registro['acrescimo_custo']

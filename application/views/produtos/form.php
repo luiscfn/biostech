@@ -252,7 +252,7 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
                     <div class="pf-dados-esq">
                         <label for="pf_grupo">Grupo :</label>
                         <select name="grupo" id="pf_grupo">
-                            <option value="">-</option>
+                            <option value=""></option>
                             <?php foreach ($grupos as $g): ?>
                                 <option value="<?= html_escape($g['codigo']) ?>" <?= (string) $g['codigo'] === $grupo ? 'selected' : '' ?>>
                                     <?= html_escape($g['nome']) ?>
@@ -262,7 +262,7 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
 
                         <label for="pf_subgrupo">Sub-Grupo :</label>
                         <select name="subgrupo" id="pf_subgrupo">
-                            <option value="">-</option>
+                            <option value=""></option>
                             <?php foreach ($subgrupos as $sg): ?>
                                 <option value="<?= html_escape($sg['codigo']) ?>" data-grupo="<?= html_escape($sg['grupo_codigo']) ?>"
                                         <?= (string) $sg['codigo'] === $subgrupo ? 'selected' : '' ?>>
@@ -273,7 +273,7 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
 
                         <label for="pf_estante">Estante :</label>
                         <select name="estante" id="pf_estante">
-                            <option value="">-</option>
+                            <option value=""></option>
                             <?php foreach ($estantes as $e): ?>
                                 <option value="<?= (int) $e['codigo'] ?>" <?= (string) $e['codigo'] === $estante ? 'selected' : '' ?>>
                                     <?= html_escape($e['nome']) ?>
@@ -283,7 +283,7 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
 
                         <label for="pf_prateleira">Prateleira :</label>
                         <select name="prateleira" id="pf_prateleira">
-                            <option value="">-</option>
+                            <option value=""></option>
                             <?php foreach ($prateleiras as $pr): ?>
                                 <option value="<?= (int) $pr['codigo'] ?>" data-estante="<?= (int) $pr['estante_codigo'] ?>"
                                         <?= (string) $pr['codigo'] === $prateleira ? 'selected' : '' ?>>
@@ -385,7 +385,7 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
                                 <?php foreach ($especiais as $e): ?>
                                     <tr>
                                         <td><a href="<?= html_escape(url_retorno(site_url('clientes/ver/' . (int) $e['cliente_id']), $retorno_pagina)) ?>"><?= html_escape($e['cliente_nome']) ?></a></td>
-                                        <td class="num"><?= $e['perc_lucro'] !== NULL ? numero_br($e['perc_lucro'], 2) . '%' : '-' ?></td>
+                                        <td class="num"><?= $e['perc_lucro'] !== NULL ? numero_br($e['perc_lucro'], 2) . '%' : '' ?></td>
                                         <td class="num"><?= moeda_br($e['valor_venda']) ?></td>
                                         <td class="acoes-tabela">
                                             <a class="botao secundario pequeno" href="<?= html_escape(url_retorno(site_url('produtos/ver/' . $id . '?editar_esp=' . (int) $e['cliente_id']), $voltar)) ?>">Editar</a>
@@ -477,7 +477,7 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
                     </div>
                     <div class="campo-pf">
                         <label>Data:</label>
-                        <input type="text" class="pf-data" value="<?= $registro['updated_at'] ? data_hora_br($registro['updated_at']) : '-' ?>" readonly tabindex="-1">
+                        <input type="text" class="pf-data" value="<?= $registro['updated_at'] ? data_hora_br($registro['updated_at']) : '' ?>" readonly tabindex="-1">
                     </div>
                 </div>
             </div>
@@ -502,8 +502,8 @@ table.tabela.esp-tabela tbody td.vazio { padding:14px 8px; font-size:11px; }
                                 <tr>
                                     <td><?= data_hora_br($e['created_at']) ?></td>
                                     <td><?= html_escape($e['acao']) ?></td>
-                                    <td><?= html_escape($e['usuario_login'] ? $e['usuario_login'] : '-') ?></td>
-                                    <td style="font-size:11.5px;white-space:pre-wrap;word-break:break-word;"><?= html_escape($e['detalhe'] ? json_encode(json_decode($e['detalhe'], TRUE), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : '-') ?></td>
+                                    <td><?= html_escape($e['usuario_login'] ? $e['usuario_login'] : '') ?></td>
+                                    <td style="font-size:11.5px;white-space:pre-wrap;word-break:break-word;"><?= html_escape($e['detalhe'] ? json_encode(json_decode($e['detalhe'], TRUE), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

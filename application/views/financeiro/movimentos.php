@@ -187,11 +187,11 @@ foreach ($posicao as $p)
                         <tr>
                             <td><?= (int) $r['numero'] ?></td>
                             <td><?= data_br($r['data']) ?></td>
-                            <td><?= html_escape($r['banco_codigo'] ? $r['banco_codigo'] : '-') ?></td>
-                            <td><?= html_escape($r['agencia'] ? $r['agencia'] : '-') ?></td>
-                            <td><?= html_escape($r['conta'] ? $r['conta'] : '-') ?></td>
+                            <td><?= html_escape($r['banco_codigo'] ? $r['banco_codigo'] : '') ?></td>
+                            <td><?= html_escape($r['agencia'] ? $r['agencia'] : '') ?></td>
+                            <td><?= html_escape($r['conta'] ? $r['conta'] : '') ?></td>
                             <td>
-                                <?= html_escape($r['historico'] ? mb_substr($r['historico'], 0, 120) : '-') ?>
+                                <?= html_escape($r['historico'] ? mb_substr($r['historico'], 0, 120) : '') ?>
                                 <div class="ajuda">
                                     <?php if ((string) $r['tipo'] === 'C'): ?>
                                         <span class="badge ok">Crédito</span>
@@ -212,7 +212,7 @@ foreach ($posicao as $p)
                                 <?php elseif ( ! empty($r['conta_receber_codigo'])): ?>
                                     CR
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                             <td class="num"><strong><?= moeda_br($r['valor']) ?></strong></td>
@@ -221,7 +221,7 @@ foreach ($posicao as $p)
                                 <?php if ($pode_editar): ?>
                                     <a class="botao secundario pequeno" href="<?= site_url('financeiro/movimento_editar/' . $r['id']) ?>">Editar</a>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                         </tr>

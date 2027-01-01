@@ -87,11 +87,11 @@ foreach ($itens as $item) { $material += (float) $item['valor_total']; }
                                 <?php if ( ! empty($item['produto_id'])): ?>
                                     <a href="<?= site_url('produtos/ver/' . $item['produto_id']) ?>"><?= html_escape($item['produto_codigo'] ? $item['produto_codigo'] : (string) $item['produto_id']) ?></a>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
-                            <td><?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : ($item['descricao'] ? $item['descricao'] : '-')) ?></td>
-                            <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?></td>
+                            <td><?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : ($item['descricao'] ? $item['descricao'] : '')) ?></td>
+                            <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '') ?></td>
                             <td class="num"><?= numero_br($item['quantidade']) ?></td>
                             <td class="num"><?= moeda_br($item['valor_unitario']) ?></td>
                             <td class="num"><strong><?= moeda_br($item['valor_total']) ?></strong></td>

@@ -140,20 +140,20 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                                 <?php elseif ( ! empty($r['chamado_numero_legado'])): ?>
                                     <span title="OS não existente na base de chamados"><?= html_escape($r['chamado_numero_legado']) ?></span>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                             <td class="centro">
                                 <?php if ( ! empty($r['dimensionamento_numero'])): ?>
                                     <a href="<?= site_url('orcamentos/dimensionamento/' . (int) $r['dimensionamento_numero']) ?>"><?= (int) $r['dimensionamento_numero'] ?></a>
                                 <?php else: ?>
-                                    -
+
                                 <?php endif; ?>
                             </td>
                             <td class="num"><strong><?= moeda_br($r['valor_total']) ?></strong></td>
                             <td class="centro">
                                 <?php if ($r['situacao'] === NULL): ?>
-                                    <span class="badge off">-</span>
+                                    
                                 <?php elseif ((int) $r['situacao'] === 5): ?>
                                     <span class="badge off"><?= html_escape(isset($rotulo_situacao[(int) $r['situacao']]) ? $rotulo_situacao[(int) $r['situacao']] : $r['situacao_nome']) ?></span>
                                 <?php elseif ((int) $r['situacao'] === 4): ?>
@@ -164,7 +164,7 @@ foreach ($resultados as $r) { $rotulo_resultado[(int) $r['codigo']] = $r['nome']
                             </td>
                             <td class="centro">
                                 <?php if ($r['resultado'] === NULL): ?>
-                                    <span class="badge off">-</span>
+                                    
                                 <?php elseif ((int) $r['resultado'] === 1): ?>
                                     <span class="badge ok">APROVADO</span>
                                 <?php elseif (in_array((int) $r['resultado'], array(2, 6, 7), TRUE)): ?>

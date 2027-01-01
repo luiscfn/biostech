@@ -1,9 +1,109 @@
 <?php
-$total_itens = 0.0;
-foreach ($itens as $i) { $total_itens += (float) $i['valor_total']; }
+/**
+ * Relatorio de Orcamento - tres modelos:
+ *  - classico: layout do anexo 1 (tabela de produtos na ordem de cadastro,
+ *    saudacao, observacoes, totais com "Administrativo")
+ *  - servicos: layout do anexo 2 (sem tabela de produtos; servicos no corpo;
+ *    totais com "Custo Indireto"; valor/extenso em linha unica)
+ *  - precos:   layout do anexo 3 ("relacao de precos"; servicos antes da tabela;
+ *    totais com "Custo Indireto" e "Servicos/Adm."; itens em ordem alfabetica
+ *    ou de cadastro conforme $ordem)
+ */
+$modelo = isset($modelo) && in_array($modelo, array('classico', 'servicos', 'precos'), TRUE)
+    ? $modelo : 'classico';
+$ordem  = isset($ordem) && $ordem === 'alfabetica' ? 'alfabetica' : 'cadastro';
 
-$total_serv_valores = 0.0;
-foreach ($servicos_valores as $s) { $total_serv_valores += (float) $s['valor_total']; }
+$descricao_item = function ($item) {
+    if ( ! empty($item['descricao_produto']))
+    {
+        return trim((string) $item['descricao_produto']);
+    }
+    if ( ! empty($item['produto_descricao']))
+    {
+        return trim((string) $item['produto_descricao']);
+    }
+    return trim((string) $item['descricao']);
+};
+
+// Quantidade sem separador de milhar (o layout legado exibe "1006", "100").
+$qtd_br = function ($valor) {
+    if ($valor === NULL || $valor === '')
+    {
+        return '';
+    }
+    $numero = (float) $valor;
+    if (abs($numero - round($numero)) < 0.00001)
+    {
+        return (string) (int) round($numero);
+    }
+    return str_replace('.', ',', rtrim(rtrim(number_format($numero, 2, '.', ''), '0'), ','));
+};
+
+$subtotal = 0.0;
+foreach ($itens as $item)
+{
+    $subtotal += (float) $item['valor_total'];
+}
+
+$mao_obra         = (float) $registro['valor_mao_obra'];
+$administrativo   = (float) ($registro['material_fixacao'] !== NULL && $registro['material_fixacao'] !== ''
+                        ? $registro['material_fixacao'] : $registro['valor_servico']);
+$custo_indireto   = (float) $registro['valor_custos_indiretos'];
+$acrescimo_custo  = (float) $registro['acrescimo_custo'];
+$imposto          = (float) $registro['valor_imposto'];
+$valor_total      = (float) $registro['valor_total'];
+$extenso          = valor_por_extenso($valor_total);
+
+$atencao = trim((string) $registro['atencao']);
+
+$linhas_servico = array();
+foreach ($servicos as $servico)
+{
+    $desc = trim((string) $servico['descricao']);
+    if ($desc !== '')
+    {
+        $linhas_servico[] = $desc;
+    }
+}
+
+if (empty($linhas_servico) && trim((string) $registro['observacao']) !== '')
+{
+    foreach (preg_split('/\r\n|\r|\n/', trim((string) $registro['observacao'])) as $linha)
+    {
+        if (trim($linha) !== '')
+        {
+            $linhas_servico[] = trim($linha);
+        }
+    }
+}
+
+$texto_servicos = implode("\n", $linhas_servico);
+
+$numero_os = ! empty($registro['chamado_numero'])
+    ? $registro['chamado_numero']
+    : (! empty($registro['chamado_numero_legado']) ? $registro['chamado_numero_legado'] : '');
+
+$condicao_nome = isset($condicao_pagamento_nome) ? trim((string) $condicao_pagamento_nome) : '';
+
+$cliente_nome  = trim((string) $registro['cliente_nome']);
+$cliente_end   = trim((string) $registro['cliente_endereco']);
+$cliente_num   = trim((string) $registro['cliente_numero']);
+$cliente_compl = trim((string) $registro['cliente_complemento']);
+$cliente_bairro= trim((string) $registro['cliente_bairro']);
+$cliente_cidade= trim((string) $registro['cliente_cidade']);
+$cliente_cep   = trim((string) $registro['cliente_cep']);
+$cliente_tel   = trim((string) $registro['cliente_telefone']);
+$cliente_cel   = trim((string) $registro['cliente_celular']);
+$cliente_fax   = trim((string) $registro['cliente_fax']);
+
+$mostra_tabela = ($modelo !== 'servicos');
+$mostra_saudacao = ($modelo !== 'precos');
+$saudacao_nome = ($modelo === 'servicos' && $atencao !== '') ? $atencao : '';
+$mostra_at = ($modelo === 'precos' && $atencao !== '');
+$mostra_observacao = ($modelo === 'classico');
+$totais_com_indireto = ($modelo !== 'classico');
+$rotulo_adm = ($modelo === 'precos') ? 'Serviços/Adm.' : 'Administrativo';
+$valor_linha_unica = ($modelo === 'servicos');
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -12,255 +112,655 @@ foreach ($servicos_valores as $s) { $total_serv_valores += (float) $s['valor_tot
     <title>Orçamento <?= (int) $registro['numero'] ?></title>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #222; margin: 24px; }
-        h1 { font-size: 18px; margin: 0; }
-        h2 { font-size: 13px; margin: 16px 0 6px; border-bottom: 1px solid #999; padding-bottom: 3px; }
-        .cabecalho { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #333; padding-bottom: 10px; }
-        .cabecalho .empresa { font-size: 11px; color: #555; }
-        .numero { font-size: 16px; font-weight: bold; }
-        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-        th, td { border: 1px solid #bbb; padding: 4px 6px; vertical-align: top; }
-        th { background: #eee; text-align: left; }
-        .rotulo { color: #555; font-size: 10px; text-transform: uppercase; }
-        .grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 16px; margin-top: 8px; }
-        .grade .campo { border-bottom: 1px dotted #bbb; padding-bottom: 4px; }
-        .texto { white-space: pre-line; }
-        .direita { text-align: right; }
-        .total { font-size: 14px; font-weight: bold; }
-        .assinaturas { margin-top: 50px; display: flex; gap: 40px; }
-        .assinaturas div { flex: 1; border-top: 1px solid #333; text-align: center; padding-top: 4px; font-size: 11px; }
-        .acoes { margin-bottom: 16px; }
-        .acoes button { padding: 8px 16px; cursor: pointer; background: #0b3d6b; color: #fff; border: 1px solid #0b3d6b; border-radius: 8px; font-weight: 600; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            background: #e5e7eb;
+            color: #000;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            line-height: 1.35;
+        }
+
+        .acoes {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px 16px;
+            background: #fff;
+            border-bottom: 1px solid #cbd5e1;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
+        }
+        .acoes button {
+            padding: 8px 18px;
+            cursor: pointer;
+            background: #0b3d6b;
+            color: #fff;
+            border: 1px solid #0b3d6b;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+        }
         .acoes button:hover { background: #14558f; }
-        /* Moldura de impressao: o cabecalho no thead se repete em cada pagina do PDF */
-        table.moldura-print { width: 100%; border-collapse: collapse; }
-        table.moldura-print > thead > tr > td,
-        table.moldura-print > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
+        .acoes button.secundario { background: #fff; color: #0b3d6b; }
+        .acoes button.secundario:hover { background: #eef4fa; }
+
+        .folha {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 14px auto 30px;
+            padding: 8mm 9mm 10mm;
+            background: #fff;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, .18);
+        }
+
+        .tracejada {
+            border: 0;
+            border-top: 1.4px dashed #1a1a1a;
+            margin: 5px 0;
+        }
+
+        /* ============ Cabeçalho ============ */
+        .cab { margin-bottom: 2px; }
+        .cab-l1 {
+            display: grid;
+            grid-template-columns: 36mm 1fr 36mm;
+            align-items: center;
+            column-gap: 4mm;
+        }
+        .cab-b .cab-l1 { grid-template-columns: 34mm minmax(0, 1fr) auto; column-gap: 3mm; }
+        .cab-b .logo { width: 34mm; }
+        .cab-b .logo svg { width: 34mm; }
+        .cab-b .empresa {
+            font-size: 12.2pt;
+            letter-spacing: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .cab-b .doc-titulo { font-size: 18.5pt; letter-spacing: 1px; }
+        .logo { width: 36mm; line-height: 0; }
+        .logo svg { width: 36mm; height: auto; display: block; }
+        .empresa {
+            text-align: center;
+            font-size: 16.5pt;
+            font-weight: 700;
+            white-space: nowrap;
+            letter-spacing: .2px;
+            min-width: 0;
+        }
+        .doc-titulo {
+            font-size: 21pt;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            white-space: nowrap;
+        }
+        .cab-a .cab-l2 {
+            display: flex;
+            align-items: baseline;
+            margin-top: 1mm;
+        }
+        .cab-a .doc-titulo { margin-left: 13mm; }
+        .meta {
+            margin-left: auto;
+            display: flex;
+            align-items: baseline;
+            gap: 11mm;
+            font-size: 11pt;
+            white-space: nowrap;
+        }
+        .meta b { font-weight: 700; }
+        .cab-b .cab-l2 {
+            display: flex;
+            justify-content: center;
+            gap: 13mm;
+            margin-top: 1.5mm;
+            font-size: 11pt;
+            white-space: nowrap;
+        }
+        .cab-b .doc-titulo { text-align: right; }
+
+        /* ============ Bloco do cliente ============ */
+        .cliente {
+            margin-top: 2px;
+            font-size: 10pt;
+            line-height: 1.55;
+        }
+        .cli-linha {
+            display: grid;
+            column-gap: 6mm;
+            align-items: baseline;
+        }
+        .cli-1 { grid-template-columns: 1fr auto; }
+        .cli-2 { grid-template-columns: 2.5fr 1fr 1.3fr; }
+        .cli-3 { grid-template-columns: 1fr 1.3fr 1.2fr; }
+        .cli-4 { grid-template-columns: 1.1fr 1.6fr 1.3fr .9fr; }
+        .campo-cli {
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .campo-cli .rot,
+        .at .rot { font-weight: 700; margin-right: 5px; }
+        .at { white-space: nowrap; font-size: 11pt; }
+
+        /* ============ Saudação / texto ============ */
+        .saudacao {
+            font-size: 11.5pt;
+            font-weight: 700;
+            margin: 5px 0 3px;
+        }
+        .apresentacao {
+            font-size: 9.4pt;
+            line-height: 1.4;
+            text-align: justify;
+            margin: 0 0 3px;
+        }
+        .servicos-corpo {
+            margin: 5px 0 7px;
+            font-size: 10.3pt;
+            font-weight: 700;
+            line-height: 1.5;
+            text-transform: uppercase;
+            white-space: pre-line;
+        }
+
+        /* ============ Tabela de produtos ============ */
+        table.produtos {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin-top: 3px;
+        }
+        table.produtos col.c-desc { width: auto; }
+        table.produtos col.c-un   { width: 18mm; }
+        table.produtos col.c-qt   { width: 17mm; }
+        table.produtos col.c-vu   { width: 25mm; }
+        table.produtos col.c-vt   { width: 27mm; }
+        table.produtos th {
+            font-size: 10.5pt;
+            font-weight: 700;
+            text-align: left;
+            padding: 2px 5px 3px;
+            border-bottom: 1.4px dashed #1a1a1a;
+        }
+        table.produtos th.un,
+        table.produtos th.qt { text-align: center; }
+        table.produtos th.vu,
+        table.produtos th.vt { text-align: right; }
+        table.produtos td {
+            padding: 2.5px 5px;
+            font-size: 9.6pt;
+            line-height: 1.25;
+            vertical-align: top;
+            overflow-wrap: break-word;
+        }
+        table.produtos td.desc { padding-left: 4px; }
+        table.produtos td.un { text-align: center; white-space: nowrap; }
+        table.produtos td.qt { text-align: center; white-space: nowrap; }
+        table.produtos td.vu,
+        table.produtos td.vt { text-align: right; white-space: nowrap; }
+        table.produtos tbody tr { page-break-inside: avoid; break-inside: avoid; }
+        table.produtos thead { display: table-header-group; }
+
+        .linha-tabela-fim {
+            border: 0;
+            border-top: 1.4px dashed #1a1a1a;
+            margin: 2px 0 0;
+        }
+
+        /* ============ Fechamento: valor + totais ============ */
+        .fechamento {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            column-gap: 8mm;
+            margin-top: 4px;
+        }
+        .valor-bloco { padding-top: 3px; }
+        .valor-linha {
+            font-size: 11.5pt;
+            margin-bottom: 5px;
+            white-space: nowrap;
+        }
+        .valor-linha .vb-val { font-weight: 700; margin-left: 14px; }
+        .extenso {
+            font-size: 8.6pt;
+            line-height: 1.5;
+        }
+        .extenso .xxxx { letter-spacing: 3px; margin-left: 6px; }
+
+        .valor-linha-unica {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            margin: 8px 0 4px;
+            font-size: 12pt;
+        }
+        .valor-linha-unica .vb-val { font-weight: 700; }
+        .valor-linha-unica .extenso { font-size: 8.4pt; }
+
+        .totais { font-size: 10pt; }
+        .linha-total {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }
+        .lt-nome { white-space: nowrap; }
+        .lt-pontos {
+            flex: 1 1 auto;
+            border-bottom: 2px dotted #6f6f6f;
+            margin: 0 5px;
+            transform: translateY(-2px);
+            min-width: 8mm;
+        }
+        .lt-unid { white-space: nowrap; margin-right: 8px; }
+        .lt-val {
+            width: 27mm;
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        .linha-total.destaque { font-weight: 700; font-size: 11.5pt; margin-top: 2px; }
+        .linha-total.destaque .lt-val { font-size: 12pt; }
+        .linha-total.sem-valor .lt-pontos { display: none; }
+        .linha-total.sem-valor .lt-unid { margin-right: 0; }
+
+        /* ============ Condições comerciais ============ */
+        .condicoes {
+            display: grid;
+            grid-template-columns: 42mm 1fr;
+            border: 1.6px solid #000;
+            margin-top: 7px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .cond-titulo {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            font-size: 13.5pt;
+            font-weight: 700;
+            line-height: 1.25;
+            border-right: 1.6px solid #000;
+        }
+        .cond-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+        }
+        .cond-cel {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            gap: 6px;
+            padding: 5px 8px;
+            font-size: 9.7pt;
+            border-bottom: 1.2px solid #000;
+        }
+        .cond-cel > span { white-space: nowrap; }
+        .cond-cel:nth-child(odd) { border-right: 1.2px solid #000; }
+        .cond-cel b { font-weight: 700; min-width: 9mm; text-align: center; }
+        .cond-cel.cond-pag {
+            grid-column: 1 / -1;
+            border-bottom: 0;
+        }
+        .cond-cel.cond-pag b { min-width: 0; text-align: left; }
+
+        /* ============ Observações (layout classico) ============ */
+        .observacao {
+            display: grid;
+            grid-template-columns: 28mm 1fr;
+            column-gap: 4mm;
+            margin-top: 5px;
+            font-size: 10pt;
+            line-height: 1.4;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .obs-rot { font-weight: 700; }
+        .obs-texto {
+            white-space: pre-line;
+            text-transform: uppercase;
+            font-weight: 700;
+            font-size: 10pt;
+        }
+
+        /* ============ Assinaturas ============ */
+        .assinaturas {
+            display: grid;
+            grid-template-columns: .95fr 1.55fr;
+            column-gap: 14mm;
+            margin-top: 6mm;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .ass-rot {
+            font-size: 10.5pt;
+            margin-bottom: 5mm;
+            white-space: nowrap;
+        }
+        .ass-linha { border-top: 1.4px solid #000; }
+        .ass-nome {
+            margin-top: 3px;
+            text-align: center;
+            font-size: 10.5pt;
+            font-weight: 700;
+        }
+
+        /* ============ Rodapé ============ */
+        .rodape {
+            margin-top: 4mm;
+            padding-top: 3px;
+            border-top: 1.4px dashed #1a1a1a;
+            font-size: 8.6pt;
+            white-space: nowrap;
+        }
+
+        @page { size: A4 portrait; margin: 6mm 8mm; }
+
         @media print {
-            .acoes { display: none; }
-            body { margin: 8mm; }
-            table.moldura-print > thead { display: table-header-group; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            html, body { background: #fff !important; }
+            .acoes { display: none !important; }
+            .folha {
+                width: auto;
+                min-height: 0;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+            .condicoes, .observacao, .assinaturas, .fechamento {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
         }
     </style>
 </head>
 <body>
 
 <div class="acoes">
-    <button onclick="window.print()">Imprimir</button>
-    <button onclick="window.close()">Fechar</button>
+    <button type="button" id="btn-imprimir-orc">Imprimir</button>
+    <button type="button" class="secundario" onclick="window.close()">Fechar</button>
 </div>
 
-<table class="moldura-print">
-    <thead>
-        <tr><td>
-            <div class="cabecalho">
-                <div>
-                    <h1><?= APP_NOME ?> - Inform&aacute;tica e Seguran&ccedil;a Eletr&ocirc;nica</h1>
-                </div>
-                <div class="direita">
-                    <div class="numero">Orçamento <?= (int) $registro['numero'] ?></div>
-                    <div>Data: <?= data_br($registro['data']) ?></div>
-                    <?php if ( ! empty($registro['validade'])): ?>
-                        <div>Validade: <?= (int) $registro['validade'] ?> dia(s)</div>
-                    <?php endif; ?>
-                    <?php if ( ! empty($registro['situacao_nome'])): ?>
-                        <div>Situação: <?= html_escape($registro['situacao_nome']) ?></div>
-                    <?php endif; ?>
+<div class="folha">
+
+    <?php
+    $logo_svg = '<div class="logo"><svg viewBox="0 0 240 82" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BIOSTECH">'
+        . '<defs><radialGradient id="logoLaranja" cx="38%" cy="30%" r="78%">'
+        . '<stop offset="0%" stop-color="#ffc266"/><stop offset="55%" stop-color="#f58220"/><stop offset="100%" stop-color="#cf5f08"/>'
+        . '</radialGradient></defs>'
+        . '<circle cx="40" cy="41" r="35" fill="url(#logoLaranja)"/>'
+        . '<ellipse cx="30" cy="26" rx="15" ry="9" fill="#ffffff" opacity=".35"/>'
+        . '<text x="40" y="58" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700" font-style="italic" fill="#ffffff">b</text>'
+        . '<text x="84" y="45" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700">'
+        . '<tspan fill="#2c2c2c">bio</tspan><tspan fill="#f58220">tech</tspan></text>'
+        . '<text x="86" y="61" font-family="Arial, Helvetica, sans-serif" font-size="7.6" font-weight="700" letter-spacing=".8" fill="#777">INFORM&Aacute;TICA E SEGURAN&Ccedil;A ELETR&Ocirc;NICA</text>'
+        . '</svg></div>';
+    ?>
+
+    <?php if ($modelo === 'classico'): ?>
+        <!-- ============ CABEÇALHO MODELO CLÁSSICO (ANEXO 1) ============ -->
+        <header class="cab cab-a">
+            <div class="cab-l1">
+                <?= $logo_svg ?>
+                <div class="empresa">BIOSTECH - Informática e Segurança Eletrônica</div>
+                <div></div>
+            </div>
+            <div class="cab-l2">
+                <div class="doc-titulo">ORÇAMENTO</div>
+                <div class="meta">
+                    <span><b>Número :</b> <?= (int) $registro['numero'] ?></span>
+                    <span><b>Data :</b> <?= data_br($registro['data']) ?></span>
                 </div>
             </div>
-        </td></tr>
-    </thead>
-    <tbody>
-        <tr><td>
+        </header>
+    <?php else: ?>
+        <!-- ============ CABEÇALHO MODELOS SERVIÇOS/PREÇOS (ANEXOS 2 E 3) ============ -->
+        <header class="cab cab-b">
+            <div class="cab-l1">
+                <?= $logo_svg ?>
+                <div class="empresa">BIOSTECH - Informática e Segurança Eletrônica</div>
+                <div class="doc-titulo">ORÇAMENTO</div>
+            </div>
+            <div class="cab-l2">
+                <span><b>Número :</b> <?= (int) $registro['numero'] ?></span>
+                <span><b>Data :</b> <?= data_br($registro['data']) ?></span>
+                <span><b>Nº da OS :</b> <?= html_escape($numero_os) ?></span>
+            </div>
+        </header>
+    <?php endif; ?>
 
-<h2>Cliente</h2>
-<div class="grade">
-    <div class="campo" style="grid-column: span 2;">
-        <div class="rotulo">Nome / razão social</div>
-        <?= html_escape($registro['cliente_nome'] ? $registro['cliente_nome'] : ($registro['atencao'] ? $registro['atencao'] : '-')) ?>
-        <?php if ( ! empty($registro['cliente_fantasia'])): ?>
-            <div><?= html_escape($registro['cliente_fantasia']) ?></div>
-        <?php endif; ?>
-    </div>
-    <div class="campo">
-        <div class="rotulo">CPF / CNPJ</div>
-        <?= html_escape($registro['cliente_documento'] ? $registro['cliente_documento'] : '-') ?>
-    </div>
-    <div class="campo">
-        <div class="rotulo">Telefone</div>
-        <?= html_escape($registro['cliente_telefone'] ? $registro['cliente_telefone'] : '-') ?>
-    </div>
-    <div class="campo" style="grid-column: span 3;">
-        <div class="rotulo">Endereço</div>
-        <?= html_escape(trim(
-            (string) $registro['cliente_endereco'] . ' ' . (string) $registro['cliente_numero']
-            . ' ' . (string) $registro['cliente_complemento']
-        )) ?>
-        <?= $registro['cliente_bairro'] ? ' - ' . html_escape($registro['cliente_bairro']) : '' ?>
-        <?= $registro['cliente_cidade'] ? ' - ' . html_escape($registro['cliente_cidade']) . '/' . html_escape($registro['cliente_uf']) : '' ?>
-    </div>
-    <div class="campo">
-        <div class="rotulo">Atenção</div>
-        <?= html_escape($registro['atencao'] ? $registro['atencao'] : '-') ?>
-    </div>
+    <hr class="tracejada">
+
+    <!-- ============ CLIENTE ============ -->
+    <section class="cliente">
+        <div class="cli-linha cli-1">
+            <div class="campo-cli"><span class="rot">Cliente :</span> <?= html_escape($cliente_nome) ?></div>
+            <?php if ($mostra_at): ?>
+                <div class="at"><span class="rot">At.:</span> <?= html_escape($atencao) ?></div>
+            <?php endif; ?>
+        </div>
+        <div class="cli-linha cli-2">
+            <div class="campo-cli"><span class="rot">End. :</span> <?= html_escape($cliente_end) ?></div>
+            <div class="campo-cli"><span class="rot">Número :</span> <?= html_escape($cliente_num) ?></div>
+            <div class="campo-cli"><span class="rot">Compl. :</span> <?= html_escape($cliente_compl) ?></div>
+        </div>
+        <div class="cli-linha cli-3">
+            <div class="campo-cli"><span class="rot">Bairro :</span> <?= html_escape($cliente_bairro) ?></div>
+            <div class="campo-cli"><span class="rot">Cidade :</span> <?= html_escape($cliente_cidade) ?></div>
+            <div></div>
+        </div>
+        <div class="cli-linha cli-4">
+            <div class="campo-cli"><span class="rot">CEP :</span> <?= html_escape($cliente_cep) ?></div>
+            <div class="campo-cli"><span class="rot">Telefone :</span> <?= html_escape($cliente_tel) ?></div>
+            <div class="campo-cli"><span class="rot">Celular :</span> <?= html_escape($cliente_cel) ?></div>
+            <div class="campo-cli"><span class="rot">Fax :</span> <?= html_escape($cliente_fax) ?></div>
+        </div>
+    </section>
+
+    <hr class="tracejada">
+
+    <?php if ($mostra_saudacao): ?>
+        <div class="saudacao">
+            Prezado(a) Senhor(a),<?= $saudacao_nome !== '' ? ' ' . html_escape($saudacao_nome) . ',' : '' ?>
+        </div>
+        <p class="apresentacao">
+            Conforme solicitado encaminhamos orçamento para análise e posterior aprovação.
+            Estamos a seu dispor para quaisquer esclarecimentos ou entendimentos acerca deste
+            orçamento , e agradecemos a preferência pela escolha de nossa Empresa para servi-los.
+        </p>
+    <?php endif; ?>
+
+    <?php if ($modelo === 'servicos'): ?>
+        <!-- Layout anexo 2: serviços no corpo, sem tabela de produtos -->
+        <div class="servicos-corpo"><?= html_escape($texto_servicos) ?></div>
+        <hr class="tracejada" style="border-top-style:solid; border-top-width:1.6px; margin-top:14px;">
+    <?php elseif ($modelo === 'precos'): ?>
+        <!-- Layout anexo 3: serviços antes da relação de preços -->
+        <div class="servicos-corpo"><?= html_escape($texto_servicos) ?></div>
+    <?php endif; ?>
+
+    <?php if ($mostra_tabela): ?>
+        <!-- ============ RELAÇÃO DE PRODUTOS ============ -->
+        <table class="produtos">
+            <colgroup>
+                <col class="c-desc">
+                <col class="c-un">
+                <col class="c-qt">
+                <col class="c-vu">
+                <col class="c-vt">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>Descrição</th>
+                    <th class="un">Unidade</th>
+                    <th class="qt">Qtde</th>
+                    <th class="vu">Vr. Unitário</th>
+                    <th class="vt">Vr. Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($itens)): ?>
+                    <tr>
+                        <td class="desc" colspan="5"></td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($itens as $item): ?>
+                        <tr>
+                            <td class="desc"><?= html_escape($descricao_item($item)) ?></td>
+                            <td class="un"><?= html_escape(trim((string) $item['produto_unidade'])) ?></td>
+                            <td class="qt"><?= html_escape($qtd_br($item['quantidade'])) ?></td>
+                            <td class="vu"><?= moeda_br($item['valor_unitario']) ?></td>
+                            <td class="vt"><?= moeda_br($item['valor_total']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+        <hr class="linha-tabela-fim">
+    <?php endif; ?>
+
+    <?php
+    // Linhas de totais conforme o modelo.
+    $linhas_totais = array();
+    $linhas_totais[] = array('rotulo' => 'Sub-Total', 'valor' => moeda_br($subtotal), 'unidade' => true, 'destaque' => false, 'vazio' => false);
+
+    if ($totais_com_indireto)
+    {
+        $linhas_totais[] = array(
+            'rotulo' => 'Custo Indireto',
+            'valor' => $custo_indireto > 0 ? moeda_br($custo_indireto) : '',
+            'unidade' => true,
+            'destaque' => false,
+            'vazio' => $custo_indireto <= 0,
+        );
+    }
+
+    $linhas_totais[] = array('rotulo' => 'Mão de Obra', 'valor' => moeda_br($mao_obra), 'unidade' => true, 'destaque' => false, 'vazio' => false);
+    $linhas_totais[] = array('rotulo' => $rotulo_adm, 'valor' => moeda_br($administrativo), 'unidade' => true, 'destaque' => false, 'vazio' => false);
+    $linhas_totais[] = array('rotulo' => 'Acrésc. Custo', 'valor' => moeda_br($acrescimo_custo), 'unidade' => true, 'destaque' => false, 'vazio' => false);
+    $linhas_totais[] = array('rotulo' => 'Imposto', 'valor' => moeda_br($imposto), 'unidade' => true, 'destaque' => false, 'vazio' => false);
+    $linhas_totais[] = array('rotulo' => 'Valor Total', 'valor' => moeda_br($valor_total), 'unidade' => true, 'destaque' => true, 'vazio' => false);
+    ?>
+
+    <?php if ($valor_linha_unica): ?>
+        <!-- Layout anexo 2: totais à direita e linha de valor/extenso abaixo -->
+        <div class="fechamento" style="grid-template-columns: 1fr;">
+            <div class="totais" style="max-width: 92mm; margin-left: auto;">
+                <?php foreach ($linhas_totais as $linha): ?>
+                    <div class="linha-total<?= $linha['destaque'] ? ' destaque' : '' ?><?= $linha['vazio'] ? ' sem-valor' : '' ?>">
+                        <span class="lt-nome"><?= html_escape($linha['rotulo']) ?></span>
+                        <span class="lt-pontos"></span>
+                        <span class="lt-unid"><?= $linha['unidade'] ? '( R$)' : '' ?></span>
+                        <span class="lt-val"><?= $linha['valor'] ?></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="valor-linha-unica">
+            <span>Orçamento no valor de R$</span>
+            <span class="vb-val"><?= moeda_br($valor_total) ?></span>
+            <span class="extenso">(<?= html_escape($extenso) ?>)<span class="xxxx">xxxxx</span></span>
+        </div>
+    <?php else: ?>
+        <!-- Layouts anexos 1 e 3: valor/extenso à esquerda, totais à direita -->
+        <div class="fechamento">
+            <div class="valor-bloco">
+                <div class="valor-linha">
+                    Orçamento no valor de R$
+                    <span class="vb-val"><?= moeda_br($valor_total) ?></span>
+                </div>
+                <div class="extenso">(<?= html_escape($extenso) ?>)<span class="xxxx">xxxxx</span></div>
+            </div>
+            <div class="totais">
+                <?php foreach ($linhas_totais as $linha): ?>
+                    <div class="linha-total<?= $linha['destaque'] ? ' destaque' : '' ?><?= $linha['vazio'] ? ' sem-valor' : '' ?>">
+                        <span class="lt-nome"><?= html_escape($linha['rotulo']) ?></span>
+                        <span class="lt-pontos"></span>
+                        <span class="lt-unid"><?= $linha['unidade'] ? '( R$)' : '' ?></span>
+                        <span class="lt-val"><?= $linha['valor'] ?></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($modelo !== 'servicos'): ?>
+        <hr class="tracejada" style="margin-top: 7px;">
+    <?php endif; ?>
+
+    <!-- ============ CONDIÇÕES COMERCIAIS ============ -->
+    <section class="condicoes">
+        <div class="cond-titulo">Condições Comerciais :</div>
+        <div class="cond-grid">
+            <div class="cond-cel">
+                <span>Garantia dos serviços :</span>
+                <b><?= ! empty($registro['garantia']) ? (int) $registro['garantia'] : '' ?></b>
+                <span>dias</span>
+            </div>
+            <div class="cond-cel">
+                <span>Garantia das peças :</span>
+                <b></b>
+                <span>dias</span>
+            </div>
+            <div class="cond-cel">
+                <span>Validade do Orçamento :</span>
+                <b><?= ! empty($registro['validade']) ? (int) $registro['validade'] : '' ?></b>
+                <span>dias</span>
+            </div>
+            <div class="cond-cel">
+                <span>Prazo de Entrega :</span>
+                <b><?= ! empty($registro['entrega']) ? (int) $registro['entrega'] : '' ?></b>
+                <span>dia(s) útil(eis)</span>
+            </div>
+            <div class="cond-cel cond-pag">
+                <span>Forma de Pagamento :</span>
+                <b><?= html_escape($condicao_nome) ?></b>
+            </div>
+        </div>
+    </section>
+
+    <?php if ($mostra_observacao): ?>
+        <!-- ============ OBSERVAÇÃO (ANEXO 1) ============ -->
+        <section class="observacao">
+            <div class="obs-rot">Observação :</div>
+            <div class="obs-texto"><?= html_escape($texto_servicos) ?></div>
+        </section>
+    <?php endif; ?>
+
+    <!-- ============ ASSINATURAS ============ -->
+    <section class="assinaturas">
+        <div class="ass">
+            <div class="ass-rot">BIOSTECH Informática e Segurança Eletrônica</div>
+            <div class="ass-linha"></div>
+        </div>
+        <div class="ass">
+            <div class="ass-rot">De acordo, autorizo os serviços deste orçamento,</div>
+            <div class="ass-linha"></div>
+            <div class="ass-nome"><?= html_escape($cliente_nome) ?></div>
+        </div>
+    </section>
+
+    <!-- ============ RODAPÉ ============ -->
+    <footer class="rodape">
+        Av. Visconde do Rio Branco, 3659 - Joaquim Távora - Fortaleza - Ceará - CEP 60055-172 - Fone (0xx85) 3257-4585
+    </footer>
+
 </div>
 
-<h2>Condições</h2>
-<div class="grade">
-    <div class="campo">
-        <div class="rotulo">Condição de pagamento</div>
-        <?= $registro['condicao_pagamento'] !== NULL ? (int) $registro['condicao_pagamento'] : '-' ?>
-    </div>
-    <div class="campo">
-        <div class="rotulo">Entrega</div>
-        <?= $registro['entrega'] !== NULL ? (int) $registro['entrega'] . ' dia(s)' : '-' ?>
-    </div>
-    <div class="campo">
-        <div class="rotulo">Garantia</div>
-        <?= $registro['garantia'] !== NULL ? (int) $registro['garantia'] . ' dia(s)' : '-' ?>
-    </div>
-    <div class="campo">
-        <div class="rotulo">Validade das peças</div>
-        <?= $registro['validade_pecas'] !== NULL ? (int) $registro['validade_pecas'] . ' dia(s)' : '-' ?>
-    </div>
-    <div class="campo">
-        <div class="rotulo">Equipamento / série</div>
-        <?= html_escape($registro['equipamento_serie'] ? $registro['equipamento_serie'] : '-') ?>
-    </div>
-    <div class="campo">
-        <div class="rotulo">Nota fiscal de chegada</div>
-        <?= html_escape($registro['nota_fiscal_chegada'] ? $registro['nota_fiscal_chegada'] : '-') ?>
-    </div>
-    <div class="campo" style="grid-column: span 2;">
-        <div class="rotulo">Chamado / OS</div>
-        <?= html_escape($registro['chamado_numero'] ? $registro['chamado_numero']
-            : ( ! empty($registro['chamado_numero_legado']) ? $registro['chamado_numero_legado'] : '-')) ?>
-    </div>
-</div>
-
-<?php if ( ! empty($itens)): ?>
-    <h2>Material</h2>
-    <table>
-        <thead>
-            <tr>
-                <th style="width:40px">#</th>
-                <th>Descrição</th>
-                <th style="width:55px">Unid.</th>
-                <th class="direita" style="width:65px">Qtd</th>
-                <th class="direita" style="width:90px">Valor unit.</th>
-                <th class="direita" style="width:95px">Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($itens as $item): ?>
-                <tr>
-                    <td><?= (int) $item['numero_item'] ?></td>
-                    <td>
-                        <?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : $item['descricao']) ?>
-                        <?php if ( ! empty($item['descricao']) && $item['descricao_produto']): ?>
-                            <div style="color:#666"><?= html_escape($item['descricao']) ?></div>
-                        <?php endif; ?>
-                    </td>
-                    <td><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '') ?></td>
-                    <td class="direita"><?= numero_br($item['quantidade']) ?></td>
-                    <td class="direita"><?= moeda_br($item['valor_unitario']) ?></td>
-                    <td class="direita"><?= moeda_br($item['valor_total']) ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="5" class="direita"><strong>Total do material</strong></td>
-                <td class="direita"><strong><?= moeda_br($total_itens) ?></strong></td>
-            </tr>
-        </tfoot>
-    </table>
-<?php endif; ?>
-
-<?php if ( ! empty($servicos)): ?>
-    <h2>Serviços a executar</h2>
-    <table>
-        <thead>
-            <tr>
-                <th style="width:40px">#</th>
-                <th>Descrição</th>
-                <th style="width:80px">Concluído</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($servicos as $servico): ?>
-                <tr>
-                    <td><?= (int) $servico['numero_item'] ?></td>
-                    <td><?= html_escape($servico['descricao']) ?></td>
-                    <td><?= bd_bool($servico['concluido']) ? 'Sim' : 'Não' ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-<?php endif; ?>
-
-<?php if ( ! empty($servicos_valores)): ?>
-    <h2>Serviços com valor</h2>
-    <table>
-        <thead>
-            <tr>
-                <th style="width:40px">#</th>
-                <th>Descrição</th>
-                <th class="direita" style="width:65px">Qtd</th>
-                <th class="direita" style="width:90px">Valor unit.</th>
-                <th class="direita" style="width:95px">Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($servicos_valores as $servico): ?>
-                <tr>
-                    <td><?= (int) $servico['numero_item'] ?></td>
-                    <td><?= html_escape($servico['descricao']) ?></td>
-                    <td class="direita"><?= numero_br($servico['quantidade']) ?></td>
-                    <td class="direita"><?= moeda_br($servico['valor_unitario']) ?></td>
-                    <td class="direita"><?= moeda_br($servico['valor_total']) ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="4" class="direita"><strong>Total dos serviços</strong></td>
-                <td class="direita"><strong><?= moeda_br($total_serv_valores) ?></strong></td>
-            </tr>
-        </tfoot>
-    </table>
-<?php endif; ?>
-
-<h2>Resumo</h2>
-<table>
-    <tbody>
-        <tr><td>Material</td><td class="direita"><?= moeda_br($registro['valor_material']) ?></td></tr>
-        <tr><td>Mão de obra</td><td class="direita"><?= moeda_br($registro['valor_mao_obra']) ?></td></tr>
-        <tr><td>Material de fixação</td><td class="direita"><?= moeda_br($registro['material_fixacao']) ?></td></tr>
-        <tr><td>Acréscimo de custo</td><td class="direita"><?= moeda_br($registro['acrescimo_custo']) ?></td></tr>
-        <tr><td>Imposto / nota fiscal</td><td class="direita"><?= moeda_br($registro['valor_imposto']) ?></td></tr>
-        <tr><td>Serviços com valor</td><td class="direita"><?= moeda_br($registro['valor_servico']) ?></td></tr>
-        <tr><td>Desconto</td><td class="direita">- <?= moeda_br($registro['valor_desconto']) ?></td></tr>
-        <tr>
-            <td class="total">Total do orçamento</td>
-            <td class="direita total"><?= moeda_br($registro['valor_total']) ?></td>
-        </tr>
-    </tbody>
-</table>
-
-<?php if ( ! empty($registro['observacao'])): ?>
-    <h2>Observações</h2>
-    <div class="texto"><?= nl2br(html_escape($registro['observacao'])) ?></div>
-<?php endif; ?>
-
-<div class="assinaturas">
-    <div><?= html_escape($registro['assinatura'] ? $registro['assinatura'] : 'BIOSTECH') ?></div>
-    <div>Cliente</div>
-</div>
-
-        </td></tr>
-    </tbody>
-</table>
+<script>
+(function () {
+    var btn = document.getElementById('btn-imprimir-orc');
+    if (btn) {
+        btn.addEventListener('click', function () { window.print(); });
+    }
+})();
+</script>
 
 </body>
 </html>

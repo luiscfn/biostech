@@ -20,7 +20,7 @@ foreach (isset($dominios['segmento']) ? $dominios['segmento'] : array() as $d)
 
 $segmentoNome = isset($segmentoNomes[(int) $registro['segmento_codigo']])
     ? $segmentoNomes[(int) $registro['segmento_codigo']]
-    : '-';
+    : '';
 ?>
 <div class="painel">
     <div class="painel-cabecalho">
@@ -84,7 +84,7 @@ $segmentoNome = isset($segmentoNomes[(int) $registro['segmento_codigo']])
             <div class="detalhe">
                 <div class="rotulo">Documento / NF</div>
                 <div class="valor">
-                    <?= html_escape($registro['numero_documento'] ? $registro['numero_documento'] : '-') ?>
+                    <?= html_escape($registro['numero_documento'] ? $registro['numero_documento'] : '') ?>
                     <?php if ( ! empty($registro['numero_nota_fiscal'])): ?>
                         <div class="ajuda">NF <?= html_escape($registro['numero_nota_fiscal']) ?></div>
                     <?php endif; ?>
@@ -93,18 +93,18 @@ $segmentoNome = isset($segmentoNomes[(int) $registro['segmento_codigo']])
 
             <div class="detalhe">
                 <div class="rotulo">OS / Chamado</div>
-                <div class="valor"><?= html_escape($registro['chamado_numero'] ? $registro['chamado_numero'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['chamado_numero'] ? $registro['chamado_numero'] : '') ?></div>
             </div>
 
             <div class="detalhe">
                 <div class="rotulo">Centro de custo</div>
-                <div class="valor"><?= html_escape($registro['centro_custo_nome'] ? $registro['centro_custo_nome'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['centro_custo_nome'] ? $registro['centro_custo_nome'] : '') ?></div>
             </div>
 
             <div class="detalhe">
                 <div class="rotulo">Banco / Agência / Conta</div>
                 <div class="valor">
-                    <?= html_escape($registro['banco'] ? $registro['banco'] : '-') ?>
+                    <?= html_escape($registro['banco'] ? $registro['banco'] : '') ?>
                     <?= $registro['agencia'] ? ' | ' . html_escape($registro['agencia']) : '' ?>
                     <?= $registro['conta'] ? ' | ' . html_escape($registro['conta']) : '' ?>
                 </div>
@@ -130,7 +130,7 @@ $segmentoNome = isset($segmentoNomes[(int) $registro['segmento_codigo']])
 
             <div class="detalhe">
                 <div class="rotulo">Cliente da Nota Fiscal</div>
-                <div class="valor"><?= html_escape( ! empty($registro['cliente_nota_nome']) ? $registro['cliente_nota_nome'] : '-') ?></div>
+                <div class="valor"><?= html_escape( ! empty($registro['cliente_nota_nome']) ? $registro['cliente_nota_nome'] : '') ?></div>
             </div>
 
             <div class="detalhe">
@@ -151,7 +151,7 @@ $segmentoNome = isset($segmentoNomes[(int) $registro['segmento_codigo']])
             <div class="detalhe">
                 <div class="rotulo">Cadastro</div>
                 <div class="valor">
-                    <?= html_escape($registro['usuario_cadastro'] ? $registro['usuario_cadastro'] : '-') ?>
+                    <?= html_escape($registro['usuario_cadastro'] ? $registro['usuario_cadastro'] : '') ?>
                     <div class="ajuda"><?= data_hora_br($registro['data_cadastro']) ?></div>
                 </div>
             </div>
@@ -159,7 +159,7 @@ $segmentoNome = isset($segmentoNomes[(int) $registro['segmento_codigo']])
             <div class="detalhe">
                 <div class="rotulo">Recebimento</div>
                 <div class="valor">
-                    <?= html_escape($registro['usuario_baixa'] ? $registro['usuario_baixa'] : '-') ?>
+                    <?= html_escape($registro['usuario_baixa'] ? $registro['usuario_baixa'] : '') ?>
                     <div class="ajuda"><?= data_br($registro['data_baixa']) ?></div>
                 </div>
             </div>
@@ -180,7 +180,7 @@ $segmentoNome = isset($segmentoNomes[(int) $registro['segmento_codigo']])
 
         <?php if ($cancelada): ?>
             <div class="alert alert-warning" style="margin-top:16px">
-                Cancelada por <?= html_escape($registro['usuario_cancelamento'] ? $registro['usuario_cancelamento'] : '-') ?>
+                Cancelada por <?= html_escape($registro['usuario_cancelamento'] ? $registro['usuario_cancelamento'] : '') ?>
                 em <?= data_hora_br($registro['data_cancelamento']) ?>.
             </div>
         <?php endif; ?>

@@ -114,10 +114,10 @@ $qs = http_build_query(array_filter(array(
                                     <div class="ajuda"><?= html_escape($r['nome_fantasia']) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td><?= html_escape($r['cidade'] ? $r['cidade'] : '-') ?></td>
-                            <td class="centro"><?= html_escape($r['uf'] ? $r['uf'] : '-') ?></td>
-                            <td><?= html_escape($r['fone'] ? $r['fone'] : '-') ?></td>
-                            <td><?= html_escape($r['contato'] ? $r['contato'] : '-') ?></td>
+                            <td><?= html_escape($r['cidade'] ? $r['cidade'] : '') ?></td>
+                            <td class="centro"><?= html_escape($r['uf'] ? $r['uf'] : '') ?></td>
+                            <td><?= html_escape($r['fone'] ? $r['fone'] : '') ?></td>
+                            <td><?= html_escape($r['contato'] ? $r['contato'] : '') ?></td>
                             <td>
                                 <?php if (bd_bool($r['ativo'])): ?>
                                     <span class="badge ok">Ativo</span>

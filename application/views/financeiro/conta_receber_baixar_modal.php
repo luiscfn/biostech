@@ -119,15 +119,15 @@ $pode_baixar = empty($pendencias);
         <div class="detalhes detalhes-cinza cr-detalhes-cliente" style="grid-template-columns:minmax(0, 1fr) 220px 170px; margin-bottom:18px;">
             <div class="detalhe">
                 <div class="rotulo">Cliente</div>
-                <div class="valor"><?= html_escape($registro['cliente_nome'] ? $registro['cliente_nome'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['cliente_nome'] ? $registro['cliente_nome'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Cidade</div>
-                <div class="valor"><?= html_escape( ! empty($registro['cliente_cidade']) ? $registro['cliente_cidade'] : '-') ?></div>
+                <div class="valor"><?= html_escape( ! empty($registro['cliente_cidade']) ? $registro['cliente_cidade'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">CNPJ</div>
-                <div class="valor"><?= html_escape( ! empty($registro['cliente_cnpj']) ? $registro['cliente_cnpj'] : '-') ?></div>
+                <div class="valor"><?= html_escape( ! empty($registro['cliente_cnpj']) ? $registro['cliente_cnpj'] : '') ?></div>
             </div>
         </div>
 
@@ -147,14 +147,14 @@ $pode_baixar = empty($pendencias);
             </div>
             <div class="detalhe">
                 <div class="rotulo">Documento</div>
-                <div class="valor"><?= html_escape($registro['numero_documento'] ? $registro['numero_documento'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['numero_documento'] ? $registro['numero_documento'] : '') ?></div>
             </div>
         </div>
 
         <div class="detalhes" style="grid-template-columns:1fr; margin-bottom:18px;">
             <div class="detalhe">
                 <div class="rotulo">Discriminação da receita</div>
-                <div class="valor"><?= $historico !== '' ? nl2br(html_escape($historico)) : '-' ?></div>
+                <div class="valor"><?= $historico !== '' ? nl2br(html_escape($historico)) : '' ?></div>
             </div>
         </div>
 
@@ -166,21 +166,21 @@ $pode_baixar = empty($pendencias);
                 </div>
                 <div class="detalhe" style="flex:2; min-width:220px;">
                     <div class="rotulo">Banco</div>
-                    <div class="valor"><?= html_escape($banco_texto !== '' ? $banco_texto : '-') ?></div>
+                    <div class="valor"><?= html_escape($banco_texto !== '' ? $banco_texto : '') ?></div>
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Agência</div>
-                    <div class="valor"><?= html_escape($agencia_texto !== '' ? $agencia_texto : '-') ?></div>
+                    <div class="valor"><?= html_escape($agencia_texto !== '' ? $agencia_texto : '') ?></div>
                 </div>
                 <div class="detalhe" style="flex:2; min-width:220px;">
                     <div class="rotulo">Conta</div>
-                    <div class="valor"><?= html_escape($conta_texto !== '' ? $conta_texto : '-') ?></div>
+                    <div class="valor"><?= html_escape($conta_texto !== '' ? $conta_texto : '') ?></div>
                 </div>
             </div>
             <div class="detalhes cr-saldos-linha" style="margin-bottom:18px">
                 <div class="detalhe">
                     <div class="rotulo">Saldo no dia (conta)</div>
-                    <div class="valor"><?= $saldo_conta_dia !== NULL ? moeda_br($saldo_conta_dia) : '-' ?></div>
+                    <div class="valor"><?= $saldo_conta_dia !== NULL ? moeda_br($saldo_conta_dia) : '' ?></div>
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Saldo atual (conta)</div>
@@ -192,7 +192,7 @@ $pode_baixar = empty($pendencias);
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Saldo no dia (caixa)</div>
-                    <div class="valor"><?= $saldo_caixa_dia !== NULL ? moeda_br($saldo_caixa_dia) : '-' ?></div>
+                    <div class="valor"><?= $saldo_caixa_dia !== NULL ? moeda_br($saldo_caixa_dia) : '' ?></div>
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Saldo atual (caixa)</div>
@@ -215,19 +215,19 @@ $pode_baixar = empty($pendencias);
                 <div class="campo meio">
                     <label for="banco">Banco</label>
                     <input type="text" name="banco" id="banco" disabled
-                           value="<?= html_escape($banco_texto !== '' ? $banco_texto : '-') ?>"
+                           value="<?= html_escape($banco_texto !== '' ? $banco_texto : '') ?>"
                            style="background:#eef1f6; font-size:12px;">
                 </div>
                 <div class="campo meio">
                     <label for="agencia">Agência</label>
                     <input type="text" name="agencia" id="agencia" disabled
-                           value="<?= html_escape($agencia_texto !== '' ? $agencia_texto : '-') ?>"
+                           value="<?= html_escape($agencia_texto !== '' ? $agencia_texto : '') ?>"
                            style="background:#eef1f6;">
                 </div>
                 <div class="campo meio">
                     <label for="conta_codigo">Conta bancária</label>
                     <input type="text" id="conta_codigo" disabled
-                           value="<?= html_escape($conta_texto !== '' ? $conta_texto : '-') ?>"
+                           value="<?= html_escape($conta_texto !== '' ? $conta_texto : '') ?>"
                            style="background:#eef1f6;">
                 </div>
                 <div class="campo meio">

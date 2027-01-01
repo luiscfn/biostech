@@ -68,15 +68,15 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
         <div class="detalhes detalhes-cinza cp-detalhes-fornecedor" style="grid-template-columns:minmax(0, 1fr) 220px 170px; margin-bottom:18px;">
             <div class="detalhe">
                 <div class="rotulo">Fornecedor</div>
-                <div class="valor"><?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['fornecedor_nome'] ? $registro['fornecedor_nome'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">Cidade</div>
-                <div class="valor"><?= html_escape( ! empty($registro['fornecedor_cidade']) ? $registro['fornecedor_cidade'] : '-') ?></div>
+                <div class="valor"><?= html_escape( ! empty($registro['fornecedor_cidade']) ? $registro['fornecedor_cidade'] : '') ?></div>
             </div>
             <div class="detalhe">
                 <div class="rotulo">CNPJ</div>
-                <div class="valor"><?= html_escape( ! empty($registro['fornecedor_cnpj']) ? $registro['fornecedor_cnpj'] : '-') ?></div>
+                <div class="valor"><?= html_escape( ! empty($registro['fornecedor_cnpj']) ? $registro['fornecedor_cnpj'] : '') ?></div>
             </div>
         </div>
 
@@ -91,7 +91,7 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
             </div>
             <div class="detalhe">
                 <div class="rotulo">Documento</div>
-                <div class="valor"><?= html_escape($registro['documento'] ? $registro['documento'] : '-') ?></div>
+                <div class="valor"><?= html_escape($registro['documento'] ? $registro['documento'] : '') ?></div>
             </div>
         </div>
 
@@ -103,21 +103,21 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
                 </div>
                 <div class="detalhe" style="flex:2; min-width:220px;">
                     <div class="rotulo">Banco</div>
-                    <div class="valor"><?= html_escape($banco_texto !== '' ? $banco_texto : '-') ?></div>
+                    <div class="valor"><?= html_escape($banco_texto !== '' ? $banco_texto : '') ?></div>
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Agência</div>
-                    <div class="valor"><?= html_escape($agencia_texto !== '' ? $agencia_texto : '-') ?></div>
+                    <div class="valor"><?= html_escape($agencia_texto !== '' ? $agencia_texto : '') ?></div>
                 </div>
                 <div class="detalhe" style="flex:2; min-width:220px;">
                     <div class="rotulo">Conta</div>
-                    <div class="valor"><?= html_escape($conta_texto !== '' ? $conta_texto : '-') ?></div>
+                    <div class="valor"><?= html_escape($conta_texto !== '' ? $conta_texto : '') ?></div>
                 </div>
             </div>
             <div class="detalhes" style="margin-bottom:18px">
                 <div class="detalhe">
                     <div class="rotulo">Saldo no dia (conta)</div>
-                    <div class="valor"><?= $saldo_conta_dia !== NULL ? moeda_br($saldo_conta_dia) : '-' ?></div>
+                    <div class="valor"><?= $saldo_conta_dia !== NULL ? moeda_br($saldo_conta_dia) : '' ?></div>
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Saldo atual (conta)</div>
@@ -129,7 +129,7 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Saldo no dia (caixa)</div>
-                    <div class="valor"><?= $saldo_caixa_dia !== NULL ? moeda_br($saldo_caixa_dia) : '-' ?></div>
+                    <div class="valor"><?= $saldo_caixa_dia !== NULL ? moeda_br($saldo_caixa_dia) : '' ?></div>
                 </div>
                 <div class="detalhe">
                     <div class="rotulo">Saldo atual (caixa)</div>
@@ -151,19 +151,19 @@ $saiu_caixa = ! empty($registro['ret_caixa']) && bd_bool($registro['ret_caixa'])
                 <div class="campo meio">
                     <label for="banco">Banco</label>
                     <input type="text" name="banco" id="banco" disabled
-                           value="<?= html_escape($banco_texto !== '' ? $banco_texto : '-') ?>"
+                           value="<?= html_escape($banco_texto !== '' ? $banco_texto : '') ?>"
                            style="background:#eef1f6; font-size:12px;">
                 </div>
                 <div class="campo meio">
                     <label for="agencia">Agência</label>
                     <input type="text" name="agencia" id="agencia" disabled
-                           value="<?= html_escape($agencia_texto !== '' ? $agencia_texto : '-') ?>"
+                           value="<?= html_escape($agencia_texto !== '' ? $agencia_texto : '') ?>"
                            style="background:#eef1f6;">
                 </div>
                 <div class="campo meio">
                     <label for="conta_codigo">Conta bancária</label>
                     <input type="text" id="conta_codigo" disabled
-                           value="<?= html_escape($conta_texto !== '' ? $conta_texto : '-') ?>"
+                           value="<?= html_escape($conta_texto !== '' ? $conta_texto : '') ?>"
                            style="background:#eef1f6;">
                     <input type="hidden" name="conta_codigo" value="<?= (int) $registro['conta_bancaria_id'] ?>">
                 </div>

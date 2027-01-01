@@ -15,10 +15,10 @@ $produtos_map = array();
 foreach ($produtos as $p)
 {
     $produtos_map[(string) $p['id']] = array(
-        'unidade'    => $p['unidade'] ? $p['unidade'] : '-',
-        'marca'      => $p['marca'] ? $p['marca'] : '-',
+        'unidade'    => $p['unidade'] ? $p['unidade'] : '',
+        'marca'      => $p['marca'] ? $p['marca'] : '',
         'cor'        => isset($p['cor']) && $p['cor'] ? $p['cor'] : '',
-        'referencia' => isset($p['descricao']) && $p['descricao'] ? $p['descricao'] : '-',
+        'referencia' => isset($p['descricao']) && $p['descricao'] ? $p['descricao'] : '',
         'codigo'     => $p['codigo'] ? $p['codigo'] : (string) $p['id'],
         'saldo'      => numero_br($p['saldo'], 2),
     );
@@ -71,7 +71,7 @@ foreach ($itens_classificacao as $item)
 
                     <div class="campo curto">
                         <label>Unidade</label>
-                        <input type="text" id="class-unidade" value="-" readonly>
+                        <input type="text" id="class-unidade" value="" readonly>
                     </div>
                     <div class="campo curto">
                         <label for="class-cor">Cor</label>
@@ -79,11 +79,11 @@ foreach ($itens_classificacao as $item)
                     </div>
                     <div class="campo quarto">
                         <label>Marca</label>
-                        <input type="text" id="class-marca" value="-" readonly>
+                        <input type="text" id="class-marca" value="" readonly>
                     </div>
                     <div class="campo curto">
                         <label>Referencia</label>
-                        <input type="text" id="class-referencia" value="-" readonly>
+                        <input type="text" id="class-referencia" value="" readonly>
                     </div>
                     <div class="campo micro">
                         <label>ESTOQUE</label>
@@ -131,10 +131,10 @@ foreach ($itens_classificacao as $item)
                         $nome_sg   = isset($nomes_subgrupos[$chave_sg]) ? $nomes_subgrupos[$chave_sg] : '';
                         ?>
                         <tr>
-                            <td><?= $nome_sg !== '' ? html_escape($nome_sg) : '-' ?></td>
+                            <td><?= $nome_sg !== '' ? html_escape($nome_sg) : '' ?></td>
                             <td><strong><?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : $item['descricao']) ?></strong></td>
-                            <td><?= html_escape($item['produto_marca'] ? $item['produto_marca'] : '-') ?></td>
-                            <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?></td>
+                            <td><?= html_escape($item['produto_marca'] ? $item['produto_marca'] : '') ?></td>
+                            <td class="centro"><?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '') ?></td>
                             <td class="num"><?= moeda_br($item['valor_venda']) ?></td>
                             <td class="num"><?= numero_br($item['quantidade']) ?></td>
                             <td class="num"><strong><?= moeda_br($item['total_venda']) ?></strong></td>
@@ -149,8 +149,8 @@ foreach ($itens_classificacao as $item)
                                                 data-subgrupo="<?= html_escape($item['subgrupo_efetivo']) ?>"
                                                 data-subgrupo-nome="<?= html_escape($nome_sg) ?>"
                                                 data-referencia="<?= html_escape($item['descricao_produto'] ? $item['descricao_produto'] : $item['descricao']) ?>"
-                                                data-unidade="<?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '-') ?>"
-                                                data-marca="<?= html_escape($item['produto_marca'] ? $item['produto_marca'] : '-') ?>"
+                                                data-unidade="<?= html_escape($item['produto_unidade'] ? $item['produto_unidade'] : '') ?>"
+                                                data-marca="<?= html_escape($item['produto_marca'] ? $item['produto_marca'] : '') ?>"
                                                 data-quantidade="<?= (int) $item['quantidade'] ?>"
                                                 data-valor-compra="<?= number_format((float) $item['valor_compra'], 2, ',', '.') ?>"
                                                 data-valor-venda="<?= number_format((float) $item['valor_venda'], 2, ',', '.') ?>"
@@ -205,9 +205,9 @@ foreach ($itens_classificacao as $item)
 
     function preencherDetalhes() {
         var produto = produtos[selProduto.value];
-        unidade.value = produto ? produto.unidade : '-';
-        marca.value = produto ? produto.marca : '-';
-        referencia.value = produto ? (produto.referencia || '-') : '-';
+        unidade.value = produto ? produto.unidade : '';
+        marca.value = produto ? produto.marca : '';
+        referencia.value = produto ? (produto.referencia || '') : '';
         estoque.value = produto ? produto.saldo : '0,00';
         if (cor) cor.value = produto ? (produto.cor || '') : '';
     }
@@ -217,16 +217,28 @@ foreach ($itens_classificacao as $item)
         form.setAttribute('action', acaoIncluir);
         titulo.textContent = 'Incluir produto';
         submit.textContent = 'Incluir Produto';
-        submit.disabled = (selSubgrupo && !selSubgrupo.value);
         wrapSubgrupo.style.display = '';
         wrapProduto.style.display = '';
-        if (selSubgrupo) { selSubgrupo.disabled = false; }
-        quantidade.value = '1';
+        if (selSubgrupo) {
+            selSubgrupo.disabled = false;
+            selSubgrupo.value = '';
+        }
+        if (selProduto) {
+            selProduto.value = '';
+            if (selProduto.options.length) {
+                selProduto.options[0].textContent = 'Selecione o subgrupo';
+            }
+            selProduto.disabled = true;
+        }
+        quantidade.value = '';
         valorCompra.value = '';
         valorVenda.value = '';
         cor.value = '';
-        if (selProduto) { selProduto.disabled = !selSubgrupo.value; }
-        preencherDetalhes();
+        unidade.value = '';
+        marca.value = '';
+        referencia.value = '';
+        estoque.value = '';
+        submit.disabled = true;
     }
 
     if (selSubgrupo) {
@@ -285,9 +297,9 @@ foreach ($itens_classificacao as $item)
             selProduto.disabled = true;
         }
 
-        unidade.value = btn.getAttribute('data-unidade') || (produto ? produto.unidade : '-');
-        marca.value = btn.getAttribute('data-marca') || (produto ? produto.marca : '-');
-        referencia.value = btn.getAttribute('data-referencia') || (produto ? produto.referencia : '-');
+        unidade.value = btn.getAttribute('data-unidade') || (produto ? produto.unidade : '');
+        marca.value = btn.getAttribute('data-marca') || (produto ? produto.marca : '');
+        referencia.value = btn.getAttribute('data-referencia') || (produto ? produto.referencia : '');
         estoque.value = produto ? produto.saldo : '0,00';
         quantidade.value = btn.getAttribute('data-quantidade') || '1';
         valorCompra.value = btn.getAttribute('data-valor-compra') || '';

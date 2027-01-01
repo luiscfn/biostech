@@ -182,9 +182,9 @@ $voltar_pagina = retorno_atual();
                                         <span class="badge off">Inativo</span>
                                     <?php endif; ?>
                                 </td>
-                                <td><?= html_escape($r['unidade'] ? $r['unidade'] : '-') ?></td>
+                                <td><?= html_escape($r['unidade'] ? $r['unidade'] : '') ?></td>
                                 <td class="num"><?= moeda_br($r['valor_compra']) ?></td>
-                                <td class="num"><?= $perc_orig !== NULL ? number_format($perc_orig, 2, ',', '.') : '-' ?></td>
+                                <td class="num"><?= $perc_orig !== NULL ? number_format($perc_orig, 2, ',', '.') : '' ?></td>
                                 <td class="num"><?= moeda_br($r['valor_tabela']) ?></td>
                                 <td class="num">
                                     <input type="text" name="perc_lucro" form="<?= $form_id ?>"

@@ -50,8 +50,8 @@ $setor = isset($filtros['setor']) ? $filtros['setor'] : '';
         <tr>
           <td><?= (int)$r['codigo'] ?></td>
           <td><strong><?= html_escape($r['nome']) ?></strong></td>
-          <td><?= html_escape($r['funcao_nome'] ? $r['funcao_nome'] : '-') ?></td>
-          <td><?= html_escape($r['setor_nome'] ? $r['setor_nome'] : '-') ?></td>
+          <td><?= html_escape($r['funcao_nome'] ? $r['funcao_nome'] : '') ?></td>
+          <td><?= html_escape($r['setor_nome'] ? $r['setor_nome'] : '') ?></td>
           <td><?= data_br($r['admissao']) ?></td>
           <td><?= !empty($r['ativo']) && $r['ativo']!=='f' ? '<span class="badge ok">Ativo</span>' : '<span class="badge erro">Inativo</span>' ?></td>
           <td class="centro"><a class="botao secundario pequeno" href="<?= site_url('recursos_humanos/funcionario/'.$r['codigo']) ?>">Editar</a></td>

@@ -247,6 +247,9 @@ class Orcamentos_model extends MY_Model
                     cl.uf AS cliente_uf,
                     cl.cep AS cliente_cep,
                     cl.telefone AS cliente_telefone,
+                    cl.celular AS cliente_celular,
+                    cl.fax AS cliente_fax,
+                    cl.contato AS cliente_contato,
                     cl.email AS cliente_email,
                     ch.categoria AS chamado_categoria,
                     ch.data_abertura AS chamado_data,
@@ -862,6 +865,12 @@ class Orcamentos_model extends MY_Model
         if (empty($antes))
         {
             return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
+        }
+
+        if ( ! empty($antes['orcamento_numero']))
+        {
+            return array('ok' => FALSE, 'erro' => 'O dimensionamento já gerou o orçamento '
+                . (int) $antes['orcamento_numero'] . ' e não permite inclusão, alteração ou exclusão.');
         }
 
         $material = (float) $this->db->query(
@@ -2342,6 +2351,17 @@ class Orcamentos_model extends MY_Model
                     cl.nome AS cliente_nome,
                     cl.cpf_cnpj AS cliente_documento,
                     cl.telefone AS cliente_telefone,
+                    cl.endereco AS cliente_endereco,
+                    cl.numero AS cliente_numero,
+                    cl.complemento AS cliente_complemento,
+                    cl.bairro AS cliente_bairro,
+                    cl.cidade AS cliente_cidade,
+                    cl.uf AS cliente_uf,
+                    cl.cep AS cliente_cep,
+                    cl.celular AS cliente_celular,
+                    cl.fax AS cliente_fax,
+                    cl.email AS cliente_email,
+                    cl.contato AS cliente_contato,
                     u.nome AS tecnico_nome,
                     ch.categoria AS chamado_categoria,
                     o.data AS orcamento_data,
@@ -2448,6 +2468,19 @@ class Orcamentos_model extends MY_Model
     // Dimensionamento - gravacao
     // ==================================================================
 
+    private function _erro_dim_bloqueado($numero)
+    {
+        $reg = $this->dimensionamento((int) $numero);
+
+        if ( ! empty($reg) && ! empty($reg['orcamento_numero']))
+        {
+            return 'O dimensionamento já gerou o orçamento ' . (int) $reg['orcamento_numero']
+                . ' e não permite inclusão, alteração ou exclusão.';
+        }
+
+        return NULL;
+    }
+
     public function salvar_dimensionamento($dados, $usuario)
     {
         $numero = isset($dados['numero']) ? (int) $dados['numero'] : 0;
@@ -2456,6 +2489,12 @@ class Orcamentos_model extends MY_Model
         if ($numero && empty($antes))
         {
             return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
+        }
+
+        if ($numero && ! empty($antes['orcamento_numero']))
+        {
+            return array('ok' => FALSE, 'erro' => 'O dimensionamento já gerou o orçamento '
+                . (int) $antes['orcamento_numero'] . ' e não permite inclusão, alteração ou exclusão.');
         }
 
         $registro = array();
@@ -2626,6 +2665,11 @@ class Orcamentos_model extends MY_Model
             return array();
         }
 
+        if ( ! empty($reg['orcamento_numero']))
+        {
+            return array();
+        }
+
         $valor = function ($campo) use ($dados, $reg) {
             if (array_key_exists($campo, $dados))
             {
@@ -2763,6 +2807,13 @@ class Orcamentos_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
         }
 
+        $erro_bloqueio = $this->_erro_dim_bloqueado($numero);
+
+        if ($erro_bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $erro_bloqueio);
+        }
+
         $qtde = (int) round((float) $this->_dec($this->_v($dados, 'quantidade')));
 
         if ($qtde <= 0)
@@ -2859,6 +2910,13 @@ class Orcamentos_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Item não encontrado.');
         }
 
+        $erro_bloqueio = $this->_erro_dim_bloqueado((int) $item['dimensionamento_numero']);
+
+        if ($erro_bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $erro_bloqueio);
+        }
+
         $qtde = (int) round((float) $this->_dec($this->_v($dados, 'quantidade')));
 
         if ($qtde <= 0)
@@ -2906,6 +2964,13 @@ class Orcamentos_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Item não encontrado.');
         }
 
+        $erro_bloqueio = $this->_erro_dim_bloqueado((int) $item['dimensionamento_numero']);
+
+        if ($erro_bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $erro_bloqueio);
+        }
+
         $this->db->trans_start();
 
         $this->db->query("DELETE FROM " . T_ORCAMENTO_DIMENSIONAMENTO_ITENS . " WHERE id = ?",
@@ -2942,6 +3007,13 @@ class Orcamentos_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
         }
 
+        $erro_bloqueio = $this->_erro_dim_bloqueado($numero);
+
+        if ($erro_bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $erro_bloqueio);
+        }
+
         $proximo = (int) $this->db->query(
             "SELECT COALESCE(MAX(numero_item), 0) + 1 AS n
                FROM " . T_ORCAMENTO_DIMENSIONAMENTO_SERVICOS . "
@@ -2974,6 +3046,13 @@ class Orcamentos_model extends MY_Model
         if (empty($servico))
         {
             return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
+        }
+
+        $erro_bloqueio = $this->_erro_dim_bloqueado((int) $servico['dimensionamento_numero']);
+
+        if ($erro_bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $erro_bloqueio);
         }
 
         $novo = array();
@@ -3014,6 +3093,13 @@ class Orcamentos_model extends MY_Model
             return array('ok' => FALSE, 'erro' => 'Serviço não encontrado.');
         }
 
+        $erro_bloqueio = $this->_erro_dim_bloqueado((int) $servico['dimensionamento_numero']);
+
+        if ($erro_bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $erro_bloqueio);
+        }
+
         $this->db->query("DELETE FROM " . T_ORCAMENTO_DIMENSIONAMENTO_SERVICOS . " WHERE id = ?",
             array((int) $id));
 
@@ -3039,6 +3125,13 @@ class Orcamentos_model extends MY_Model
         if (empty($this->dimensionamento($numero)))
         {
             return array('ok' => FALSE, 'erro' => 'Dimensionamento não encontrado.');
+        }
+
+        $erro_bloqueio = $this->_erro_dim_bloqueado($numero);
+
+        if ($erro_bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $erro_bloqueio);
         }
 
         $proximo = (int) $this->db->query(
@@ -3073,6 +3166,13 @@ class Orcamentos_model extends MY_Model
         if (empty($material))
         {
             return array('ok' => FALSE, 'erro' => 'Material não encontrado.');
+        }
+
+        $erro_bloqueio = $this->_erro_dim_bloqueado((int) $material['dimensionamento_numero']);
+
+        if ($erro_bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $erro_bloqueio);
         }
 
         $novo = array();
@@ -3111,6 +3211,13 @@ class Orcamentos_model extends MY_Model
         if (empty($material))
         {
             return array('ok' => FALSE, 'erro' => 'Material não encontrado.');
+        }
+
+        $erro_bloqueio = $this->_erro_dim_bloqueado((int) $material['dimensionamento_numero']);
+
+        if ($erro_bloqueio !== NULL)
+        {
+            return array('ok' => FALSE, 'erro' => $erro_bloqueio);
         }
 
         $this->db->query("DELETE FROM " . T_ORCAMENTO_DIMENSIONAMENTO_MATERIAIS . " WHERE id = ?",

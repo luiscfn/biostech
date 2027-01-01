@@ -112,7 +112,7 @@ $data = $registro['data'];
                 <div class="campo terco">
                     <label for="setor">Setor</label>
                     <select name="setor" id="setor" <?= $bloqueio ?>>
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($setores as $s): ?>
                             <option value="<?= (int) $s['id'] ?>" <?= $edicao && (int) $valor('setor', 0) === (int) $s['id'] ? 'selected' : '' ?>>
                                 <?= html_escape($s['nome']) ?>
@@ -124,7 +124,7 @@ $data = $registro['data'];
                 <div class="campo terco">
                     <label for="forma_recebimento">Forma de recebimento</label>
                     <select name="forma_recebimento" id="forma_recebimento" <?= $bloqueio ?>>
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['forma_recebimento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>" <?= $edicao && (int) $valor('forma_recebimento', 0) === (int) $d['codigo'] ? 'selected' : '' ?>>
                                 <?= html_escape($d['nome']) ?>
@@ -136,7 +136,7 @@ $data = $registro['data'];
                 <div class="campo terco">
                     <label for="documento_recebimento">Tipo de Documento</label>
                     <select name="documento_recebimento" id="documento_recebimento" <?= $bloqueio ?>>
-                        <option value="">-</option>
+                        <option value=""></option>
                         <?php foreach ($dominios['documento'] as $d): ?>
                             <option value="<?= (int) $d['codigo'] ?>" <?= $edicao && (int) $valor('documento_recebimento', 0) === (int) $d['codigo'] ? 'selected' : '' ?>>
                                 <?= html_escape($d['nome']) ?>
@@ -228,16 +228,16 @@ $data = $registro['data'];
                         $forma_cod  = $m['forma_recebimento'] !== NULL ? (int) $m['forma_recebimento'] : 0;
                         $forma_nome = $forma_cod > 0
                             ? (isset($formas_nome[$forma_cod]) ? $formas_nome[$forma_cod] : (string) $forma_cod)
-                            : '-';
+                            : '';
                         ?>
                         <tr>
                             <td class="num"><?= (int) $m['numero'] ?></td>
-                            <td><?= html_escape(isset($setores_nome[(int) $m['setor']]) ? $setores_nome[(int) $m['setor']] : '-') ?></td>
+                            <td><?= html_escape(isset($setores_nome[(int) $m['setor']]) ? $setores_nome[(int) $m['setor']] : '') ?></td>
                             <td><?= html_escape($forma_nome) ?></td>
-                            <td><?= html_escape($m['documento'] ? $m['documento'] : '-') ?></td>
-                            <td class="col-historico"><?= html_escape($m['historico'] ? $m['historico'] : '-') ?></td>
-                            <td class="num"><?= (float) $m['valor_entrada'] > 0 ? moeda_br($m['valor_entrada']) : '-' ?></td>
-                            <td class="num"><?= (float) $m['valor_saida'] > 0 ? moeda_br($m['valor_saida']) : '-' ?></td>
+                            <td><?= html_escape($m['documento'] ? $m['documento'] : '') ?></td>
+                            <td class="col-historico"><?= html_escape($m['historico'] ? $m['historico'] : '') ?></td>
+                            <td class="num"><?= (float) $m['valor_entrada'] > 0 ? moeda_br($m['valor_entrada']) : '' ?></td>
+                            <td class="num"><?= (float) $m['valor_saida'] > 0 ? moeda_br($m['valor_saida']) : '' ?></td>
                             <td class="centro">
                                 <div class="acoes-tabela">
                                     <a class="botao sucesso pequeno" href="<?= site_url('financeiro/caixa_dia/' . $data . '?editar=' . $m['id']) ?>#form-caixa">Editar</a>
